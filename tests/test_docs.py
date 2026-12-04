@@ -33,6 +33,15 @@ class Docs(unittest.TestCase):
         n = len(re.findall(r"(?m)^## `", read("skills", "pqc-audit", "references", "remediation-playbooks.md")))
         self.assertIn(f"all {n} remediation types", text)
 
+    def test_skill_section_pointers_resolve(self):
+        text = read("skills", "pqc-audit", "SKILL.md")
+        heads = set(re.findall(r"(?m)^## (\d+)\. ", read("skills", "pqc-audit", "references", "nsa-cnsa2-baseline.md")))
+        pointers = re.findall(r"`references/nsa-cnsa2-baseline\.md` sections? (\d+)(?: (?:to|and) (\d+))?", text)
+        self.assertTrue(pointers)
+        for lo, hi in pointers:
+            for n in range(int(lo), int(hi or lo) + 1):
+                self.assertIn(str(n), heads, f"SKILL.md points at baseline section {n}, which has no heading")
+
     def test_documented_floors_match_the_engine(self):
         risk = read("skills", "pqc-audit", "references", "risk-model.md")
         for needle in ("at least **82** (P0)", "at least **60** (P1)", "at least **40** (P2)", "RSA CA key under 3072"):

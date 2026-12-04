@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:4599af64-3c58-5899-9b6a-d0eb79cd0c8c",
+  "serialNumber": "urn:uuid:bb61b433-b000-5a69-8201-75eb6fe09824",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -185,6 +185,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-3A6292"
         }
@@ -249,6 +253,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-0BF31E,PQC-0C2604,PQC-1F9CD0,PQC-B00E01"
         }
@@ -305,6 +313,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
         },
         {
           "name": "pqc-audit:issues",
@@ -401,6 +413,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve+module-lattice"
         }
       ]
     },
@@ -473,6 +489,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-0838E2,PQC-2AF2ED,PQC-3B5A9B,PQC-461305,PQC-6B1769,PQC-C7A7F4,PQC-D960B1"
         }
@@ -523,6 +543,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-3B5A9B"
         }
@@ -563,6 +587,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
         },
         {
           "name": "pqc-audit:signature-algorithm",
@@ -617,6 +645,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
         },
         {
           "name": "pqc-audit:signature-algorithm",
@@ -684,6 +716,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-66574B,PQC-B50CBD,PQC-D569F5"
         }
@@ -728,6 +764,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve+module-lattice"
         }
       ]
     },
@@ -774,6 +814,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
         },
         {
           "name": "pqc-audit:issues",

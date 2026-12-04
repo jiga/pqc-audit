@@ -509,3 +509,11 @@ HANDWRITTEN_PQ_VENDORED = re.compile(
 # Plural "vectors" only: vector.rs / vector.c is a SIMD module name in ML-KEM code, not test data.
 HANDWRITTEN_PQ_VECTORS = re.compile(r"(?i)(?:^|[/_.-])(?:pqcgenkat|genkat|kats?|test[-_]?vectors?|vectors|acvp|"
                                     r"wycheproof)(?=[/_.-]|$)")
+
+
+# ---------------------------------------------------------- storage sized for classical keys and signatures
+# A database column or fixed-size wire field (nanopb max_size) declared too small for a post-quantum public key or
+# signature: the migration fails at the database, not in the crypto code. scanners/storage.py finds the declarations,
+# resolves migration history and keeps the ones that cannot hold an ML-DSA-65 key or signature in their encoding. Not
+# cryptography in use (status info): risk.py makes it planned work without counting it in readiness or the CBOM.
+STORAGE_RULE = "ANY-PQ-STORAGE"

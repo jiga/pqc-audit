@@ -14,6 +14,7 @@ from .. import playbooks
 from ..asn1 import OIDS
 from ..model import BASELINE_AS_OF, INFO, TOOL_NAME, TOOL_VERSION, target_name
 from ..planner import md_block, md_code, md_text
+from ..rules.algorithms import math_family
 from ..risk import TIER_LABEL
 from .html import RISK_CONTEXT, decisions
 
@@ -213,7 +214,8 @@ def _datetime(v: Any) -> Optional[str]:
 
 def _props(f: Dict[str, Any], extra: Optional[Dict[str, Any]] = None) -> List[Dict[str, str]]:
     p = {"pqc-audit:status": f["status"], "pqc-audit:nist-pq-safe": str(f["nist_pq_safe"]).lower(),
-         "pqc-audit:cnsa2-compliant": str(f["cnsa2_compliant"]).lower()}
+         "pqc-audit:cnsa2-compliant": str(f["cnsa2_compliant"]).lower(),
+         "pqc-audit:math-family": math_family(f["algorithm"])}
     p.update(extra or {})
     return [{"name": k, "value": str(v)} for k, v in p.items() if v not in (None, "")]
 

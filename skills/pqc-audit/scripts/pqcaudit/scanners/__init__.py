@@ -13,6 +13,7 @@ from .configs import is_config_file, scan_config
 from .deps import manifest_kind, scan_manifest
 from .material import scan_binary_material, scan_material
 from .sealed import SEALED_HINTS, scan_sealed, scan_sealed_binary
+from .storage import Declaration, declarations, resolve
 
 MATERIAL_HINTS = ("-----BEGIN", "ssh-rsa", "ssh-ed25519", "ssh-dss", "ssh-mldsa", "ecdsa-sha2-", '"kty"', "tls.crt")
 
@@ -24,13 +25,16 @@ def scan_repo(root: str, excludes: Sequence[str] = (), include_vendored: bool = 
     errors: List[Dict[str, str]] = []
     stats: Counter = Counter()
     languages: Counter = Counter()
+    storage: List[Declaration] = []
     for ap, rel in walk(root, opts):
         stats["files_seen"] += 1
         try:
-            findings.extend(_scan_file(ap, rel, stats, languages))
+            findings.extend(_scan_file(ap, rel, stats, languages, storage))
         except Exception as e:  # noqa: BLE001 - one malformed file must not abort the audit; it is reported instead
             stats["scan_errors"] += 1
             errors.append({"command": f"scan {rel}", "error": f"{type(e).__name__}: {e}"[:300]})
+    # key and signature columns: migrations are history, so the schema as it stands is decided across files
+    findings.extend(resolve(storage))
     # stable ids (occurrence index disambiguates identical snippets in one file)
     occ: Counter = Counter()
     for f in findings:
@@ -43,7 +47,8 @@ def scan_repo(root: str, excludes: Sequence[str] = (), include_vendored: bool = 
     })
 
 
-def _scan_file(ap: str, rel: str, stats: Counter, languages: Counter) -> List[Finding]:
+def _scan_file(ap: str, rel: str, stats: Counter, languages: Counter,
+               storage: List[Declaration]) -> List[Finding]:
     found: List[Finding] = []
     name = rel.rsplit("/", 1)[-1]
     ext = os.path.splitext(name)[1].lower()
@@ -70,6 +75,7 @@ def _scan_file(ap: str, rel: str, stats: Counter, languages: Counter) -> List[Fi
     if is_config_file(rel):
         stats["config_files"] += 1
         found += scan_config(text, rel)
+    storage += declarations(text, rel)
     material = scan_material(text, rel) if any(h in text for h in MATERIAL_HINTS) else []
     if any(h in text for h in SEALED_HINTS):
         material += scan_sealed(text, rel)

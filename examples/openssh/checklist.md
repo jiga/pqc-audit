@@ -34,10 +34,11 @@
 - [ ] **PQC-66392E** libsodium X25519 (box/kx) (4 locations) - `key-exchange` | OpenSSH developers (key exchange) | target 2027-03-03 | playbook `kex-code`
   - Locations: `kexc25519.c:55`, `kexc25519.c:66`, `smult_curve25519_ref.c:9`, `smult_curve25519_ref.c:247`
   - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
+  - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
   - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
   - [ ] Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
   - [ ] Receiver: decapsulate; reject unknown algorithm identifiers
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
   - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
   - [ ] Remove the classical path once all peers are upgraded
   - [ ] Verify: `Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library`
@@ -57,10 +58,11 @@
 - [ ] **PQC-75AD27** OpenSSL EC key for ECDH (4 locations) - `key-exchange` | OpenSSH developers (key exchange) | target 2027-03-03 | playbook `kex-code`
   - Locations: `kexecdh.c:53`, `kexecdh.c:57`, `kexecdh.c:99`, `kexecdh.c:103`
   - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
+  - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
   - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
   - [ ] Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
   - [ ] Receiver: decapsulate; reject unknown algorithm identifiers
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
   - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
   - [ ] Remove the classical path once all peers are upgraded
   - [ ] Same root cause as the ECDH issue (kexecdh.c:173): fixed by taking ecdh-sha2-nistp* out of the default lists (myproposal.h:33-35), not by changing this code
@@ -70,10 +72,11 @@
 - [ ] **PQC-8FC5F2** OpenSSL finite-field DH (4 locations) - `key-exchange` | OpenSSH developers (key exchange) | target 2027-03-03 | playbook `kex-code`
   - Locations: `dh.c:303`, `dh.c:317`, `dh.c:341`, `kexdh.c:97`
   - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
+  - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
   - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
   - [ ] Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
   - [ ] Receiver: decapsulate; reject unknown algorithm identifiers
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
   - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
   - [ ] Remove the classical path once all peers are upgraded
   - [ ] myproposal.h:37-41: drop diffie-hellman-group-exchange-sha256, group16-sha512, group18-sha512 and group14-sha256 from KEX_CLIENT_KEX, and leave them reachable with KexAlgorithms +... for old servers. A client uses them only with a server that offers no post-quantum hybrid, no curve25519 and no ECDH
@@ -85,10 +88,11 @@
 - [ ] **PQC-A627BE** OpenSSL ECDH - `key-exchange` | OpenSSH developers (key exchange) | target 2027-03-03 | playbook `kex-code`
   - Locations: `kexecdh.c:173`
   - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
+  - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
   - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
   - [ ] Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
   - [ ] Receiver: decapsulate; reject unknown algorithm identifiers
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
   - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
   - [ ] Remove the classical path once all peers are upgraded
   - [ ] Classical key exchange stays in KEX_SERVER_KEX after the two post-quantum hybrids: curve25519-sha256 (kexc25519.c, not detected by this scan) and ecdh-sha2-nistp256/384/521 (myproposal.h:31-35). A session with a peer that lacks ML-KEM and sntrup761 falls back to them, and its recorded traffic is open to harvest-now-decrypt-later
@@ -142,7 +146,7 @@
 - [ ] **PQC-AD0908** OpenPGP signature (RSA, SHA-512) - `commit-signing` | OpenSSH developers (commit signing) | target 2027-12-03 | playbook `release-signing`
   - Locations: `.git_allowed_signers.asc:1`
   - [ ] Move private signing keys into hardware (HSM, cloud KMS or a hardware security key); none in the repository or plaintext CI variables
-  - [ ] Long-lived artifacts (firmware, installers, OS images): LMS/XMSS or ML-DSA-87 signatures (see firmware-signing), dual-signed with the classical key during transition
+  - [ ] Long-lived artifacts (firmware, installers, OS images): LMS/XMSS or ML-DSA-87 signatures (see firmware-signing), dual-signed with the classical key during transition. Hash-based signatures (LMS/XMSS, or SLH-DSA outside NSS) keep the longest-lived artifacts independent of lattices
   - [ ] OpenPGP: create RFC 9980 keys (ML-DSA-87+Ed448 for signing, ML-KEM-1024+X448 for encryption) where verifiers support them (GnuPG >= 2.5.24 with --allow-9980) and publish them next to the classical key; sign releases with both
   - [ ] Sigstore/cosign: no generally available ML-DSA signing as of 2026-11 - keep keys in KMS (cosign generate-key-pair --kms ...) or use keyless signing with transparency-log monitoring, and track the project's PQ work
   - [ ] minisign/signify are Ed25519-only: plan a second, PQ signature for the same artifacts

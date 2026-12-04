@@ -589,7 +589,7 @@ def render_engineering(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[st
             [[_e(f["algorithm"]), f"<code>{_e(_loc(f))}</code>", _e(f.get("evidence", "")[:160])] for f in safe[:200]],
             "compact")))
         n += 1
-    info = [f for f in findings if f["status"] == INFO]
+    info = [f for f in findings if f["status"] == INFO and not f.get("extra", {}).get("risk", {}).get("active")]
     if info:
         B.append(_sec(n, "Appendix", "Inventory only (no action by itself)", _table(
             [("Item", ""), ("Where", ""), ("Note", "")],

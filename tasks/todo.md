@@ -686,3 +686,56 @@ Design approved by the user: merge linked findings into one issue, not related-l
     resource-name keys resolved to live names before they can merge with the inventory.
   - Infra `unknown` findings that the probe answers (GCP-LB-KEX, AZURE-AFD-KEX) differ in status, so they stay apart.
   - `issues.csv` could carry `merged_ids` for trackers that imported the old ids.
+
+## Iteration 13: pqc101.com learnings, the structured-lattice result and storage sizes (2026-12-03)
+Plan approved after the user asked to include storage sized for classical keys. Every claim was checked against the
+NIST, CSA, CIRG and Cloudflare sources before use.
+- [x] `rules/algorithms.py`: `math_family()` (module-lattice, ntru-lattice, unstructured-lattice, hash-based,
+  code-based, integer-factorization, discrete-log, elliptic-curve, pairing; hybrids and grouped labels list each
+  part). ML-KEM-512 notes name IR 8547's recommended default ML-KEM-768.
+- [x] `reports/exports.py`: CBOM property `pqc-audit:math-family` on every public-key component.
+- [x] Rule `ANY-PQ-STORAGE` (`scanners/storage.py`, wired in `scanners/__init__.py`):
+  - columns and wire fields holding a public key or signature that cannot hold an ML-DSA-65 one in their encoding;
+  - forms: SQL DDL, Liquibase, Rails, Django, SQLAlchemy/Alembic, Laravel, knex, Sequelize, Ecto, Prisma, GORM,
+    JPA/TypeORM/EF Core, nanopb;
+  - migration history resolved across files (current state wins, else the last migration in natural order; drops,
+    down migrations and rollbacks handled; test paths resolve separately);
+  - status `info` (out of the CBOM and readiness) but scored as a prerequisite in `risk.py`: Q 0.7, H 0.3, not HNDL,
+    deadline 2030-12-31, no floor;
+  - playbook `pq-storage` with per-framework snippets (`extra.platform`); the HTML inventory-only appendix and
+    `findings_info` leave out active info findings.
+- [x] Playbooks: vendor questions and clause (`asset-vendor`); what classical + ML-KEM hybrids do and do not hedge
+  (`tls-config`, `kex-code`); a size step in `kex-code`; hash-based roots and artifacts (`pki-ca`,
+  `release-signing`). Reference regenerated (31 playbooks).
+- [x] Docs: baseline §1 (eight-company statement), §9 (structured lattices and algorithm diversity), §10 (sizes,
+  the boring-stuff checks, vendor claims, QKD, the storage rule and its limits); SKILL.md (proportion, three bullets,
+  sections 7 to 10, triage note, 31 types); risk-model.md.
+- [x] Tests: `tests/test_storage.py` (37), `tests/test_math_family.py` (6), a SKILL.md section-pointer test.
+- [x] acme-payments: fictional `services/terminals/schema.sql` (`attestation_public_key varchar(128)`), triaged as
+  PQC-AD4815, narrative and README updated; all seven examples regenerated.
+
+## Review (iteration 13)
+- 409 tests pass on Python 3.14.7 and 3.9.6. Also clean:
+  - pyright 1.1.389 (0 errors);
+  - pylint (the project's check set), with only the four warnings that predate this change;
+  - `claude plugin validate --strict` on both manifests, quick_validate, `make_assets.py --check`, shellcheck,
+    actionlint;
+  - the leak scan.
+- Real-world check of `ANY-PQ-STORAGE` on the six pinned clones, with zero findings and every declaration read:
+  - Keycloak's `PUBLIC_KEY` VARCHAR(2048) was widened to 4000 in 1.9.1 and dropped in 2.3.0, so it resolves to nothing.
+  - Mastodon's keys are `t.text` or unsized `t.string`, which are unbounded on PostgreSQL.
+  - Bitcoin Core, Caddy, libsignal and OpenSSH have no schemas.
+  - The run found one weakness, now fixed and tested. A spec sentence ("a private signature JSON version") parsed as
+    DDL. SQL in non-SQL files now needs a DDL keyword or a size, and test schemas no longer decide for the
+    application's columns.
+- Examples:
+  - The open-source four and acme-health and acme-logistics have unchanged summaries, issue ids, tiers and scores.
+    Their diffs are the CBOM `math-family` property and the playbook text.
+  - acme-payments gains PQC-AD4815 (P2, 41.5: partner-facing, mission-critical terminal PKI). Readiness stays 5.7.
+  - PDFs whose only change was the creation timestamp were left as committed.
+- The regen script's orphan check lists six `false_positive` issue annotations in openssh and libsignal. Those issues
+  are triaged out and so absent from `issues`; nothing changed there.
+- Known limits, documented in baseline §10:
+  - the column name is the resolution key;
+  - unsized strings count as unbounded;
+  - YAML and JSON Liquibase changelogs are not read.

@@ -23,10 +23,11 @@
 - [ ] **PQC-2511F8** libsecp256k1 ECDH - `keys-signatures-transport` | P2P transport maintainers (BIP324) | target 2027-03-03 | playbook `kex-code`
   - Locations: `src/key.cpp:336`
   - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
+  - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
   - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
   - [ ] Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
   - [ ] Receiver: decapsulate; reject unknown algorithm identifiers
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
   - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
   - [ ] Remove the classical path once all peers are upgraded
   - [ ] src/key.cpp:336 CKey::ComputeBIP324ECDHSecret is the node's only key exchange. src/bip324.cpp derives every v2 session key from it, so recorded v2 P2P traffic is the harvest-now-decrypt-later exposure. It reveals transaction-relay metadata (which peer sent what), not keys or funds
@@ -46,6 +47,7 @@
   - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
   - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
   - [ ] Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+  - [ ] Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
   - [ ] Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
   - [ ] Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
   - [ ] Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant

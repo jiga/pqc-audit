@@ -219,7 +219,7 @@ References: NSA PP-26-4956 action 2
 
 `tls-config` | highest tier **P1** | 10 issue(s) | ~5.3 person-weeks | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team
 
-TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other.
+TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other. A classical + ML-KEM hybrid guards against a flaw in either half, not against a quantum break of lattices (the classical half falls too); TLS negotiates groups by name, so a cross-family group (ML-KEM + HQC) can be added by configuration once one is standardized.
 
 **Issues closed by this workstream**
 
@@ -449,9 +449,10 @@ Every certificate migration depends on a PQ root and issuing CA, and roots take 
 3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
 4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
 5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
-6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
-7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
-8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+6. Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
+7. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+8. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+9. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
 
 *Repository-specific steps:*
 
@@ -592,12 +593,13 @@ RSA key transport and (EC)DH agreement in application code are harvest-now-decry
 **Steps**
 
 1. Introduce an algorithm identifier in the message/key format (crypto agility)
-2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-4. Receiver: decapsulate; reject unknown algorithm identifiers
-5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
-6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-7. Remove the classical path once all peers are upgraded
+2. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
+3. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+4. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+5. Receiver: decapsulate; reject unknown algorithm identifiers
+6. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+7. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+8. Remove the classical path once all peers are upgraded
 
 *Repository-specific steps:*
 

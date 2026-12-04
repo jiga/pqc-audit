@@ -4,7 +4,7 @@
 
 | Readiness | P0 (90 days) | P1 (12 months) | P2 | P3 | HNDL-exposed | Effort |
 |---|---|---|---|---|---|---|
-| **6/100** | 4 | 22 | 7 | 1 | 13 | 23.2 person-weeks |
+| **6/100** | 4 | 22 | 8 | 1 | 13 | 24.2 person-weeks |
 
 ## Summary
 
@@ -32,7 +32,7 @@ Decisions to take by 2027-03-03: approve the TLS policy changes for the portal a
 ## Decisions needed
 
 1. Authorise change windows for the 4 P0 issue(s) in the next 90 days.
-2. Approve the programme: about 23.2 person-weeks, with owners named for each workstream and tier targets as plan dates.
+2. Approve the programme: about 24.2 person-weeks, with owners named for each workstream and tier targets as plan dates.
 3. Commission an inventory of hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report covers code, configuration and any infrastructure scanned, not vendor equipment.
 4. Fund the post-quantum PKI (ML-DSA-capable HSM firmware, new root and issuing CA, trust-store distribution). It is the longest lead-time item.
 

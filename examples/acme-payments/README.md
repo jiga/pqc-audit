@@ -35,6 +35,7 @@ negotiated it. A pilot receipt-signing key in KMS is ML-DSA-65.
 | P1 | Classical KMS signing keys: webhooks (RSA), session tokens (ECDSA), releases (Ed25519) | KMS keys, `services/checkout/session_tokens.py:9` |
 | P1 | RSA certificates and chains from the public CA, and the service mesh CA (RSA-2048) | ACM, private CA, probe |
 | P2 | Database server CAs, an RSA SSH key pair from 2019, TLS 1.2 fallbacks | RDS, EC2 key pairs, probe |
+| P2 | The terminal registry's attestation-key column is too small for an ML-DSA key: widen it before the terminal root changes | `services/terminals/schema.sql:6` |
 | P3 | A throwaway key for the local webhook simulator (test-only) | `services/webhooks/signing.py:10` |
 
 When the cloud inventory and the live probe report the same listener or certificate with the same problem, the

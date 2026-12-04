@@ -51,7 +51,9 @@ Priority order the plan follows:
 Keep it in proportion. The advisory says to move now. A joint ONCD/NSA/CISA statement (cisa.gov, 2026-12-02) says
 the findings affect some cryptography in use but are not an immediate and widespread threat. Neither says RSA or ECC
 are broken today, and ordinary vulnerabilities (remote code execution, leaked keys) remain the likelier way in. The
-plan doesn't replace patching.
+plan doesn't replace patching. On 2026-12-02 Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and
+Oracle issued a joint statement backing the US government's call to move to the NIST post-quantum algorithms as soon
+as possible. The lattice result of 2026-11-30 (section 9) changes none of this.
 
 ### Ciphertext and signing keys in the repository
 Secrets committed in encrypted form are harvestable by design: every clone, fork and CI cache keeps the ciphertext,
@@ -238,3 +240,122 @@ authentication steps.
   floored at P2, playbook `hand-written-pq`.
 - **Drafts to watch:** draft-ietf-plants-merkle-tree-certs (Merkle Tree Certificates), draft-celi-wiggers-tls-authkem
   (KEM-based TLS authentication), draft-ietf-lamps-pq-composite-sigs.
+
+## 9. Structured lattices and algorithm diversity (November 2026)
+
+Sources (read the primary text before quoting):
+- Anthropic's four papers on lattice cryptography (2026-11-30), one of them a quantum algorithm for Module-LWE and
+  Module-SIS.
+- The Cryptography Incident Review Group (CIRG): 21 academic and industry cryptographers, in a personal capacity.
+  Its review is dated 2026-11-30.
+- Cloudflare's analysis (2026-12-01).
+- Cloud Security Alliance research note (2026-12-01), which cites the three above.
+
+What happened:
+- **The result:** a quantum algorithm for Module-LWE and Module-SIS, quasi-polynomial in the ring degree n when the
+  module rank is fixed. ML-KEM and ML-DSA fix n = 256 and add security by raising the rank, so the standards sit far
+  outside its reach. CIRG calls the cost "galactic" and puts an attack on even ML-KEM-512 or ML-DSA-44 well beyond
+  2^1000 quantum operations. Cloudflare estimates at least billions of logical qubits, and expects quantum computers
+  to break RSA and elliptic curves before lattices.
+- **Not affected:** no deployed parameter set, and no patch is needed. Anthropic found no improvement in classical
+  attacks on mainstream lattice schemes and no quantum improvement against unstructured lattices (the basis of
+  FrodoKEM). FN-DSA (Falcon) uses NTRU lattices. Neither the papers nor CIRG say the algorithm applies to them; CSA
+  groups FN-DSA with the structured lattices as a precaution.
+- **Why it still matters:** it is the second AI-found result against lattice cryptography in 2026. In July a
+  key-recovery attack on the HAWK-256 challenge parameters (work factor 2^64 down to 2^38) led its team to withdraw
+  HAWK from NIST's additional-signature process. Anthropic says the new results lower its long-term confidence in
+  structured lattices. The KEM and the signature most deployments adopt first are both structured lattices.
+
+What it changes in an audit:
+- **Scoring: nothing.** ML-KEM and ML-DSA stay post-quantum. Never advise pausing the migration: RSA and elliptic
+  curves fall to far smaller quantum computers, and traffic recorded today is already harvestable.
+- **"Are we affected?"** List the components in `cbom.cdx.json` whose `pqc-audit:math-family` property contains
+  `module-lattice` (ML-KEM, ML-DSA and the hybrids that include them), and separately those with `ntru-lattice`. Say
+  plainly that no deployed parameter set is affected, that this list is what to re-check if that changes, and which
+  hedges below apply.
+- **Hedges, in proportion:**
+  - Choose the highest level each application can support (CIRG): ML-KEM-1024 and ML-DSA-87 where the size and speed
+    budget allows. ML-KEM-768 is NIST IR 8547's recommended default; CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87
+    anyway.
+  - Long-lived, low-volume signatures (roots of trust, firmware, release signing) can use hash-based signatures,
+    whose security rests on hash functions alone: SLH-DSA (FIPS 205), or LMS/XMSS (SP 800-208) for firmware. Under
+    CNSA 2.0, roots still need ML-DSA-87, and LMS/XMSS remain the firmware algorithms.
+  - A classical + ML-KEM hybrid (X25519MLKEM768) guards against a flaw in either half, but not against a quantum break
+    of lattices: the classical half falls to a quantum computer too. A cross-family hybrid such as ML-KEM + HQC
+    would. NIST selected HQC in March 2025, with a final standard expected about two years later. Prepare now by
+    carrying an algorithm identifier in protocols and stored data, so a second KEM can be added without a format
+    change.
+  - Tag and monitor. The CBOM's `math-family` property is the tag. Name an owner who watches CIRG statements and
+    frontier-AI-lab disclosures alongside the NIST and CVE feeds.
+  - Ask vendors for dated roadmaps that include SLH-DSA and HQC, not only ML-KEM and ML-DSA (section 10).
+
+## 10. Sizes and the checks that catch migrations out
+
+Post-quantum keys, ciphertexts and signatures are larger (bytes; FIPS 203, 204 and 205, draft FIPS 206, and the HQC
+specification):
+
+| Algorithm | Public key | Signature or ciphertext |
+|---|---|---|
+| Ed25519 | 32 | 64 (signature) |
+| ECDSA P-256 | 65 (uncompressed) | 64 raw, up to 72 DER (signature) |
+| RSA-2048 | 256 (modulus) | 256 (signature) |
+| ML-KEM-768 | 1,184 | 1,088 (ciphertext) |
+| ML-KEM-1024 | 1,568 | 1,568 (ciphertext) |
+| ML-DSA-44 | 1,312 | 2,420 (signature) |
+| ML-DSA-65 | 1,952 | 3,309 (signature) |
+| ML-DSA-87 | 2,592 | 4,627 (signature) |
+| FN-DSA-512 | 897 | 666 (signature) |
+| SLH-DSA-SHA2-128s | 32 | 7,856 (signature) |
+| SLH-DSA-SHA2-128f | 32 | 17,088 (signature) |
+| HQC-128 | 2,249 | 4,433 (ciphertext) |
+
+Base64 adds a third (an ML-DSA-65 key is 2,604 characters, its signature 4,412) and hex doubles the bytes.
+
+The checks that catch migrations out:
+- **Storage and fixed-size fields:** database columns, protobuf/nanopb fields, 1- or 2-byte length prefixes (limits
+  of 255 and 65,535 bytes), fixed buffers. Rule `ANY-PQ-STORAGE` (below) finds the schema side.
+- **Transport:** a ClientHello with an X25519MLKEM768 key share no longer fits in one packet, and some servers and
+  middleboxes mishandled the split when browsers turned it on. DTLS, IKE and other UDP protocols fragment (section 8).
+  Tokens in cookies, headers and URLs hit their limits first (section 8).
+- **Devices and media:** HSM object limits, smart-card and embedded memory, QR codes (at most 2,953 bytes in binary
+  mode, less than one ML-DSA-65 signature), NFC tags.
+- **Hard-coding:** never hard-code algorithm names, key sizes or buffer lengths. Carry an algorithm identifier with
+  stored keys and signatures and take sizes from the library, so keys and algorithms can be rotated without new
+  hardware.
+- **Test the boring stuff** in staging with real key sizes and real traffic before production does it for you.
+
+Vendor claims:
+- "Quantum-proof" or "quantum-safe" without the FIPS algorithm and parameter set (ML-KEM-768/1024, ML-DSA-65/87,
+  SLH-DSA, LMS/XMSS) is not evidence. Ask which algorithm, on which interfaces, and whether it is on by default.
+- "Supports PQC" is not "PQC is enabled". Confirm the negotiated group with `probe` and the configured policy with
+  `infra`, not the datasheet.
+- Ask for dated roadmaps for ML-KEM, ML-DSA, SLH-DSA and HQC. Ask whether algorithms can change by software or
+  firmware update, without a hardware refresh, and whether the post-quantum module is FIPS 140-3 validated. The
+  `asset-vendor` playbook has the questions and a contract clause.
+- Quantum key distribution is not a substitute for PQC: NSA does not recommend QKD or other quantum cryptography for
+  National Security Systems.
+
+Rule `ANY-PQ-STORAGE` finds columns and wire fields that hold a public key or signature and cannot hold an ML-DSA-65
+one in their encoding: 1,952 bytes for a key and 3,309 for a signature in binary types, 2,604 and 4,412 characters in
+base64 text, and double the bytes when the name says hex. The evidence also gives the ML-DSA-87 sizes for CNSA 2.0.
+- **What it reads:**
+  - SQL DDL in schema files, migrations and strings;
+  - Liquibase XML;
+  - Rails, Django, SQLAlchemy/Alembic, Laravel, knex, Sequelize, Ecto, Prisma and GORM;
+  - JPA, TypeORM and EF Core annotations, and EF Core's fluent API;
+  - nanopb `max_size` in `.proto` and `.options` files.
+- **Which columns:** names ending in public key, pubkey, verify(ing) key or signature, after any trailing encoding
+  word (pem, der, b64, hex). Fingerprints, hashes, key IDs and algorithm names never match. A signature column also
+  needs an asymmetric hint within 12 lines (Ed25519, ECDSA, RSA, ML-DSA, X.509, JWS, COSE, WebAuthn, a key column), so
+  webhook HMACs and forum signatures stay quiet.
+- **Migrations:** migrations are history. A current-state source (schema.rb, structure.sql, models, entities,
+  schema.prisma, .proto) decides for its column. Otherwise the last migration that declares or drops the column
+  decides, in natural path order (V2 before V10, 1.9.1 before 10.0.0). Down migrations and Liquibase rollback blocks
+  are skipped.
+- **Scoring:** status `info`, because it is not cryptography in use, so it stays out of the CBOM and readiness. It is
+  still scored as a prerequisite of the migration: Q 0.7, not HNDL-exposed, deadline 2030-12-31, no floor, so P3 and
+  at most P2. Test paths are inactive. Playbook `pq-storage`.
+- **Limits:** the column name is the resolution key, so same-named columns in different tables share it. Unsized
+  strings (Rails `t.string`, JPA and TypeORM `@Column` without a length) count as unbounded, although JPA, and
+  Rails or TypeORM on MySQL, make them VARCHAR(255). YAML and JSON Liquibase changelogs are not read. Fixed arrays in code (`uint8_t pk[32]`) are typed
+  to their algorithm and out of scope.

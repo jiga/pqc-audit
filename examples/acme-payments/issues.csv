@@ -77,9 +77,10 @@ Steps:
 3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
 4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
 5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
-6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
-7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
-8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+6. Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
+7. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+8. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+9. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
 
 Verify:
 openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
@@ -95,12 +96,13 @@ Locations:
 
 Steps:
 1. Introduce an algorithm identifier in the message/key format (crypto agility)
-2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-4. Receiver: decapsulate; reject unknown algorithm identifiers
-5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
-6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-7. Remove the classical path once all peers are upgraded
+2. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
+3. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+4. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+5. Receiver: decapsulate; reject unknown algorithm identifiers
+6. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+7. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+8. Remove the classical path once all peers are upgraded
 
 Verify:
 Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library
@@ -121,9 +123,10 @@ Steps:
 3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
 4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
 5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
-6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
-7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
-8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+6. Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
+7. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+8. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+9. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
 
 Verify:
 openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
@@ -143,9 +146,10 @@ Steps:
 3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
 4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
 5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
-6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
-7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
-8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+6. Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
+7. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+8. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+9. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
 
 Verify:
 openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
@@ -165,9 +169,10 @@ Steps:
 3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
 4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
 5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
-6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
-7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
-8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+6. Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
+7. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+8. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+9. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
 
 Verify:
 openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
@@ -187,9 +192,10 @@ Steps:
 3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
 4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
 5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
-6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
-7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
-8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+6. Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
+7. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+8. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+9. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
 
 Verify:
 openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
@@ -331,9 +337,10 @@ Steps:
 3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
 4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
 5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
-6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
-7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
-8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+6. Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
+7. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+8. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+9. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
 
 Verify:
 openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
@@ -669,6 +676,26 @@ openssl s_client -connect HOST:443 -tls1_3 -groups X25519MLKEM768 </dev/null 2>&
 python3 scripts/pqc.py probe --targets HOST:443   # records negotiated groups per endpoint
 
 Playbook: tls-config (PQC_REMEDIATION_PLAN.md)"
+PQC-AD4815,[PQC P2] Storage sized for classical keys or signatures (terminal-pki),Medium,P2,41.5,terminal-pki,Terminal security team,2030-12-31,2030-12-31,1.0,"pqc,pqc-p2,nsa-action-5,code",pq-storage,"Storage sized for classical keys or signatures
+
+Why: Storage sized for classical keys or signatures: widen it before the post-quantum change that needs it (it exposes nothing itself); Not harvest-now-decrypt-later exposed; Exposure: partner; Criticality: mission-critical; Deadline 2030-12-31: Before the post-quantum change that needs it, at the latest the first migration deadline
+
+Locations:
+- services/terminals/schema.sql:6
+
+Steps:
+1. Confirm what the column holds: an asymmetric public key or signature, not a fingerprint, key ID, HMAC, password hash or user text. If it is not, annotate the finding false_positive
+2. Size it for the target in its encoding. ML-DSA-65: public key 1,952 bytes (2,604 base64 characters), signature 3,309 (4,412). ML-DSA-87 for CNSA 2.0: 2,592 (3,456) and 4,627 (6,172). Hex doubles the bytes. Hybrid and composite keys add the classical part, and SLH-DSA signatures run from 7,856 to 49,856 bytes. Prefer an unbounded type (TEXT, bytea, BLOB, VARBINARY(MAX)) and store an algorithm identifier next to the value
+3. Change the model and ship the migration together: an ORM annotation alone does not alter an existing table
+4. Widen large tables without downtime: PostgreSQL widens varchar or turns it into text without a rewrite; on MySQL use an online schema-change tool (gh-ost, pt-online-schema-change); otherwise expand and contract (add the wide column, backfill, switch reads and writes, drop the old one)
+5. Follow the value end to end: API and form validators, protobuf / nanopb max_size, caches and queues with item limits, log and audit fields, HSM object limits, QR codes, NFC tags and other small transports
+6. Never hard-code key, signature or buffer lengths in application code: take them from the library for the algorithm in use
+
+Verify:
+In staging, store and read back a real ML-DSA-65 public key and signature (ML-DSA-87 under CNSA 2.0) through the application, in the column's encoding, and compare them byte for byte
+python3 scripts/pqc.py scan . --only code  # no ANY-PQ-STORAGE findings
+
+Playbook: pq-storage (PQC_REMEDIATION_PLAN.md)"
 PQC-307C7C,[PQC P3] RSA key generation (pyca/cryptography) (merchant-api),Low,P3,23.0,merchant-api,Developer platform team,2030-12-31,2030-12-31,0.2,"pqc,pqc-p3,nsa-action-5,code",sig-code,"RSA key generation (pyca/cryptography)
 
 Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3

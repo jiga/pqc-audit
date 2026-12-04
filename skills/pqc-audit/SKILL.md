@@ -28,7 +28,8 @@ published. The plan therefore follows this order:
 3. Then everything else, plus a rehearsed contingency plan.
 
 Keep it in proportion. Nothing says RSA or ECC are broken today, and ordinary vulnerabilities are still the likelier
-way in. See `references/nsa-cnsa2-baseline.md`.
+way in. The November 2026 quantum algorithm for structured lattices affects no deployed ML-KEM or ML-DSA parameter set:
+never advise pausing the migration. See `references/nsa-cnsa2-baseline.md`.
 
 This skill runs that process for a repository and, optionally, its infrastructure. A deterministic scanner gives
 breadth. You add the judgement: triage, context, repo-specific fix steps and the narrative.
@@ -101,7 +102,7 @@ Hygiene rules:
 - Release-signing keys (OpenPGP, cosign, minisign/signify) go into hardware custody before any algorithm change.
 - Never print or copy key material. Refer to it by path and fingerprint only.
 
-Where the exposure really is (details and sources: `references/nsa-cnsa2-baseline.md` sections 7 and 8):
+Where the exposure really is (details and sources: `references/nsa-cnsa2-baseline.md` sections 7 to 10):
 - AES-256 data and SHA-2/SHA-3 are not at risk. For data at rest, ask how the data keys are wrapped (RSA-OAEP,
   ECIES or asymmetric KMS wrapping is harvestable; symmetric KMS envelopes are not).
 - Behind a CDN the client-to-edge leg is usually hybrid ML-KEM already; the origin leg usually is not. Probe the
@@ -111,8 +112,17 @@ Where the exposure really is (details and sources: `references/nsa-cnsa2-baselin
 - For each signature, ask who verifies it. If only the signer does (session tokens, webhooks to one receiver,
   internal blobs), HMAC or AEAD replaces it and nothing post-quantum is needed. Otherwise verifiers move first: a trust
   path has migrated only when its relying parties stop trusting the classical root.
-- ML-DSA is large (ML-DSA-65: 3,309-byte signature, 1,952-byte key). Check tokens, cookies, headers, URLs, handshakes
-  and constrained devices against those sizes before recommending a swap.
+- ML-DSA is large (ML-DSA-65: 3,309-byte signature, 1,952-byte key). Check tokens, cookies, headers, URLs, handshakes,
+  database columns, length fields and constrained devices against those sizes before recommending a swap, and never
+  hard-code algorithm names or lengths.
+- "Are we affected by the lattice attack?": list the `cbom.cdx.json` components whose `pqc-audit:math-family` contains
+  `module-lattice` (and, separately, `ntru-lattice`). Say that no deployed parameter set is affected, then give the
+  proportionate hedges: the highest level each application supports, hash-based signatures for long-lived roots and
+  firmware, an algorithm identifier so a second KEM (HQC) can be added later. Classical + ML-KEM hybrids do not hedge
+  a quantum lattice break.
+- A vendor's "quantum-proof" without a named FIPS algorithm and parameter set is not evidence, "supports PQC" is not
+  "enabled", and QKD is not PQC. Ask for dated roadmaps (ML-KEM, ML-DSA, SLH-DSA, HQC) and whether algorithms can
+  change without a hardware refresh.
 - Never present P-384 or RSA-3072 as a post-quantum "bridge". They are quantum-vulnerable; NIST IR 8547 deprecates
   them after 2030 like RSA-2048, and CNSA 1.0 sizes are an NSS-only rule.
 - Blockchains: the exposure is published public keys (Taproot key-path, reused addresses, account-model chains)
@@ -166,7 +176,9 @@ snippets, verification and rollback per remediation type. Your steps make them r
 libraries and KMS/HSM APIs; never write ML-KEM, ML-DSA or any other primitive yourself, and flag hand-written
 cryptography you find in the code. `ANY-PQ-HANDWRITTEN` marks ML-KEM / ML-DSA arithmetic. If the file is an unmodified
 copy of a vetted library under a path the rule did not recognise, triage it `false_positive` naming the library and
-version.
+version. `ANY-PQ-STORAGE` marks a column or wire field too small for a post-quantum key or signature: confirm it holds
+an asymmetric key or signature (not a fingerprint, key ID, HMAC or user text) and that no later migration widened it;
+otherwise triage it `false_positive` with the reason.
 
 ### 6. Report
 ```bash
@@ -215,7 +227,7 @@ ids, so they should review before sharing externally.
 - `references/nsa-cnsa2-baseline.md`: algorithms, status vocabulary, deadlines per profile, protocol facts and
   library versions.
 - `references/risk-model.md`: scoring formula, Mosca, tiers, context precedence and effort.
-- `references/remediation-playbooks.md`: steps, snippets, verification and rollback for all 30 remediation types.
+- `references/remediation-playbooks.md`: steps, snippets, verification and rollback for all 31 remediation types.
 - `references/infra-audit.md`: each collector's commands, permissions and safety, plus how probes work.
 - `references/context-questionnaire.md`: what to ask, and how to infer it instead.
 - `references/report-guide.md`: artefacts, audiences, narrative and sharing.

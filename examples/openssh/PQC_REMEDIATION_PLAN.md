@@ -161,7 +161,7 @@ Signing keys authenticate everything you ship. NSA PP-26-4956 moves authenticati
 **Steps**
 
 1. Move private signing keys into hardware (HSM, cloud KMS or a hardware security key); none in the repository or plaintext CI variables
-2. Long-lived artifacts (firmware, installers, OS images): LMS/XMSS or ML-DSA-87 signatures (see firmware-signing), dual-signed with the classical key during transition
+2. Long-lived artifacts (firmware, installers, OS images): LMS/XMSS or ML-DSA-87 signatures (see firmware-signing), dual-signed with the classical key during transition. Hash-based signatures (LMS/XMSS, or SLH-DSA outside NSS) keep the longest-lived artifacts independent of lattices
 3. OpenPGP: create RFC 9980 keys (ML-DSA-87+Ed448 for signing, ML-KEM-1024+X448 for encryption) where verifiers support them (GnuPG >= 2.5.24 with --allow-9980) and publish them next to the classical key; sign releases with both
 4. Sigstore/cosign: no generally available ML-DSA signing as of 2026-11 - keep keys in KMS (cosign generate-key-pair --kms ...) or use keyless signing with transparency-log monitoring, and track the project's PQ work
 5. minisign/signify are Ed25519-only: plan a second, PQ signature for the same artifacts
@@ -281,12 +281,13 @@ RSA key transport and (EC)DH agreement in application code are harvest-now-decry
 **Steps**
 
 1. Introduce an algorithm identifier in the message/key format (crypto agility)
-2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-4. Receiver: decapsulate; reject unknown algorithm identifiers
-5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
-6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-7. Remove the classical path once all peers are upgraded
+2. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
+3. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+4. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+5. Receiver: decapsulate; reject unknown algorithm identifiers
+6. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+7. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+8. Remove the classical path once all peers are upgraded
 
 *Repository-specific steps:*
 

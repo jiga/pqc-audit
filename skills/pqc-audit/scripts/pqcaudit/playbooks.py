@@ -66,7 +66,9 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
                "the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid "
                "groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest "
                "client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one "
-               "to start the other.",
+               "to start the other. A classical + ML-KEM hybrid guards against a flaw in either half, not against a "
+               "quantum break of lattices (the classical half falls too); TLS negotiates groups by name, so a "
+               "cross-family group (ML-KEM + HQC) can be added by configuration once one is standardized.",
         "prereqs": ["TLS stack with ML-KEM groups: OpenSSL >= 3.5, BoringSSL/AWS-LC current, Go >= 1.24, "
                     "Go >= 1.26 for SecP384r1MLKEM1024, JDK >= 27 (JEP 527) for hybrid TLS groups, rustls with aws-lc-rs",
                     "TLS 1.3 enabled (see legacy-tls)",
@@ -275,6 +277,9 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
                   "still rest on the classical algorithm",
                   "Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for "
                   "firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes",
+                  "Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties "
+                  "verify it: its security rests on hash functions alone, independent of lattices, and its large "
+                  "signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87",
                   "Pilot ML-DSA leaf certificates on internal services with PQ-capable clients",
                   "Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root "
                   "from their trust stores, with a date per relying party",
@@ -444,7 +449,8 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
         "steps": ["Move private signing keys into hardware (HSM, cloud KMS or a hardware security key); none in the "
                   "repository or plaintext CI variables",
                   "Long-lived artifacts (firmware, installers, OS images): LMS/XMSS or ML-DSA-87 signatures (see "
-                  "firmware-signing), dual-signed with the classical key during transition",
+                  "firmware-signing), dual-signed with the classical key during transition. Hash-based signatures "
+                  "(LMS/XMSS, or SLH-DSA outside NSS) keep the longest-lived artifacts independent of lattices",
                   "OpenPGP: create RFC 9980 keys (ML-DSA-87+Ed448 for signing, ML-KEM-1024+X448 for encryption) where "
                   "verifiers support them (GnuPG >= 2.5.24 with --allow-9980) and publish them next to the "
                   "classical key; sign releases with both",
@@ -500,10 +506,15 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
                     "KEMRecipientInfo), or key wrapping (KMS)?",
                     "PQ-capable library (versions below)", "A versioned wire format or algorithm identifier"],
         "steps": ["Introduce an algorithm identifier in the message/key format (crypto agility)",
+                  "Check sizes against every limit on the path (stored-key columns, length fields, packets, device "
+                  "memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, "
+                  "against 32 for an X25519 public key. Widen database columns first (pq-storage)",
                   "Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published",
                   "Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key",
                   "Receiver: decapsulate; reject unknown algorithm identifiers",
-                  "Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition",
+                  "Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It "
+                  "guards against a flaw in either half, not against a quantum break of lattices; the algorithm "
+                  "identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later",
                   "Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)",
                   "Remove the classical path once all peers are upgraded"],
         "snippets": {
@@ -791,6 +802,67 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
         "refs": ["FIPS 203", "FIPS 204", "KyberSlash (Bernstein et al., 2024)", "NSA PP-26-4956 action 5",
                  "IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)"],
     },
+    "pq-storage": {
+        "title": "Widen storage sized for classical keys and signatures",
+        "action": 5,
+        "why": "Post-quantum public keys and signatures are tens of times larger than classical ones: an ML-DSA-65 "
+               "public key is 1,952 bytes and its signature 3,309, against 32 and 64 for Ed25519. A database column "
+               "or fixed-size field declared for the classical size rejects or silently truncates the new value, so "
+               "the migration fails at the database, often first in production, not in the crypto code. Widening is "
+               "cheap now and slow later: large tables need online migrations, and every API, cache and device on "
+               "the path has a limit of its own.",
+        "prereqs": ["List every reader and writer of the column (services, ETL, reports, backups, replicas) and the "
+                    "table's size, to choose an online migration where it is large"],
+        "steps": ["Confirm what the column holds: an asymmetric public key or signature, not a fingerprint, key ID, "
+                  "HMAC, password hash or user text. If it is not, annotate the finding false_positive",
+                  "Size it for the target in its encoding. ML-DSA-65: public key 1,952 bytes (2,604 base64 "
+                  "characters), signature 3,309 (4,412). ML-DSA-87 for CNSA 2.0: 2,592 (3,456) and 4,627 (6,172). "
+                  "Hex doubles the bytes. Hybrid and composite keys add the classical part, and SLH-DSA signatures "
+                  "run from 7,856 to 49,856 bytes. Prefer an unbounded type (TEXT, bytea, BLOB, VARBINARY(MAX)) and "
+                  "store an algorithm identifier next to the value",
+                  "Change the model and ship the migration together: an ORM annotation alone does not alter an "
+                  "existing table",
+                  "Widen large tables without downtime: PostgreSQL widens varchar or turns it into text without a "
+                  "rewrite; on MySQL use an online schema-change tool (gh-ost, pt-online-schema-change); otherwise "
+                  "expand and contract (add the wide column, backfill, switch reads and writes, drop the old one)",
+                  "Follow the value end to end: API and form validators, protobuf / nanopb max_size, caches and "
+                  "queues with item limits, log and audit fields, HSM object limits, QR codes, NFC tags and other "
+                  "small transports",
+                  "Never hard-code key, signature or buffer lengths in application code: take them from the library "
+                  "for the algorithm in use"],
+        "snippets": {
+            "sql": "-- PostgreSQL: varchar -> text needs no table rewrite\n"
+                   "ALTER TABLE devices ALTER COLUMN public_key TYPE text;\n"
+                   "-- MySQL (large tables: gh-ost or pt-online-schema-change)\n"
+                   "ALTER TABLE devices MODIFY public_key TEXT NOT NULL;\n"
+                   "-- and the algorithm next to the value\n"
+                   "ALTER TABLE devices ADD COLUMN public_key_alg varchar(64);",
+            "liquibase": '<modifyDataType tableName="devices" columnName="public_key" newDataType="TEXT"/>',
+            "rails": "change_column :devices, :public_key, :text, null: false\n"
+                     "# change_column redefines the column: restate null: and default:",
+            "django": "public_key = models.TextField()\n# then: python manage.py makemigrations && python manage.py migrate",
+            "sqlalchemy": "# Alembic\nop.alter_column(\"devices\", \"public_key\", type_=sa.Text(),\n"
+                          "                existing_type=sa.String(255), existing_nullable=False)",
+            "prisma": "publicKey String @db.Text\n// then: npx prisma migrate dev --name widen_public_key",
+            "laravel": "$table->text('public_key')->change();",
+            "jpa": "@Column(name = \"public_key\", columnDefinition = \"text\")\nprivate String publicKey;\n"
+                   "// plus the Flyway / Liquibase migration that widens the existing column",
+            "efcore": "[MaxLength(8192)]\npublic string PublicKey { get; set; }\n"
+                      "// then: dotnet ef migrations add WidenPublicKey",
+            "nanopb": "bytes public_key = 1 [(nanopb).max_size = 2592];  // ML-DSA-87\n"
+                      "// or leave max_size off: the field becomes a callback",
+        },
+        "verify": ["In staging, store and read back a real ML-DSA-65 public key and signature (ML-DSA-87 under CNSA "
+                   "2.0) through the application, in the column's encoding, and compare them byte for byte",
+                   "python3 scripts/pqc.py scan . --only code  # no ANY-PQ-STORAGE findings"],
+        "acceptance": ["Every column and field that holds a public key or signature takes the target's size in its "
+                       "encoding, or is unbounded",
+                       "An algorithm identifier is stored next to each key and signature"],
+        "rollback": ["Widening is backward compatible: keep the wider column and roll back the application, not the "
+                     "schema"],
+        "refs": ["FIPS 204 (ML-DSA sizes)", "FIPS 205 (SLH-DSA sizes)", "NSA PP-26-4956 action 5",
+                 "pqc101.com (2026-12-03): sizes and the checks that catch migrations out"],
+    },
     "weak-hash": {
         "title": "Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses",
         "action": 5,
@@ -908,14 +980,24 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
         "why": "Appliances, HSMs, SaaS and embedded devices only become PQ-capable through vendor releases; "
                "from 2027-01-01 new NSS acquisitions must be CNSA 2.0 compliant.",
         "prereqs": ["Asset owner and contract/renewal dates"],
-        "steps": ["Request from the vendor: CBOM, CNSA 2.0 roadmap with dates, FIPS 140-3 status of PQ modules",
-                  "Add CNSA 2.0 / FIPS 203-204 requirements to renewals and new procurement",
+        "steps": ["Ask the vendor, in writing and with dates: which FIPS algorithms and parameter sets "
+                  "(ML-KEM-768/1024, ML-DSA-65/87, SLH-DSA, LMS/XMSS) on which interfaces; whether they are enabled "
+                  "by default or only supported; the roadmap for ML-KEM, ML-DSA, SLH-DSA and HQC; whether algorithms "
+                  "change by software or firmware update, without a hardware refresh; the FIPS 140-3 status of the PQ "
+                  "module; and a CBOM",
+                  "Treat 'quantum-proof' or 'quantum-safe' without a named algorithm and parameter set as no answer, "
+                  "and QKD as no substitute for PQC (NSA does not recommend it for NSS)",
+                  "Add the contract clause to renewals and new procurement (CNSA 2.0 / FIPS 203-205)",
                   "Schedule firmware upgrades into maintenance windows as releases land",
                   "If no roadmap before the deadline: plan replacement or move to asset-isolate"],
         "snippets": {"procurement": "Contract clause: 'Product shall support CNSA 2.0 algorithms (ML-KEM-1024, "
                                     "ML-DSA-87, LMS/XMSS, AES-256, SHA-384/512) for all cryptographic functions by "
-                                    "<date>, provide a CBOM, and disable non-CNSA algorithms by configuration.'"},
-        "verify": ["Vendor CBOM received", "Probe / config evidence after firmware upgrade"],
+                                    "<date>, enabled by default, provide a CBOM naming each algorithm and parameter "
+                                    "set, allow algorithm changes by software or firmware update without hardware "
+                                    "replacement, give notice before any cryptographic change, and disable non-CNSA "
+                                    "algorithms by configuration.'"},
+        "verify": ["Vendor CBOM received",
+                   "Probe / config evidence after firmware upgrade: the algorithm is enabled, not only supported"],
         "acceptance": ["Every vendor asset has a dated PQ roadmap or a replacement decision"],
         "rollback": ["n/a"],
         "refs": ["NSA PP-26-4956 actions 5-6", "CNSA 2.0 acquisition timeline"],
@@ -950,7 +1032,7 @@ SHORT = {
     "sig-code": "ML-DSA in application code", "jwt-signing": "JWT / JOSE algorithms",
     "kms": "KMS / HSM PQ keys", "runtime-upgrade": "PQ-capable runtimes & images",
     "pre-standard-pq": "Replace draft PQ (Kyber...)", "pq-param-upgrade": "Raise PQ parameters to CNSA",
-    "hand-written-pq": "Hand-written PQ to a vetted library",
+    "hand-written-pq": "Hand-written PQ to a vetted library", "pq-storage": "Widen key/signature storage",
     "weak-hash": "Replace weak hashes", "weak-cipher": "Replace weak ciphers", "ssh-hostkeys": "SSH host keys",
     "ssh-keys": "SSH user keys", "inventory": "Confirm inventory items", "asset-vendor": "Vendor PQ roadmaps",
     "asset-isolate": "Isolate & monitor (POA&M)", "committed-ciphertext": "Secrets & ciphertext in git",

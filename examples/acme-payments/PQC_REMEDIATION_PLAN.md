@@ -8,9 +8,9 @@
 ## Summary
 
 - **PQC readiness:** 6/100 under NIST PQC
-- **Open issues:** 34 (P0 4 / P1 22 / P2 7 / P3 1); 13 exposed to harvest-now-decrypt-later
-- **Findings:** 46 total, 43 need action, 3 already PQ-safe, 0 informational
-- **Estimated effort:** 23.2 person-weeks (P0 2.5 / P1 17.0 / P2 3.5 / P3 0.2)
+- **Open issues:** 35 (P0 4 / P1 22 / P2 8 / P3 1); 13 exposed to harvest-now-decrypt-later
+- **Findings:** 47 total, 44 need action, 3 already PQ-safe, 0 informational
+- **Estimated effort:** 24.2 person-weeks (P0 2.5 / P1 17.0 / P2 4.5 / P3 0.2)
 - **Deployment-context coverage:** 100% of risk findings have known exposure and criticality
 
 ### Key dates
@@ -28,7 +28,7 @@
 |---|---|---|---|
 | P0 | Act now (0-90 days) | 4 | 2.5 |
 | P1 | Next 12 months | 22 | 17.0 |
-| P2 | Plan before the deadline | 7 | 3.5 |
+| P2 | Plan before the deadline | 8 | 4.5 |
 | P3 | Backlog, before the deadline | 1 | 0.2 |
 
 ## How to use this plan
@@ -57,6 +57,7 @@
 | P1 | [Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)](#ws-kex-code) | 5 | 1 | 1.0 | Settlement engineering |
 | P1 | [JWT / JOSE: plan ML-DSA signing; protect JWE key agreement first](#ws-jwt-signing) | 5 | 1 | 1.0 | Checkout platform team |
 | P2 | [Database TLS: TLS 1.3, PQ groups, CNSA-strength server certificates](#ws-db-tls) | 2 | 2 | 1.0 | Ledger team |
+| P2 | [Widen storage sized for classical keys and signatures](#ws-pq-storage) | 5 | 1 | 1.0 | Terminal security team |
 
 ## Phase 0 - Program setup
 
@@ -81,7 +82,7 @@
 
 `tls-config` | highest tier **P0** | 6 issue(s) | ~3.0 person-weeks | Checkout platform team, Developer platform team, Merchant experience team, Settlement engineering, Terminal security team
 
-TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other.
+TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other. A classical + ML-KEM hybrid guards against a flaw in either half, not against a quantum break of lattices (the classical half falls too); TLS negotiates groups by name, so a cross-family group (ML-KEM + HQC) can be added by configuration once one is standardized.
 
 **Issues closed by this workstream**
 
@@ -372,9 +373,10 @@ Every certificate migration depends on a PQ root and issuing CA, and roots take 
 3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
 4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
 5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
-6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
-7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
-8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+6. Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
+7. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+8. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+9. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
 
 *Repository-specific steps:*
 
@@ -686,12 +688,13 @@ RSA key transport and (EC)DH agreement in application code are harvest-now-decry
 **Steps**
 
 1. Introduce an algorithm identifier in the message/key format (crypto agility)
-2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-4. Receiver: decapsulate; reject unknown algorithm identifiers
-5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
-6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-7. Remove the classical path once all peers are upgraded
+2. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
+3. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+4. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+5. Receiver: decapsulate; reject unknown algorithm identifiers
+6. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+7. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+8. Remove the classical path once all peers are upgraded
 
 *Repository-specific steps:*
 
@@ -785,6 +788,67 @@ Token from the IdP validates via JWKS with the new alg in staging
 
 References: IETF COSE/JOSE ML-DSA drafts; NSA PP-26-4956 action 5; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
 
+<a id="ws-pq-storage"></a>
+### Widen storage sized for classical keys and signatures
+
+`pq-storage` | highest tier **P2** | 1 issue(s) | ~1.0 person-weeks | Terminal security team
+
+Post-quantum public keys and signatures are tens of times larger than classical ones: an ML-DSA-65 public key is 1,952 bytes and its signature 3,309, against 32 and 64 for Ed25519. A database column or fixed-size field declared for the classical size rejects or silently truncates the new value, so the migration fails at the database, often first in production, not in the crypto code. Widening is cheap now and slow later: large tables need online migrations, and every API, cache and device on the path has a limit of its own.
+
+**Issues closed by this workstream**
+
+| ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
+|---|---|---|---|---|---|---|---|
+| PQC-AD4815 | P2 | 41.5 | terminal-pki | key/signature storage | `services/terminals/schema.sql:6` | 2030-12-31 | confirmed |
+
+**Prerequisites**
+
+- [ ] List every reader and writer of the column (services, ETL, reports, backups, replicas) and the table's size, to choose an online migration where it is large
+
+**Steps**
+
+1. Confirm what the column holds: an asymmetric public key or signature, not a fingerprint, key ID, HMAC, password hash or user text. If it is not, annotate the finding false_positive
+2. Size it for the target in its encoding. ML-DSA-65: public key 1,952 bytes (2,604 base64 characters), signature 3,309 (4,412). ML-DSA-87 for CNSA 2.0: 2,592 (3,456) and 4,627 (6,172). Hex doubles the bytes. Hybrid and composite keys add the classical part, and SLH-DSA signatures run from 7,856 to 49,856 bytes. Prefer an unbounded type (TEXT, bytea, BLOB, VARBINARY(MAX)) and store an algorithm identifier next to the value
+3. Change the model and ship the migration together: an ORM annotation alone does not alter an existing table
+4. Widen large tables without downtime: PostgreSQL widens varchar or turns it into text without a rewrite; on MySQL use an online schema-change tool (gh-ost, pt-online-schema-change); otherwise expand and contract (add the wide column, backfill, switch reads and writes, drop the old one)
+5. Follow the value end to end: API and form validators, protobuf / nanopb max_size, caches and queues with item limits, log and audit fields, HSM object limits, QR codes, NFC tags and other small transports
+6. Never hard-code key, signature or buffer lengths in application code: take them from the library for the algorithm in use
+
+*Repository-specific steps:*
+
+- [ ] PQC-AD4815: Widen the column to text and add attestation_key_alg next to it, in the release before the new root issues device certificates; on PostgreSQL varchar to text needs no table rewrite
+- [ ] PQC-AD4815: Check the enrolment API's request validation and the terminal management console for the same 128-character limit
+- [ ] PQC-AD4815: In staging, enrol a test terminal with an ML-DSA-65 key and read the key back byte for byte
+
+*sql*
+
+```
+-- PostgreSQL: varchar -> text needs no table rewrite
+ALTER TABLE devices ALTER COLUMN public_key TYPE text;
+-- MySQL (large tables: gh-ost or pt-online-schema-change)
+ALTER TABLE devices MODIFY public_key TEXT NOT NULL;
+-- and the algorithm next to the value
+ALTER TABLE devices ADD COLUMN public_key_alg varchar(64);
+```
+
+**Verification**
+
+```bash
+In staging, store and read back a real ML-DSA-65 public key and signature (ML-DSA-87 under CNSA 2.0) through the application, in the column's encoding, and compare them byte for byte
+python3 scripts/pqc.py scan . --only code  # no ANY-PQ-STORAGE findings
+```
+
+**Acceptance criteria**
+
+- [ ] Every column and field that holds a public key or signature takes the target's size in its encoding, or is unbounded
+- [ ] An algorithm identifier is stored next to each key and signature
+
+**Rollback**
+
+- Widening is backward compatible: keep the wider column and roll back the application, not the schema
+
+References: FIPS 204 (ML-DSA sizes); FIPS 205 (SLH-DSA sizes); NSA PP-26-4956 action 5; pqc101.com (2026-12-03): sizes and the checks that catch migrations out
+
 ## Accepted risks / POA&M
 
 None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...` for items that cannot meet their deadline, then manage them under NSA action 6.
@@ -826,6 +890,7 @@ None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...
 | PQC-9A5332 | P2 | 46.4 | TLS 1.2 still accepted (classical-only fallback) | merchant-api | TLS1.2 | quantum-vulnerable | Developer platform team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-DDEA62 | P2 | 46.4 | TLS 1.2 still accepted (classical-only fallback) | merchant-portal | TLS1.2 | quantum-vulnerable | Merchant experience team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-5ED73E | P2 | 45.8 | TLS 1.2 still enabled (classical-only fallback) | terminal-pki | TLS1.2 | quantum-vulnerable | Terminal security team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
+| PQC-AD4815 | P2 | 41.5 | Storage sized for classical keys or signatures | terminal-pki | key/signature storage | info | Terminal security team | 1.0 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-307C7C | P3 | 23.0 | RSA key generation (pyca/cryptography) | merchant-api | RSA | quantum-vulnerable | Developer platform team | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 
 ## Appendix B - Scoring model and assumptions
@@ -843,13 +908,14 @@ None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...
 **Scope**
 - Cloud: account `111122223333`, region `us-east-1`, read with `pqc.py infra --aws` (list, describe and get calls only), replayed from `inputs/replay/aws.json` and recorded on 2026-12-01. It covers load balancers, API Gateway custom domains, ACM certificates, the private CAs, KMS keys, RDS instances and EC2 key pairs. There are no CloudFront distributions.
 - Endpoints: the five TLS endpoints the collectors found, probed with `pqc.py probe --from-infra` and replayed from `inputs/replay/probe.json`. The internal ledger load balancer did not answer from outside, as expected, so its issue rests on configuration.
-- Code: `inputs/repo`, six files, scanned with the `nist` profile as of 2026-12-03.
+- Code: `inputs/repo`, seven files, scanned with the `nist` profile as of 2026-12-03.
 
 **Context and triage**
 - Components and exposure come from `.pqc/context.json`. Checkout and settlement carry card data with seven years of secrecy. The terminal PKI has a ten-year asset life and firmware-updatable devices. Settlement depends on the acquiring banks.
 - When the cloud inventory and the live probe report the same resource with the same problem, the audit makes them one issue, which lists every source's location. Different problems on one resource, such as legacy TLS versions and classical key exchange on the same listener, stay separate issues; each note says which one carries the fix, and the others close with it.
 - The webhook key generated in `services/webhooks/signing.py:10` is a local simulator key and is marked test-only. Production signs through KMS (PQC-634FE8).
 - Ask who verifies before choosing an algorithm. Checkout both issues and verifies its session tokens, so PQC-59DB1D replaces the ES256 signature with an HMAC or an opaque reference instead of ML-DSA, whose signature would not fit in a cookie. Merchant webhooks and terminal certificates are verified by others, so they need post-quantum signatures, and verifiers move first.
+- Sizes: the terminal registry's `attestation_public_key` column (`services/terminals/schema.sql:6`) holds 128 characters, enough for today's ECDSA key but not an ML-DSA one. PQC-AD4815 widens it before the terminal root changes; it exposes nothing itself.
 - Already post-quantum: checkout-public uses `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`, and the probe negotiated X25519MLKEM768 there. The KMS key for the receipt-signing pilot is ML_DSA_65.
 
 **Not covered by this scan**

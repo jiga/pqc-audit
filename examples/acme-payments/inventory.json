@@ -6,8 +6,8 @@
   "generated": "2026-12-03",
   "target": "acme-payments",
   "stats": {
-    "files_seen": 6,
-    "files_scanned": 6,
+    "files_seen": 7,
+    "files_scanned": 7,
     "config_files": 1
   },
   "languages": {
@@ -191,6 +191,42 @@
         "classification_note": "Shor-breakable public-key algorithm"
       },
       "id": "F-934ea4ac87"
+    },
+    {
+      "rule_id": "ANY-PQ-STORAGE",
+      "category": "code",
+      "title": "Storage sized for classical keys or signatures",
+      "algorithm": "key/signature storage",
+      "primitive": "other",
+      "function": "storage",
+      "path": "services/terminals/schema.sql",
+      "line": 6,
+      "snippet": "attestation_public_key      varchar(128) NOT NULL,",
+      "evidence": "attestation_public_key varchar(128) holds 128 characters; an ML-DSA-65 public key needs 2,604 in base64 (ML-DSA-87, for CNSA 2.0: 3,456)",
+      "key_size": null,
+      "curve": null,
+      "status": "info",
+      "nist_pq_safe": false,
+      "cnsa2_compliant": false,
+      "fix_type": "code",
+      "remediation": "pq-storage",
+      "confidence": "high",
+      "language": "sql",
+      "component": "services/terminals",
+      "in_test": false,
+      "nsa_action": 5,
+      "extra": {
+        "column": "attestation_public_key",
+        "holds": "public key",
+        "declared": "varchar(128)",
+        "capacity": 128,
+        "unit": "characters",
+        "needs": 2604,
+        "schema_source": "schema",
+        "platform": "sql",
+        "classification_note": "Not cryptography in use: a column or field too small for post-quantum public keys. Widen it before the post-quantum change that needs it."
+      },
+      "id": "F-1d8a399d17"
     }
   ],
   "errors": []

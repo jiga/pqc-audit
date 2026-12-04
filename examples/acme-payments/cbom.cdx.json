@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:87452df3-5841-561f-8010-0cdf193b654e",
+  "serialNumber": "urn:uuid:8b32ee90-5752-58cd-bd09-05ad573f8f6c",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -198,6 +198,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-59DB1D,PQC-76F055,PQC-D58C2C,PQC-EBE3B5"
         }
@@ -247,6 +251,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-9B8345"
         }
@@ -293,6 +301,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
         },
         {
           "name": "pqc-audit:issues",
@@ -350,6 +362,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-307C7C,PQC-634FE8"
         }
@@ -394,6 +410,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve+module-lattice"
         }
       ]
     },
@@ -500,6 +520,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-69E9C1,PQC-A66750,PQC-BC2EB9,PQC-EA33AD"
         }
@@ -594,6 +618,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-02DD97,PQC-126EA6,PQC-15F985,PQC-20558F,PQC-4DD15E,PQC-566957,PQC-6BC23B,PQC-72F8A7,PQC-BFB7A9"
         }
@@ -642,6 +670,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
         },
         {
           "name": "pqc-audit:issues",
@@ -694,6 +726,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-CFF63D"
         }
@@ -740,6 +776,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "module-lattice"
         }
       ]
     },
@@ -792,6 +832,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-B52841,PQC-E0635C"
         }
@@ -837,6 +881,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
         },
         {
           "name": "pqc-audit:issues",
@@ -892,6 +940,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-69E9C1,PQC-A66750,PQC-EA33AD"
         }
@@ -936,6 +988,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve+module-lattice"
         }
       ]
     }

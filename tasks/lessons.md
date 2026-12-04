@@ -252,3 +252,10 @@
 - Rule: before calling a push ready, read `.github/workflows/ci.yml` and compare each tool's version with the local
   one. Pin runner images where a version matrix depends on them. Treat a plugin-root CLAUDE.md as unsupported: keep
   contributor context in `.claude/CLAUDE.md`, with imports relative to that file.
+
+## 2026-12-03 — When the source names a check the scanner could run, plan the rule, not a follow-up
+- Pattern: my first plan for the pqc101.com learnings put "storage sized for classical keys" into docs and deferred the
+  detection rule as a follow-up. The user rejected the plan: "include storage sized for classical keys".
+- Rule: when a source describes a concrete, detectable problem and this repo is a scanner, the plan includes the rule
+  (detection, scoring, playbook, tests, a real-world check). Defer only what needs a decision or data we lack, and say
+  why in the plan.

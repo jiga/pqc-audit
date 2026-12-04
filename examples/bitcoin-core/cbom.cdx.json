@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:a9b2bfdf-f8f9-57b2-be6a-be005941c0e5",
+  "serialNumber": "urn:uuid:5905bd43-ba4c-5207-a213-55360c992ac5",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -71,6 +71,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
         }
       ]
     },
@@ -110,6 +114,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
         },
         {
           "name": "pqc-audit:signature-algorithm",
@@ -167,6 +175,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
           "name": "pqc-audit:signature-algorithm",
           "value": "sha384WithRSA"
         },
@@ -220,6 +232,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
         },
         {
           "name": "pqc-audit:signature-algorithm",
@@ -327,6 +343,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-533FBA,PQC-8B5A69,PQC-CC58DE"
         }
@@ -408,6 +428,10 @@
           "value": "false"
         },
         {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
           "name": "pqc-audit:issues",
           "value": "PQC-0C2C98"
         }
@@ -456,6 +480,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
         },
         {
           "name": "pqc-audit:issues",
@@ -531,6 +559,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
         },
         {
           "name": "pqc-audit:issues",

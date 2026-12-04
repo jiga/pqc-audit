@@ -10,7 +10,9 @@ D proximity of the profile deadline. Floors: classically broken -> P0 (P2 for un
 private key in repo -> P1, primitives NSA PP-26-4956 names (curves other than P-384/P-521, X25519, EdDSA,
 pairing-based) -> P1, or P0 for their key exchange on internet/partner-facing components when that key exchange
 alone protects recorded traffic, RSA-2048 CA -> P1, hand-written ML-KEM / ML-DSA arithmetic (ANY-PQ-HANDWRITTEN:
-not HNDL-exposed, the risk is the implementation) -> P2. Key exchange whose key also depends on a secret the recorder never
+not HNDL-exposed, the risk is the implementation) -> P2. Storage sized for classical keys or signatures (ANY-PQ-STORAGE:
+status info, not cryptography in use) is scored as a prerequisite of the migration: Q 0.7, not HNDL-exposed, no floor
+(P3, P2 at most). Key exchange whose key also depends on a secret the recorder never
 sees (`extra.hndl_also_needs`, e.g. Web Push's auth secret) is not HNDL-exposed and gets half the Mosca pressure.
 
 Findings group into issues by (rule, component, algorithm, status). Findings that other sources report for the same
@@ -29,7 +31,7 @@ from .links import clusters, source_label, source_of, source_rank
 from .model import (CLASSICALLY_BROKEN, INFO, PQ_NONCOMPLIANT, PQ_PRESTANDARD, PQ_SAFE, QUANTUM_VULNERABLE, UNKNOWN,
                     WEAK_SYMMETRIC, Finding, Issue, envelope, issue_id, portable_path, target_label)
 from .rules.algorithms import PROFILES, is_risk
-from .rules.code_rules import HANDWRITTEN_PQ_RULE
+from .rules.code_rules import HANDWRITTEN_PQ_RULE, STORAGE_RULE
 
 TIERS = ("P0", "P1", "P2", "P3")
 TIER_MIN = {"P0": 80.0, "P1": 60.0, "P2": 40.0, "P3": 0.0}
@@ -61,6 +63,9 @@ NETWORK_REMEDIATIONS = {"tls-config", "legacy-tls", "cloud-tls-policy", "ssh-kex
 HYGIENE_RULES = {"KEY-PRIVATE-IN-REPO"}
 # a post-quantum algorithm implemented in the application: the risk is the code (side channels, no crypto agility)
 HANDWRITTEN_RULES = {HANDWRITTEN_PQ_RULE}
+# not cryptography in use (status info) but work the migration needs first: a column too small for post-quantum keys
+STORAGE_RULES = {STORAGE_RULE}
+STORAGE_Q = 0.7
 INACTIVE_TRIAGE = {"false_positive", "fixed"}
 # an issue mixing triage states takes the most actionable one: a confirmed or open finding outweighs accepted/test-only
 TRIAGE_PRECEDENCE = ("confirmed", "open", "accepted_risk", "test_only")
@@ -80,6 +85,7 @@ OWNER_ROLE = {
     "asset-vendor": "Procurement + asset owner", "asset-isolate": "Security operations + asset owner",
     "firmware-signing": "Firmware / release engineering", "inventory": "Security architecture",
     "committed-ciphertext": "Security engineering + secret owners", "release-signing": "Release engineering / security",
+    "pq-storage": "Application engineering / DBA",
 }
 
 MILESTONES = {
@@ -134,6 +140,8 @@ def deadline_for(f: Finding, profile: str, as_of: date) -> Tuple[str, str]:
         return soon, "Immediately - key material exposed in source control"
     if f.rule_id in HANDWRITTEN_RULES:
         return soon, "Review now - unvetted implementation; replace it with a vetted library or KMS/HSM API"
+    if f.rule_id in STORAGE_RULES:
+        return "2030-12-31", "Before the post-quantum change that needs it, at the latest the first migration deadline"
     if f.status == UNKNOWN:
         return soon, "Inventory now (NSA action 1)"
     ke = _is_ke(f)
@@ -188,6 +196,8 @@ def _harvest(f: Finding, attrs: Dict[str, Any], as_of: date, crqc_year: int) -> 
     if f.rule_id in HANDWRITTEN_RULES:
         return 0.3, False, ("Post-quantum algorithm: not harvest-now-decrypt-later exposed; the risk is the "
                             "implementation")
+    if f.rule_id in STORAGE_RULES:
+        return 0.3, False, "Not harvest-now-decrypt-later exposed"
     if _is_ke(f):
         x = attrs["data_secrecy_years"]
         needs = f.extra.get("hndl_also_needs")
@@ -228,13 +238,15 @@ def _effort(fix_type: str, n_paths: int) -> Tuple[float, str]:
 def score_finding(f: Finding, attrs: Dict[str, Any], profile: str, as_of: date, crqc_year: int,
                   triage: str = "open") -> Dict[str, Any]:
     hygiene = f.rule_id in HYGIENE_RULES and not f.in_test
-    active = (is_risk(f.status, f.nist_pq_safe, f.cnsa2_compliant, profile) or hygiene) and triage not in INACTIVE_TRIAGE
+    prereq = f.rule_id in STORAGE_RULES and not f.in_test
+    active = ((is_risk(f.status, f.nist_pq_safe, f.cnsa2_compliant, profile) or hygiene or prereq)
+              and triage not in INACTIVE_TRIAGE)
     deadline, dlabel = deadline_for(f, profile, as_of)
     out: Dict[str, Any] = {"active": active, "triage": triage, "deadline": deadline, "deadline_label": dlabel,
                            "score": 0.0, "tier": None, "factors": {}, "rationale": [], "hndl": False}
     if not active:
         return out
-    q = max(STATUS_Q.get(f.status, 0.0), 1.0 if hygiene else 0.0)
+    q = max(STATUS_Q.get(f.status, 0.0), 1.0 if hygiene else STORAGE_Q if prereq else 0.0)
     F = FUNC_W.get(f.function, 0.7)
     E = EXPOSURE.get(attrs["exposure"], 0.6)
     C = CRITICALITY.get(attrs["criticality"], 0.55)
@@ -287,6 +299,9 @@ def score_finding(f: Finding, attrs: Dict[str, Any], profile: str, as_of: date, 
                    "fixed in application code (no crypto agility) - floored at P2")
     elif f.status == UNKNOWN:
         why.append("Cryptography undetermined - must be inventoried")
+    elif prereq:
+        why.append("Storage sized for classical keys or signatures: widen it before the post-quantum change that "
+                   "needs it (it exposes nothing itself)")
     if hygiene:
         score = max(score, 75.0)
         why.insert(0, "Private key committed to source control - rotate and purge regardless of algorithm")
@@ -562,7 +577,7 @@ def summarize(findings: List[Finding], issues: List[Issue], profile: str, today:
         "findings_risk": sum(1 for f in findings if f.extra.get("risk", {}).get("active")),
         "findings_pq_safe": sum(1 for f in findings if f.status == PQ_SAFE or
                                 (profile != "cnsa2" and f.status == PQ_NONCOMPLIANT and f.nist_pq_safe)),
-        "findings_info": sum(1 for f in findings if f.status == INFO),
+        "findings_info": sum(1 for f in findings if f.status == INFO and not f.extra.get("risk", {}).get("active")),
         "findings_triaged_out": sum(1 for f in findings if f.extra.get("risk", {}).get("triage") in INACTIVE_TRIAGE),
         "findings_test": sum(1 for f in findings if f.in_test),
         "issues_total": len(open_issues),
@@ -590,4 +605,4 @@ def summarize(findings: List[Finding], issues: List[Issue], profile: str, today:
 __all__ = ["score_all", "score_finding", "deadline_for", "summarize", "second_secret_in", "handwritten_in", "TIERS",
            "TIER_LABEL",
            "NSA_ACTIONS", "NSA_ACTIONS_SHORT",
-           "OWNER_ROLE", "MILESTONES"]
+           "OWNER_ROLE", "MILESTONES", "STORAGE_RULES"]

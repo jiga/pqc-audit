@@ -88,7 +88,8 @@ def nsa_flag_groups(value: Optional[str]) -> Optional[str]:
 PQ_TABLE: Dict[str, Tuple[str, bool, bool, str]] = {
     "ML-KEM-1024": (PQ_SAFE, True, True, "FIPS 203, CNSA 2.0 key establishment"),
     "ML-KEM-768": (PQ_NONCOMPLIANT, True, False, "FIPS 203 Category 3 - CNSA 2.0 requires ML-KEM-1024"),
-    "ML-KEM-512": (PQ_NONCOMPLIANT, True, False, "FIPS 203 Category 1 - CNSA 2.0 requires ML-KEM-1024"),
+    "ML-KEM-512": (PQ_NONCOMPLIANT, True, False, "FIPS 203 Category 1 - below NIST IR 8547's recommended default "
+                   "ML-KEM-768; CNSA 2.0 requires ML-KEM-1024"),
     "ML-KEM": (PQ_NONCOMPLIANT, True, False, "FIPS 203 - parameter set not determined; CNSA 2.0 requires ML-KEM-1024"),
     "ML-DSA-87": (PQ_SAFE, True, True, "FIPS 204, CNSA 2.0 signatures"),
     "ML-DSA-65": (PQ_NONCOMPLIANT, True, False, "FIPS 204 Category 3 - CNSA 2.0 requires ML-DSA-87"),
@@ -104,7 +105,8 @@ PQ_TABLE: Dict[str, Tuple[str, bool, bool, str]] = {
     "SECP384R1MLKEM1024": (PQ_SAFE, True, True, "RFC 10024 hybrid P-384 + ML-KEM-1024 (CNSA parameters)"),
     "MLKEM1024": (PQ_SAFE, True, True, "Pure ML-KEM-1024 TLS group"),
     "MLKEM768": (PQ_NONCOMPLIANT, True, False, "Pure ML-KEM-768 TLS group - not CNSA parameters"),
-    "MLKEM512": (PQ_NONCOMPLIANT, True, False, "Pure ML-KEM-512 TLS group - not CNSA parameters"),
+    "MLKEM512": (PQ_NONCOMPLIANT, True, False, "Pure ML-KEM-512 TLS group - below NIST IR 8547's recommended "
+                 "default ML-KEM-768; not CNSA parameters"),
     "X25519MLKEM768": (PQ_NONCOMPLIANT, True, False, "RFC 10024 hybrid - PQ-safe (NIST) but not CNSA 2.0 parameters"),
     "SECP256R1MLKEM768": (PQ_NONCOMPLIANT, True, False, "RFC 10024 hybrid - PQ-safe (NIST) but not CNSA 2.0 parameters"),
     "X-WING": (PQ_NONCOMPLIANT, True, False, "X25519+ML-KEM-768 hybrid KEM - not CNSA 2.0 parameters"),
@@ -159,6 +161,39 @@ PROTOCOL_TABLE: Dict[str, Tuple[str, bool, bool, str]] = {
                "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)"),
     "TLS1.3": (INFO, False, False, "TLS 1.3 - PQ readiness depends on negotiated key-exchange group"),
 }
+
+
+# Mathematical family of a public-key algorithm: the CBOM property pqc-audit:math-family. A cryptanalytic result
+# against one family (the November 2026 quantum algorithm for module lattices, say) is then scoped from the inventory
+# by filtering on that property. A hybrid lists each part, joined with "+" in this order.
+_FAMILIES = (
+    ("elliptic-curve", re.compile(r"X25519|X448|ED25519|ED448|EDDSA|ECDH|ECDSA|ECIES|ECMQV|SECP|NISTP|BRAINPOOL|"
+                                  r"CURVE(?:25519|448)|PRIME\d{3}V1|(?:^|\+)P-?(?:192|224|256|384|521)(?=$|\+)|"
+                                  r"^ECC?$|^SM2$|^SCHNORR$")),
+    ("integer-factorization", re.compile(r"^RSA(?:$|-)")),
+    ("discrete-log", re.compile(r"^(?:DH|DHE|DSA|FFDH|ELGAMAL)$")),
+    ("module-lattice", re.compile(r"ML-?KEM|ML-?DSA|KYBER|DILITHIUM")),
+    ("ntru-lattice", re.compile(r"FN-?DSA|FALCON|NTRU")),
+    ("unstructured-lattice", re.compile(r"FRODO")),
+    ("hash-based", re.compile(r"SLH-?DSA|SPHINCS|XMSS|^LMS|^HSS$")),
+    ("code-based", re.compile(r"HQC|MCELIECE")),
+)
+_FAMILY_ORDER = [name for name, _ in _FAMILIES] + ["pairing"]
+
+
+def math_family(algorithm: Optional[str]) -> Optional[str]:
+    """'module-lattice', 'elliptic-curve+module-lattice' (a hybrid), ... or None for symmetric primitives, hashes,
+    protocols and names it does not know. A grouped label ("RSA/ECDSA", "ECDH/DH (SSH)") lists every family in it."""
+    found = set()
+    for part in re.split(r"[/,]", algorithm or ""):
+        u = canonical(re.sub(r"\([^)]{0,40}\)", "", part).strip()).upper().replace("_", "-")
+        if u in PAIRING_ALGS:
+            found.add("pairing")
+        elif u == "X-WING":                            # X25519 + ML-KEM-768, named for neither
+            found.update(("elliptic-curve", "module-lattice"))
+        else:
+            found.update(name for name, rx in _FAMILIES if rx.search(u))
+    return "+".join(name for name in _FAMILY_ORDER if name in found) or None
 
 
 def norm_curve(curve: Optional[str]) -> Optional[str]:

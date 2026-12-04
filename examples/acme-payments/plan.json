@@ -252,6 +252,24 @@
       ],
       "tier": "P2",
       "accepted": 0
+    },
+    {
+      "key": "pq-storage",
+      "title": "Widen storage sized for classical keys and signatures",
+      "short": "Widen key/signature storage",
+      "action": 5,
+      "issues": [
+        "PQC-AD4815"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Terminal security team"
+      ],
+      "platforms": [
+        "sql"
+      ],
+      "tier": "P2",
+      "accepted": 0
     }
   ],
   "phase0": [

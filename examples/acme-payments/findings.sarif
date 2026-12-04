@@ -15,11 +15,11 @@
                 "text": "TLS 1.2 still enabled (classical-only fallback)"
               },
               "fullDescription": {
-                "text": "TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other."
+                "text": "TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other. A classical + ML-KEM hybrid guards against a flaw in either half, not against a quantum break of lattices (the classical half falls too); TLS negotiates groups by name, so a cross-family group (ML-KEM + HQC) can be added by configuration once one is standardized."
               },
               "help": {
                 "text": "Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints: Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade); Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid); Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow; For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it; Roll out to canary, check handshake errors and p99 latency, then fleet; Re-run the probe and record the negotiated group as evidence",
-                "markdown": "**Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints**\n\nTLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other.\n\n1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)\n2. Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)\n3. Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow\n4. For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it\n5. Roll out to canary, check handshake errors and p99 latency, then fleet\n6. Re-run the probe and record the negotiated group as evidence"
+                "markdown": "**Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints**\n\nTLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other. A classical + ML-KEM hybrid guards against a flaw in either half, not against a quantum break of lattices (the classical half falls too); TLS negotiates groups by name, so a cross-family group (ML-KEM + HQC) can be added by configuration once one is standardized.\n\n1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)\n2. Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)\n3. Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow\n4. For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it\n5. Roll out to canary, check handshake errors and p99 latency, then fleet\n6. Re-run the probe and record the negotiated group as evidence"
               },
               "properties": {
                 "tags": [
@@ -39,11 +39,11 @@
                 "text": "TLS key-exchange groups"
               },
               "fullDescription": {
-                "text": "TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other."
+                "text": "TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other. A classical + ML-KEM hybrid guards against a flaw in either half, not against a quantum break of lattices (the classical half falls too); TLS negotiates groups by name, so a cross-family group (ML-KEM + HQC) can be added by configuration once one is standardized."
               },
               "help": {
                 "text": "Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints: Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade); Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid); Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow; For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it; Roll out to canary, check handshake errors and p99 latency, then fleet; Re-run the probe and record the negotiated group as evidence",
-                "markdown": "**Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints**\n\nTLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other.\n\n1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)\n2. Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)\n3. Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow\n4. For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it\n5. Roll out to canary, check handshake errors and p99 latency, then fleet\n6. Re-run the probe and record the negotiated group as evidence"
+                "markdown": "**Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints**\n\nTLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other. A classical + ML-KEM hybrid guards against a flaw in either half, not against a quantum break of lattices (the classical half falls too); TLS negotiates groups by name, so a cross-family group (ML-KEM + HQC) can be added by configuration once one is standardized.\n\n1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)\n2. Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)\n3. Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow\n4. For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it\n5. Roll out to canary, check handshake errors and p99 latency, then fleet\n6. Re-run the probe and record the negotiated group as evidence"
               },
               "properties": {
                 "tags": [
@@ -90,8 +90,8 @@
                 "text": "RSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use."
               },
               "help": {
-                "text": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0): Introduce an algorithm identifier in the message/key format (crypto agility); Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published; Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key; Receiver: decapsulate; reject unknown algorithm identifiers; Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition; Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap); Remove the classical path once all peers are upgraded",
-                "markdown": "**Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)**\n\nRSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use.\n\n1. Introduce an algorithm identifier in the message/key format (crypto agility)\n2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published\n3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key\n4. Receiver: decapsulate; reject unknown algorithm identifiers\n5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition\n6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)\n7. Remove the classical path once all peers are upgraded"
+                "text": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0): Introduce an algorithm identifier in the message/key format (crypto agility); Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage); Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published; Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key; Receiver: decapsulate; reject unknown algorithm identifiers; Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later; Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap); Remove the classical path once all peers are upgraded",
+                "markdown": "**Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)**\n\nRSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use.\n\n1. Introduce an algorithm identifier in the message/key format (crypto agility)\n2. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)\n3. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published\n4. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key\n5. Receiver: decapsulate; reject unknown algorithm identifiers\n6. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later\n7. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)\n8. Remove the classical path once all peers are upgraded"
               },
               "properties": {
                 "tags": [
@@ -150,6 +150,30 @@
                 ],
                 "precision": "high",
                 "security-severity": "2.3"
+              }
+            },
+            {
+              "id": "ANY-PQ-STORAGE",
+              "name": "AnyPqStorage",
+              "shortDescription": {
+                "text": "Storage sized for classical keys or signatures"
+              },
+              "fullDescription": {
+                "text": "Post-quantum public keys and signatures are tens of times larger than classical ones: an ML-DSA-65 public key is 1,952 bytes and its signature 3,309, against 32 and 64 for Ed25519. A database column or fixed-size field declared for the classical size rejects or silently truncates the new value, so the migration fails at the database, often first in production, not in the crypto code. Widening is cheap now and slow later: large tables need online migrations, and every API, cache and device on the path has a limit of its own."
+              },
+              "help": {
+                "text": "Widen storage sized for classical keys and signatures: Confirm what the column holds: an asymmetric public key or signature, not a fingerprint, key ID, HMAC, password hash or user text. If it is not, annotate the finding false_positive; Size it for the target in its encoding. ML-DSA-65: public key 1,952 bytes (2,604 base64 characters), signature 3,309 (4,412). ML-DSA-87 for CNSA 2.0: 2,592 (3,456) and 4,627 (6,172). Hex doubles the bytes. Hybrid and composite keys add the classical part, and SLH-DSA signatures run from 7,856 to 49,856 bytes. Prefer an unbounded type (TEXT, bytea, BLOB, VARBINARY(MAX)) and store an algorithm identifier next to the value; Change the model and ship the migration together: an ORM annotation alone does not alter an existing table; Widen large tables without downtime: PostgreSQL widens varchar or turns it into text without a rewrite; on MySQL use an online schema-change tool (gh-ost, pt-online-schema-change); otherwise expand and contract (add the wide column, backfill, switch reads and writes, drop the old one); Follow the value end to end: API and form validators, protobuf / nanopb max_size, caches and queues with item limits, log and audit fields, HSM object limits, QR codes, NFC tags and other small transports; Never hard-code key, signature or buffer lengths in application code: take them from the library for the algorithm in use",
+                "markdown": "**Widen storage sized for classical keys and signatures**\n\nPost-quantum public keys and signatures are tens of times larger than classical ones: an ML-DSA-65 public key is 1,952 bytes and its signature 3,309, against 32 and 64 for Ed25519. A database column or fixed-size field declared for the classical size rejects or silently truncates the new value, so the migration fails at the database, often first in production, not in the crypto code. Widening is cheap now and slow later: large tables need online migrations, and every API, cache and device on the path has a limit of its own.\n\n1. Confirm what the column holds: an asymmetric public key or signature, not a fingerprint, key ID, HMAC, password hash or user text. If it is not, annotate the finding false_positive\n2. Size it for the target in its encoding. ML-DSA-65: public key 1,952 bytes (2,604 base64 characters), signature 3,309 (4,412). ML-DSA-87 for CNSA 2.0: 2,592 (3,456) and 4,627 (6,172). Hex doubles the bytes. Hybrid and composite keys add the classical part, and SLH-DSA signatures run from 7,856 to 49,856 bytes. Prefer an unbounded type (TEXT, bytea, BLOB, VARBINARY(MAX)) and store an algorithm identifier next to the value\n3. Change the model and ship the migration together: an ORM annotation alone does not alter an existing table\n4. Widen large tables without downtime: PostgreSQL widens varchar or turns it into text without a rewrite; on MySQL use an online schema-change tool (gh-ost, pt-online-schema-change); otherwise expand and contract (add the wide column, backfill, switch reads and writes, drop the old one)\n5. Follow the value end to end: API and form validators, protobuf / nanopb max_size, caches and queues with item limits, log and audit fields, HSM object limits, QR codes, NFC tags and other small transports\n6. Never hard-code key, signature or buffer lengths in application code: take them from the library for the algorithm in use"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "4.2"
               }
             }
           ]
@@ -346,6 +370,37 @@
             "score": 23.0,
             "status": "quantum-vulnerable",
             "issue": "PQC-307C7C",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-STORAGE",
+          "level": "warning",
+          "message": {
+            "text": "Storage sized for classical keys or signatures [key/signature storage] - P2 (Plan before the deadline); Storage sized for classical keys or signatures: widen it before the post-quantum change that needs it (it exposes nothing itself). Playbook: pq-storage"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "services/terminals/schema.sql",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-1d8a399d17"
+          },
+          "properties": {
+            "security-severity": "4.2",
+            "tier": "P2",
+            "score": 41.5,
+            "status": "info",
+            "issue": "PQC-AD4815",
             "deadline": "2030-12-31"
           }
         }
