@@ -37,8 +37,10 @@ the probe negotiated X25519MLKEM768 there.
 | P3 | A local test double for receipt signing (test-only), the TLS 1.2 minimum on the ops gateway, and the shipper domain's missing key-exchange policy (fixed with the P1 issue) | `src/Receipts/ReceiptSigner.cs:12`, `agw-ops-internal`, Front Door |
 
 Under EO 14412, high-impact systems need post-quantum key establishment by 2030-12-31 and post-quantum signatures
-by 2031-12-31. The deadline, not data lifetime, drives most of this plan. One root cause often shows up as two or
-three issues: the code, the cloud inventory and the live probe. Each issue's note says which one carries the fix.
+by 2031-12-31. The deadline, not data lifetime, drives most of this plan. When the cloud inventory and the live probe
+report the same gateway or certificate with the same problem, the audit makes them one issue that lists both
+locations. Different problems on one gateway, and the code behind it, stay separate issues, and each note says which
+one carries the fix.
 
 ## How it was produced
 

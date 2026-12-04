@@ -60,12 +60,12 @@ class AzureCollector(Collector):
             name, rg = gw.get("name", "?"), gw.get("resourceGroup", "")
             public = any(fe.get("publicIPAddress") for fe in gw.get("frontendIPConfigurations") or [])
             exp = "internet" if public else "internal"
+            res = self.res("application-gateway", name, rg)
             for ls in gw.get("httpListeners") or []:
                 for h in (ls.get("hostNames") or []) + ([ls["hostName"]] if ls.get("hostName") else []):
                     if str(ls.get("protocol", "")).lower() == "https":
-                        self.host(h, 443, f"app gateway {name}")
+                        self.host(h, 443, f"app gateway {name}", resource=res)
             pol = gw.get("sslPolicy") or {}
-            res = self.res("application-gateway", name, rg)
             pname = pol.get("policyName") or ""
             if pname:
                 ds = _aws_policy_findings(pname, "App Gateway")
@@ -91,9 +91,9 @@ class AzureCollector(Collector):
                                quiet=True) or []:
                 self.stats["front_door_domains"] += 1
                 host = dom.get("hostName", "?")
-                self.host(host, 443, f"front door {pname}")
                 tls = dom.get("tlsSettings") or {}
                 res = self.res("afd-custom-domain", host, rg)
+                self.host(host, 443, f"front door {pname}", resource=res)
                 mv = AZ_TLS.get(str(tls.get("minimumTlsVersion", "TLS12")).upper(), "1.2")
                 for d in _min_version_findings(mv):
                     self.add("AZURE-AFD-TLS", d, res, self.comp(rg), snippet=f"minimumTlsVersion={mv}", host=host,

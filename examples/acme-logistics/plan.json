@@ -16,10 +16,9 @@
         "PQC-BCC17E",
         "PQC-E55F29",
         "PQC-ECE784",
-        "PQC-893E9D",
         "PQC-E1164F"
       ],
-      "effort_weeks": 3.0,
+      "effort_weeks": 2.5,
       "owners": [
         "Carrier integrations team",
         "Data platform team"
@@ -79,16 +78,13 @@
       "short": "Hybrid ML-KEM on TLS endpoints",
       "action": 2,
       "issues": [
-        "PQC-0550E8",
         "PQC-F8782D",
-        "PQC-FB1D65",
         "PQC-66574B",
         "PQC-58B6BF",
-        "PQC-9FF000",
         "PQC-B465D7",
         "PQC-C9EE46"
       ],
-      "effort_weeks": 4.2,
+      "effort_weeks": 2.6,
       "owners": [
         "Carrier integrations team",
         "Operations tooling team",
@@ -121,7 +117,8 @@
         "Web team"
       ],
       "platforms": [
-        "azure"
+        "azure",
+        "openssl"
       ],
       "tier": "P1",
       "accepted": 0
@@ -152,12 +149,10 @@
       "issues": [
         "PQC-6B1769",
         "PQC-D960B1",
-        "PQC-ECBAC7",
         "PQC-0C2604",
-        "PQC-C7A7F4",
-        "PQC-E1D267"
+        "PQC-C7A7F4"
       ],
-      "effort_weeks": 6.0,
+      "effort_weeks": 4.0,
       "owners": [
         "Carrier integrations team",
         "Tracking platform team",

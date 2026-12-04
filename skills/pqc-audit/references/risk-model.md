@@ -10,6 +10,22 @@ Implemented in `scripts/pqcaudit/risk.py`. Context comes from `context.py`.
   - Triage and annotations therefore survive re-runs.
 - An issue takes the highest score of its findings, plus a small bump for breadth: `+min(5, 1.5·log2(n))` for
   n > 1 locations.
+- **The same resource and problem reported by several sources is one issue.** The IaC scan, the cloud inventory and
+  the TLS probe can each report the same listener's legacy TLS policy. Findings carry resource keys (`links.py`):
+  - `tls:<host>:<port>`: the probe's endpoint, the endpoints a cloud or Kubernetes resource serves, or the host names
+    a config file names.
+  - `cert:<sha256>`: a certificate's fingerprint.
+  - `k8s-secret:<ns>/<name>`: a Kubernetes TLS secret, and the cert-manager Certificate that writes it.
+
+  Two findings from different sources link when they share a key and agree on component, status, primitive, function
+  and algorithm. Protocol and key-agreement findings may name the algorithm differently ("ECDH", "ECDHE (classical)").
+  - Linked findings join the issue from the source where the fix is made: the repository, then the cloud or cluster
+    inventory, then the probe; ties go to the lower ID. That issue keeps its ID. An issue whose findings all moved is
+    listed in the receiver's `merged_ids`, and the rationale names each merged rule and location.
+  - The merged issue's score is the highest of all its findings. Its breadth bump, effort and "(n locations)" count
+    only its own findings: the probe confirming a listener is the same location, not a second one.
+  - An annotation on a merged ID still applies until the receiving issue has its own. `annotate --issue <merged id>`
+    fails and names the receiving issue: move the notes there.
 
 ## Score (0–100)
 

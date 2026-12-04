@@ -46,7 +46,10 @@
         "collector": "aws",
         "host": "checkout-public-1234567890.us-east-1.elb.example.com",
         "exposure_hint": "internet",
-        "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/checkout-public/0000000000000001/00000000000001bb"
+        "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/checkout-public/0000000000000001/00000000000001bb",
+        "endpoints": [
+          "checkout-public-1234567890.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-a94456ef1d"
     },
@@ -78,7 +81,10 @@
         "collector": "aws",
         "host": "merchant-portal-2345678901.us-east-1.elb.example.com",
         "exposure_hint": "internet",
-        "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/merchant-portal/0000000000000002/00000000000001bb"
+        "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/merchant-portal/0000000000000002/00000000000001bb",
+        "endpoints": [
+          "merchant-portal-2345678901.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-c72d169189"
     },
@@ -110,7 +116,10 @@
         "collector": "aws",
         "host": "merchant-portal-2345678901.us-east-1.elb.example.com",
         "exposure_hint": "internet",
-        "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/merchant-portal/0000000000000002/00000000000001bb"
+        "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/merchant-portal/0000000000000002/00000000000001bb",
+        "endpoints": [
+          "merchant-portal-2345678901.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-55abbba08c"
     },
@@ -142,7 +151,10 @@
         "collector": "aws",
         "host": "partner-settlement-3456789012.elb.us-east-1.example.com",
         "exposure_hint": "internet",
-        "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/net/partner-settlement/0000000000000003/00000000000001bb"
+        "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/net/partner-settlement/0000000000000003/00000000000001bb",
+        "endpoints": [
+          "partner-settlement-3456789012.elb.us-east-1.example.com:443"
+        ]
       },
       "id": "F-801f33f6b8"
     },
@@ -174,7 +186,10 @@
         "collector": "aws",
         "host": "partner-settlement-3456789012.elb.us-east-1.example.com",
         "exposure_hint": "internet",
-        "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/net/partner-settlement/0000000000000003/00000000000001bb"
+        "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/net/partner-settlement/0000000000000003/00000000000001bb",
+        "endpoints": [
+          "partner-settlement-3456789012.elb.us-east-1.example.com:443"
+        ]
       },
       "id": "F-ecffea6321"
     },
@@ -206,7 +221,10 @@
         "collector": "aws",
         "host": "internal-ledger-internal-4567890123.us-east-1.elb.example.com",
         "exposure_hint": "internal",
-        "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/ledger-internal/0000000000000004/00000000000001bb"
+        "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/ledger-internal/0000000000000004/00000000000001bb",
+        "endpoints": [
+          "internal-ledger-internal-4567890123.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-373ad4725a"
     },
@@ -237,7 +255,10 @@
         "classification_note": "Shor-breakable public-key algorithm",
         "collector": "aws",
         "host": "api.payments.example.com",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "api.payments.example.com:443"
+        ]
       },
       "id": "F-9f7a6673a7"
     },
@@ -268,7 +289,10 @@
         "nsa_flagged": "P-256 (curves other than P-384/P-521)",
         "classification_note": "Shor-breakable public-key algorithm",
         "collector": "aws",
-        "host": "checkout.payments.example.com"
+        "host": "checkout.payments.example.com",
+        "endpoints": [
+          "checkout-public-1234567890.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-d8bb2162a9"
     },
@@ -298,7 +322,10 @@
       "extra": {
         "classification_note": "Shor-breakable public-key algorithm",
         "collector": "aws",
-        "host": "merchants.payments.example.com"
+        "host": "merchants.payments.example.com",
+        "endpoints": [
+          "merchant-portal-2345678901.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-fce0afd822"
     },
@@ -328,7 +355,10 @@
       "extra": {
         "classification_note": "Shor-breakable public-key algorithm",
         "collector": "aws",
-        "host": "settlement.payments.example.com"
+        "host": "settlement.payments.example.com",
+        "endpoints": [
+          "partner-settlement-3456789012.elb.us-east-1.example.com:443"
+        ]
       },
       "id": "F-a10aec06c5"
     },
@@ -358,7 +388,10 @@
       "extra": {
         "classification_note": "Shor-breakable public-key algorithm",
         "collector": "aws",
-        "host": "api.payments.example.com"
+        "host": "api.payments.example.com",
+        "endpoints": [
+          "api.payments.example.com:443"
+        ]
       },
       "id": "F-fc2c7c1752"
     },

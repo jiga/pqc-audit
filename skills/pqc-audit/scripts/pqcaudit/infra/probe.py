@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..asn1 import parse_pem_blocks
+from ..links import HOST_PATTERNS, iac_hostnames  # noqa: F401  (HOST_PATTERNS: re-exported)
 from ..model import read_json
 from ..rules.algorithms import classify_group_list
 from ..scanners.configs import _proto_findings, _ssh_hostkey_findings, _ssh_kex_findings
@@ -99,50 +100,6 @@ def _hostport(host: str, port: int) -> str:
     return f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
 
 
-HOST_PATTERNS = [
-    re.compile(r"(?m)^[ \t]*server_name\s+([^;#]+);"),                                  # nginx
-    re.compile(r"(?m)^[ \t]*Server(?:Name|Alias)[ \t]+(.+)$"),                              # apache
-    re.compile(r"(?m)^[ \t]*(?:-[ \t]*)?host:[ \t]*[\"']?([A-Za-z0-9.-]+)"),                   # k8s ingress rules
-    re.compile(r"\b(?:domain_name|hostname|server_name|fqdn)\s*=\s*\"([A-Za-z0-9.-]+)\""),  # terraform
-    re.compile(r"Host(?:SNI)?\(`([A-Za-z0-9.-]+)`\)"),                                 # traefik rules
-]
-# YAML lists read only under keys that hold endpoint names (ingress / Istio tls.hosts, Gateway API hostnames,
-# cert-manager dnsNames, Traefik domains + sans, CloudFormation SubjectAlternativeNames): other lists - CI runner
-# labels, build matrices, registry allow-lists - hold dotted names that are not endpoints
-YAML_HOST_KEY = re.compile(r"^([ \t]*(?:-[ \t]+)?)(?:hosts|hostnames|dnsNames|domains|sans|subjectAlternativeNames)"
-                           r"[ \t]*:[ \t]*(.*)$", re.I)
-YAML_ITEM = re.compile(r"^([ \t]*)-[ \t]*(.*)$")
-SKIP_HOSTS = re.compile(r"(^|\.)(localhost|example\.(com|org|net)|invalid|test|local|cluster\.local)$|^_$|\*|\$|\{", re.I)
-# container registries: image references, not the user's endpoints
-REGISTRY_HOSTS = re.compile(r"^(?:(?:index\.|registry-1\.)?docker\.io|ghcr\.io|quay\.io|(?:[\w-]+\.)?gcr\.io|"
-                            r"registry\.gitlab\.com|mcr\.microsoft\.com|public\.ecr\.aws|registry\.k8s\.io|"
-                            r"[\w.-]+\.(?:pkg\.dev|azurecr\.io)|\d+\.dkr\.ecr\.[\w-]+\.amazonaws\.com)$", re.I)
-
-
-def _yaml_host_lists(text: str) -> List[str]:
-    out: List[str] = []
-    lines = text.splitlines()
-    for i, line in enumerate(lines):
-        m = YAML_HOST_KEY.match(line)
-        if not m:
-            continue
-        rest = re.sub(r"\s#.*$", "", m.group(2)).strip()
-        if rest.startswith("["):                    # flow list: hosts: [a.example.io, b.example.io]
-            out += rest.strip("[]").split(",")
-            continue
-        if rest:                                    # a scalar, block scalar or mapping value: not a list
-            continue
-        col = len(m.group(1).expandtabs())
-        for nxt in lines[i + 1:]:
-            if not nxt.strip() or nxt.lstrip().startswith("#"):
-                continue
-            item = YAML_ITEM.match(nxt)
-            if not item or len(item.group(1).expandtabs()) < col:
-                break
-            out.append(item.group(2))
-    return out
-
-
 def hosts_from_iac(target: str) -> List[Dict[str, Any]]:
     from ..scanners.common import WalkOptions, read_text, walk
     from ..scanners.configs import is_config_file
@@ -150,15 +107,8 @@ def hosts_from_iac(target: str) -> List[Dict[str, Any]]:
     for ap, rel in walk(target, WalkOptions()):
         if not is_config_file(rel):
             continue
-        text = read_text(ap) or ""
-        for value in [m.group(1) for rx in HOST_PATTERNS for m in rx.finditer(text)] + _yaml_host_lists(text):
-            for h in value.split():
-                h = h.strip("\"';,").lower().rstrip(".")
-                if "." not in h or not VALID_HOST.match(h) or SKIP_HOSTS.search(h) or REGISTRY_HOSTS.match(h) or \
-                        re.match(r"^[\d.]+$", h) or re.search(r"\.(conf|ya?ml|json|tf|pem|crt|key|txt|sh|py|js|html)$", h):
-                    continue
-                found.setdefault(f"{h}:443", {"host": h, "port": 443, "starttls": "", "ssh": False,
-                                              "source": f"iac:{rel}"})
+        for h in iac_hostnames(read_text(ap) or "", placeholders=False):
+            found.setdefault(f"{h}:443", {"host": h, "port": 443, "starttls": "", "ssh": False, "source": f"iac:{rel}"})
     return list(found.values())
 
 
@@ -294,6 +244,7 @@ class ProbeCollector(Collector):
     def tls_findings(self, rec: Dict[str, Any]) -> None:
         host, port = rec["host"], rec["port"]
         res, comp = f"endpoint:{host}:{port}", f"endpoint:{host}"
+        self.serves(res, host, port)
         accepted = [g for g in PQ_GROUPS if rec["groups"].get(g)]
         rejected = [g for g in PQ_GROUPS if not rec["groups"].get(g)]
         classical = bool(rec["groups"].get("classical"))

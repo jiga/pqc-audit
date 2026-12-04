@@ -8,9 +8,9 @@
 ## Summary
 
 - **PQC readiness:** 8/100 under NIST PQC
-- **Open issues:** 48 (P0 10 / P1 27 / P2 7 / P3 4); 17 exposed to harvest-now-decrypt-later
+- **Open issues:** 35 (P0 5 / P1 20 / P2 6 / P3 4); 14 exposed to harvest-now-decrypt-later
 - **Findings:** 79 total, 67 need action, 7 already PQ-safe, 2 informational
-- **Estimated effort:** 38.8 person-weeks (P0 8.6 / P1 24.3 / P2 3.9 / P3 2.0)
+- **Estimated effort:** 26.1 person-weeks (P0 4.1 / P1 16.8 / P2 3.2 / P3 2.0)
 - **Deployment-context coverage:** 100% of risk findings have known exposure and criticality
 
 ### Key dates
@@ -26,9 +26,9 @@
 
 | Tier | Window | Open issues | Effort (pw) |
 |---|---|---|---|
-| P0 | Act now (0-90 days) | 10 | 8.6 |
-| P1 | Next 12 months | 27 | 24.3 |
-| P2 | Plan before the deadline | 7 | 3.9 |
+| P0 | Act now (0-90 days) | 5 | 4.1 |
+| P1 | Next 12 months | 20 | 16.8 |
+| P2 | Plan before the deadline | 6 | 3.2 |
 | P3 | Backlog, before the deadline | 4 | 2.0 |
 
 ## How to use this plan
@@ -46,13 +46,13 @@
 
 | Tier | Workstream | NSA action | Issues | Effort (pw) | Owner(s) |
 |---|---|---|---|---|---|
-| P0 | [Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3](#ws-legacy-tls) | 2 | 4 | 2.2 | Interoperability team, Lab integrations team |
+| P0 | [Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3](#ws-legacy-tls) | 2 | 2 | 1.0 | Interoperability team, Lab integrations team |
 | P0 | [Make application TLS settings PQ-capable (version and groups)](#ws-tls-code) | 2 | 1 | 1.0 | Lab integrations team |
-| P0 | [Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)](#ws-pki-ca) | 3 | 10 | 10.5 | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team |
+| P0 | [Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)](#ws-pki-ca) | 3 | 6 | 6.1 | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team |
 | P0 | [Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)](#ws-kex-code) | 5 | 1 | 1.0 | Records platform team |
-| P1 | [Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints](#ws-tls-config) | 2 | 11 | 6.0 | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team |
+| P1 | [Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints](#ws-tls-config) | 2 | 10 | 5.3 | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team |
 | P1 | [Database TLS: TLS 1.3, PQ groups, CNSA-strength server certificates](#ws-db-tls) | 2 | 2 | 1.0 | Data platform team |
-| P1 | [Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it](#ws-cert-reissue) | 4 | 13 | 13.6 | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team |
+| P1 | [Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it](#ws-cert-reissue) | 4 | 7 | 7.2 | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team |
 | P1 | [Cloud KMS / HSM keys: move asymmetric keys to PQ key specs](#ws-kms) | 5 | 3 | 1.5 | Lab integrations team, Privacy engineering, Records platform team |
 | P1 | [Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)](#ws-sig-code) | 5 | 1 | 1.0 | Privacy engineering |
 | P3 | [Move managed load balancers / CDNs / gateways to PQ TLS policies](#ws-cloud-tls-policy) | 2 | 2 | 1.0 | Data platform team, Lab integrations team |
@@ -78,7 +78,7 @@
 <a id="ws-legacy-tls"></a>
 ### Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3
 
-`legacy-tls` | highest tier **P0** | 4 issue(s) | ~2.2 person-weeks | Interoperability team, Lab integrations team
+`legacy-tls` | highest tier **P0** | 2 issue(s) | ~1.0 person-weeks | Interoperability team, Lab integrations team
 
 Legacy protocol versions are exploitable today and cannot negotiate post-quantum key exchange. TLS 1.3 is the prerequisite for ML-KEM hybrid groups.
 
@@ -86,10 +86,8 @@ Legacy protocol versions are exploitable today and cannot negotiate post-quantum
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-F42DEC | P0 | 86.1 | fhir-api | TLS1.0 | `endpoint:203.0.113.11:443`, `endpoint:fhir.health.example.org:443` | 2027-03-03 | confirmed |
-| PQC-B976FF | P0 | 84.6 | fhir-api | TLS1.0 | `gcp:acme-health-example:target-https-proxy:fhir-proxy` | 2027-03-03 | confirmed |
-| PQC-D8B27A | P0 | 83.5 | lab-results-feed | TLS1.0 | `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-03-03 | confirmed |
-| PQC-5337D6 | P0 | 82.0 | lab-results-feed | TLS1.0 | `gcp:acme-health-example:target-ssl-proxy:lab-proxy` | 2027-03-03 | confirmed |
+| PQC-B976FF | P0 | 84.6 | fhir-api | TLS1.0 | `gcp:acme-health-example:target-https-proxy:fhir-proxy`, `endpoint:203.0.113.11:443`, `endpoint:fhir.health.example.org:443` | 2027-03-03 | confirmed |
+| PQC-5337D6 | P0 | 82.0 | lab-results-feed | TLS1.0 | `gcp:acme-health-example:target-ssl-proxy:lab-proxy`, `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-03-03 | confirmed |
 
 **Prerequisites**
 
@@ -107,7 +105,7 @@ Legacy protocol versions are exploitable today and cannot negotiate post-quantum
 
 *Repository-specific steps:*
 
-- [ ] PQC-B976FF: Attach clinical-modern (MODERN profile, TLS 1.2 minimum), the policy portal-proxy already uses, to fhir-proxy. This closes PQC-F42DEC
+- [ ] PQC-B976FF: Attach clinical-modern (MODERN profile, TLS 1.2 minimum), the policy portal-proxy already uses, to fhir-proxy
 - [ ] PQC-B976FF: Before the switch, ask the EHR vendors and app developers who call the FHIR API whether any client still needs TLS 1.0 or 1.1, and give them a date
 - [ ] PQC-B976FF: Re-run "pqc.py probe" against fhir.health.example.org to confirm the old versions are refused
 - [ ] PQC-5337D6: Ask each laboratory which TLS versions and groups its client supports; the lab feed is vendor-dependent in the context file, so record the answers as evidence there
@@ -219,7 +217,7 @@ References: NSA PP-26-4956 action 2
 <a id="ws-tls-config"></a>
 ### Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints
 
-`tls-config` | highest tier **P1** | 11 issue(s) | ~6.0 person-weeks | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team
+`tls-config` | highest tier **P1** | 10 issue(s) | ~5.3 person-weeks | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team
 
 TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other.
 
@@ -230,10 +228,9 @@ TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4
 | PQC-680654 | P1 | 75.1 | lab-results-feed | ECDHE (classical) | `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-12-03 | confirmed |
 | PQC-4AFB0C | P1 | 66.3 | gke-platform | ECDHE (classical) | `endpoint:203.0.113.20:443` | 2027-12-03 | confirmed |
 | PQC-1515D5 | P2 | 49.5 | fhir-api | TLS1.2 | `endpoint:203.0.113.11:443`, `endpoint:fhir.health.example.org:443` | 2030-12-31 | confirmed |
-| PQC-1F9547 | P2 | 49.4 | patient-portal | TLS1.2 | `endpoint:203.0.113.10:443`, `endpoint:portal.health.example.org:443`, `endpoint:203.0.113.21:443`, `endpoint:app.health.example.org:443` | 2030-12-31 | confirmed |
-| PQC-0B8C50 | P2 | 46.4 | patient-portal | TLS1.2 | `k8s/clinical/portal.yaml:8` | 2030-12-31 | confirmed |
-| PQC-56857D | P2 | 46.4 | patient-portal | TLS1.2 | `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/ingress/portal` | 2030-12-31 | confirmed |
-| PQC-7FE662 | P2 | 46.4 | patient-portal | TLS1.2 | `gcp:acme-health-example:target-https-proxy:portal-proxy` | 2030-12-31 | confirmed |
+| PQC-0B8C50 | P2 | 46.4 | patient-portal | TLS1.2 | `k8s/clinical/portal.yaml:8`, `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/ingress/portal`, `endpoint:app.health.example.org:443` | 2030-12-31 | confirmed |
+| PQC-1F9547 | P2 | 46.4 | patient-portal | TLS1.2 | `endpoint:203.0.113.21:443` | 2030-12-31 | confirmed |
+| PQC-7FE662 | P2 | 46.4 | patient-portal | TLS1.2 | `gcp:acme-health-example:target-https-proxy:portal-proxy`, `endpoint:203.0.113.10:443`, `endpoint:portal.health.example.org:443` | 2030-12-31 | confirmed |
 | PQC-5D6F39 | P2 | 45.7 | lab-results-feed | TLS1.2 | `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2030-12-31 | confirmed |
 | PQC-AA54BD | P2 | 42.5 | ehr-database | TLS1.2 | `gcp:acme-health-example:target-https-proxy:ehr-internal-proxy` | 2030-12-31 | confirmed |
 | PQC-5AFEE4 | P3 | 39.8 | gke-platform | TLS1.2 | `endpoint:203.0.113.20:443` | 2030-12-31 | confirmed |
@@ -423,7 +420,7 @@ References: Provider TLS policy documentation; NSA PP-26-4956 action 2
 <a id="ws-pki-ca"></a>
 ### Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)
 
-`pki-ca` | highest tier **P0** | 10 issue(s) | ~10.5 person-weeks | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team
+`pki-ca` | highest tier **P0** | 6 issue(s) | ~6.1 person-weeks | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team
 
 Every certificate migration depends on a PQ root and issuing CA, and roots take the longest to distribute into trust stores and devices. Verifiers move first: an attacker chooses which certificate to present, so a relying party that still trusts the classical root stays exposed however many services have moved. A trust path has migrated only when its relying parties stop trusting the classical root.
 
@@ -431,15 +428,11 @@ Every certificate migration depends on a PQ root and issuing CA, and roots take 
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-3ECE23 | P0 | 83.2 | fhir-api | RSA | `endpoint:203.0.113.11:443`, `endpoint:fhir.health.example.org:443` | 2027-03-03 | confirmed |
-| PQC-D7EA80 | P0 | 83.2 | fhir-api | RSA | `gcp:acme-health-example:ssl-certificate:fhir-cert`, `k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/secret/fhir-int-tls` | 2027-03-03 | confirmed |
-| PQC-77170B | P0 | 80.4 | patient-portal | RSA | `endpoint:203.0.113.21:443`, `endpoint:app.health.example.org:443` | 2027-03-03 | confirmed |
-| PQC-E3208D | P0 | 80.4 | patient-portal | ECDSA | `endpoint:203.0.113.10:443`, `endpoint:portal.health.example.org:443` | 2027-03-03 | confirmed |
+| PQC-D7EA80 | P0 | 83.2 | fhir-api | RSA | `gcp:acme-health-example:ssl-certificate:fhir-cert`, `k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/secret/fhir-int-tls`, `endpoint:203.0.113.11:443`, `endpoint:fhir.health.example.org:443` | 2027-03-03 | confirmed |
 | PQC-0B01C9 | P1 | 78.9 | gke-platform | RSA | `endpoint:203.0.113.20:443` | 2027-12-03 | confirmed |
-| PQC-255768 | P1 | 78.9 | patient-portal | ECDSA | `gcp:acme-health-example:ssl-certificate:portal-cert` | 2027-12-03 | confirmed |
-| PQC-3EFB79 | P1 | 78.9 | patient-portal | RSA | `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/secret/portal-tls` | 2027-12-03 | confirmed |
-| PQC-68316E | P1 | 76.7 | lab-results-feed | RSA | `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-12-03 | confirmed |
-| PQC-777B4D | P1 | 75.2 | lab-results-feed | RSA | `gcp:acme-health-example:ssl-certificate:lab-cert` | 2027-12-03 | confirmed |
+| PQC-255768 | P1 | 78.9 | patient-portal | ECDSA | `gcp:acme-health-example:ssl-certificate:portal-cert`, `endpoint:203.0.113.10:443`, `endpoint:portal.health.example.org:443` | 2027-12-03 | confirmed |
+| PQC-3EFB79 | P1 | 78.9 | patient-portal | RSA | `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/secret/portal-tls`, `endpoint:203.0.113.21:443`, `endpoint:app.health.example.org:443` | 2027-12-03 | confirmed |
+| PQC-777B4D | P1 | 75.2 | lab-results-feed | RSA | `gcp:acme-health-example:ssl-certificate:lab-cert`, `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-12-03 | confirmed |
 | PQC-3CBD95 | P1 | 72.5 | ehr-database | RSA | `gcp:acme-health-example:ssl-certificate:ehr-internal-cert` | 2027-12-03 | confirmed |
 
 **Prerequisites**
@@ -462,8 +455,8 @@ Every certificate migration depends on a PQ root and issuing CA, and roots take 
 
 *Repository-specific steps:*
 
-- [ ] PQC-3ECE23: Within 90 days: ask the certificate vendors for their ML-DSA roadmaps and the dates they expect to issue post-quantum or composite chains. One request covers the RSA and ECC chains behind PQC-D7EA80, PQC-77170B, PQC-E3208D, PQC-255768, PQC-3EFB79, PQC-68316E and PQC-777B4D
-- [ ] PQC-3ECE23: Browsers and FHIR clients must trust the new roots before the switch, so plan it as a reissue on the vendor's timeline
+- [ ] PQC-D7EA80: Within 90 days: ask the certificate vendors for their ML-DSA roadmaps and the dates they expect to issue post-quantum or composite chains. One request covers the public RSA and ECC chains here and behind PQC-255768, PQC-3EFB79 and PQC-777B4D
+- [ ] PQC-D7EA80: Browsers and FHIR clients must trust the new public roots before the switch, so plan it as a reissue on the vendor's timeline
 - [ ] PQC-D7EA80: Stand up an ML-DSA-65 internal root next to Acme Health Internal CA, and distribute it directly to clinical systems' trust stores before issuing from it. A cross-certificate from the RSA root is only a bridge
 - [ ] PQC-D7EA80: Point the acme-health-internal-ca ClusterIssuer at the new CA once cert-manager and the clients can handle ML-DSA certificates
 - [ ] PQC-D7EA80: Done means clinical systems stop trusting the RSA root: remove it from their trust stores well before 2035, with an owner and a date for any system that cannot take the new root
@@ -503,7 +496,7 @@ References: NSA PP-26-4956 action 3; IETF LAMPS ML-DSA certificate profile; FIPS
 <a id="ws-cert-reissue"></a>
 ### Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it
 
-`cert-reissue` | highest tier **P1** | 13 issue(s) | ~13.6 person-weeks | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team
+`cert-reissue` | highest tier **P1** | 7 issue(s) | ~7.2 person-weeks | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team
 
 Certificate keys are quantum-vulnerable at every classical size: NIST IR 8547 (final, 2026-10-27) deprecates RSA, ECDSA and EdDSA after 2030 and disallows them after 2035, so a larger classical key is not a post-quantum step. Automation is what changes the outcome: with automated issuance and short lifetimes, moving to ML-DSA is a renewal, not a project. No publicly trusted CA issues ML-DSA TLS certificates yet (CA/B Forum ballot SC-106 is a draft; Chrome is pursuing Merkle Tree Certificates from 2027), so public certificates need agility now. Private PKI can move to ML-DSA where relying parties validate it.
 
@@ -511,18 +504,12 @@ Certificate keys are quantum-vulnerable at every classical size: NIST IR 8547 (f
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-4BFAB1 | P1 | 72.3 | fhir-api | RSA | `endpoint:203.0.113.11:443`, `endpoint:fhir.health.example.org:443` | 2027-12-03 | confirmed |
-| PQC-B40CE3 | P1 | 72.3 | fhir-api | ECDSA | `k8s/fhir/fhir-internal.yaml:12`, `k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/certificate/fhir-internal` | 2027-12-03 | confirmed |
-| PQC-29ED44 | P1 | 70.8 | fhir-api | ECDSA | `k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/secret/fhir-int-tls` | 2027-12-03 | confirmed |
-| PQC-9EBEAE | P1 | 70.8 | fhir-api | RSA | `gcp:acme-health-example:ssl-certificate:fhir-cert` | 2027-12-03 | confirmed |
-| PQC-01D9A9 | P1 | 69.6 | patient-portal | RSA | `k8s/clinical/portal.yaml:28`, `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/certificate/portal` | 2027-12-03 | confirmed |
-| PQC-05200A | P1 | 69.6 | patient-portal | ECDSA | `endpoint:203.0.113.10:443`, `endpoint:portal.health.example.org:443` | 2027-12-03 | confirmed |
-| PQC-FE99CE | P1 | 69.6 | patient-portal | RSA | `endpoint:203.0.113.21:443`, `endpoint:app.health.example.org:443` | 2027-12-03 | confirmed |
+| PQC-B40CE3 | P1 | 72.3 | fhir-api | ECDSA | `k8s/fhir/fhir-internal.yaml:12`, `k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/secret/fhir-int-tls`, `k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/certificate/fhir-internal` | 2027-12-03 | confirmed |
+| PQC-9EBEAE | P1 | 70.8 | fhir-api | RSA | `gcp:acme-health-example:ssl-certificate:fhir-cert`, `endpoint:203.0.113.11:443`, `endpoint:fhir.health.example.org:443` | 2027-12-03 | confirmed |
+| PQC-01D9A9 | P1 | 69.6 | patient-portal | RSA | `k8s/clinical/portal.yaml:28`, `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/secret/portal-tls`, `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/certificate/portal`, `endpoint:203.0.113.21:443`, `endpoint:app.health.example.org:443` | 2027-12-03 | confirmed |
 | PQC-54A64A | P1 | 68.1 | gke-platform | RSA | `endpoint:203.0.113.20:443` | 2027-12-03 | confirmed |
-| PQC-AB689C | P1 | 68.1 | patient-portal | RSA | `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/secret/portal-tls` | 2027-12-03 | confirmed |
-| PQC-BBBCC8 | P1 | 68.1 | patient-portal | ECDSA | `gcp:acme-health-example:ssl-certificate:portal-cert` | 2027-12-03 | confirmed |
-| PQC-58A8F7 | P1 | 65.9 | lab-results-feed | RSA | `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-12-03 | confirmed |
-| PQC-29129A | P1 | 64.4 | lab-results-feed | RSA | `gcp:acme-health-example:ssl-certificate:lab-cert` | 2027-12-03 | confirmed |
+| PQC-BBBCC8 | P1 | 68.1 | patient-portal | ECDSA | `gcp:acme-health-example:ssl-certificate:portal-cert`, `endpoint:203.0.113.10:443`, `endpoint:portal.health.example.org:443` | 2027-12-03 | confirmed |
+| PQC-29129A | P1 | 64.4 | lab-results-feed | RSA | `gcp:acme-health-example:ssl-certificate:lab-cert`, `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-12-03 | confirmed |
 | PQC-336039 | P1 | 61.6 | ehr-database | RSA | `gcp:acme-health-example:ssl-certificate:ehr-internal-cert` | 2027-12-03 | confirmed |
 
 **Prerequisites**
@@ -766,47 +753,34 @@ None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...
 
 | ID | Tier | Score | Title | Component | Algorithm | Status | Owner | Effort | Target | Deadline | Triage |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| PQC-F42DEC | P0 | 86.1 | Legacy SSL/TLS versions accepted (2 locations) | fhir-api | TLS1.0 | classically-broken | Interoperability team | 0.6 (S) | 2027-03-03 | 2027-03-03 | confirmed |
 | PQC-B976FF | P0 | 84.6 | Load balancer uses the default SSL policy (COMPATIBLE, TLS 1.0+) | fhir-api | TLS1.0 | classically-broken | Interoperability team | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
-| PQC-D8B27A | P0 | 83.5 | Legacy SSL/TLS versions accepted (2 locations) | lab-results-feed | TLS1.0 | classically-broken | Lab integrations team | 0.6 (S) | 2027-03-03 | 2027-03-03 | confirmed |
-| PQC-3ECE23 | P0 | 83.2 | CA certificate with RSA key (2 locations) | fhir-api | RSA | quantum-vulnerable | Interoperability team | 1.1 (M) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-D7EA80 | P0 | 83.2 | CA certificate with RSA key (2 locations) | fhir-api | RSA | quantum-vulnerable | Interoperability team | 1.1 (M) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-5337D6 | P0 | 82.0 | Minimum TLS version allows legacy protocols | lab-results-feed | TLS1.0 | classically-broken | Lab integrations team | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
 | PQC-7749E1 | P0 | 82.0 | tls.Config CurvePreferences | lab-results-feed | classical (EC)DHE groups | quantum-vulnerable | Lab integrations team | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
-| PQC-77170B | P0 | 80.4 | CA certificate with RSA key (2 locations) | patient-portal | RSA | quantum-vulnerable | Patient experience team | 1.1 (M) | 2027-03-03 | 2030-12-31 | confirmed |
-| PQC-E3208D | P0 | 80.4 | CA certificate with ECDSA key (2 locations) | patient-portal | ECDSA | quantum-vulnerable | Patient experience team | 1.1 (M) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-8E13C8 | P0 | 73.6 | crypto/rsa encryption | records-encryption | RSA | quantum-vulnerable | Records platform team | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-0B01C9 | P1 | 78.9 | CA certificate with RSA key | gke-platform | RSA | quantum-vulnerable | Platform team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-255768 | P1 | 78.9 | CA certificate with ECDSA key | patient-portal | ECDSA | quantum-vulnerable | Patient experience team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-3EFB79 | P1 | 78.9 | CA certificate with RSA key | patient-portal | RSA | quantum-vulnerable | Patient experience team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-68316E | P1 | 76.7 | CA certificate with RSA key (2 locations) | lab-results-feed | RSA | quantum-vulnerable | Lab integrations team | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-777B4D | P1 | 75.2 | CA certificate with RSA key | lab-results-feed | RSA | quantum-vulnerable | Lab integrations team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-680654 | P1 | 75.1 | Endpoint offers only classical key exchange (2 locations) | lab-results-feed | ECDHE (classical) | quantum-vulnerable | Lab integrations team | 0.6 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-3CBD95 | P1 | 72.5 | CA certificate with RSA key | ehr-database | RSA | quantum-vulnerable | Data platform team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-4BFAB1 | P1 | 72.3 | Certificate with RSA key (2 locations) | fhir-api | RSA | quantum-vulnerable | Interoperability team | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-B40CE3 | P1 | 72.3 | cert-manager Certificate fhir-internal uses ECDSA (2 locations) | fhir-api | ECDSA | quantum-vulnerable | Interoperability team | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-29ED44 | P1 | 70.8 | Certificate with ECDSA key | fhir-api | ECDSA | quantum-vulnerable | Interoperability team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-9EBEAE | P1 | 70.8 | Certificate with RSA key | fhir-api | RSA | quantum-vulnerable | Interoperability team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-5E145D | P1 | 69.7 | Cloud SQL server CA (RSA) | ehr-database | RSA | quantum-vulnerable | Data platform team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-01D9A9 | P1 | 69.6 | cert-manager Certificate portal uses RSA (2 locations) | patient-portal | RSA | quantum-vulnerable | Patient experience team | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-05200A | P1 | 69.6 | Certificate with ECDSA key (2 locations) | patient-portal | ECDSA | quantum-vulnerable | Patient experience team | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-FE99CE | P1 | 69.6 | Certificate with RSA key (2 locations) | patient-portal | RSA | quantum-vulnerable | Patient experience team | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-10BCC3 | P1 | 69.0 | Cloud SQL server CA (ECDSA) | research-replica | ECDSA | quantum-vulnerable | Data platform team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-E20B19 | P1 | 68.5 | Cloud KMS RSA key | records-encryption | RSA | quantum-vulnerable | Records platform team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-54A64A | P1 | 68.1 | Certificate with RSA key | gke-platform | RSA | quantum-vulnerable | Platform team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-AB689C | P1 | 68.1 | Certificate with RSA key | patient-portal | RSA | quantum-vulnerable | Patient experience team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-BBBCC8 | P1 | 68.1 | Certificate with ECDSA key | patient-portal | ECDSA | quantum-vulnerable | Patient experience team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-4AFB0C | P1 | 66.3 | Endpoint offers only classical key exchange | gke-platform | ECDHE (classical) | quantum-vulnerable | Platform team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-58A8F7 | P1 | 65.9 | Certificate with RSA key (2 locations) | lab-results-feed | RSA | quantum-vulnerable | Lab integrations team | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-29129A | P1 | 64.4 | Certificate with RSA key | lab-results-feed | RSA | quantum-vulnerable | Lab integrations team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-336039 | P1 | 61.6 | Certificate with RSA key | ehr-database | RSA | quantum-vulnerable | Data platform team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-17D0D9 | P1 | 60.0 | Ed25519 signature | consent | EdDSA | quantum-vulnerable | Privacy engineering | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-6A1C12 | P1 | 60.0 | Cloud KMS EdDSA key | consent | EdDSA | quantum-vulnerable | Privacy engineering | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-A3214A | P1 | 60.0 | Cloud KMS EC key | lab-results-feed | ECDSA | quantum-vulnerable | Lab integrations team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-1515D5 | P2 | 49.5 | TLS 1.2 still accepted (classical-only fallback) (2 locations) | fhir-api | TLS1.2 | quantum-vulnerable | Interoperability team | 0.6 (S) | 2030-12-31 | 2030-12-31 | confirmed |
-| PQC-1F9547 | P2 | 49.4 | TLS 1.2 still accepted (classical-only fallback) (4 locations) | patient-portal | TLS1.2 | quantum-vulnerable | Patient experience team | 0.7 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-0B8C50 | P2 | 46.4 | TLS 1.2 still enabled (classical-only fallback) | patient-portal | TLS1.2 | quantum-vulnerable | Patient experience team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
-| PQC-56857D | P2 | 46.4 | TLS 1.2 still enabled (classical-only fallback) | patient-portal | TLS1.2 | quantum-vulnerable | Patient experience team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
+| PQC-1F9547 | P2 | 46.4 | TLS 1.2 still accepted (classical-only fallback) | patient-portal | TLS1.2 | quantum-vulnerable | Patient experience team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-7FE662 | P2 | 46.4 | Minimum TLS version is 1.2 (classical-only fallback allowed) | patient-portal | TLS1.2 | quantum-vulnerable | Patient experience team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-5D6F39 | P2 | 45.7 | TLS 1.2 still accepted (classical-only fallback) (2 locations) | lab-results-feed | TLS1.2 | quantum-vulnerable | Lab integrations team | 0.6 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-AA54BD | P2 | 42.5 | Minimum TLS version is 1.2 (classical-only fallback allowed) | ehr-database | TLS1.2 | quantum-vulnerable | Data platform team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
@@ -836,7 +810,7 @@ None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...
 **Context and triage**
 - Components and exposure come from `.pqc/context.json`. Clinical data carries 25 years of secrecy, the consent service has a 25-year asset life, and the laboratory feed depends on the laboratories.
 - PQC-8E13C8 (RSA-wrapped record keys) was raised from P1 to P0 by annotation, and its rationale records it. The scorer treats the component as internal, but stored ciphertext can be harvested without intercepting any traffic.
-- One root cause often appears as two or three issues: the configuration, the cloud or cluster inventory and the live probe. Each note says which issue carries the fix. Three key-exchange unknowns are marked false positive because the probe negotiated X25519MLKEM768 at those addresses.
+- When the configuration, the cloud or cluster inventory and the live probe report the same resource with the same problem, the audit makes them one issue, which lists every source's location. Different problems on one resource, such as legacy TLS versions and classical key exchange on the same load balancer, stay separate issues; each note says which one carries the fix, and the others close with it. Three key-exchange unknowns are marked false positive because the probe negotiated X25519MLKEM768 at those addresses.
 - Already post-quantum: the portal, FHIR and ingress-nginx endpoints negotiated X25519MLKEM768 over TLS 1.3, and the Cloud KMS key audit-log-signing is PQ_SIGN_ML_DSA_65.
 
 **Not covered by this scan**

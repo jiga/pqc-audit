@@ -13,12 +13,10 @@
       "short": "Turn off legacy TLS",
       "action": 2,
       "issues": [
-        "PQC-F42DEC",
         "PQC-B976FF",
-        "PQC-D8B27A",
         "PQC-5337D6"
       ],
-      "effort_weeks": 2.2,
+      "effort_weeks": 1.0,
       "owners": [
         "Interoperability team",
         "Lab integrations team"
@@ -54,18 +52,14 @@
       "short": "PQ CA / roots of trust",
       "action": 3,
       "issues": [
-        "PQC-3ECE23",
         "PQC-D7EA80",
-        "PQC-77170B",
-        "PQC-E3208D",
         "PQC-0B01C9",
         "PQC-255768",
         "PQC-3EFB79",
-        "PQC-68316E",
         "PQC-777B4D",
         "PQC-3CBD95"
       ],
-      "effort_weeks": 10.5,
+      "effort_weeks": 6.1,
       "owners": [
         "Data platform team",
         "Interoperability team",
@@ -106,16 +100,15 @@
         "PQC-680654",
         "PQC-4AFB0C",
         "PQC-1515D5",
-        "PQC-1F9547",
         "PQC-0B8C50",
-        "PQC-56857D",
+        "PQC-1F9547",
         "PQC-7FE662",
         "PQC-5D6F39",
         "PQC-AA54BD",
         "PQC-5AFEE4",
         "PQC-F1DCE6"
       ],
-      "effort_weeks": 6.0,
+      "effort_weeks": 5.3,
       "owners": [
         "Data platform team",
         "Interoperability team",
@@ -156,21 +149,15 @@
       "short": "Certificate automation",
       "action": 4,
       "issues": [
-        "PQC-4BFAB1",
         "PQC-B40CE3",
-        "PQC-29ED44",
         "PQC-9EBEAE",
         "PQC-01D9A9",
-        "PQC-05200A",
-        "PQC-FE99CE",
         "PQC-54A64A",
-        "PQC-AB689C",
         "PQC-BBBCC8",
-        "PQC-58A8F7",
         "PQC-29129A",
         "PQC-336039"
       ],
-      "effort_weeks": 13.6,
+      "effort_weeks": 7.2,
       "owners": [
         "Data platform team",
         "Interoperability team",

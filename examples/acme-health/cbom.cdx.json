@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:505c95b2-f48b-50ab-8305-002baa6a0b4e",
+  "serialNumber": "urn:uuid:ef24b7d1-ce15-5651-8744-2ec45ecebac3",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -122,7 +122,7 @@
         },
         {
           "name": "pqc-audit:issues",
-          "value": "PQC-0B8C50,PQC-1515D5,PQC-1F9547,PQC-56857D,PQC-5AFEE4,PQC-5D6F39,PQC-7FE662,PQC-AA54BD,PQC-F1DCE6"
+          "value": "PQC-0B8C50,PQC-1515D5,PQC-1F9547,PQC-5AFEE4,PQC-5D6F39,PQC-7FE662,PQC-AA54BD,PQC-F1DCE6"
         }
       ]
     },
@@ -237,7 +237,7 @@
         },
         {
           "name": "pqc-audit:issues",
-          "value": "PQC-01D9A9,PQC-0B01C9,PQC-3ECE23,PQC-4BFAB1,PQC-54A64A,PQC-58A8F7,PQC-5E145D,PQC-68316E,PQC-77170B,PQC-FE99CE"
+          "value": "PQC-01D9A9,PQC-0B01C9,PQC-29129A,PQC-3EFB79,PQC-54A64A,PQC-5E145D,PQC-777B4D,PQC-9EBEAE,PQC-D7EA80"
         }
       ]
     },
@@ -304,7 +304,7 @@
         },
         {
           "name": "pqc-audit:issues",
-          "value": "PQC-05200A,PQC-A3214A,PQC-B40CE3"
+          "value": "PQC-A3214A,PQC-B40CE3,PQC-BBBCC8"
         }
       ]
     },
@@ -559,7 +559,7 @@
         },
         {
           "name": "pqc-audit:issues",
-          "value": "PQC-10BCC3,PQC-E3208D"
+          "value": "PQC-10BCC3,PQC-255768"
         }
       ]
     },
@@ -671,7 +671,7 @@
         },
         {
           "name": "pqc-audit:issues",
-          "value": "PQC-5337D6,PQC-B976FF,PQC-D8B27A,PQC-F42DEC"
+          "value": "PQC-5337D6,PQC-B976FF"
         }
       ]
     },
@@ -1201,7 +1201,7 @@
         },
         {
           "name": "pqc-audit:issues",
-          "value": "PQC-AB689C"
+          "value": "PQC-01D9A9"
         }
       ]
     },
@@ -1255,7 +1255,7 @@
         },
         {
           "name": "pqc-audit:issues",
-          "value": "PQC-29ED44"
+          "value": "PQC-B40CE3"
         }
       ]
     },

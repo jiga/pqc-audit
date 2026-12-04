@@ -30,16 +30,18 @@ X25519MLKEM768 hybrid over TLS 1.3, and the audit-log signing key in Cloud KMS i
 | P0 | Record fields: each data key is wrapped with RSA-OAEP and stored next to the record, with 25-year secrecy. Raised from P1 by the agent | `services/records/fieldcrypt/wrap.go:13-14`, KMS key `phi-field-wrap` |
 | P0 | The FHIR load balancer has no SSL policy, and the laboratory proxy's policy allows TLS 1.0 (configuration and probe) | target proxies `fhir-proxy`, `lab-proxy` |
 | P0 | The laboratory client pins classical curves, so Go's default hybrid is never offered | `services/labfeed/client.go:13` |
-| P0 | Certificate chains from public CAs and the company's internal RSA CA | FHIR and portal endpoints, `fhir-int-tls` |
+| P0 | The FHIR API's certificate chains, from a public CA and from the company's internal RSA CA | `fhir.health.example.org:443`, `fhir-int-tls` |
 | P1 | The laboratory proxy offers only classical key exchange | `lab-results.health.example.org:443` |
 | P1 | Consent records signed with Ed25519, which must verify for 25 years | `services/consent/sign.go:9`, KMS key `consent-signing` |
-| P1 | cert-manager certificates (ECDSA, and RSA by default), self-managed certificates, Cloud SQL and GKE cluster CAs | `k8s/`, Cloud SQL, GKE |
+| P1 | Public CA chains on the portal and laboratory endpoints, cert-manager certificates (ECDSA, and RSA by default), self-managed certificates, Cloud SQL and GKE cluster CAs | portal and laboratory endpoints, `k8s/`, Cloud SQL, GKE |
 | P2 | TLS 1.2 fallbacks on the portal, FHIR, laboratory and EHR endpoints | load balancers, Ingress |
 | P3 | Remaining TLS 1.2 fallbacks, the laboratory proxy's key-exchange groups (see P1), and the internal EHR load balancer, which the probe could not reach | API server, ingress-nginx, `lab-proxy`, `ehr-internal-proxy` |
 
 The agent raised the record-encryption issue to P0. The scorer rates the component internal, but a copy of the
 database or a backup can be harvested without intercepting any traffic; the issue's rationale records the change.
 Three key-exchange unknowns are marked false positive because the probe negotiated the hybrid at those addresses.
+When the configuration, the inventories and the probe report the same resource with the same problem, the audit makes
+them one issue that lists every location; each note says which issue carries the fix when one change closes several.
 
 ## How it was produced
 

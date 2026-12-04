@@ -16,6 +16,10 @@ from .base import Collector, unknown
 GCP_TLS = {"TLS_1_0": "1.0", "TLS_1_1": "1.1", "TLS_1_2": "1.2", "TLS_1_3": "1.3"}
 
 
+def _cert_hosts(c: Dict[str, Any]) -> List[str]:
+    return list(c.get("subjectAlternativeNames") or (c.get("managed") or {}).get("domains") or [])
+
+
 def _tail(url: str) -> str:
     return str(url or "").rstrip("/").rsplit("/", 1)[-1]
 
@@ -53,11 +57,14 @@ class GcpCollector(Collector):
         policies = {p.get("name"): p for p in self.g(["compute", "ssl-policies", "list"]) or []}
         certs = {c.get("name"): c for c in self.g(["compute", "ssl-certificates", "list"]) or []}
         exposure: Dict[str, str] = {}
+        addresses: Dict[str, List[str]] = {}            # target proxy -> the frontend IPs that forward to it
         for fr in self.g(["compute", "forwarding-rules", "list"], quiet=True) or []:
             scheme = str(fr.get("loadBalancingScheme", ""))
             exposure[_tail(fr.get("target", ""))] = "internet" if scheme.startswith("EXTERNAL") else "internal"
-            if scheme.startswith("EXTERNAL") and fr.get("IPAddress") and "443" in str(fr.get("portRange", "")):
-                self.host(fr["IPAddress"], 443, f"forwarding rule {fr.get('name')}")
+            if fr.get("IPAddress") and "443" in str(fr.get("portRange", "")):
+                addresses.setdefault(_tail(fr.get("target", "")), []).append(fr["IPAddress"])
+                if scheme.startswith("EXTERNAL"):
+                    self.host(fr["IPAddress"], 443, f"forwarding rule {fr.get('name')}")
         for kind in ("target-https-proxies", "target-ssl-proxies"):
             for px in self.g(["compute", kind, "list"], quiet=True) or []:
                 self.stats["tls_proxies"] += 1
@@ -66,6 +73,8 @@ class GcpCollector(Collector):
                 pol_name = _tail(px.get("sslPolicy", ""))
                 pol = policies.get(pol_name)
                 res = self.res(kind.rstrip("s").replace("proxie", "proxy"), name)
+                for ip in addresses.get(name, []):
+                    self.serves(res, ip, 443)
                 if pol is None:
                     self.add("GCP-LB-TLS-POLICY", dict(
                         algorithm="TLS1.0", primitive="protocol", function="transport", remediation="legacy-tls",
@@ -87,6 +96,8 @@ class GcpCollector(Collector):
                 for cu in px.get("sslCertificates") or []:
                     c = certs.get(_tail(cu))
                     if c:
+                        for h in _cert_hosts(c):         # the proxy serves its certificates' names
+                            self.serves(res, h, 443)
                         self._cert(c, exp)
 
     def _cert(self, c: Dict[str, Any], exposure: str) -> None:
@@ -96,7 +107,7 @@ class GcpCollector(Collector):
             return
         self._seen.add(key)
         self.stats["ssl_certificates"] += 1
-        for h in c.get("subjectAlternativeNames") or (c.get("managed") or {}).get("domains") or []:
+        for h in _cert_hosts(c):
             self.host(h, 443, f"ssl certificate {name}")
         pem = c.get("certificate") or ""
         blocks = [b for b in parse_pem_blocks(pem) if b[2].get("type") == "certificate"]

@@ -87,7 +87,9 @@ PQC annotate <repo> --finding F-xxxxxxxxxx --triage false_positive --note "MD5 u
 PQC annotate <repo> --issue PQC-XXXXXX --owner "Payments SRE" --step "services/pay/tls.go:42 - set CurvePreferences to [tls.SecP384r1MLKEM1024] (Go 1.26+)"
 ```
 `annotate` checks ids against the last score. `plan`, `report` and `summary` re-score, so annotations apply without
-another `score`, and they keep the last `--profile`/`--as-of` unless you pass new ones. If you used `--out DIR`, pass
+another `score`, and they keep the last `--profile`/`--as-of` unless you pass new ones. When the IaC, a collector and
+the probe report the same resource and problem, scoring merges them into one issue (its `merged_ids` lists the others):
+annotate that issue. If you used `--out DIR`, pass
 the same `--out` to every command.
 Hygiene rules:
 - A private key committed to the repo is at least P1: rotate it, then purge it from history. The exception is a

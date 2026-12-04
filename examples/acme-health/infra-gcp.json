@@ -41,7 +41,11 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "gcp",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "203.0.113.10:443",
+          "portal.health.example.org:443"
+        ]
       },
       "id": "F-bc6769048e"
     },
@@ -71,7 +75,11 @@
       "extra": {
         "classification_note": "probe the frontend to see whether ML-KEM is negotiated",
         "collector": "gcp",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "203.0.113.10:443",
+          "portal.health.example.org:443"
+        ]
       },
       "id": "F-76556a0171"
     },
@@ -187,7 +195,11 @@
       "extra": {
         "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
         "collector": "gcp",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "203.0.113.11:443",
+          "fhir.health.example.org:443"
+        ]
       },
       "id": "F-8a12390f44"
     },
@@ -217,7 +229,11 @@
       "extra": {
         "classification_note": "probe the frontend to see whether ML-KEM is negotiated",
         "collector": "gcp",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "203.0.113.11:443",
+          "fhir.health.example.org:443"
+        ]
       },
       "id": "F-0c3c752dda"
     },
@@ -331,7 +347,11 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "gcp",
-        "exposure_hint": "internal"
+        "exposure_hint": "internal",
+        "endpoints": [
+          "10.20.0.15:443",
+          "ehr.internal.health.example.org:443"
+        ]
       },
       "id": "F-34849395ce"
     },
@@ -361,7 +381,11 @@
       "extra": {
         "classification_note": "probe the frontend to see whether ML-KEM is negotiated",
         "collector": "gcp",
-        "exposure_hint": "internal"
+        "exposure_hint": "internal",
+        "endpoints": [
+          "10.20.0.15:443",
+          "ehr.internal.health.example.org:443"
+        ]
       },
       "id": "F-636161ca37"
     },
@@ -475,7 +499,11 @@
       "extra": {
         "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
         "collector": "gcp",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "203.0.113.12:443",
+          "lab-results.health.example.org:443"
+        ]
       },
       "id": "F-7bb964ac8d"
     },
@@ -505,7 +533,11 @@
       "extra": {
         "classification_note": "probe the frontend to see whether ML-KEM is negotiated",
         "collector": "gcp",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "203.0.113.12:443",
+          "lab-results.health.example.org:443"
+        ]
       },
       "id": "F-148ff71715"
     },

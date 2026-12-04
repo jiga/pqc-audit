@@ -9,32 +9,22 @@
     "PQC-DEBB4C": {
       "triage": "confirmed",
       "owner": "Merchant experience team",
-      "note": "The merchant-portal HTTPS listener uses ELBSecurityPolicy-TLS13-1-0-2021-06, which still accepts TLS 1.0 and 1.1 and offers only classical key exchange. The live probe confirms both (PQC-898B1B, PQC-1CE5BA). This issue carries the fix for all three. Platform engineering makes the listener change.",
+      "note": "The merchant-portal HTTPS listener uses ELBSecurityPolicy-TLS13-1-0-2021-06, which still accepts TLS 1.0 and 1.1 and offers only classical key exchange. The live probe confirms both: on 2026-12-01 it negotiated TLS 1.0 and TLS 1.1 with merchant-portal (merged into this issue) and saw only classical groups (PQC-A66750). This issue carries the fix for both. Platform engineering makes the listener change.",
       "extra_steps": [
-        "Move the listener to ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09, the policy checkout-public already uses in this account. One change drops TLS 1.0 and 1.1 and adds the X25519MLKEM768 hybrid, closing PQC-898B1B, PQC-A66750 and PQC-1CE5BA",
+        "Move the listener to ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09, the policy checkout-public already uses in this account. One change drops TLS 1.0 and 1.1 and adds the X25519MLKEM768 hybrid, closing this issue and PQC-A66750",
         "Before switching, check the load balancer's access logs for TLS 1.0 and 1.1 clients and tell the merchants still using them, with a cut-off date",
         "Re-run \"pqc.py probe\" against the portal after the change to confirm the old versions are refused"
       ]
     },
-    "PQC-898B1B": {
-      "triage": "confirmed",
-      "owner": "Merchant experience team",
-      "note": "Live confirmation of PQC-DEBB4C: the probe recorded on 2026-12-01 negotiated TLS 1.0 and TLS 1.1 with merchant-portal. It closes with that listener policy change"
-    },
     "PQC-FC575A": {
       "triage": "confirmed",
       "owner": "Settlement engineering",
-      "note": "The partner-settlement NLB listener uses ELBSecurityPolicy-2016-08: TLS 1.0 to 1.2 and no TLS 1.3, so no post-quantum key exchange is possible either. Acquiring banks send settlement and chargeback files over it, and the card data in them must stay confidential for seven years. The probe confirms it (PQC-0DA382, PQC-E21BC7, PQC-E964B4)",
+      "note": "The partner-settlement NLB listener uses ELBSecurityPolicy-2016-08: TLS 1.0 to 1.2 and no TLS 1.3, so no post-quantum key exchange is possible either. Acquiring banks send settlement and chargeback files over it, and the card data in them must stay confidential for seven years. The probe confirms it: it negotiated TLS 1.0 and TLS 1.1 with partner-settlement (merged into this issue), saw only classical groups (PQC-69E9C1) and no TLS 1.3 (PQC-E964B4)",
       "extra_steps": [
         "Ask each acquiring bank which TLS versions and key-exchange groups its client supports, and record the answers as \"_evidence\" for the settlement component in .pqc/context.json",
-        "Move the listener to a TLS 1.2-minimum policy that includes TLS 1.3 now, then to the post-quantum policy checkout-public uses once the banks' clients negotiate it. This closes PQC-0DA382, PQC-69E9C1, PQC-E21BC7 and PQC-E964B4",
+        "Move the listener to a TLS 1.2-minimum policy that includes TLS 1.3 now, then to the post-quantum policy checkout-public uses once the banks' clients negotiate it. This also closes PQC-69E9C1 and PQC-E964B4",
         "Until the transport is post-quantum, the file-level RSA-OAEP key wrap (PQC-9B8345) is the only other layer protecting recorded files: schedule both"
       ]
-    },
-    "PQC-0DA382": {
-      "triage": "confirmed",
-      "owner": "Settlement engineering",
-      "note": "Live confirmation of PQC-FC575A: the probe negotiated TLS 1.0 and TLS 1.1 with partner-settlement. It closes with that listener policy change"
     },
     "PQC-5E8750": {
       "triage": "confirmed",
@@ -49,7 +39,7 @@
     "PQC-B52841": {
       "triage": "confirmed",
       "owner": "Checkout platform team",
-      "note": "checkout-public already negotiates X25519MLKEM768, so it has no key-exchange issue. Its certificate chain is still ECDSA: the leaf (PQC-30680B, PQC-76F055) and Example Public ECC CA 1 (P-384), a public CA that Acme does not run. A signature protects only the live handshake, so recorded traffic is not at risk. This scores P0 because checkout is mission-critical and internet-facing, and the 90-day action is a request, not a migration",
+      "note": "checkout-public already negotiates X25519MLKEM768, so it has no key-exchange issue. Its certificate chain is still ECDSA: the leaf (PQC-76F055) and Example Public ECC CA 1 (P-384), a public CA that Acme does not run. A signature protects only the live handshake, so recorded traffic is not at risk. This scores P0 because checkout is mission-critical and internet-facing, and the 90-day action is a request, not a migration",
       "extra_steps": [
         "Within 90 days: ask the certificate provider for the CA's ML-DSA roadmap and the date it expects to issue post-quantum or composite chains. One request also covers the RSA chain behind PQC-15F985, PQC-02DD97 and PQC-4DD15E",
         "Keep managed renewal on for the checkout certificate so the switch is a reissue. Browsers must trust the new roots before it can happen"
@@ -95,54 +85,34 @@
       "owner": "Platform engineering",
       "note": "The Service Mesh CA (subordinate, RSA-2048, short-lived certificate mode, valid to 2030-01-15) issues workload certificates inside the platform. Short-lived certificates make the switch cheap: when the CA is replaced in 2029, create it with an ML-DSA key and let workloads pick up new certificates on their normal rotation"
     },
-    "PQC-1CE5BA": {
-      "triage": "confirmed",
-      "owner": "Merchant experience team",
-      "note": "The probe saw only classical groups on merchant-portal. Closes with the policy change in PQC-DEBB4C"
-    },
     "PQC-A66750": {
       "triage": "confirmed",
       "owner": "Merchant experience team",
-      "note": "Configuration side of PQC-1CE5BA. Closes with the policy change in PQC-DEBB4C"
+      "note": "The merchant-portal listener policy offers only classical key exchange, and the probe saw only classical groups on merchant-portal. Closes with the policy change in PQC-DEBB4C"
     },
     "PQC-EA33AD": {
       "triage": "confirmed",
       "owner": "Developer platform team",
-      "note": "The custom domain api.payments.example.com uses security policy TLS_1_2, and the probe saw only classical key exchange (PQC-370240). Merchant API calls carry card tokens and payout details (three-year secrecy)",
+      "note": "The custom domain api.payments.example.com uses security policy TLS_1_2, and the probe saw only classical key exchange. Merchant API calls carry card tokens and payout details (three-year secrecy)",
       "extra_steps": [
         "Check the provider's current security policies for a post-quantum option on custom domains. If none exists yet, consider serving the API behind a load balancer with the post-quantum policy checkout-public uses",
-        "Re-probe api.payments.example.com after the change; PQC-370240 should close"
+        "Re-probe api.payments.example.com after the change to confirm it negotiates X25519MLKEM768"
       ]
-    },
-    "PQC-370240": {
-      "triage": "confirmed",
-      "owner": "Developer platform team",
-      "note": "Live side of PQC-EA33AD; closes with it"
     },
     "PQC-69E9C1": {
       "triage": "confirmed",
       "owner": "Settlement engineering",
-      "note": "Closes with the second step of PQC-FC575A"
-    },
-    "PQC-E21BC7": {
-      "triage": "confirmed",
-      "owner": "Settlement engineering",
-      "note": "Live side of PQC-69E9C1; closes with the second step of PQC-FC575A"
+      "note": "The partner-settlement listener policy offers only classical key exchange, and the probe saw the same. Closes with the second step of PQC-FC575A"
     },
     "PQC-E964B4": {
       "triage": "confirmed",
       "owner": "Settlement engineering",
       "note": "partner-settlement offers TLS 1.2 at most, and post-quantum key exchange needs TLS 1.3. Closes with the second step of PQC-FC575A"
     },
-    "PQC-30680B": {
-      "triage": "confirmed",
-      "owner": "Checkout platform team",
-      "note": "The checkout certificate as the probe saw it; the same certificate as PQC-76F055"
-    },
     "PQC-76F055": {
       "triage": "confirmed",
       "owner": "Checkout platform team",
-      "note": "Provider-issued EC P-256 certificate with managed renewal. It moves to ML-DSA when the CA issues post-quantum certificates (PQC-B52841); there is nothing to change in code"
+      "note": "Provider-issued EC P-256 certificate with managed renewal; the probe saw the same certificate on checkout-public. It moves to ML-DSA when the CA issues post-quantum certificates (PQC-B52841); there is nothing to change in code"
     },
     "PQC-BC2EB9": {
       "triage": "confirmed",
@@ -156,32 +126,17 @@
     "PQC-126EA6": {
       "triage": "confirmed",
       "owner": "Merchant experience team",
-      "note": "Provider-issued RSA-2048 certificate; follows the CA (PQC-15F985)"
+      "note": "Provider-issued RSA-2048 certificate; the probe saw it on merchant-portal. It follows the CA (PQC-15F985)"
     },
     "PQC-72F8A7": {
       "triage": "confirmed",
       "owner": "Developer platform team",
-      "note": "Provider-issued RSA-2048 certificate; follows the CA (PQC-15F985)"
-    },
-    "PQC-A99A8C": {
-      "triage": "confirmed",
-      "owner": "Developer platform team",
-      "note": "The API certificate as the probe saw it; the same certificate as PQC-72F8A7"
-    },
-    "PQC-A9FC48": {
-      "triage": "confirmed",
-      "owner": "Merchant experience team",
-      "note": "The portal certificate as the probe saw it; the same certificate as PQC-126EA6"
-    },
-    "PQC-1A5080": {
-      "triage": "confirmed",
-      "owner": "Settlement engineering",
-      "note": "The settlement certificate as the probe saw it; the same certificate as PQC-566957"
+      "note": "Provider-issued RSA-2048 certificate; the probe saw it on api.payments.example.com. It follows the CA (PQC-15F985)"
     },
     "PQC-566957": {
       "triage": "confirmed",
       "owner": "Settlement engineering",
-      "note": "An imported RSA-2048 certificate, so the provider does not renew it: the team must reissue and re-import it before it expires on 2027-04-03. Ask for the CA's post-quantum options at that renewal (PQC-B52841)"
+      "note": "An imported RSA-2048 certificate, which the probe saw on partner-settlement. Because it is imported, the provider does not renew it: the team must reissue and re-import it before it expires on 2027-04-03. Ask for the CA's post-quantum options at that renewal (PQC-B52841)"
     },
     "PQC-307C7C": {
       "owner": "Developer platform team",
@@ -269,7 +224,7 @@
     }
   },
   "narrative": {
-    "executive": "**Fictional example.** Acme Payments is an invented card-payments company. Every account, host, key and certificate in this report is synthetic, and the example is not affiliated with Amazon Web Services. The audit read one AWS account through read-only collectors, probed its TLS endpoints and scanned a small application repository. Readiness under the NIST profile is 6/100.\n\nTwo things are already post-quantum: the checkout load balancer negotiates the X25519MLKEM768 hybrid, and a pilot ML-DSA-65 receipt-signing key exists. The six P0 issues come from four causes. The merchant portal and the partner-settlement endpoint still accept TLS 1.0 and 1.1. The payment-terminal gateway pins classical key-exchange groups. The fourth is a request, not a migration: ask the public CA behind checkout for its ML-DSA roadmap. Settlement is the largest harvest-now, decrypt-later exposure. Card data that must stay secret for seven years travels to acquiring banks over a TLS 1.2-only listener, inside files whose keys are wrapped with RSA.\n\nDecisions to take by 2027-03-03: approve the TLS policy changes for the portal and settlement listeners and tell the merchants and banks still on old TLS versions; fund an nginx build with OpenSSL 3.5 for the terminal gateway; open talks with the acquiring banks on a hybrid ML-KEM key wrap for settlement files. Later: a post-quantum terminal root before the next terminal generation ships, because terminals stay in shops for about ten years. Effort is about 26 person-weeks for P0 and P1. These are planning estimates.",
-    "engineering": "**Fictional example.** Acme Payments is an invented company, and every account, host, IP address, key and certificate here is synthetic: AWS's documentation account 111122223333, example.com hosts and RFC 5737 addresses. The cloud answers were generated by `examples/synthetic/build.py` and do not describe how real AWS services behave. The example is not affiliated with Amazon Web Services.\n\n**Scope**\n- Cloud: account `111122223333`, region `us-east-1`, read with `pqc.py infra --aws` (list, describe and get calls only), replayed from `inputs/replay/aws.json` and recorded on 2026-12-01. It covers load balancers, API Gateway custom domains, ACM certificates, the private CAs, KMS keys, RDS instances and EC2 key pairs. There are no CloudFront distributions.\n- Endpoints: the five TLS endpoints the collectors found, probed with `pqc.py probe --from-infra` and replayed from `inputs/replay/probe.json`. The internal ledger load balancer did not answer from outside, as expected, so its issue rests on configuration.\n- Code: `inputs/repo`, six files, scanned with the `nist` profile as of 2026-12-03.\n\n**Context and triage**\n- Components and exposure come from `.pqc/context.json`. Checkout and settlement carry card data with seven years of secrecy. The terminal PKI has a ten-year asset life and firmware-updatable devices. Settlement depends on the acquiring banks.\n- One root cause often appears as two or three issues: the listener's configuration, the cloud inventory and the live probe. Each note says which issue carries the fix; the others close with it.\n- The webhook key generated in `services/webhooks/signing.py:10` is a local simulator key and is marked test-only. Production signs through KMS (PQC-634FE8).\n- Ask who verifies before choosing an algorithm. Checkout both issues and verifies its session tokens, so PQC-59DB1D replaces the ES256 signature with an HMAC or an opaque reference instead of ML-DSA, whose signature would not fit in a cookie. Merchant webhooks and terminal certificates are verified by others, so they need post-quantum signatures, and verifiers move first.\n- Already post-quantum: checkout-public uses `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`, and the probe negotiated X25519MLKEM768 there. The KMS key for the receipt-signing pilot is ML_DSA_65.\n\n**Not covered by this scan**\n- Symmetric keys: the card vault's data keys and the default database key are AES-256 KMS keys, outside the public-key migration.\n- The acquiring banks' systems, the terminal firmware and the public CA's plans. Each needs a question to the third party, as the notes say.\n- Other accounts and regions, and the separate platform repository that defines this infrastructure."
+    "executive": "**Fictional example.** Acme Payments is an invented card-payments company. Every account, host, key and certificate in this report is synthetic, and the example is not affiliated with Amazon Web Services. The audit read one AWS account through read-only collectors, probed its TLS endpoints and scanned a small application repository. Readiness under the NIST profile is 6/100.\n\nTwo things are already post-quantum: the checkout load balancer negotiates the X25519MLKEM768 hybrid, and a pilot ML-DSA-65 receipt-signing key exists. There are four P0 issues. The merchant portal and the partner-settlement endpoint still accept TLS 1.0 and 1.1. The payment-terminal gateway pins classical key-exchange groups. The fourth is a request, not a migration: ask the public CA behind checkout for its ML-DSA roadmap. Settlement is the largest harvest-now, decrypt-later exposure. Card data that must stay secret for seven years travels to acquiring banks over a TLS 1.2-only listener, inside files whose keys are wrapped with RSA.\n\nDecisions to take by 2027-03-03: approve the TLS policy changes for the portal and settlement listeners and tell the merchants and banks still on old TLS versions; fund an nginx build with OpenSSL 3.5 for the terminal gateway; open talks with the acquiring banks on a hybrid ML-KEM key wrap for settlement files. Later: a post-quantum terminal root before the next terminal generation ships, because terminals stay in shops for about ten years. Effort is about 20 person-weeks for P0 and P1. These are planning estimates.",
+    "engineering": "**Fictional example.** Acme Payments is an invented company, and every account, host, IP address, key and certificate here is synthetic: AWS's documentation account 111122223333, example.com hosts and RFC 5737 addresses. The cloud answers were generated by `examples/synthetic/build.py` and do not describe how real AWS services behave. The example is not affiliated with Amazon Web Services.\n\n**Scope**\n- Cloud: account `111122223333`, region `us-east-1`, read with `pqc.py infra --aws` (list, describe and get calls only), replayed from `inputs/replay/aws.json` and recorded on 2026-12-01. It covers load balancers, API Gateway custom domains, ACM certificates, the private CAs, KMS keys, RDS instances and EC2 key pairs. There are no CloudFront distributions.\n- Endpoints: the five TLS endpoints the collectors found, probed with `pqc.py probe --from-infra` and replayed from `inputs/replay/probe.json`. The internal ledger load balancer did not answer from outside, as expected, so its issue rests on configuration.\n- Code: `inputs/repo`, six files, scanned with the `nist` profile as of 2026-12-03.\n\n**Context and triage**\n- Components and exposure come from `.pqc/context.json`. Checkout and settlement carry card data with seven years of secrecy. The terminal PKI has a ten-year asset life and firmware-updatable devices. Settlement depends on the acquiring banks.\n- When the cloud inventory and the live probe report the same resource with the same problem, the audit makes them one issue, which lists every source's location. Different problems on one resource, such as legacy TLS versions and classical key exchange on the same listener, stay separate issues; each note says which one carries the fix, and the others close with it.\n- The webhook key generated in `services/webhooks/signing.py:10` is a local simulator key and is marked test-only. Production signs through KMS (PQC-634FE8).\n- Ask who verifies before choosing an algorithm. Checkout both issues and verifies its session tokens, so PQC-59DB1D replaces the ES256 signature with an HMAC or an opaque reference instead of ML-DSA, whose signature would not fit in a cookie. Merchant webhooks and terminal certificates are verified by others, so they need post-quantum signatures, and verifiers move first.\n- Already post-quantum: checkout-public uses `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`, and the probe negotiated X25519MLKEM768 there. The KMS key for the receipt-signing pilot is ML_DSA_65.\n\n**Not covered by this scan**\n- Symmetric keys: the card vault's data keys and the default database key are AES-256 KMS keys, outside the public-key migration.\n- The acquiring banks' systems, the terminal firmware and the public CA's plans. Each needs a question to the third party, as the notes say.\n- Other accounts and regions, and the separate platform repository that defines this infrastructure."
   }
 }

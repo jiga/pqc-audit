@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
 
+from ..links import endpoint, endpoint_finding, iac_hostnames
 from ..model import (CLASSICALLY_BROKEN, INFO, PQ_NONCOMPLIANT, PQ_PRESTANDARD, PQ_SAFE, QUANTUM_VULNERABLE,
                      Finding)
 from ..rules.algorithms import classify, classify_group_list, norm_curve, nsa_flag_groups
@@ -602,6 +603,8 @@ def _k8s_docs(text: str, rel: str) -> List[Finding]:
         alg = re.search(r"(?m)^[ \t]+algorithm:[ \t]*['\"]?(\w+)", doc)
         size = re.search(r"(?m)^[ \t]+size:[ \t]*(\d+)", doc)
         name = re.search(r"(?m)^[ \t]+name:[ \t]*(\S+)", doc)
+        ns = re.search(r"(?m)^[ \t]+namespace:[ \t]*['\"]?([\w.-]+)", doc)
+        secret = re.search(r"(?m)^[ \t]+secretName:[ \t]*['\"]?([\w.-]+)", doc)
         found = _keyalg_findings(alg.group(1) if alg else "RSA", size.group(1) if size else None, None,
                                  f"cert-manager Certificate {name.group(1) if name else ''}".strip())
         anchor = alg.start() if alg else max(doc.find("kind:"), 0)
@@ -609,6 +612,8 @@ def _k8s_docs(text: str, rel: str) -> List[Finding]:
         for d in found:
             if not alg:
                 d["evidence"] += " (privateKey.algorithm not set - cert-manager defaults to RSA 2048)"
+            if ns and secret:                       # the TLS secret it writes: links it to the live secret
+                d["extra"] = {**(d.get("extra") or {}), "k8s_secret": f"{ns.group(1)}/{secret.group(1)}"}
             out.append(_mk("K8S-CERTMANAGER-KEY", d, rel, ln, (alg.group(0) if alg else "kind: Certificate").strip(), 4))
     return out
 
@@ -680,7 +685,13 @@ def scan_config(text: str, rel: str) -> List[Finding]:
         ln = text.count("\n", 0, m.start()) + 1
         for d in _groups_findings(value):
             out.append(_mk("CFG-YAML-GROUPS", d, rel, ln, m.group(0).strip().splitlines()[0], 2))
-    return _dedupe(out)
+    out = _dedupe(out)
+    # TLS findings take the host names their file names: they link them to the live endpoint (links.py)
+    hosts = [endpoint(h) for h in iac_hostnames(text)] if any(endpoint_finding(f) for f in out) else []
+    for f in out:
+        if hosts and endpoint_finding(f):
+            f.extra["endpoints"] = list(hosts)
+    return out
 
 
 def _dedupe(fs: List[Finding]) -> List[Finding]:

@@ -51,7 +51,10 @@
         },
         "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
         "collector": "probe",
-        "host": "edi.logistics.example.net"
+        "host": "edi.logistics.example.net",
+        "endpoints": [
+          "edi.logistics.example.net:443"
+        ]
       },
       "id": "F-3dafa22c3a"
     },
@@ -81,7 +84,10 @@
       "extra": {
         "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
         "collector": "probe",
-        "host": "edi.logistics.example.net"
+        "host": "edi.logistics.example.net",
+        "endpoints": [
+          "edi.logistics.example.net:443"
+        ]
       },
       "id": "F-f5c5684490"
     },
@@ -111,7 +117,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "edi.logistics.example.net"
+        "host": "edi.logistics.example.net",
+        "endpoints": [
+          "edi.logistics.example.net:443"
+        ]
       },
       "id": "F-57d286233c"
     },
@@ -153,7 +162,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "edi.logistics.example.net"
+        "host": "edi.logistics.example.net",
+        "endpoints": [
+          "edi.logistics.example.net:443"
+        ]
       },
       "id": "F-c571286005"
     },
@@ -195,7 +207,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "edi.logistics.example.net"
+        "host": "edi.logistics.example.net",
+        "endpoints": [
+          "edi.logistics.example.net:443"
+        ]
       },
       "id": "F-4e6064ada6"
     },
@@ -238,7 +253,10 @@
         },
         "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
         "collector": "probe",
-        "host": "shipper.logistics.example.net"
+        "host": "shipper.logistics.example.net",
+        "endpoints": [
+          "shipper.logistics.example.net:443"
+        ]
       },
       "id": "F-ee90460a3d"
     },
@@ -268,7 +286,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "shipper.logistics.example.net"
+        "host": "shipper.logistics.example.net",
+        "endpoints": [
+          "shipper.logistics.example.net:443"
+        ]
       },
       "id": "F-50b870c722"
     },
@@ -310,7 +331,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "shipper.logistics.example.net"
+        "host": "shipper.logistics.example.net",
+        "endpoints": [
+          "shipper.logistics.example.net:443"
+        ]
       },
       "id": "F-08a3a0c07f"
     },
@@ -352,7 +376,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "shipper.logistics.example.net"
+        "host": "shipper.logistics.example.net",
+        "endpoints": [
+          "shipper.logistics.example.net:443"
+        ]
       },
       "id": "F-adf7952f42"
     },
@@ -395,7 +422,10 @@
         },
         "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
         "collector": "probe",
-        "host": "track.logistics.example.net"
+        "host": "track.logistics.example.net",
+        "endpoints": [
+          "track.logistics.example.net:443"
+        ]
       },
       "id": "F-e2910bfdb5"
     },
@@ -425,7 +455,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "track.logistics.example.net"
+        "host": "track.logistics.example.net",
+        "endpoints": [
+          "track.logistics.example.net:443"
+        ]
       },
       "id": "F-76d5445a9f"
     },
@@ -467,7 +500,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "track.logistics.example.net"
+        "host": "track.logistics.example.net",
+        "endpoints": [
+          "track.logistics.example.net:443"
+        ]
       },
       "id": "F-f216ef2d30"
     },
@@ -509,7 +545,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "track.logistics.example.net"
+        "host": "track.logistics.example.net",
+        "endpoints": [
+          "track.logistics.example.net:443"
+        ]
       },
       "id": "F-3f991ce418"
     },
@@ -552,7 +591,10 @@
         },
         "classification_note": "PQ hybrid offered, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or MLKEM1024)",
         "collector": "probe",
-        "host": "www.logistics.example.net"
+        "host": "www.logistics.example.net",
+        "endpoints": [
+          "www.logistics.example.net:443"
+        ]
       },
       "id": "F-059ac6a35b"
     },
@@ -582,7 +624,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "www.logistics.example.net"
+        "host": "www.logistics.example.net",
+        "endpoints": [
+          "www.logistics.example.net:443"
+        ]
       },
       "id": "F-ce14d0fb1a"
     },
@@ -625,7 +670,10 @@
         "chain_index": 0,
         "peer_signature": "ecdsa_secp256r1_sha256",
         "collector": "probe",
-        "host": "www.logistics.example.net"
+        "host": "www.logistics.example.net",
+        "endpoints": [
+          "www.logistics.example.net:443"
+        ]
       },
       "id": "F-12fcdddde1"
     },
@@ -668,7 +716,10 @@
         "chain_index": 1,
         "peer_signature": "ecdsa_secp256r1_sha256",
         "collector": "probe",
-        "host": "www.logistics.example.net"
+        "host": "www.logistics.example.net",
+        "endpoints": [
+          "www.logistics.example.net:443"
+        ]
       },
       "id": "F-90e95f4ba2"
     }

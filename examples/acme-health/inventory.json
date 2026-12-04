@@ -38,7 +38,10 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)"
+        "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
+        "endpoints": [
+          "app.health.example.org:443"
+        ]
       },
       "id": "F-11a46aaf92"
     },
@@ -66,7 +69,11 @@
       "in_test": false,
       "nsa_action": 4,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "k8s_secret": "clinical/portal-tls",
+        "classification_note": "Shor-breakable public-key algorithm",
+        "endpoints": [
+          "app.health.example.org:443"
+        ]
       },
       "id": "F-4b80efc53a"
     },
@@ -94,8 +101,12 @@
       "in_test": false,
       "nsa_action": 4,
       "extra": {
+        "k8s_secret": "fhir/fhir-int-tls",
         "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "Shor-breakable public-key algorithm",
+        "endpoints": [
+          "fhir-int.health.example.org:443"
+        ]
       },
       "id": "F-d6e50de25d"
     },

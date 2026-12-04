@@ -14,16 +14,13 @@
       "action": 2,
       "issues": [
         "PQC-5E8750",
-        "PQC-1CE5BA",
-        "PQC-370240",
-        "PQC-E21BC7",
         "PQC-E964B4",
         "PQC-F1CDCA",
         "PQC-9A5332",
         "PQC-DDEA62",
         "PQC-5ED73E"
       ],
-      "effort_weeks": 4.5,
+      "effort_weeks": 3.0,
       "owners": [
         "Checkout platform team",
         "Developer platform team",
@@ -44,12 +41,10 @@
       "short": "Turn off legacy TLS",
       "action": 2,
       "issues": [
-        "PQC-0DA382",
-        "PQC-898B1B",
         "PQC-DEBB4C",
         "PQC-FC575A"
       ],
-      "effort_weeks": 2.0,
+      "effort_weeks": 1.0,
       "owners": [
         "Merchant experience team",
         "Settlement engineering"
@@ -109,7 +104,8 @@
         "Settlement engineering"
       ],
       "platforms": [
-        "aws"
+        "aws",
+        "openssl"
       ],
       "tier": "P1",
       "accepted": 0
@@ -120,16 +116,12 @@
       "short": "Certificate automation",
       "action": 4,
       "issues": [
-        "PQC-30680B",
         "PQC-76F055",
         "PQC-126EA6",
         "PQC-72F8A7",
-        "PQC-A99A8C",
-        "PQC-A9FC48",
-        "PQC-1A5080",
         "PQC-566957"
       ],
-      "effort_weeks": 8.0,
+      "effort_weeks": 4.0,
       "owners": [
         "Checkout platform team",
         "Developer platform team",

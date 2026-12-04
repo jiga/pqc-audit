@@ -84,7 +84,8 @@ class Finding:
 
 @dataclass
 class Issue:
-    """Findings grouped by (rule, component) — the unit of planning and tracking."""
+    """Findings grouped by (rule, component, algorithm, status), plus the findings other sources report for the same
+    resource and problem — the unit of planning and tracking."""
     id: str
     rule_id: str
     title: str
@@ -116,6 +117,7 @@ class Issue:
     nist_pq_safe: bool = False
     cnsa2_compliant: bool = False
     in_test: bool = False
+    merged_ids: List[str] = field(default_factory=list)   # issues another source reported, now merged into this one
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)

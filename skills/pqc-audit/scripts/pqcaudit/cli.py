@@ -234,7 +234,13 @@ def cmd_annotate(args: argparse.Namespace) -> int:
         members = {i["id"]: [f["id"] for f in i.get("findings", [])] for i in scored.get("issues", [])}
         bad = [x for x in args.finding or [] if x not in known_f] + [x for x in args.issue or [] if x not in members]
         if bad:
-            raise SystemExit(f"unknown id(s) in {_out(args)}/scored.json: {', '.join(bad)}")
+            moved: Dict[str, List[str]] = {}
+            for i in scored.get("issues", []):
+                for m in i.get("merged_ids") or []:
+                    moved.setdefault(m, []).append(i["id"])
+            raise SystemExit(f"unknown id(s) in {_out(args)}/scored.json: "
+                             + ", ".join(f"{x} (merged into {' and '.join(moved[x])})" if x in moved else x
+                                         for x in bad))
     ann = load_annotations(args.target)
     if args.narrative:
         if args.file:

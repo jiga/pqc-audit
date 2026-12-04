@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from ..asn1 import parse_pem_blocks
 from ..scanners.configs import _groups_findings, _keyalg_findings, _min_version_findings, _proto_findings
@@ -43,6 +43,7 @@ class K8sCollector(Collector):
         m = re.match(r"https://([^/:]+)(?::(\d+))?", (server or "").strip())
         if m:
             self.host(m.group(1), int(m.group(2) or 443), "kubernetes API server")
+        self.service_endpoints: Dict[str, List[Tuple[str, int]]] = {}   # "ns/name" -> load balancer endpoints
         for sc in scopes:
             self._secrets(sc)
             self._ingresses(sc)
@@ -84,7 +85,7 @@ class K8sCollector(Collector):
                     continue
                 for f in _cert_findings(inf, self.res(ns, "secret", name), 0, label):
                     f.extra["chain_index"] = idx
-                    self.keep(f, self.comp(ns))
+                    self.keep(f, self.comp(ns), extra={"k8s_secret": f"{ns}/{name}"} if idx == 0 else None)
 
     # ------------------------------------------------------------ ingress-ish
     def _ingresses(self, sc: List[str]) -> None:
@@ -93,7 +94,7 @@ class K8sCollector(Collector):
             ns, name = md.get("namespace", "default"), md.get("name", "?")
             tls_hosts = sorted({h for t in spec.get("tls") or [] for h in t.get("hosts") or []})
             for h in tls_hosts:
-                self.host(h, 443, f"ingress {ns}/{name}")
+                self.host(h, 443, f"ingress {ns}/{name}", resource=self.res(ns, "ingress", name))
             if not tls_hosts:
                 continue
             cls = spec.get("ingressClassName") or md.get("annotations", {}).get("kubernetes.io/ingress.class", "")
@@ -130,6 +131,8 @@ class K8sCollector(Collector):
                 for p in spec.get("ports") or []:
                     if p.get("port") in (443, 8443, 6443, 22) or "https" in str(p.get("name", "")):
                         self.host(h, int(p["port"]), f"service {md.get('namespace')}/{md.get('name')}")
+                        self.service_endpoints.setdefault(f"{md.get('namespace')}/{md.get('name')}", []).append(
+                            (h, int(p["port"])))
 
     # ------------------------------------------------------------ controllers
     def _ingress_nginx(self, sc: List[str]) -> None:
@@ -141,6 +144,9 @@ class K8sCollector(Collector):
             if "controller" not in name:
                 continue
             res = self.res(ns, "configmap", name)
+            for h, port in self.service_endpoints.get(f"{ns}/{name}", []):   # the controller's own Service
+                if port != 22:
+                    self.serves(res, h, port)
             if data.get("ssl-protocols"):
                 for x in _proto_findings(data["ssl-protocols"]):
                     self.add("K8S-NGINX-PROTOCOLS", x, res, self.comp(ns), snippet=f"ssl-protocols: {data['ssl-protocols']}")
@@ -163,13 +169,14 @@ class K8sCollector(Collector):
             alg = pk.get("algorithm") or "RSA"
             size = pk.get("size")
             for h in spec.get("dnsNames") or []:
-                self.host(h, 443, f"cert-manager {ns}/{name}")
+                self.host(h, 443, f"cert-manager {ns}/{name}", resource=self.res(ns, "certificate", name))
             for d in _keyalg_findings(alg, str(size) if size else None, None, f"cert-manager Certificate {name}",
                                       function="certificate", remediation="cert-reissue"):
                 d.setdefault("nsa_action", 4)
                 self.add("K8S-CERTMANAGER-KEY", d, self.res(ns, "certificate", name), self.comp(ns), action=4,
                          snippet=f"privateKey.algorithm: {pk.get('algorithm') or '(unset: RSA)'} size: {size or '(default)'}",
-                         extra={"issuer": (spec.get("issuerRef") or {}).get("name")})
+                         extra={"issuer": (spec.get("issuerRef") or {}).get("name"),
+                                **({"k8s_secret": f"{ns}/{spec['secretName']}"} if spec.get("secretName") else {})})
 
     def _istio(self) -> None:
         d = self.js(self.base + ["get", "configmap", "istio", "-n", "istio-system", "-o", "json"], quiet=True)

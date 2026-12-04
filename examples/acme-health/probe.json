@@ -51,7 +51,10 @@
         },
         "classification_note": "PQ hybrid offered, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or MLKEM1024)",
         "collector": "probe",
-        "host": "203.0.113.10"
+        "host": "203.0.113.10",
+        "endpoints": [
+          "203.0.113.10:443"
+        ]
       },
       "id": "F-f6dd9466f0"
     },
@@ -81,7 +84,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "203.0.113.10"
+        "host": "203.0.113.10",
+        "endpoints": [
+          "203.0.113.10:443"
+        ]
       },
       "id": "F-1c5d8abb1c"
     },
@@ -124,7 +130,10 @@
         "chain_index": 0,
         "peer_signature": "ecdsa_secp256r1_sha256",
         "collector": "probe",
-        "host": "203.0.113.10"
+        "host": "203.0.113.10",
+        "endpoints": [
+          "203.0.113.10:443"
+        ]
       },
       "id": "F-2583646881"
     },
@@ -167,7 +176,10 @@
         "chain_index": 1,
         "peer_signature": "ecdsa_secp256r1_sha256",
         "collector": "probe",
-        "host": "203.0.113.10"
+        "host": "203.0.113.10",
+        "endpoints": [
+          "203.0.113.10:443"
+        ]
       },
       "id": "F-1506072637"
     },
@@ -210,7 +222,10 @@
         },
         "classification_note": "PQ hybrid offered, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or MLKEM1024)",
         "collector": "probe",
-        "host": "203.0.113.11"
+        "host": "203.0.113.11",
+        "endpoints": [
+          "203.0.113.11:443"
+        ]
       },
       "id": "F-52cb2b7145"
     },
@@ -240,7 +255,10 @@
       "extra": {
         "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
         "collector": "probe",
-        "host": "203.0.113.11"
+        "host": "203.0.113.11",
+        "endpoints": [
+          "203.0.113.11:443"
+        ]
       },
       "id": "F-7e4830e5e0"
     },
@@ -270,7 +288,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "203.0.113.11"
+        "host": "203.0.113.11",
+        "endpoints": [
+          "203.0.113.11:443"
+        ]
       },
       "id": "F-1cc515967e"
     },
@@ -312,7 +333,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "203.0.113.11"
+        "host": "203.0.113.11",
+        "endpoints": [
+          "203.0.113.11:443"
+        ]
       },
       "id": "F-6e3245b2eb"
     },
@@ -354,7 +378,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "203.0.113.11"
+        "host": "203.0.113.11",
+        "endpoints": [
+          "203.0.113.11:443"
+        ]
       },
       "id": "F-d78d7bd834"
     },
@@ -397,7 +424,10 @@
         },
         "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
         "collector": "probe",
-        "host": "203.0.113.12"
+        "host": "203.0.113.12",
+        "endpoints": [
+          "203.0.113.12:443"
+        ]
       },
       "id": "F-c1f1cd3d1e"
     },
@@ -427,7 +457,10 @@
       "extra": {
         "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
         "collector": "probe",
-        "host": "203.0.113.12"
+        "host": "203.0.113.12",
+        "endpoints": [
+          "203.0.113.12:443"
+        ]
       },
       "id": "F-d6c8cff593"
     },
@@ -457,7 +490,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "203.0.113.12"
+        "host": "203.0.113.12",
+        "endpoints": [
+          "203.0.113.12:443"
+        ]
       },
       "id": "F-ed07518d57"
     },
@@ -499,7 +535,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "203.0.113.12"
+        "host": "203.0.113.12",
+        "endpoints": [
+          "203.0.113.12:443"
+        ]
       },
       "id": "F-a1120d76df"
     },
@@ -541,7 +580,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "203.0.113.12"
+        "host": "203.0.113.12",
+        "endpoints": [
+          "203.0.113.12:443"
+        ]
       },
       "id": "F-c84a1fa89c"
     },
@@ -584,7 +626,10 @@
         },
         "classification_note": "PQ hybrid offered, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or MLKEM1024)",
         "collector": "probe",
-        "host": "fhir.health.example.org"
+        "host": "fhir.health.example.org",
+        "endpoints": [
+          "fhir.health.example.org:443"
+        ]
       },
       "id": "F-dec211e8e3"
     },
@@ -614,7 +659,10 @@
       "extra": {
         "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
         "collector": "probe",
-        "host": "fhir.health.example.org"
+        "host": "fhir.health.example.org",
+        "endpoints": [
+          "fhir.health.example.org:443"
+        ]
       },
       "id": "F-70e3932c48"
     },
@@ -644,7 +692,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "fhir.health.example.org"
+        "host": "fhir.health.example.org",
+        "endpoints": [
+          "fhir.health.example.org:443"
+        ]
       },
       "id": "F-1f2c214900"
     },
@@ -686,7 +737,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "fhir.health.example.org"
+        "host": "fhir.health.example.org",
+        "endpoints": [
+          "fhir.health.example.org:443"
+        ]
       },
       "id": "F-f9c502819d"
     },
@@ -728,7 +782,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "fhir.health.example.org"
+        "host": "fhir.health.example.org",
+        "endpoints": [
+          "fhir.health.example.org:443"
+        ]
       },
       "id": "F-31ebaa72b3"
     },
@@ -771,7 +828,10 @@
         },
         "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
         "collector": "probe",
-        "host": "lab-results.health.example.org"
+        "host": "lab-results.health.example.org",
+        "endpoints": [
+          "lab-results.health.example.org:443"
+        ]
       },
       "id": "F-4e0e8234ec"
     },
@@ -801,7 +861,10 @@
       "extra": {
         "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
         "collector": "probe",
-        "host": "lab-results.health.example.org"
+        "host": "lab-results.health.example.org",
+        "endpoints": [
+          "lab-results.health.example.org:443"
+        ]
       },
       "id": "F-5eeb267180"
     },
@@ -831,7 +894,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "lab-results.health.example.org"
+        "host": "lab-results.health.example.org",
+        "endpoints": [
+          "lab-results.health.example.org:443"
+        ]
       },
       "id": "F-cf816ece66"
     },
@@ -873,7 +939,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "lab-results.health.example.org"
+        "host": "lab-results.health.example.org",
+        "endpoints": [
+          "lab-results.health.example.org:443"
+        ]
       },
       "id": "F-35b8027c96"
     },
@@ -915,7 +984,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "lab-results.health.example.org"
+        "host": "lab-results.health.example.org",
+        "endpoints": [
+          "lab-results.health.example.org:443"
+        ]
       },
       "id": "F-6f55721d5c"
     },
@@ -958,7 +1030,10 @@
         },
         "classification_note": "PQ hybrid offered, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or MLKEM1024)",
         "collector": "probe",
-        "host": "portal.health.example.org"
+        "host": "portal.health.example.org",
+        "endpoints": [
+          "portal.health.example.org:443"
+        ]
       },
       "id": "F-643e3cab3f"
     },
@@ -988,7 +1063,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "portal.health.example.org"
+        "host": "portal.health.example.org",
+        "endpoints": [
+          "portal.health.example.org:443"
+        ]
       },
       "id": "F-c06aba2ad8"
     },
@@ -1031,7 +1109,10 @@
         "chain_index": 0,
         "peer_signature": "ecdsa_secp256r1_sha256",
         "collector": "probe",
-        "host": "portal.health.example.org"
+        "host": "portal.health.example.org",
+        "endpoints": [
+          "portal.health.example.org:443"
+        ]
       },
       "id": "F-adfe5f4821"
     },
@@ -1074,7 +1155,10 @@
         "chain_index": 1,
         "peer_signature": "ecdsa_secp256r1_sha256",
         "collector": "probe",
-        "host": "portal.health.example.org"
+        "host": "portal.health.example.org",
+        "endpoints": [
+          "portal.health.example.org:443"
+        ]
       },
       "id": "F-96a1277392"
     },
@@ -1117,7 +1201,10 @@
         },
         "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
         "collector": "probe",
-        "host": "203.0.113.20"
+        "host": "203.0.113.20",
+        "endpoints": [
+          "203.0.113.20:443"
+        ]
       },
       "id": "F-455b938f5d"
     },
@@ -1147,7 +1234,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "203.0.113.20"
+        "host": "203.0.113.20",
+        "endpoints": [
+          "203.0.113.20:443"
+        ]
       },
       "id": "F-a187b426d7"
     },
@@ -1189,7 +1279,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "203.0.113.20"
+        "host": "203.0.113.20",
+        "endpoints": [
+          "203.0.113.20:443"
+        ]
       },
       "id": "F-250fdf4839"
     },
@@ -1231,7 +1324,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "203.0.113.20"
+        "host": "203.0.113.20",
+        "endpoints": [
+          "203.0.113.20:443"
+        ]
       },
       "id": "F-0bd5a7ec9b"
     },
@@ -1274,7 +1370,10 @@
         },
         "classification_note": "PQ hybrid offered, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or MLKEM1024)",
         "collector": "probe",
-        "host": "203.0.113.21"
+        "host": "203.0.113.21",
+        "endpoints": [
+          "203.0.113.21:443"
+        ]
       },
       "id": "F-00bd637921"
     },
@@ -1304,7 +1403,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "203.0.113.21"
+        "host": "203.0.113.21",
+        "endpoints": [
+          "203.0.113.21:443"
+        ]
       },
       "id": "F-7074ed930c"
     },
@@ -1346,7 +1448,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "203.0.113.21"
+        "host": "203.0.113.21",
+        "endpoints": [
+          "203.0.113.21:443"
+        ]
       },
       "id": "F-6ec08a7c16"
     },
@@ -1388,7 +1493,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "203.0.113.21"
+        "host": "203.0.113.21",
+        "endpoints": [
+          "203.0.113.21:443"
+        ]
       },
       "id": "F-d77495e52c"
     },
@@ -1431,7 +1539,10 @@
         },
         "classification_note": "PQ hybrid offered, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or MLKEM1024)",
         "collector": "probe",
-        "host": "app.health.example.org"
+        "host": "app.health.example.org",
+        "endpoints": [
+          "app.health.example.org:443"
+        ]
       },
       "id": "F-b33f7112fd"
     },
@@ -1461,7 +1572,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "app.health.example.org"
+        "host": "app.health.example.org",
+        "endpoints": [
+          "app.health.example.org:443"
+        ]
       },
       "id": "F-33d14177f1"
     },
@@ -1503,7 +1617,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "app.health.example.org"
+        "host": "app.health.example.org",
+        "endpoints": [
+          "app.health.example.org:443"
+        ]
       },
       "id": "F-cd8fc51f4d"
     },
@@ -1545,7 +1662,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "app.health.example.org"
+        "host": "app.health.example.org",
+        "endpoints": [
+          "app.health.example.org:443"
+        ]
       },
       "id": "F-a97cc14c0e"
     }

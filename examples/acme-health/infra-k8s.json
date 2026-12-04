@@ -48,7 +48,8 @@
         "expired": false,
         "classification_note": "Shor-breakable public-key algorithm",
         "chain_index": 0,
-        "collector": "k8s"
+        "collector": "k8s",
+        "k8s_secret": "clinical/portal-tls"
       },
       "id": "F-f9027b8dd8"
     },
@@ -129,7 +130,8 @@
         "nsa_flagged": "P-256 (curves other than P-384/P-521)",
         "classification_note": "Shor-breakable public-key algorithm",
         "chain_index": 0,
-        "collector": "k8s"
+        "collector": "k8s",
+        "k8s_secret": "fhir/fhir-int-tls"
       },
       "id": "F-ce7d1a1dca"
     },
@@ -199,7 +201,10 @@
       "extra": {
         "classification_note": "TLS endpoint inventory - probe the hosts to see the negotiated group",
         "collector": "k8s",
-        "host": "app.health.example.org"
+        "host": "app.health.example.org",
+        "endpoints": [
+          "app.health.example.org:443"
+        ]
       },
       "id": "F-0eafa63b1b"
     },
@@ -229,7 +234,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "k8s",
-        "host": "app.health.example.org"
+        "host": "app.health.example.org",
+        "endpoints": [
+          "app.health.example.org:443"
+        ]
       },
       "id": "F-6214633e33"
     },
@@ -259,7 +267,10 @@
       "extra": {
         "classification_note": "TLS endpoint inventory - probe the hosts to see the negotiated group",
         "collector": "k8s",
-        "host": "fhir-int.health.example.org"
+        "host": "fhir-int.health.example.org",
+        "endpoints": [
+          "fhir-int.health.example.org:443"
+        ]
       },
       "id": "F-743d90a8f6"
     },
@@ -288,7 +299,10 @@
       "nsa_action": 2,
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
-        "collector": "k8s"
+        "collector": "k8s",
+        "endpoints": [
+          "203.0.113.21:443"
+        ]
       },
       "id": "F-bb436d21a6"
     },
@@ -317,7 +331,10 @@
       "nsa_action": 2,
       "extra": {
         "classification_note": "group list not pinned - probe an ingress host to confirm",
-        "collector": "k8s"
+        "collector": "k8s",
+        "endpoints": [
+          "203.0.113.21:443"
+        ]
       },
       "id": "F-5bee3ef1f3"
     },
@@ -347,7 +364,11 @@
       "extra": {
         "classification_note": "Shor-breakable public-key algorithm",
         "collector": "k8s",
-        "issuer": "public-acme"
+        "issuer": "public-acme",
+        "k8s_secret": "clinical/portal-tls",
+        "endpoints": [
+          "app.health.example.org:443"
+        ]
       },
       "id": "F-d325312375"
     },
@@ -378,7 +399,11 @@
         "nsa_flagged": "P-256 (curves other than P-384/P-521)",
         "classification_note": "Shor-breakable public-key algorithm",
         "collector": "k8s",
-        "issuer": "acme-health-internal-ca"
+        "issuer": "acme-health-internal-ca",
+        "k8s_secret": "fhir/fhir-int-tls",
+        "endpoints": [
+          "fhir-int.health.example.org:443"
+        ]
       },
       "id": "F-6eacc64dfe"
     }

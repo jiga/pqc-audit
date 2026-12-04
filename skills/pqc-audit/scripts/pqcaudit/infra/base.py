@@ -20,8 +20,9 @@ import shutil
 import subprocess
 from collections import Counter
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
+from ..links import endpoint
 from ..model import Finding, envelope, today_iso
 from ..scanners.configs import _mk  # dict -> Finding helper shared with the config scanner
 
@@ -160,6 +161,8 @@ class Collector:
         self.errors: List[Dict[str, str]] = []
         self.notes: List[str] = []
         self.hosts: Dict[str, Dict[str, Any]] = {}
+        # resource id (a finding's path) -> the endpoints it serves: links its findings to the probe's (see links.py)
+        self.endpoints: Dict[str, Set[str]] = {}
         self.stats: Counter = Counter()
         self.target = self.name
         self._seen: set = set()
@@ -220,13 +223,22 @@ class Collector:
         self.stats["findings"] += 1
         return f
 
-    def host(self, host: str, port: int = 443, source: str = "", scheme: str = "") -> None:
+    def host(self, host: str, port: int = 443, source: str = "", scheme: str = "", resource: str = "") -> None:
+        """A host worth probing; `resource` (a finding path) names the resource that serves it."""
         host = (host or "").strip().rstrip(".").lower()
         if not host or "*" in host or " " in host:
             return
         key = f"{host}:{port}"
         if key not in self.hosts:
             self.hosts[key] = {"host": host, "port": port, "source": source, **({"scheme": scheme} if scheme else {})}
+        if resource:
+            self.serves(resource, host, port)
+
+    def serves(self, resource: str, host: str, port: int = 443) -> None:
+        """Record that a resource serves an endpoint, without adding a probe target (e.g. an internal address)."""
+        host = (host or "").strip().rstrip(".").lower()
+        if host and "*" not in host and " " not in host:
+            self.endpoints.setdefault(resource, set()).add(endpoint(host, port))
 
     # -- output ------------------------------------------------------------------
     def envelope(self) -> Dict[str, Any]:
@@ -235,6 +247,8 @@ class Collector:
             k = (f.rule_id, f.path, f.snippet)
             f.finalize(occ[k])
             occ[k] += 1
+            if self.endpoints.get(f.path):
+                f.extra["endpoints"] = sorted(self.endpoints[f.path])
         return envelope("infra", self.target, generated=self.r.recorded_on, payload={
             "collector": self.name,
             "stats": dict(self.stats),

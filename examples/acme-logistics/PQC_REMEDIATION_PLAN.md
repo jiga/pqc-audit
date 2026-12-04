@@ -8,9 +8,9 @@
 ## Summary
 
 - **PQC readiness:** 5/100 under EO 14412
-- **Open issues:** 33 (P0 10 / P1 15 / P2 4 / P3 4); 2 exposed to harvest-now-decrypt-later
+- **Open issues:** 27 (P0 9 / P1 11 / P2 3 / P3 4); 2 exposed to harvest-now-decrypt-later
 - **Findings:** 38 total, 36 need action, 2 already PQ-safe, 0 informational
-- **Estimated effort:** 22.7 person-weeks (P0 8.0 / P1 11.1 / P2 2.2 / P3 1.4)
+- **Estimated effort:** 18.6 person-weeks (P0 7.5 / P1 8.1 / P2 1.6 / P3 1.4)
 - **Deployment-context coverage:** 100% of risk findings have known exposure and criticality
 
 ### Key dates
@@ -26,9 +26,9 @@
 
 | Tier | Window | Open issues | Effort (pw) |
 |---|---|---|---|
-| P0 | Act now (0-90 days) | 10 | 8.0 |
-| P1 | Next 12 months | 15 | 11.1 |
-| P2 | Plan before the deadline | 4 | 2.2 |
+| P0 | Act now (0-90 days) | 9 | 7.5 |
+| P1 | Next 12 months | 11 | 8.1 |
+| P2 | Plan before the deadline | 3 | 1.6 |
 | P3 | Backlog, before the deadline | 4 | 1.4 |
 
 ## How to use this plan
@@ -46,13 +46,13 @@
 
 | Tier | Workstream | NSA action | Issues | Effort (pw) | Owner(s) |
 |---|---|---|---|---|---|
-| P0 | [Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3](#ws-legacy-tls) | 2 | 5 | 3.0 | Carrier integrations team, Data platform team |
+| P0 | [Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3](#ws-legacy-tls) | 2 | 4 | 2.5 | Carrier integrations team, Data platform team |
 | P0 | [Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)](#ws-pki-ca) | 3 | 4 | 4.0 | Carrier integrations team, Tracking platform team, Web team |
 | P0 | [Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)](#ws-kex-code) | 5 | 1 | 1.0 | Customs team |
-| P1 | [Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints](#ws-tls-config) | 2 | 8 | 4.2 | Carrier integrations team, Operations tooling team, Tracking platform team, Web team |
+| P1 | [Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints](#ws-tls-config) | 2 | 5 | 2.6 | Carrier integrations team, Operations tooling team, Tracking platform team, Web team |
 | P1 | [Move managed load balancers / CDNs / gateways to PQ TLS policies](#ws-cloud-tls-policy) | 2 | 4 | 2.0 | Carrier integrations team, Operations tooling team, Tracking platform team, Web team |
 | P1 | [Make application TLS settings PQ-capable (version and groups)](#ws-tls-code) | 2 | 1 | 1.0 | Carrier integrations team |
-| P1 | [Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it](#ws-cert-reissue) | 4 | 6 | 6.0 | Carrier integrations team, Tracking platform team, Web team |
+| P1 | [Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it](#ws-cert-reissue) | 4 | 4 | 4.0 | Carrier integrations team, Tracking platform team, Web team |
 | P1 | [Cloud KMS / HSM keys: move asymmetric keys to PQ key specs](#ws-kms) | 5 | 2 | 1.1 | Customs team, Proof-of-delivery team |
 | P3 | [Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)](#ws-sig-code) | 5 | 2 | 0.4 | Proof-of-delivery team |
 
@@ -77,7 +77,7 @@
 <a id="ws-legacy-tls"></a>
 ### Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3
 
-`legacy-tls` | highest tier **P0** | 5 issue(s) | ~3.0 person-weeks | Carrier integrations team, Data platform team
+`legacy-tls` | highest tier **P0** | 4 issue(s) | ~2.5 person-weeks | Carrier integrations team, Data platform team
 
 Legacy protocol versions are exploitable today and cannot negotiate post-quantum key exchange. TLS 1.3 is the prerequisite for ML-KEM hybrid groups.
 
@@ -88,8 +88,7 @@ Legacy protocol versions are exploitable today and cannot negotiate post-quantum
 | PQC-BCC17E | P0 | 90.5 | carrier-edi | TLS1.1 | `src/EdiGateway/Program.cs:10` | 2027-03-03 | confirmed |
 | PQC-E55F29 | P0 | 89.0 | data-platform | TLS1.0 | `azure:00000000-0000-0000-0000-000000000001:rg-data:sql-server:sql-legacy-billing` | 2027-03-03 | confirmed |
 | PQC-ECE784 | P0 | 89.0 | data-platform | TLS1.0 | `azure:00000000-0000-0000-0000-000000000001:rg-data:storage-account:stlogisticsdocs` | 2027-03-03 | confirmed |
-| PQC-893E9D | P0 | 82.6 | carrier-edi | TLS1.0 | `endpoint:edi.logistics.example.net:443` | 2027-03-03 | confirmed |
-| PQC-E1164F | P0 | 82.6 | carrier-edi | TLS1.0 | `azure:00000000-0000-0000-0000-000000000001:rg-partners:application-gateway:agw-carrier-edi` | 2027-03-03 | confirmed |
+| PQC-E1164F | P0 | 82.6 | carrier-edi | TLS1.0 | `azure:00000000-0000-0000-0000-000000000001:rg-partners:application-gateway:agw-carrier-edi`, `endpoint:edi.logistics.example.net:443` | 2027-03-03 | confirmed |
 
 **Prerequisites**
 
@@ -114,7 +113,7 @@ Legacy protocol versions are exploitable today and cannot negotiate post-quantum
 - [ ] PQC-E55F29: Disable public network access and use a private endpoint, as sql-shipments already does
 - [ ] PQC-ECE784: Set the minimum TLS version to TLS1_2 after checking which clients upload documents (shipper integrations, scanners)
 - [ ] PQC-ECE784: Restrict network access to the networks that need it, as for stlogisticsarchive
-- [ ] PQC-E1164F: Switch to AppGwSslPolicy20220101S, the policy agw-tracking already uses: TLS 1.2 minimum with TLS 1.3. This closes PQC-893E9D and PQC-F8782D
+- [ ] PQC-E1164F: Switch to AppGwSslPolicy20220101S, the policy agw-tracking already uses: TLS 1.2 minimum with TLS 1.3. This also closes PQC-F8782D
 - [ ] PQC-E1164F: Name the two carriers that still connect with TLS 1.1 (see PQC-BCC17E) and agree a cut-off date before the switch
 - [ ] PQC-E1164F: Post-quantum key exchange is a separate step: the probe saw no hybrid on any App Gateway in this subscription (PQC-B50CBD)
 
@@ -147,7 +146,7 @@ References: NIST SP 800-52r2; NSA PP-26-4956 action 2
 <a id="ws-tls-config"></a>
 ### Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints
 
-`tls-config` | highest tier **P1** | 8 issue(s) | ~4.2 person-weeks | Carrier integrations team, Operations tooling team, Tracking platform team, Web team
+`tls-config` | highest tier **P1** | 5 issue(s) | ~2.6 person-weeks | Carrier integrations team, Operations tooling team, Tracking platform team, Web team
 
 TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other.
 
@@ -155,13 +154,10 @@ TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-0550E8 | P1 | 77.6 | carrier-edi | ECDHE (classical) | `endpoint:edi.logistics.example.net:443` | 2027-12-03 | confirmed |
 | PQC-F8782D | P1 | 77.6 | carrier-edi | TLS1.2 | `endpoint:edi.logistics.example.net:443` | 2027-12-03 | confirmed |
-| PQC-FB1D65 | P1 | 72.1 | shipment-tracking | ECDHE (classical) | `endpoint:track.logistics.example.net:443` | 2027-12-03 | confirmed |
 | PQC-66574B | P1 | 68.4 | public-web | ECDHE (classical) | `endpoint:shipper.logistics.example.net:443` | 2027-12-03 | confirmed |
 | PQC-58B6BF | P2 | 43.3 | shipment-tracking | TLS1.2 | `endpoint:track.logistics.example.net:443` | 2030-12-31 | confirmed |
-| PQC-9FF000 | P2 | 42.5 | public-web | TLS1.2 | `endpoint:shipper.logistics.example.net:443`, `endpoint:www.logistics.example.net:443` | 2030-12-31 | confirmed |
-| PQC-B465D7 | P2 | 42.5 | public-web | TLS1.2 | `azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:www.logistics.example.net`, `azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:shipper.logistics.example.net` | 2030-12-31 | confirmed |
+| PQC-B465D7 | P2 | 42.5 | public-web | TLS1.2 | `azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:www.logistics.example.net`, `azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:shipper.logistics.example.net`, `endpoint:shipper.logistics.example.net:443`, `endpoint:www.logistics.example.net:443` | 2030-12-31 | confirmed |
 | PQC-C9EE46 | P3 | 35.0 | ops-tools | TLS1.2 | `azure:00000000-0000-0000-0000-000000000001:rg-ops:application-gateway:agw-ops-internal` | 2030-12-31 | confirmed |
 
 **Prerequisites**
@@ -229,8 +225,8 @@ Managed TLS terminators negotiate key exchange on your behalf. Providers now pub
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-B50CBD | P1 | 77.6 | carrier-edi | ECDH | `azure:00000000-0000-0000-0000-000000000001:rg-partners:application-gateway:agw-carrier-edi` | 2027-12-03 | confirmed |
-| PQC-D569F5 | P1 | 72.1 | shipment-tracking | ECDH | `azure:00000000-0000-0000-0000-000000000001:rg-edge:application-gateway:agw-tracking` | 2027-12-03 | confirmed |
+| PQC-B50CBD | P1 | 77.6 | carrier-edi | ECDH | `azure:00000000-0000-0000-0000-000000000001:rg-partners:application-gateway:agw-carrier-edi`, `endpoint:edi.logistics.example.net:443` | 2027-12-03 | confirmed |
+| PQC-D569F5 | P1 | 72.1 | shipment-tracking | ECDH | `azure:00000000-0000-0000-0000-000000000001:rg-edge:application-gateway:agw-tracking`, `endpoint:track.logistics.example.net:443` | 2027-12-03 | confirmed |
 | PQC-B12B3E | P2 | 58.4 | ops-tools | ECDH | `azure:00000000-0000-0000-0000-000000000001:rg-ops:application-gateway:agw-ops-internal` | 2030-12-31 | confirmed |
 | PQC-5BA80C | P3 | 30.8 | public-web | ECDH | `azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:shipper.logistics.example.net` | 2027-03-03 | confirmed |
 
@@ -403,7 +399,7 @@ References: NSA PP-26-4956 action 3; IETF LAMPS ML-DSA certificate profile; FIPS
 <a id="ws-cert-reissue"></a>
 ### Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it
 
-`cert-reissue` | highest tier **P1** | 6 issue(s) | ~6.0 person-weeks | Carrier integrations team, Tracking platform team, Web team
+`cert-reissue` | highest tier **P1** | 4 issue(s) | ~4.0 person-weeks | Carrier integrations team, Tracking platform team, Web team
 
 Certificate keys are quantum-vulnerable at every classical size: NIST IR 8547 (final, 2026-10-27) deprecates RSA, ECDSA and EdDSA after 2030 and disallows them after 2035, so a larger classical key is not a post-quantum step. Automation is what changes the outcome: with automated issuance and short lifetimes, moving to ML-DSA is a renewal, not a project. No publicly trusted CA issues ML-DSA TLS certificates yet (CA/B Forum ballot SC-106 is a draft; Chrome is pursuing Merkle Tree Certificates from 2027), so public certificates need agility now. Private PKI can move to ML-DSA where relying parties validate it.
 
@@ -412,11 +408,9 @@ Certificate keys are quantum-vulnerable at every classical size: NIST IR 8547 (f
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
 | PQC-6B1769 | P1 | 72.0 | shipment-tracking | RSA | `endpoint:track.logistics.example.net:443` | 2027-12-03 | confirmed |
-| PQC-D960B1 | P1 | 71.0 | carrier-edi | RSA | `azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-certificate:kv-logistics-prod/edi-partner-mtls` | 2027-12-03 | confirmed |
-| PQC-ECBAC7 | P1 | 71.0 | carrier-edi | RSA | `endpoint:edi.logistics.example.net:443` | 2027-12-03 | confirmed |
+| PQC-D960B1 | P1 | 71.0 | carrier-edi | RSA | `azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-certificate:kv-logistics-prod/edi-partner-mtls`, `endpoint:edi.logistics.example.net:443` | 2027-12-03 | confirmed |
 | PQC-0C2604 | P1 | 68.3 | public-web | ECDSA | `endpoint:www.logistics.example.net:443` | 2027-12-03 | confirmed |
-| PQC-C7A7F4 | P1 | 68.3 | public-web | RSA | `azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-certificate:kv-logistics-prod/shipper-portal-tls` | 2027-12-03 | confirmed |
-| PQC-E1D267 | P1 | 68.3 | public-web | RSA | `endpoint:shipper.logistics.example.net:443` | 2027-12-03 | confirmed |
+| PQC-C7A7F4 | P1 | 68.3 | public-web | RSA | `azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-certificate:kv-logistics-prod/shipper-portal-tls`, `endpoint:shipper.logistics.example.net:443` | 2027-12-03 | confirmed |
 
 **Prerequisites**
 
@@ -649,29 +643,23 @@ None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...
 | PQC-ECE784 | P0 | 89.0 | Minimum TLS version allows legacy protocols | data-platform | TLS1.0 | classically-broken | Data platform team | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
 | PQC-0838E2 | P0 | 83.8 | CA certificate with RSA key | shipment-tracking | RSA | quantum-vulnerable | Tracking platform team | 1.0 (S) | 2027-03-03 | 2031-12-31 | confirmed |
 | PQC-2AF2ED | P0 | 82.8 | CA certificate with RSA key | carrier-edi | RSA | quantum-vulnerable | Carrier integrations team | 1.0 (S) | 2027-03-03 | 2031-12-31 | confirmed |
-| PQC-893E9D | P0 | 82.6 | Legacy SSL/TLS versions accepted | carrier-edi | TLS1.0 | classically-broken | Carrier integrations team | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
 | PQC-E1164F | P0 | 82.6 | App Gateway policy allows legacy TLS | carrier-edi | TLS1.0 | classically-broken | Carrier integrations team | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
 | PQC-3A6292 | P0 | 82.5 | .NET RSA encryption | customs-manifests | RSA | quantum-vulnerable | Customs team | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-057605 | P0 | 80.0 | CA certificate with ECDSA key | public-web | ECDSA | quantum-vulnerable | Web team | 1.0 (S) | 2027-03-03 | 2031-12-31 | confirmed |
 | PQC-461305 | P0 | 80.0 | CA certificate with RSA key | public-web | RSA | quantum-vulnerable | Web team | 1.0 (S) | 2027-03-03 | 2031-12-31 | confirmed |
-| PQC-0550E8 | P1 | 77.6 | Endpoint offers only classical key exchange | carrier-edi | ECDHE (classical) | quantum-vulnerable | Carrier integrations team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-B50CBD | P1 | 77.6 | App Gateway TLS policy without post-quantum key exchange | carrier-edi | ECDH | quantum-vulnerable | Carrier integrations team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-F8782D | P1 | 77.6 | TLS 1.3 not accepted (TLS 1.2 or lower only) | carrier-edi | TLS1.2 | quantum-vulnerable | Carrier integrations team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-7EA62D | P1 | 72.7 | .NET TLS 1.2 pinned | carrier-edi | TLS1.2 | quantum-vulnerable | Carrier integrations team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-D569F5 | P1 | 72.1 | App Gateway TLS policy without post-quantum key exchange | shipment-tracking | ECDH | quantum-vulnerable | Tracking platform team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-FB1D65 | P1 | 72.1 | Endpoint offers only classical key exchange | shipment-tracking | ECDHE (classical) | quantum-vulnerable | Tracking platform team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-6B1769 | P1 | 72.0 | Certificate with RSA key | shipment-tracking | RSA | quantum-vulnerable | Tracking platform team | 1.0 (S) | 2027-12-03 | 2031-12-31 | confirmed |
 | PQC-D960B1 | P1 | 71.0 | Certificate with RSA key | carrier-edi | RSA | quantum-vulnerable | Carrier integrations team | 1.0 (S) | 2027-12-03 | 2031-12-31 | confirmed |
-| PQC-ECBAC7 | P1 | 71.0 | Certificate with RSA key | carrier-edi | RSA | quantum-vulnerable | Carrier integrations team | 1.0 (S) | 2027-12-03 | 2031-12-31 | confirmed |
 | PQC-66574B | P1 | 68.4 | Endpoint offers only classical key exchange | public-web | ECDHE (classical) | quantum-vulnerable | Web team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-0C2604 | P1 | 68.3 | Certificate with ECDSA key | public-web | ECDSA | quantum-vulnerable | Web team | 1.0 (S) | 2027-12-03 | 2031-12-31 | confirmed |
 | PQC-C7A7F4 | P1 | 68.3 | Certificate with RSA key | public-web | RSA | quantum-vulnerable | Web team | 1.0 (S) | 2027-12-03 | 2031-12-31 | confirmed |
-| PQC-E1D267 | P1 | 68.3 | Certificate with RSA key | public-web | RSA | quantum-vulnerable | Web team | 1.0 (S) | 2027-12-03 | 2031-12-31 | confirmed |
 | PQC-3B5A9B | P1 | 64.0 | Key Vault RSA key (2 locations) | customs-manifests | RSA | quantum-vulnerable | Customs team | 0.6 (S) | 2027-12-03 | 2031-12-31 | confirmed |
 | PQC-B00E01 | P1 | 60.0 | Key Vault EC key | receipts | ECDSA | quantum-vulnerable | Proof-of-delivery team | 0.5 (S) | 2027-12-03 | 2031-12-31 | confirmed |
 | PQC-B12B3E | P2 | 58.4 | App Gateway custom TLS policy without post-quantum key exchange | ops-tools | ECDH | quantum-vulnerable | Operations tooling team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-58B6BF | P2 | 43.3 | TLS 1.2 still accepted (classical-only fallback) | shipment-tracking | TLS1.2 | quantum-vulnerable | Tracking platform team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
-| PQC-9FF000 | P2 | 42.5 | TLS 1.2 still accepted (classical-only fallback) (2 locations) | public-web | TLS1.2 | quantum-vulnerable | Web team | 0.6 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-B465D7 | P2 | 42.5 | Minimum TLS version is 1.2 (classical-only fallback allowed) (2 locations) | public-web | TLS1.2 | quantum-vulnerable | Web team | 0.6 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-C9EE46 | P3 | 35.0 | Minimum TLS version is 1.2 (classical-only fallback allowed) | ops-tools | TLS1.2 | quantum-vulnerable | Operations tooling team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-5BA80C | P3 | 30.8 | Front Door domain key exchange not confirmed post-quantum | public-web | ECDH | unknown | Web team | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
@@ -697,7 +685,7 @@ None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...
 
 **Context and triage**
 - Components and exposure come from `.pqc/context.json`. Tracking and web data lose value within a year, customs manifests within two, and the data platform holds three years of billing data and documents. data-platform leaves exposure open, so the collector's hint (public network access enabled) decides it.
-- One root cause often appears as two or three issues: the code, the cloud inventory and the live probe. Each note says which issue carries the fix; the others close with it.
+- When the cloud inventory and the live probe report the same resource with the same problem, the audit makes them one issue, which lists every source's location. Different problems on one resource, such as legacy TLS versions and classical key exchange on the same gateway, stay separate issues; each note says which one carries the fix, and the others close with it.
 - The ECDSA signer in `src/Receipts/ReceiptSigner.cs` is a local test double and is marked test-only. Production receipts are signed in Key Vault (PQC-B00E01).
 - Already post-quantum: the www-logistics Front Door domain uses the Standard TLS key-exchange policy, and the probe negotiated X25519MLKEM768 there.
 

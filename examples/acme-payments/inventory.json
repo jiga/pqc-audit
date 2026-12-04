@@ -38,7 +38,10 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)"
+        "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
+        "endpoints": [
+          "terminals.payments.example.com:443"
+        ]
       },
       "id": "F-24a4568036"
     },
@@ -68,7 +71,10 @@
       "extra": {
         "groups": [],
         "nsa_flagged": "x25519, prime256v1 (curves other than P-384/P-521)",
-        "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure"
+        "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
+        "endpoints": [
+          "terminals.payments.example.com:443"
+        ]
       },
       "id": "F-2bf99f66af"
     },

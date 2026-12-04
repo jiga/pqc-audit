@@ -345,11 +345,16 @@ def payments(c: Certs) -> Dict[str, Any]:
              "regionalCertificateArn": f"arn:aws:acm:{REGION}:{ACCOUNT}:certificate/{uid(4)}"}]},
         f"apigatewayv2 get-domain-names @{REGION}": {"Items": []},
     }
+    # the ACM certificate (below) each TLS listener serves
+    listener_cert = {n: f"arn:aws:acm:{REGION}:{ACCOUNT}:certificate/{uid(c)}"
+                     for n, c in (("checkout-public", 1), ("merchant-portal", 2), ("partner-settlement", 3))}
     for i, (n, t, _s, _dns, listeners) in enumerate(lbs, 1):
         lb_arn = f"{arn}:loadbalancer/{t}/{n}/{i:016x}"
         e[f"elbv2 describe-listeners --load-balancer-arn {lb_arn} @{REGION}"] = {"Listeners": [
             {"ListenerArn": f"{arn}:listener/{t}/{n}/{i:016x}/{port:016x}", "LoadBalancerArn": lb_arn, "Port": port,
-             "Protocol": proto, **({"SslPolicy": pol} if pol else {})} for port, proto, pol in listeners]}
+             "Protocol": proto, **({"SslPolicy": pol} if pol else {}),
+             **({"Certificates": [{"CertificateArn": listener_cert[n]}]} if pol and n in listener_cert else {})}
+            for port, proto, pol in listeners]}
     certs = [(1, "checkout.payments.example.com", "EC-prime256v1", "AMAZON_ISSUED"),
              (2, "merchants.payments.example.com", "RSA-2048", "AMAZON_ISSUED"),
              (3, "settlement.payments.example.com", "RSA-2048", "IMPORTED"),

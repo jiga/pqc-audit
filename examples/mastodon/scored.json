@@ -740,7 +740,8 @@
       ],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": false
+      "in_test": false,
+      "merged_ids": []
     },
     {
       "id": "PQC-589913",
@@ -1118,7 +1119,8 @@
       ],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": false
+      "in_test": false,
+      "merged_ids": []
     },
     {
       "id": "PQC-81E39F",
@@ -1312,7 +1314,8 @@
       ],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": false
+      "in_test": false,
+      "merged_ids": []
     },
     {
       "id": "PQC-65B7AE",
@@ -1436,7 +1439,8 @@
       "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": false
+      "in_test": false,
+      "merged_ids": []
     },
     {
       "id": "PQC-AB56F5",
@@ -1559,7 +1563,8 @@
       "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": true
+      "in_test": true,
+      "merged_ids": []
     },
     {
       "id": "PQC-A47ACF",
@@ -1752,7 +1757,8 @@
       "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": true
+      "in_test": true,
+      "merged_ids": []
     },
     {
       "id": "PQC-04E996",
@@ -2079,7 +2085,8 @@
       "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": true
+      "in_test": true,
+      "merged_ids": []
     },
     {
       "id": "PQC-5C383D",
@@ -2337,7 +2344,8 @@
       "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": true
+      "in_test": true,
+      "merged_ids": []
     },
     {
       "id": "PQC-7265BA",
@@ -2466,7 +2474,8 @@
       "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": true
+      "in_test": true,
+      "merged_ids": []
     },
     {
       "id": "PQC-36EDF5",
@@ -2658,7 +2667,8 @@
       "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": true
+      "in_test": true,
+      "merged_ids": []
     },
     {
       "id": "PQC-76F236",
@@ -2852,7 +2862,8 @@
       "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": false
+      "in_test": false,
+      "merged_ids": []
     },
     {
       "id": "PQC-A7B9B8",
@@ -2981,7 +2992,8 @@
       "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": true
+      "in_test": true,
+      "merged_ids": []
     },
     {
       "id": "PQC-ED4DE7",
@@ -3430,7 +3442,8 @@
       "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": false
+      "in_test": false,
+      "merged_ids": []
     },
     {
       "id": "PQC-FBB76C",
@@ -3620,7 +3633,8 @@
       "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
-      "in_test": true
+      "in_test": true,
+      "merged_ids": []
     }
   ],
   "findings": [

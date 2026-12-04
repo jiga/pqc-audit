@@ -121,7 +121,12 @@
       "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/checkout-public/0000000000000001",
       "Port": 443,
       "Protocol": "HTTPS",
-      "SslPolicy": "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
+      "SslPolicy": "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",
+      "Certificates": [
+       {
+        "CertificateArn": "arn:aws:acm:us-east-1:111122223333:certificate/00000001-0000-4000-8000-000000000001"
+       }
+      ]
      }
     ]
    },
@@ -147,7 +152,12 @@
       "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/merchant-portal/0000000000000002",
       "Port": 443,
       "Protocol": "HTTPS",
-      "SslPolicy": "ELBSecurityPolicy-TLS13-1-0-2021-06"
+      "SslPolicy": "ELBSecurityPolicy-TLS13-1-0-2021-06",
+      "Certificates": [
+       {
+        "CertificateArn": "arn:aws:acm:us-east-1:111122223333:certificate/00000002-0000-4000-8000-000000000002"
+       }
+      ]
      }
     ]
    },
@@ -173,7 +183,12 @@
       "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/net/partner-settlement/0000000000000003",
       "Port": 443,
       "Protocol": "TLS",
-      "SslPolicy": "ELBSecurityPolicy-2016-08"
+      "SslPolicy": "ELBSecurityPolicy-2016-08",
+      "Certificates": [
+       {
+        "CertificateArn": "arn:aws:acm:us-east-1:111122223333:certificate/00000003-0000-4000-8000-000000000003"
+       }
+      ]
      }
     ]
    },

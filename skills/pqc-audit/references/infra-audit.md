@@ -142,3 +142,8 @@ Findings:
 - **Classical groups still accepted alongside PQ.** Normal during transition, since non-PQ clients still connect.
   For NSS endpoints with controlled clients, plan to remove them (NSA action 5).
 - **`unknown` from GCP, Front Door or ingress-nginx defaults.** Run the probe. Its result supersedes the unknown.
+- **One problem, several sources.** Collectors record the endpoints each resource serves (`extra.endpoints`) and the
+  certificate fingerprints they read. When the IaC, a collector and the probe report the same endpoint, certificate or
+  Kubernetes TLS secret with the same problem, scoring makes them one issue in the source where the fix is made (see
+  `risk-model.md`). Different problems on one endpoint (legacy versions, no TLS 1.3, classical groups) stay separate
+  issues: say in each note which change closes it.

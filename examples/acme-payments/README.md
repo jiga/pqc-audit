@@ -37,8 +37,9 @@ negotiated it. A pilot receipt-signing key in KMS is ML-DSA-65.
 | P2 | Database server CAs, an RSA SSH key pair from 2019, TLS 1.2 fallbacks | RDS, EC2 key pairs, probe |
 | P3 | A throwaway key for the local webhook simulator (test-only) | `services/webhooks/signing.py:10` |
 
-One root cause often shows up as two or three issues: the listener's configuration, the cloud inventory and the
-live probe. Each issue's note says which one carries the fix. The CA issues score P0 because checkout is
+When the cloud inventory and the live probe report the same listener or certificate with the same problem, the
+audit makes them one issue that lists both locations. Different problems on one listener, such as legacy TLS versions
+and classical key exchange, stay separate issues, and each note says which one carries the fix. The CA issues score P0 because checkout is
 mission-critical and internet-facing; signatures protect only live handshakes, so they carry no harvest-now risk.
 
 ## How it was produced

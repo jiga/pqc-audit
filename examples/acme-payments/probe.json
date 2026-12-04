@@ -51,7 +51,10 @@
         },
         "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
         "collector": "probe",
-        "host": "api.payments.example.com"
+        "host": "api.payments.example.com",
+        "endpoints": [
+          "api.payments.example.com:443"
+        ]
       },
       "id": "F-aa71064963"
     },
@@ -81,7 +84,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "api.payments.example.com"
+        "host": "api.payments.example.com",
+        "endpoints": [
+          "api.payments.example.com:443"
+        ]
       },
       "id": "F-9af8bb7f6a"
     },
@@ -123,7 +129,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "api.payments.example.com"
+        "host": "api.payments.example.com",
+        "endpoints": [
+          "api.payments.example.com:443"
+        ]
       },
       "id": "F-703abc96a2"
     },
@@ -165,7 +174,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "api.payments.example.com"
+        "host": "api.payments.example.com",
+        "endpoints": [
+          "api.payments.example.com:443"
+        ]
       },
       "id": "F-dff52edfa1"
     },
@@ -208,7 +220,10 @@
         },
         "classification_note": "PQ hybrid offered, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or MLKEM1024)",
         "collector": "probe",
-        "host": "checkout-public-1234567890.us-east-1.elb.example.com"
+        "host": "checkout-public-1234567890.us-east-1.elb.example.com",
+        "endpoints": [
+          "checkout-public-1234567890.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-9781444431"
     },
@@ -238,7 +253,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "checkout-public-1234567890.us-east-1.elb.example.com"
+        "host": "checkout-public-1234567890.us-east-1.elb.example.com",
+        "endpoints": [
+          "checkout-public-1234567890.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-35797286ac"
     },
@@ -281,7 +299,10 @@
         "chain_index": 0,
         "peer_signature": "ecdsa_secp256r1_sha256",
         "collector": "probe",
-        "host": "checkout-public-1234567890.us-east-1.elb.example.com"
+        "host": "checkout-public-1234567890.us-east-1.elb.example.com",
+        "endpoints": [
+          "checkout-public-1234567890.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-b5604f2bb7"
     },
@@ -324,7 +345,10 @@
         "chain_index": 1,
         "peer_signature": "ecdsa_secp256r1_sha256",
         "collector": "probe",
-        "host": "checkout-public-1234567890.us-east-1.elb.example.com"
+        "host": "checkout-public-1234567890.us-east-1.elb.example.com",
+        "endpoints": [
+          "checkout-public-1234567890.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-2bcf2f6bb3"
     },
@@ -367,7 +391,10 @@
         },
         "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
         "collector": "probe",
-        "host": "merchant-portal-2345678901.us-east-1.elb.example.com"
+        "host": "merchant-portal-2345678901.us-east-1.elb.example.com",
+        "endpoints": [
+          "merchant-portal-2345678901.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-4330ede858"
     },
@@ -397,7 +424,10 @@
       "extra": {
         "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
         "collector": "probe",
-        "host": "merchant-portal-2345678901.us-east-1.elb.example.com"
+        "host": "merchant-portal-2345678901.us-east-1.elb.example.com",
+        "endpoints": [
+          "merchant-portal-2345678901.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-38001bc12a"
     },
@@ -427,7 +457,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "merchant-portal-2345678901.us-east-1.elb.example.com"
+        "host": "merchant-portal-2345678901.us-east-1.elb.example.com",
+        "endpoints": [
+          "merchant-portal-2345678901.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-1ff61eccf7"
     },
@@ -469,7 +502,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "merchant-portal-2345678901.us-east-1.elb.example.com"
+        "host": "merchant-portal-2345678901.us-east-1.elb.example.com",
+        "endpoints": [
+          "merchant-portal-2345678901.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-304aac0033"
     },
@@ -511,7 +547,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "merchant-portal-2345678901.us-east-1.elb.example.com"
+        "host": "merchant-portal-2345678901.us-east-1.elb.example.com",
+        "endpoints": [
+          "merchant-portal-2345678901.us-east-1.elb.example.com:443"
+        ]
       },
       "id": "F-5a67e847c5"
     },
@@ -554,7 +593,10 @@
         },
         "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
         "collector": "probe",
-        "host": "partner-settlement-3456789012.elb.us-east-1.example.com"
+        "host": "partner-settlement-3456789012.elb.us-east-1.example.com",
+        "endpoints": [
+          "partner-settlement-3456789012.elb.us-east-1.example.com:443"
+        ]
       },
       "id": "F-13a52ca2d5"
     },
@@ -584,7 +626,10 @@
       "extra": {
         "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
         "collector": "probe",
-        "host": "partner-settlement-3456789012.elb.us-east-1.example.com"
+        "host": "partner-settlement-3456789012.elb.us-east-1.example.com",
+        "endpoints": [
+          "partner-settlement-3456789012.elb.us-east-1.example.com:443"
+        ]
       },
       "id": "F-67a9525dd0"
     },
@@ -614,7 +659,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "probe",
-        "host": "partner-settlement-3456789012.elb.us-east-1.example.com"
+        "host": "partner-settlement-3456789012.elb.us-east-1.example.com",
+        "endpoints": [
+          "partner-settlement-3456789012.elb.us-east-1.example.com:443"
+        ]
       },
       "id": "F-b067f434a1"
     },
@@ -656,7 +704,10 @@
         "chain_index": 0,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "partner-settlement-3456789012.elb.us-east-1.example.com"
+        "host": "partner-settlement-3456789012.elb.us-east-1.example.com",
+        "endpoints": [
+          "partner-settlement-3456789012.elb.us-east-1.example.com:443"
+        ]
       },
       "id": "F-4a5997a0d6"
     },
@@ -698,7 +749,10 @@
         "chain_index": 1,
         "peer_signature": "rsa_pss_rsae_sha256",
         "collector": "probe",
-        "host": "partner-settlement-3456789012.elb.us-east-1.example.com"
+        "host": "partner-settlement-3456789012.elb.us-east-1.example.com",
+        "endpoints": [
+          "partner-settlement-3456789012.elb.us-east-1.example.com:443"
+        ]
       },
       "id": "F-2e91b98030"
     }

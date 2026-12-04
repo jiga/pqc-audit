@@ -119,6 +119,23 @@ class CloudReplay(unittest.TestCase):
         text = read_all_text(self.out)
         self.assertNotIn("PRIVATE KEY", text)
 
+    def test_resources_record_the_endpoints_they_serve(self):
+        """The keys that link a resource's findings to the probe's (links.py): host:port as the probe names it."""
+        def extra(name, rule, path_end):
+            return next(f["extra"] for f in self.inv[name]["findings"]
+                        if f["rule_id"] == rule and f["path"].endswith(path_end))
+        for name, rule, path_end, want in (
+                ("aws", "AWS-ELB-TLS-POLICY", "listener/shop-public:443",
+                 ["shop-public-123.us-east-1.elb.amazonaws.com:443"]),
+                ("aws", "AWS-APIGW-TLS-POLICY", "domain/api.example.net", ["api.example.net:443"]),
+                ("gcp", "GCP-LB-TLS-POLICY", "target-https-proxy:www-proxy", ["203.0.113.10:443", "www.example.net:443"]),
+                ("azure", "AZURE-AFD-TLS", "afd-custom-domain:www.example.org", ["www.example.org:443"]),
+                ("k8s", "K8S-INGRESS-PROTOCOLS-LEGACY", "ingress/storefront", ["shop.example.net:443"]),
+                ("k8s", "K8S-CERTMANAGER-KEY", "certificate/shop-cert", ["shop.example.net:443"])):
+            with self.subTest(rule=rule, path=path_end):
+                self.assertEqual(extra(name, rule, path_end).get("endpoints"), want)
+        self.assertEqual(extra("k8s", "CERT-KEY", "secret/shop-tls").get("k8s_secret"), "shop/shop-tls")
+
     def test_scores_with_code_scan(self):
         rc, log = cli("all", self.repo.path, "--out", self.out, "--as-of", AS_OF)
         self.assertEqual(rc, 0, log)

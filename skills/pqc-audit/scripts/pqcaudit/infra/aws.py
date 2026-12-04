@@ -7,7 +7,7 @@ server CA, EC2 SSH key pairs.  Needed IAM: the AWS managed ReadOnlyAccess / Secu
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from ..scanners.configs import (_acm_key_findings, _aws_policy_findings, _cloudfront_findings, _kms_spec_findings,
                                 _rds_ca_findings)
@@ -42,6 +42,8 @@ class AwsCollector(Collector):
                 out = self.sh(["aws", "configure", "get", "region"] + (["--profile", prof] if prof else []), quiet=True)
                 region = (out or "").strip()
             regions = [region or "us-east-1"]
+        # certificate ARN -> the endpoints that serve it (listeners, API Gateway domains, CloudFront aliases)
+        self.cert_users: Dict[str, List[Tuple[str, int]]] = {}
         self._cloudfront()
         for region in regions:
             self.region = region
@@ -76,10 +78,13 @@ class AwsCollector(Collector):
                 if li.get("Protocol") not in ("HTTPS", "TLS"):
                     continue
                 pol = li.get("SslPolicy", "")
-                self.host(dns, int(li.get("Port", 443)), f"elbv2 {lb.get('LoadBalancerName')}")
-                rid = f"listener/{lb.get('LoadBalancerName')}:{li.get('Port')}"
+                port = int(li.get("Port", 443))
+                res = self.res("elbv2", f"listener/{lb.get('LoadBalancerName')}:{li.get('Port')}", r)
+                self.host(dns, port, f"elbv2 {lb.get('LoadBalancerName')}", resource=res)
+                for c in li.get("Certificates") or []:
+                    self.cert_users.setdefault(str(c.get("CertificateArn")), []).append((dns, port))
                 for d in _aws_policy_findings(pol, "ELB"):
-                    self.add("AWS-ELB-TLS-POLICY", d, self.res("elbv2", rid, r), self.comp(r), snippet=f"SslPolicy={pol}",
+                    self.add("AWS-ELB-TLS-POLICY", d, res, self.comp(r), snippet=f"SslPolicy={pol}",
                              host=dns, exposure=exposure, extra={"arn": li.get("ListenerArn")})
 
     def _cloudfront(self) -> None:
@@ -89,14 +94,16 @@ class AwsCollector(Collector):
             vc = dist.get("ViewerCertificate") or {}
             aliases = (dist.get("Aliases") or {}).get("Items") or []
             host = aliases[0] if aliases else dist.get("DomainName", "")
+            res = self.res("cloudfront", f"distribution/{dist.get('Id')}")
             for a in aliases or [dist.get("DomainName", "")]:
-                self.host(a, 443, f"cloudfront {dist.get('Id')}")
+                self.host(a, 443, f"cloudfront {dist.get('Id')}", resource=res)
+                if vc.get("ACMCertificateArn"):
+                    self.cert_users.setdefault(str(vc["ACMCertificateArn"]), []).append((a, 443))
             if vc.get("CloudFrontDefaultCertificate"):
                 continue
             mp = vc.get("MinimumProtocolVersion", "")
-            rid = f"distribution/{dist.get('Id')}"
             for d in _cloudfront_findings(mp):
-                self.add("AWS-CLOUDFRONT-MINPROTO", d, self.res("cloudfront", rid), self.comp(), host=host,
+                self.add("AWS-CLOUDFRONT-MINPROTO", d, res, self.comp(), host=host,
                          snippet=f"MinimumProtocolVersion={mp}", exposure="internet")
 
     def _apigw(self) -> None:
@@ -106,17 +113,24 @@ class AwsCollector(Collector):
             pol = dn.get("securityPolicy", "TLS_1_0")
             name = dn.get("domainName", "?")
             private = "PRIVATE" in str((dn.get("endpointConfiguration") or {}).get("types"))
-            self.host(name, 443, "api gateway")
+            res = self.res("apigateway", f"domain/{name}", r)
+            self.host(name, 443, "api gateway", resource=res)
+            for k in ("certificateArn", "regionalCertificateArn"):
+                if dn.get(k):
+                    self.cert_users.setdefault(str(dn[k]), []).append((name, 443))
             for d in self._apigw_policy(pol):
-                self.add("AWS-APIGW-TLS-POLICY", d, self.res("apigateway", f"domain/{name}", r), self.comp(r),
+                self.add("AWS-APIGW-TLS-POLICY", d, res, self.comp(r),
                          host=name, snippet=f"securityPolicy={pol}", exposure="internal" if private else "internet")
         for dn in (self.aws(["apigatewayv2", "get-domain-names"], r, quiet=True) or {}).get("Items", []):
             name = dn.get("DomainName", "?")
             for cfg in dn.get("DomainNameConfigurations") or []:
                 pol = cfg.get("SecurityPolicy", "TLS_1_2")
-                self.host(name, 443, "api gateway v2")
+                res = self.res("apigatewayv2", f"domain/{name}", r)
+                self.host(name, 443, "api gateway v2", resource=res)
+                if cfg.get("CertificateArn"):
+                    self.cert_users.setdefault(str(cfg["CertificateArn"]), []).append((name, 443))
                 for d in self._apigw_policy(pol):
-                    self.add("AWS-APIGW-TLS-POLICY", d, self.res("apigatewayv2", f"domain/{name}", r), self.comp(r),
+                    self.add("AWS-APIGW-TLS-POLICY", d, res, self.comp(r),
                              host=name, snippet=f"SecurityPolicy={pol}", exposure="internet")
 
     @staticmethod
@@ -136,10 +150,13 @@ class AwsCollector(Collector):
             alg = str(c.get("KeyAlgorithm", "")).replace("-", "_").upper()
             name = c.get("DomainName", "?")
             arn_tail = str(c.get("CertificateArn", "")).rsplit("/", 1)[-1][:12]
+            res = self.res("acm", f"certificate/{arn_tail}", r)
+            for h, port in self.cert_users.get(str(c.get("CertificateArn", "")), []):
+                self.serves(res, h, port)
             for d in _acm_key_findings(alg):
                 d["evidence"] += f"; {name}; type {c.get('Type', '?')}; in use {c.get('InUse', '?')}; " \
                                  f"expires {str(c.get('NotAfter', ''))[:10]}"
-                self.add("AWS-ACM-CERT-KEY", d, self.res("acm", f"certificate/{arn_tail}", r), self.comp(r),
+                self.add("AWS-ACM-CERT-KEY", d, res, self.comp(r),
                          action=4, snippet=f"{name} KeyAlgorithm={alg}", host=name)
 
     def _acm_pca(self) -> None:

@@ -44,7 +44,10 @@
       "extra": {
         "classification_note": "Shor-breakable public-key algorithm",
         "collector": "azure",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "track.logistics.example.net:443"
+        ]
       },
       "id": "F-e23e73494c"
     },
@@ -74,7 +77,10 @@
       "extra": {
         "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
         "collector": "azure",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "edi.logistics.example.net:443"
+        ]
       },
       "id": "F-0f7eebfd86"
     },
@@ -104,7 +110,10 @@
       "extra": {
         "classification_note": "Shor-breakable public-key algorithm",
         "collector": "azure",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "edi.logistics.example.net:443"
+        ]
       },
       "id": "F-3ed3391dc1"
     },
@@ -134,7 +143,10 @@
       "extra": {
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "azure",
-        "exposure_hint": "internal"
+        "exposure_hint": "internal",
+        "endpoints": [
+          "ops.internal.logistics.example.net:443"
+        ]
       },
       "id": "F-30717a0b41"
     },
@@ -164,7 +176,10 @@
       "extra": {
         "classification_note": "Shor-breakable public-key algorithm",
         "collector": "azure",
-        "exposure_hint": "internal"
+        "exposure_hint": "internal",
+        "endpoints": [
+          "ops.internal.logistics.example.net:443"
+        ]
       },
       "id": "F-def27b0ddf"
     },
@@ -195,7 +210,10 @@
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "azure",
         "host": "www.logistics.example.net",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "www.logistics.example.net:443"
+        ]
       },
       "id": "F-ba29d18824"
     },
@@ -230,7 +248,10 @@
         "classification_note": "PQ hybrid offered, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or MLKEM1024)",
         "collector": "azure",
         "host": "www.logistics.example.net",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "www.logistics.example.net:443"
+        ]
       },
       "id": "F-7403a5fb91"
     },
@@ -261,7 +282,10 @@
         "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
         "collector": "azure",
         "host": "shipper.logistics.example.net",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "shipper.logistics.example.net:443"
+        ]
       },
       "id": "F-438f8a8757"
     },
@@ -292,7 +316,10 @@
         "classification_note": "key-exchange policy not readable - probe the domain to confirm the negotiated group",
         "collector": "azure",
         "host": "shipper.logistics.example.net",
-        "exposure_hint": "internet"
+        "exposure_hint": "internet",
+        "endpoints": [
+          "shipper.logistics.example.net:443"
+        ]
       },
       "id": "F-a49a4c46ed"
     },

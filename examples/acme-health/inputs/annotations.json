@@ -33,32 +33,22 @@
     "PQC-B976FF": {
       "triage": "confirmed",
       "owner": "Interoperability team",
-      "note": "fhir-proxy has no SSL policy, so the load balancer uses its default COMPATIBLE profile and accepts TLS 1.0 and 1.1. The probe confirms both on fhir.health.example.org (PQC-F42DEC). TLS 1.3 clients already get the X25519MLKEM768 hybrid there, so the fix is to drop the old versions, not to add post-quantum key exchange",
+      "note": "fhir-proxy has no SSL policy, so the load balancer uses its default COMPATIBLE profile and accepts TLS 1.0 and 1.1. The probe recorded on 2026-12-01 confirms both at fhir.health.example.org (203.0.113.11); its findings are merged into this issue. TLS 1.3 clients already get the X25519MLKEM768 hybrid there, so the fix is to drop the old versions, not to add post-quantum key exchange",
       "extra_steps": [
-        "Attach clinical-modern (MODERN profile, TLS 1.2 minimum), the policy portal-proxy already uses, to fhir-proxy. This closes PQC-F42DEC",
+        "Attach clinical-modern (MODERN profile, TLS 1.2 minimum), the policy portal-proxy already uses, to fhir-proxy",
         "Before the switch, ask the EHR vendors and app developers who call the FHIR API whether any client still needs TLS 1.0 or 1.1, and give them a date",
         "Re-run \"pqc.py probe\" against fhir.health.example.org to confirm the old versions are refused"
       ]
     },
-    "PQC-F42DEC": {
-      "triage": "confirmed",
-      "owner": "Interoperability team",
-      "note": "Live confirmation of PQC-B976FF: the probe recorded on 2026-12-01 negotiated TLS 1.0 and 1.1 at fhir.health.example.org (203.0.113.11). It closes with that policy change"
-    },
     "PQC-5337D6": {
       "triage": "confirmed",
       "owner": "Lab integrations team",
-      "note": "lab-proxy uses the SSL policy lab-legacy (COMPATIBLE, TLS 1.0 minimum). The probe confirms TLS 1.0 and 1.1 (PQC-D8B27A) and saw only classical key exchange (PQC-680654), unlike the HTTPS load balancers in this project. Laboratories deliver patient results through it",
+      "note": "lab-proxy uses the SSL policy lab-legacy (COMPATIBLE, TLS 1.0 minimum). The probe confirms TLS 1.0 and 1.1 at lab-results.health.example.org (203.0.113.12), merged into this issue, and saw only classical key exchange (PQC-680654), unlike the HTTPS load balancers in this project. Laboratories deliver patient results through it",
       "extra_steps": [
         "Ask each laboratory which TLS versions and groups its client supports; the lab feed is vendor-dependent in the context file, so record the answers as evidence there",
         "Raise lab-legacy to a TLS 1.2 minimum with the MODERN profile, or switch lab-proxy to clinical-modern, once no laboratory needs TLS 1.0 or 1.1",
         "Then re-probe lab-results.health.example.org. If it still offers only classical groups, move the feed to the kind of load balancer that portal and FHIR use, where the probe saw the hybrid"
       ]
-    },
-    "PQC-D8B27A": {
-      "triage": "confirmed",
-      "owner": "Lab integrations team",
-      "note": "Live confirmation of PQC-5337D6 at lab-results.health.example.org (203.0.113.12); it closes with that policy change"
     },
     "PQC-7749E1": {
       "triage": "confirmed",
@@ -70,34 +60,17 @@
         "Check the module's go directive and the build toolchain are Go 1.24 or later"
       ]
     },
-    "PQC-3ECE23": {
-      "triage": "confirmed",
-      "owner": "Interoperability team",
-      "note": "fhir.health.example.org chains to Example Public RSA CA 2 (RSA-2048), a public CA that Acme Health does not run. A signature protects only the live handshake, so recorded traffic is not at risk. This scores P0 because the FHIR API is mission-critical and internet-facing; the 90-day action is a request, not a migration",
-      "extra_steps": [
-        "Within 90 days: ask the certificate vendors for their ML-DSA roadmaps and the dates they expect to issue post-quantum or composite chains. One request covers the RSA and ECC chains behind PQC-D7EA80, PQC-77170B, PQC-E3208D, PQC-255768, PQC-3EFB79, PQC-68316E and PQC-777B4D",
-        "Browsers and FHIR clients must trust the new roots before the switch, so plan it as a reissue on the vendor's timeline"
-      ]
-    },
     "PQC-D7EA80": {
       "triage": "confirmed",
       "owner": "Interoperability team",
-      "note": "Two chains: fhir-cert from the public RSA CA (see PQC-3ECE23), and the internal FHIR certificate fhir-int-tls from Acme Health Internal CA (RSA-2048, valid to 2035-01-01). Acme runs the internal CA, so that half is in its own hands. The same CA issues the internal EHR certificate (PQC-3CBD95). The Platform team runs the internal CA.",
+      "note": "Two chains. fhir.health.example.org (fhir-cert) chains to Example Public RSA CA 2 (RSA-2048), a public CA that Acme Health does not run; the collector and the probe saw the same chain. The internal FHIR certificate fhir-int-tls chains to Acme Health Internal CA (RSA-2048, valid to 2035-01-01), which Acme runs, so that half is in its own hands; the Platform team runs it, and it also issues the internal EHR certificate (PQC-3CBD95). A signature protects only the live handshake, so recorded traffic is not at risk. This scores P0 because the FHIR API is mission-critical and internet-facing; for the public chain the 90-day action is a request, not a migration",
       "extra_steps": [
+        "Within 90 days: ask the certificate vendors for their ML-DSA roadmaps and the dates they expect to issue post-quantum or composite chains. One request covers the public RSA and ECC chains here and behind PQC-255768, PQC-3EFB79 and PQC-777B4D",
+        "Browsers and FHIR clients must trust the new public roots before the switch, so plan it as a reissue on the vendor's timeline",
         "Stand up an ML-DSA-65 internal root next to Acme Health Internal CA, and distribute it directly to clinical systems' trust stores before issuing from it. A cross-certificate from the RSA root is only a bridge",
         "Point the acme-health-internal-ca ClusterIssuer at the new CA once cert-manager and the clients can handle ML-DSA certificates",
         "Done means clinical systems stop trusting the RSA root: remove it from their trust stores well before 2035, with an owner and a date for any system that cannot take the new root"
       ]
-    },
-    "PQC-77170B": {
-      "triage": "confirmed",
-      "owner": "Patient experience team",
-      "note": "app.health.example.org, served by ingress-nginx at 203.0.113.21, chains to the public RSA CA through cert-manager's public-acme issuer. Covered by the vendor request in PQC-3ECE23"
-    },
-    "PQC-E3208D": {
-      "triage": "confirmed",
-      "owner": "Patient experience team",
-      "note": "portal.health.example.org (managed certificate) chains to Example Public ECC CA 1 (P-384). Covered by the vendor request in PQC-3ECE23"
     },
     "PQC-0B01C9": {
       "triage": "confirmed",
@@ -107,22 +80,17 @@
     "PQC-255768": {
       "triage": "confirmed",
       "owner": "Patient experience team",
-      "note": "The managed portal-cert's ECC chain as the collector read it; same CA as PQC-E3208D"
+      "note": "portal.health.example.org (managed certificate portal-cert) chains to Example Public ECC CA 1 (P-384); the collector and the probe saw the same chain. Covered by the vendor request in PQC-D7EA80"
     },
     "PQC-3EFB79": {
       "triage": "confirmed",
       "owner": "Patient experience team",
-      "note": "The portal-tls secret's RSA chain as the collector read it; same CA as PQC-77170B"
-    },
-    "PQC-68316E": {
-      "triage": "confirmed",
-      "owner": "Lab integrations team",
-      "note": "lab-results.health.example.org chains to the public RSA CA. Covered by the vendor request in PQC-3ECE23"
+      "note": "app.health.example.org, served by ingress-nginx at 203.0.113.21, chains to the public RSA CA through cert-manager's public-acme issuer; the collector read the same chain from the portal-tls secret. Covered by the vendor request in PQC-D7EA80"
     },
     "PQC-777B4D": {
       "triage": "confirmed",
       "owner": "Lab integrations team",
-      "note": "lab-cert's chain as the collector read it; same CA as PQC-68316E"
+      "note": "lab-results.health.example.org (lab-cert) chains to the public RSA CA; the collector and the probe saw the same chain. Covered by the vendor request in PQC-D7EA80"
     },
     "PQC-680654": {
       "triage": "confirmed",
@@ -134,25 +102,15 @@
       "owner": "Data platform team",
       "note": "ehr-internal-cert is issued by Acme Health Internal CA (RSA-2048). It moves with the internal CA plan in PQC-D7EA80. The Platform team runs the internal CA."
     },
-    "PQC-4BFAB1": {
-      "triage": "confirmed",
-      "owner": "Interoperability team",
-      "note": "The FHIR certificate as the probe saw it; the same certificate as PQC-9EBEAE"
-    },
     "PQC-9EBEAE": {
       "triage": "confirmed",
       "owner": "Interoperability team",
-      "note": "fhir-cert is a self-managed RSA-2048 certificate, so nothing renews it automatically: renew it by hand before 2027-04-03, or switch to a managed certificate so later algorithm changes arrive as routine renewals"
+      "note": "fhir-cert is a self-managed RSA-2048 certificate, which the probe saw at fhir.health.example.org. Because it is self-managed, nothing renews it automatically: renew it by hand before 2027-04-03, or switch to a managed certificate so later algorithm changes arrive as routine renewals"
     },
     "PQC-B40CE3": {
       "triage": "confirmed",
       "owner": "Interoperability team",
-      "note": "k8s/fhir/fhir-internal.yaml:11-13 asks cert-manager for an ECDSA P-256 key, and the live Certificate matches. Change privateKey.algorithm when the internal CA moves to ML-DSA (PQC-D7EA80); first check that the cert-manager version in use can request ML-DSA keys"
-    },
-    "PQC-29ED44": {
-      "triage": "confirmed",
-      "owner": "Interoperability team",
-      "note": "The fhir-int-tls secret, issued for PQC-B40CE3; it changes with that Certificate"
+      "note": "k8s/fhir/fhir-internal.yaml:11-13 asks cert-manager for an ECDSA P-256 key, and the live Certificate and its fhir-int-tls secret match. Change privateKey.algorithm when the internal CA moves to ML-DSA (PQC-D7EA80); first check that the cert-manager version in use can request ML-DSA keys"
     },
     "PQC-5E145D": {
       "triage": "confirmed",
@@ -162,17 +120,7 @@
     "PQC-01D9A9": {
       "triage": "confirmed",
       "owner": "Patient experience team",
-      "note": "k8s/clinical/portal.yaml:27-38 sets no privateKey, so cert-manager uses its default, RSA-2048. Set the algorithm explicitly when the public CA can issue post-quantum certificates (PQC-3ECE23)"
-    },
-    "PQC-05200A": {
-      "triage": "confirmed",
-      "owner": "Patient experience team",
-      "note": "The managed portal certificate as the probe saw it; the same certificate as PQC-BBBCC8"
-    },
-    "PQC-FE99CE": {
-      "triage": "confirmed",
-      "owner": "Patient experience team",
-      "note": "The app certificate as the probe saw it; the same certificate as PQC-AB689C and PQC-01D9A9"
+      "note": "k8s/clinical/portal.yaml:27-38 sets no privateKey, so cert-manager uses its default, RSA-2048; the portal-tls secret and the certificate the probe saw at app.health.example.org match. Set the algorithm explicitly when the public CA can issue post-quantum certificates (PQC-D7EA80)"
     },
     "PQC-10BCC3": {
       "triage": "confirmed",
@@ -184,30 +132,20 @@
       "owner": "Platform team",
       "note": "The API server certificate; see PQC-0B01C9"
     },
-    "PQC-AB689C": {
-      "triage": "confirmed",
-      "owner": "Patient experience team",
-      "note": "The portal-tls secret; see PQC-01D9A9"
-    },
     "PQC-BBBCC8": {
       "triage": "confirmed",
       "owner": "Patient experience team",
-      "note": "Managed EC P-256 certificate that renews automatically; it moves to ML-DSA when the CA does (PQC-3ECE23)"
+      "note": "Managed EC P-256 certificate that renews automatically; the probe saw it at portal.health.example.org. It moves to ML-DSA when the CA does (PQC-255768)"
     },
     "PQC-4AFB0C": {
       "triage": "confirmed",
       "owner": "Platform team",
       "note": "The API server offered only classical key exchange. kubectl and CI sessions carry cluster credentials and secrets. Provider-managed, so track the provider's plans; restricting the endpoint (PQC-0B01C9) reduces exposure meanwhile"
     },
-    "PQC-58A8F7": {
-      "triage": "confirmed",
-      "owner": "Lab integrations team",
-      "note": "The lab certificate as the probe saw it; the same certificate as PQC-29129A"
-    },
     "PQC-29129A": {
       "triage": "confirmed",
       "owner": "Lab integrations team",
-      "note": "lab-cert is self-managed RSA-2048: renew it by hand before 2027-04-03, as for fhir-cert (PQC-9EBEAE)"
+      "note": "lab-cert is self-managed RSA-2048, and the probe saw it at lab-results.health.example.org: renew it by hand before 2027-04-03, as for fhir-cert (PQC-9EBEAE)"
     },
     "PQC-336039": {
       "triage": "confirmed",
@@ -241,22 +179,17 @@
     "PQC-1F9547": {
       "triage": "confirmed",
       "owner": "Patient experience team",
-      "note": "Both portal entry points (the managed load balancer and ingress-nginx) accept TLS 1.2 for older patient devices. Decide the cut-off with PQC-0B8C50 and PQC-7FE662"
+      "note": "The probe saw TLS 1.2 at the ingress-nginx controller's public address (203.0.113.21); the same finding at the host names is in PQC-0B8C50 (app) and PQC-7FE662 (portal). Both portal entry points accept TLS 1.2 for older patient devices: decide the cut-off for all three together"
     },
     "PQC-0B8C50": {
       "triage": "confirmed",
       "owner": "Patient experience team",
-      "note": "k8s/clinical/portal.yaml:8 sets ssl-protocols to \"TLSv1.2 TLSv1.3\"; the live Ingress matches (PQC-56857D)"
-    },
-    "PQC-56857D": {
-      "triage": "confirmed",
-      "owner": "Patient experience team",
-      "note": "The live Ingress for PQC-0B8C50"
+      "note": "k8s/clinical/portal.yaml:8 sets ssl-protocols to \"TLSv1.2 TLSv1.3\"; the live Ingress matches, and the probe saw TLS 1.2 at app.health.example.org"
     },
     "PQC-7FE662": {
       "triage": "confirmed",
       "owner": "Patient experience team",
-      "note": "clinical-modern keeps TLS 1.2 as the minimum. Raise it when patient-device telemetry allows (PQC-1F9547)"
+      "note": "clinical-modern keeps TLS 1.2 as the minimum, and the probe saw TLS 1.2 at portal.health.example.org. Raise it when patient-device telemetry allows (PQC-1F9547)"
     },
     "PQC-5D6F39": {
       "triage": "confirmed",
@@ -289,7 +222,7 @@
     }
   },
   "narrative": {
-    "executive": "**Fictional example.** Acme Health is an invented healthcare company. Every project, cluster, host, key and certificate in this report is synthetic, and the example is not affiliated with Google. The audit read one Google Cloud project and its GKE cluster through read-only collectors, probed the TLS endpoints they expose and scanned a small application repository. Readiness under the NIST profile is 8/100.\n\nPatient records must stay confidential for 25 years or more, so harvest now, decrypt later is the main risk. The most urgent item, raised to P0 by this review, is how record fields are encrypted. Each record's data key is wrapped with RSA and stored next to the record, so a copy of the database or a backup taken today could be opened once RSA falls. Wrapping new keys with a symmetric KMS key closes that at once, and existing keys can then be re-wrapped without re-encrypting the records. The FHIR API and the laboratory feed still accept TLS 1.0, and the laboratory client pins classical key exchange. Results from partner laboratories therefore travel without the hybrid that the patient portal and the FHIR API already negotiate. Four more P0 issues are certificate chains from public CAs and the company's own internal CA: they need one request to the CA vendors and a plan to replace the internal CA, which is valid until 2035.\n\nDecisions to take by 2027-03-03: approve the field-encryption change and the re-wrap batch; attach the modern TLS policy to the FHIR load balancer, and retire the legacy laboratory policy after asking each laboratory; remove the 2023 curve pin in the laboratory client. Later: an ML-DSA internal CA, and ML-DSA consent signatures (this project's audit-log key is already ML-DSA-65). Effort is about 33 person-weeks for P0 and P1. These are planning estimates.",
-    "engineering": "**Fictional example.** Acme Health is an invented company, and every project, cluster, host, IP address, key and certificate here is synthetic: a project id containing \"example\", example.org hosts and RFC 5737 addresses. The cloud and cluster answers were generated by `examples/synthetic/build.py` and do not describe how real Google Cloud or GKE services behave. The example is not affiliated with Google.\n\n**Scope**\n- Cloud: project `acme-health-example`, read with `pqc.py infra --gcp` (list, describe and get calls only), replayed from `inputs/replay/gcp.json` and recorded on 2026-12-01. It covers SSL policies, certificates, forwarding rules, target proxies, Cloud SQL instances and Cloud KMS keys.\n- Cluster: context `gke_acme-health-example_us-central1_clinical-prod`, read with `pqc.py infra --k8s` and replayed from `inputs/replay/k8s.json`. It covers TLS secrets, Ingresses, LoadBalancer Services, the ingress-nginx ConfigMap and cert-manager Certificates. There are no Gateway API resources and no Istio.\n- Endpoints: the endpoints the collectors found, probed with `pqc.py probe --from-infra` and replayed from `inputs/replay/probe.json`. The internal EHR and FHIR addresses did not answer from outside, as expected.\n- Code: `inputs/repo`, five files, scanned with the `nist` profile as of 2026-12-03.\n\n**Context and triage**\n- Components and exposure come from `.pqc/context.json`. Clinical data carries 25 years of secrecy, the consent service has a 25-year asset life, and the laboratory feed depends on the laboratories.\n- PQC-8E13C8 (RSA-wrapped record keys) was raised from P1 to P0 by annotation, and its rationale records it. The scorer treats the component as internal, but stored ciphertext can be harvested without intercepting any traffic.\n- One root cause often appears as two or three issues: the configuration, the cloud or cluster inventory and the live probe. Each note says which issue carries the fix. Three key-exchange unknowns are marked false positive because the probe negotiated X25519MLKEM768 at those addresses.\n- Already post-quantum: the portal, FHIR and ingress-nginx endpoints negotiated X25519MLKEM768 over TLS 1.3, and the Cloud KMS key audit-log-signing is PQ_SIGN_ML_DSA_65.\n\n**Not covered by this scan**\n- Symmetric keys: backup-dek is a symmetric KMS key, outside the public-key migration.\n- The laboratories' and the university's systems, and the CA vendors' plans. Each needs a question to the third party, as the notes say.\n- Other projects, the EHR vendor's software, and the separate platform repository that defines this infrastructure."
+    "executive": "**Fictional example.** Acme Health is an invented healthcare company. Every project, cluster, host, key and certificate in this report is synthetic, and the example is not affiliated with Google. The audit read one Google Cloud project and its GKE cluster through read-only collectors, probed the TLS endpoints they expose and scanned a small application repository. Readiness under the NIST profile is 8/100.\n\nPatient records must stay confidential for 25 years or more, so harvest now, decrypt later is the main risk. The most urgent item, raised to P0 by this review, is how record fields are encrypted. Each record's data key is wrapped with RSA and stored next to the record, so a copy of the database or a backup taken today could be opened once RSA falls. Wrapping new keys with a symmetric KMS key closes that at once, and existing keys can then be re-wrapped without re-encrypting the records. The FHIR API and the laboratory feed still accept TLS 1.0, and the laboratory client pins classical key exchange. Results from partner laboratories therefore travel without the hybrid that the patient portal and the FHIR API already negotiate. The fifth P0 issue is the FHIR API's certificate chains, from a public CA and from the company's own internal CA: they need one request to the CA vendors, which also covers the portal and laboratory chains, and a plan to replace the internal CA, which is valid until 2035.\n\nDecisions to take by 2027-03-03: approve the field-encryption change and the re-wrap batch; attach the modern TLS policy to the FHIR load balancer, and retire the legacy laboratory policy after asking each laboratory; remove the 2023 curve pin in the laboratory client. Later: an ML-DSA internal CA, and ML-DSA consent signatures (this project's audit-log key is already ML-DSA-65). Effort is about 21 person-weeks for P0 and P1. These are planning estimates.",
+    "engineering": "**Fictional example.** Acme Health is an invented company, and every project, cluster, host, IP address, key and certificate here is synthetic: a project id containing \"example\", example.org hosts and RFC 5737 addresses. The cloud and cluster answers were generated by `examples/synthetic/build.py` and do not describe how real Google Cloud or GKE services behave. The example is not affiliated with Google.\n\n**Scope**\n- Cloud: project `acme-health-example`, read with `pqc.py infra --gcp` (list, describe and get calls only), replayed from `inputs/replay/gcp.json` and recorded on 2026-12-01. It covers SSL policies, certificates, forwarding rules, target proxies, Cloud SQL instances and Cloud KMS keys.\n- Cluster: context `gke_acme-health-example_us-central1_clinical-prod`, read with `pqc.py infra --k8s` and replayed from `inputs/replay/k8s.json`. It covers TLS secrets, Ingresses, LoadBalancer Services, the ingress-nginx ConfigMap and cert-manager Certificates. There are no Gateway API resources and no Istio.\n- Endpoints: the endpoints the collectors found, probed with `pqc.py probe --from-infra` and replayed from `inputs/replay/probe.json`. The internal EHR and FHIR addresses did not answer from outside, as expected.\n- Code: `inputs/repo`, five files, scanned with the `nist` profile as of 2026-12-03.\n\n**Context and triage**\n- Components and exposure come from `.pqc/context.json`. Clinical data carries 25 years of secrecy, the consent service has a 25-year asset life, and the laboratory feed depends on the laboratories.\n- PQC-8E13C8 (RSA-wrapped record keys) was raised from P1 to P0 by annotation, and its rationale records it. The scorer treats the component as internal, but stored ciphertext can be harvested without intercepting any traffic.\n- When the configuration, the cloud or cluster inventory and the live probe report the same resource with the same problem, the audit makes them one issue, which lists every source's location. Different problems on one resource, such as legacy TLS versions and classical key exchange on the same load balancer, stay separate issues; each note says which one carries the fix, and the others close with it. Three key-exchange unknowns are marked false positive because the probe negotiated X25519MLKEM768 at those addresses.\n- Already post-quantum: the portal, FHIR and ingress-nginx endpoints negotiated X25519MLKEM768 over TLS 1.3, and the Cloud KMS key audit-log-signing is PQ_SIGN_ML_DSA_65.\n\n**Not covered by this scan**\n- Symmetric keys: backup-dek is a symmetric KMS key, outside the public-key migration.\n- The laboratories' and the university's systems, and the CA vendors' plans. Each needs a question to the third party, as the notes say.\n- Other projects, the EHR vendor's software, and the separate platform repository that defines this infrastructure."
   }
 }

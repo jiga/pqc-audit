@@ -12,6 +12,10 @@ pairing-based) -> P1, or P0 for their key exchange on internet/partner-facing co
 alone protects recorded traffic, RSA-2048 CA -> P1, hand-written ML-KEM / ML-DSA arithmetic (ANY-PQ-HANDWRITTEN:
 not HNDL-exposed, the risk is the implementation) -> P2. Key exchange whose key also depends on a secret the recorder never
 sees (`extra.hndl_also_needs`, e.g. Web Push's auth secret) is not HNDL-exposed and gets half the Mosca pressure.
+
+Findings group into issues by (rule, component, algorithm, status). Findings that other sources report for the same
+resource and problem (IaC, cloud inventory, TLS probe; see links.py) join the issue from the source where the fix is
+made, so one root cause is one issue with several pieces of evidence.
 """
 from __future__ import annotations
 
@@ -21,6 +25,7 @@ from datetime import date, timedelta
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .context import CRITICALITY, EXPOSURE, asset_findings, load_annotations, load_assets, load_context, resolve
+from .links import clusters, source_label, source_of, source_rank
 from .model import (CLASSICALLY_BROKEN, INFO, PQ_NONCOMPLIANT, PQ_PRESTANDARD, PQ_SAFE, QUANTUM_VULNERABLE, UNKNOWN,
                     WEAK_SYMMETRIC, Finding, Issue, envelope, issue_id, portable_path, target_label)
 from .rules.algorithms import PROFILES, is_risk
@@ -309,7 +314,41 @@ def score_finding(f: Finding, attrs: Dict[str, Any], profile: str, as_of: date, 
     return out
 
 
-def _recorded_issue(by_finding: Dict[str, Dict[str, Any]], items: Sequence[Tuple[Finding, Any, Any]]) -> Dict[str, Any]:
+GroupKey = Tuple[str, str, str, str]          # (rule_id, component, algorithm, status): one issue
+
+
+def _key(f: Finding) -> GroupKey:
+    return (f.rule_id, f.component, f.algorithm, f.status)
+
+
+def _iid(k: GroupKey) -> str:
+    return issue_id(f"{k[0]}|{k[2]}|{k[3]}", k[1])
+
+
+def _receiving_keys(findings: Sequence[Finding]) -> List[GroupKey]:
+    """Each finding's issue. A finding that another source reports for the same resource and problem (links.py) joins
+    the issue from the source where the fix is made: repository (IaC, code) first, then the cloud inventory, then the
+    probe; ties go to the lower issue id. That issue keeps its id; an issue whose findings all moved disappears."""
+    keys = [_key(f) for f in findings]
+    rank: Dict[GroupKey, int] = {}
+    for f, k in zip(findings, keys):
+        rank[k] = min(rank.get(k, 9), source_rank(f))
+    out = list(keys)
+    for members in clusters(findings):
+        best = min({keys[i] for i in members}, key=lambda k: (rank[k], _iid(k)))
+        for i in members:
+            out[i] = best
+    return out
+
+
+def _merged_note(old: GroupKey, moved: List[Finding], survives: bool) -> str:
+    locs = sorted({f.path for f in moved})
+    shown = ", ".join(locs[:3]) + (f" (+{len(locs) - 3} more)" if len(locs) > 3 else "")
+    return (f"Same resource and problem also reported by {source_label(source_of(moved[0]))}: {old[0]} at {shown}"
+            + (f"; its other locations stay in {_iid(old)}" if survives else f" (merged from {_iid(old)})"))
+
+
+def _recorded_issue(by_finding: Dict[str, Dict[str, Any]], items: Sequence[Tuple[Any, ...]]) -> Dict[str, Any]:
     """The issue annotation that recorded most of these findings (empty when none did)."""
     hits = Counter(id(by_finding[x[0].id]) for x in items if x[0].id in by_finding)
     if not hits:
@@ -363,15 +402,22 @@ def score_all(target: str, inventories: Sequence[Dict[str, Any]], profile: Optio
         for fid in entry.get("findings") or []:
             by_finding.setdefault(fid, entry)
 
-    groups: Dict[Tuple[str, str, str, str], List[Tuple[Finding, Dict[str, Any], Dict[str, Any]]]] = defaultdict(list)
+    resolved: List[Dict[str, Any]] = []
     for f in findings:
         attrs = resolve(ctx, f)
         if attrs.get("matched") or not f.component:
             f.component = attrs["component"]
+        resolved.append(attrs)
+    natural = [_key(f) for f in findings]
+    receiving = _receiving_keys(findings)
+
+    groups: Dict[GroupKey, List[Tuple[Finding, Dict[str, Any], Dict[str, Any], GroupKey]]] = defaultdict(list)
+    for f, attrs, own_key, key in zip(findings, resolved, natural, receiving):
         fa = ann["findings"].get(f.id, {})
         # an issue's triage applies to each of its findings unless the finding has its own: otherwise an issue marked
-        # false_positive or test_only would keep the full score its findings earned
-        ia = ann["issues"].get(issue_id(f"{f.rule_id}|{f.algorithm}|{f.status}", f.component)) or by_finding.get(f.id, {})
+        # false_positive or test_only would keep the full score its findings earned. A merged finding takes its new
+        # issue's annotation, else the one its old issue had
+        ia = ann["issues"].get(_iid(key)) or ann["issues"].get(_iid(own_key)) or by_finding.get(f.id, {})
         triage = fa.get("triage") or ia.get("triage") or ("test_only" if f.in_test else "open")
         r = score_finding(f, attrs, profile, today, crqc, triage)
         r["context"] = {k: attrs.get(k) for k in ("exposure", "criticality", "data_secrecy_years",
@@ -380,15 +426,23 @@ def score_all(target: str, inventories: Sequence[Dict[str, Any]], profile: Optio
             r["note"] = fa["note"]
         f.extra["risk"] = r
         if r["active"]:
-            groups[(f.rule_id, f.component, f.algorithm, f.status)].append((f, r, attrs))
+            groups[key].append((f, r, attrs, own_key))
 
     issues: List[Issue] = []
-    for (rule_id, comp, alg, status), items in groups.items():
+    for key, items in groups.items():
+        rule_id, comp, alg, status = key
         items.sort(key=lambda x: -x[1]["score"])
-        top, tr, attrs = items[0]
-        iid = issue_id(f"{rule_id}|{alg}|{status}", comp)
-        ia = ann["issues"].get(iid) or _recorded_issue(by_finding, items)
-        n = len(items)
+        top, tr, attrs, _k = items[0]
+        # the issue's own findings set its title, playbook, location count and effort; findings merged from other
+        # sources add evidence (and can raise the score) but are the same locations, so they do not count again
+        own = [x for x in items if x[3] == key] or items
+        lead = own[0][0]
+        iid = _iid(key)
+        moved = sorted({x[3] for x in items if x[3] != key}, key=_iid)
+        merged = [_iid(k) for k in moved if k not in groups]
+        ia = (ann["issues"].get(iid) or next((ann["issues"][m] for m in merged if m in ann["issues"]), None)
+              or _recorded_issue(by_finding, items))
+        n = len(own)
         score = min(100.0, tr["score"] + (min(5.0, 1.5 * math.log2(n)) if n > 1 else 0.0))
         if all(x[1]["triage"] == "test_only" for x in items):
             score = min(score, TIER_MIN["P2"] - 1)
@@ -399,33 +453,34 @@ def score_all(target: str, inventories: Sequence[Dict[str, Any]], profile: Optio
         if triage == "confirmed" and status == CLASSICALLY_BROKEN:
             score = max(score, 82.0)
         rationale = list(tr["rationale"])
+        rationale += [_merged_note(k, [x[0] for x in items if x[3] == k], k in groups) for k in moved]
         tier = _tier(score)
         if ia.get("tier") in TIERS and ia["tier"] != tier:
             rationale.append(f"Tier set to {ia['tier']} by annotation (scored {tier})")
             tier = ia["tier"]
-            for _f, r, _a in items:                    # exports and SARIF read the finding's tier
+            for _f, r, _a, _k in items:                # exports and SARIF read the finding's tier
                 r["tier"] = tier
-        paths = sorted({x[0].path for x in items})
-        weeks, size = _effort("test-fixtures" if triage == "test_only" else top.fix_type, len(paths))
+        paths = sorted({x[0].path for x in own})
+        weeks, size = _effort("test-fixtures" if triage == "test_only" else lead.fix_type, len(paths))
         deadline = min(x[1]["deadline"] for x in items)
         dlabel = next(x[1]["deadline_label"] for x in items if x[1]["deadline"] == deadline)
         planned = deadline
         if tier in TIER_DAYS:
             planned = min(deadline, (today + timedelta(days=TIER_DAYS[tier])).isoformat())
         planned = _annotated_target(ia.get("target_date"), planned, deadline, rationale)
-        title = top.title + (f" ({n} locations)" if n > 1 else "")
-        role = OWNER_ROLE.get(top.remediation or "", "Security architecture")
+        title = lead.title + (f" ({n} locations)" if n > 1 else "")
+        role = OWNER_ROLE.get(lead.remediation or "", "Security architecture")
         issues.append(Issue(
-            id=iid, rule_id=rule_id, title=title, category=top.category, algorithm=alg, primitive=top.primitive,
-            function=top.function, status=status, component=comp, remediation=top.remediation or "inventory",
-            fix_type=top.fix_type, nsa_action=top.nsa_action, findings=[x[0] for x in items], score=round(score, 1),
+            id=iid, rule_id=rule_id, title=title, category=lead.category, algorithm=alg, primitive=lead.primitive,
+            function=lead.function, status=status, component=comp, remediation=lead.remediation or "inventory",
+            fix_type=lead.fix_type, nsa_action=lead.nsa_action, findings=[x[0] for x in items], score=round(score, 1),
             tier=tier, deadline=deadline, deadline_label=dlabel, target_date=planned,
             owner_role=role, owner=ia.get("owner") or attrs.get("owner") or role, effort_weeks=weeks,
             effort_size=size, rationale=rationale, factors=tr["factors"],
             context={**tr["context"], "owner": ia.get("owner") or attrs.get("owner") or "", "hndl": tr["hndl"]},
             triage=triage, note=ia.get("note", ""), extra_steps=list(ia.get("extra_steps", [])),
-            nist_pq_safe=top.nist_pq_safe, cnsa2_compliant=top.cnsa2_compliant,
-            in_test=all(x[0].in_test for x in items)))
+            nist_pq_safe=lead.nist_pq_safe, cnsa2_compliant=lead.cnsa2_compliant,
+            in_test=all(x[0].in_test for x in items), merged_ids=merged))
     issues.sort(key=lambda i: (TIERS.index(i.tier) if i.tier in TIERS else 9, -i.score, i.id))
 
     summary = summarize(findings, issues, profile, today, crqc, ctx)

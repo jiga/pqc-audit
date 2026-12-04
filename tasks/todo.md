@@ -626,10 +626,8 @@ are the participants' views, not IETF consensus, and the reference says so.
   - 330 tests pass on 3.14 and 3.9;
   - pyright 0 errors, plugin validate --strict, quick_validate, assets --check, shellcheck and leak scan are clean;
   - pylint shows only the known side-effect `helpers` imports and the eval harness's runtime path.
-- Follow-ups, not done:
-  - one root cause still appears as separate IaC, cloud and probe issues; the notes link them, but the engine could
-    merge them;
-  - a rule could flag hand-written ML-KEM or ML-DSA arithmetic (q = 3329, q = 8380417), as the workshop asked.
+- Follow-ups: the hand-written ML-KEM / ML-DSA rule (iteration 11) and one issue per root cause across IaC, cloud
+  and probe (iteration 12), both done.
 
 ## Iteration 11: flag hand-written ML-KEM / ML-DSA (workshop follow-up, 2026-12-03)
 - [x] Rule `ANY-PQ-HANDWRITTEN` (`code_rules.py` data, `scanners/code.py` `_handwritten_pq`): one finding per file and
@@ -650,3 +648,41 @@ are the participants' views, not IETF consensus, and the reference says so.
 - Depth-1 clones of the four open-source examples at their pinned commits, run with HEAD and with this change: same
   findings, issues and summaries, byte-identical plan, checklist, CSVs, SARIF, CBOM and HTML; the rule does not fire,
   even without the README `--exclude` flags. The acme examples replay byte for byte in the suite.
+
+## Iteration 12: one issue per resource and problem across IaC, cloud inventory and probe (2026-12-03)
+Design approved by the user: merge linked findings into one issue, not related-links.
+- [x] `pqcaudit/links.py`: resource keys (`tls:<host>:<port>`, `cert:<sha256>`, `k8s-secret:<ns>/<name>`), the
+  problem that must agree, union-find clusters across sources; IaC host-name extraction moved here from `probe.py`.
+- [x] Collectors record `extra.endpoints` per resource with no new API calls (ELB DNS names, ACM certificate users,
+  API Gateway and Front Door domains, CloudFront aliases, GCP proxy IPs and certificate SANs, App Gateway listener
+  hosts, Ingress hosts, cert-manager dnsNames and secretName); the probe records its endpoint; config findings take
+  the host names their file names.
+- [x] `risk.score_all`: linked findings join the issue from the fix's source (repo > inventory > probe, then lower
+  id); that issue keeps its id; fully absorbed ids go to `Issue.merged_ids`; score is the max over all findings,
+  breadth bump / effort / title over own findings; annotations fall back to merged ids; `annotate` names the new id.
+- [x] Acme annotations migrated (merged-id entries folded into the receiving notes, references rewritten), narratives
+  and READMEs updated; all seven examples re-rendered.
+- [x] Tests: `tests/test_links.py` (keys, clusters, merge, annotate, no orphaned annotation in any example, no
+  cross-source duplicate left in any example) and collector endpoints in `tests/test_infra.py`.
+- [x] Docs: `risk-model.md`, `infra-audit.md`, `SKILL.md`.
+
+## Review (iteration 12)
+- Example impact (open issues; P0+P1 effort):
+
+  | Example | Before | After | P0 before → after | P0+P1 effort |
+  |---|---|---|---|---|
+  | Payments | 43 | 34 | 6 → 4 | 26.0 → 19.5 pw |
+  | Health | 48 | 35 | 10 → 5 | 32.9 → 20.9 pw |
+  | Logistics | 33 | 27 | 10 → 9 | 19.1 → 15.6 pw |
+
+  - Receiving issues keep their id, score, tier and effort. Health's P0 drop is mostly probe CA issues whose P0 came
+    from counting the IP and the host name as two locations; the receiving inventory issues are P1.
+  - Health PQC-1F9547 keeps only the probe's IP-address finding (203.0.113.21); its host-name findings joined
+    PQC-0B8C50 and PQC-7FE662.
+- Open-source examples are repository-only: ids, scores and tiers unchanged; `scored.json` gains `merged_ids: []`.
+  Their PDFs differ only in the creation timestamp, so they were left as committed.
+- Follow-ups, not done:
+  - Terraform blocks that name no host name (`aws_lb_listener`, `google_compute_ssl_policy`, App Gateway) need
+    resource-name keys resolved to live names before they can merge with the inventory.
+  - Infra `unknown` findings that the probe answers (GCP-LB-KEX, AZURE-AFD-KEX) differ in status, so they stay apart.
+  - `issues.csv` could carry `merged_ids` for trackers that imported the old ids.

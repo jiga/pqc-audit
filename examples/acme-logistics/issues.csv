@@ -106,33 +106,13 @@ openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm
 openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
 
 Playbook: pki-ca (PQC_REMEDIATION_PLAN.md)"
-PQC-893E9D,[PQC P0] Legacy SSL/TLS versions accepted (carrier-edi),Highest,P0,82.6,carrier-edi,Carrier integrations team,2027-03-03,2027-03-03,0.5,"pqc,pqc-p0,nsa-action-2,endpoint",legacy-tls,"Legacy SSL/TLS versions accepted
-
-Why: Classically broken today - exploitable without a quantum computer; Mosca: data secrecy 2y + migration 0.25y <= 3.1y to CRQC planning year 2030 - within margin; Exposure: partner; Criticality: mission-critical; Deadline 2027-03-03: Immediately - classically broken today
-
-Locations:
-- endpoint:edi.logistics.example.net:443
-
-Steps:
-1. Set the minimum protocol to TLS 1.2 (TLS 1.3 only where every client supports it)
-2. Enable TLS 1.3 explicitly where it is opt-in
-3. DTLS endpoints: move to DTLS 1.3 before adding post-quantum key shares or certificates. Under packet loss, DTLS 1.2 handshakes with large post-quantum flights stall far more often (simulation presented at the IAB workshop, 2026)
-4. Remove CBC/RC4/3DES cipher suites from TLS 1.2 lists (keep ECDHE+AES-256-GCM)
-5. Reload the service; watch handshake failure metrics for 24-48 h
-6. Then apply the tls-config workstream to add PQ hybrid groups
-
-Verify:
-openssl s_client -connect HOST:443 -tls1_1 </dev/null  # must fail
-openssl s_client -connect HOST:443 -tls1_3 </dev/null 2>&1 | grep -E 'Protocol|Cipher'
-python3 scripts/pqc.py probe --targets HOST:443
-
-Playbook: legacy-tls (PQC_REMEDIATION_PLAN.md)"
 PQC-E1164F,[PQC P0] App Gateway policy allows legacy TLS (carrier-edi),Highest,P0,82.6,carrier-edi,Carrier integrations team,2027-03-03,2027-03-03,0.5,"pqc,pqc-p0,nsa-action-2,infra",legacy-tls,"App Gateway policy allows legacy TLS
 
-Why: Classically broken today - exploitable without a quantum computer; Mosca: data secrecy 2y + migration 0.25y <= 3.1y to CRQC planning year 2030 - within margin; Exposure: partner; Criticality: mission-critical; Deadline 2027-03-03: Immediately - classically broken today
+Why: Classically broken today - exploitable without a quantum computer; Mosca: data secrecy 2y + migration 0.25y <= 3.1y to CRQC planning year 2030 - within margin; Exposure: partner; Criticality: mission-critical; Deadline 2027-03-03: Immediately - classically broken today; Same resource and problem also reported by the live TLS probe: PROBE-TLS-PROTOCOL-LEGACY at endpoint:edi.logistics.example.net:443 (merged from PQC-893E9D)
 
 Locations:
 - azure:00000000-0000-0000-0000-000000000001:rg-partners:application-gateway:agw-carrier-edi
+- endpoint:edi.logistics.example.net:443
 
 Steps:
 1. Set the minimum protocol to TLS 1.2 (TLS 1.3 only where every client supports it)
@@ -214,33 +194,13 @@ openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm
 openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
 
 Playbook: pki-ca (PQC_REMEDIATION_PLAN.md)"
-PQC-0550E8,[PQC P1] Endpoint offers only classical key exchange (carrier-edi),High,P1,77.6,carrier-edi,Carrier integrations team,2027-12-03,2030-12-31,0.5,"pqc,pqc-p1,nsa-action-2,endpoint",tls-config,"Endpoint offers only classical key exchange
-
-Why: Quantum-vulnerable ECDHE (classical) (key-agreement, key-establishment); Mosca: data secrecy 2y + migration 0.25y <= 3.1y to CRQC planning year 2030 - within margin; Exposure: partner; Criticality: mission-critical; Deadline 2030-12-31: EO 14412: PQC key establishment by 2030-12-31
-
-Locations:
-- endpoint:edi.logistics.example.net:443
-
-Steps:
-1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
-2. Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
-3. Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
-4. For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
-5. Roll out to canary, check handshake errors and p99 latency, then fleet
-6. Re-run the probe and record the negotiated group as evidence
-
-Verify:
-openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'
-openssl s_client -connect HOST:443 -tls1_3 -groups X25519MLKEM768 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'
-python3 scripts/pqc.py probe --targets HOST:443   # records negotiated groups per endpoint
-
-Playbook: tls-config (PQC_REMEDIATION_PLAN.md)"
 PQC-B50CBD,[PQC P1] App Gateway TLS policy without post-quantum key exchange (carrier-edi),High,P1,77.6,carrier-edi,Carrier integrations team,2027-12-03,2030-12-31,0.5,"pqc,pqc-p1,nsa-action-2,infra",cloud-tls-policy,"App Gateway TLS policy without post-quantum key exchange
 
-Why: Quantum-vulnerable ECDH (key-agreement, key-establishment); Mosca: data secrecy 2y + migration 0.25y <= 3.1y to CRQC planning year 2030 - within margin; Exposure: partner; Criticality: mission-critical; Deadline 2030-12-31: EO 14412: PQC key establishment by 2030-12-31
+Why: Quantum-vulnerable ECDH (key-agreement, key-establishment); Mosca: data secrecy 2y + migration 0.25y <= 3.1y to CRQC planning year 2030 - within margin; Exposure: partner; Criticality: mission-critical; Deadline 2030-12-31: EO 14412: PQC key establishment by 2030-12-31; Same resource and problem also reported by the live TLS probe: PROBE-TLS-KEX at endpoint:edi.logistics.example.net:443 (merged from PQC-0550E8)
 
 Locations:
 - azure:00000000-0000-0000-0000-000000000001:rg-partners:application-gateway:agw-carrier-edi
+- endpoint:edi.logistics.example.net:443
 
 Steps:
 1. Behind a CDN, split the connection in two. Client-to-edge hybrid ML-KEM is on by default at the major CDNs (Vercel, Cloudflare, Fastly, CloudFront, Akamai, Google Cloud Load Balancing, Azure Front Door, as of 2026-12). Edge-to-origin mostly is not: Cloudflare uses it only when the origin supports it, and the others vary. Probe the public hostname to confirm the edge, then probe the origin directly and fix that leg
@@ -295,10 +255,11 @@ python3 scripts/pqc.py scan . --only code  # finding disappears
 Playbook: tls-code (PQC_REMEDIATION_PLAN.md)"
 PQC-D569F5,[PQC P1] App Gateway TLS policy without post-quantum key exchange (shipment-tracking),High,P1,72.1,shipment-tracking,Tracking platform team,2027-12-03,2030-12-31,0.5,"pqc,pqc-p1,nsa-action-2,infra",cloud-tls-policy,"App Gateway TLS policy without post-quantum key exchange
 
-Why: Quantum-vulnerable ECDH (key-agreement, key-establishment); Mosca: data secrecy 1y + migration 0.25y <= 3.1y to CRQC planning year 2030 - within margin; Exposure: internet; Criticality: high; Deadline 2030-12-31: EO 14412: PQC key establishment by 2030-12-31
+Why: Quantum-vulnerable ECDH (key-agreement, key-establishment); Mosca: data secrecy 1y + migration 0.25y <= 3.1y to CRQC planning year 2030 - within margin; Exposure: internet; Criticality: high; Deadline 2030-12-31: EO 14412: PQC key establishment by 2030-12-31; Same resource and problem also reported by the live TLS probe: PROBE-TLS-KEX at endpoint:track.logistics.example.net:443 (merged from PQC-FB1D65)
 
 Locations:
 - azure:00000000-0000-0000-0000-000000000001:rg-edge:application-gateway:agw-tracking
+- endpoint:track.logistics.example.net:443
 
 Steps:
 1. Behind a CDN, split the connection in two. Client-to-edge hybrid ML-KEM is on by default at the major CDNs (Vercel, Cloudflare, Fastly, CloudFront, Akamai, Google Cloud Load Balancing, Azure Front Door, as of 2026-12). Edge-to-origin mostly is not: Cloudflare uses it only when the origin supports it, and the others vary. Probe the public hostname to confirm the edge, then probe the origin directly and fix that leg
@@ -312,27 +273,6 @@ python3 scripts/pqc.py probe --targets LB_DNS:443
 aws elbv2 describe-listeners --load-balancer-arn ARN --query 'Listeners[].SslPolicy'
 
 Playbook: cloud-tls-policy (PQC_REMEDIATION_PLAN.md)"
-PQC-FB1D65,[PQC P1] Endpoint offers only classical key exchange (shipment-tracking),High,P1,72.1,shipment-tracking,Tracking platform team,2027-12-03,2030-12-31,0.5,"pqc,pqc-p1,nsa-action-2,endpoint",tls-config,"Endpoint offers only classical key exchange
-
-Why: Quantum-vulnerable ECDHE (classical) (key-agreement, key-establishment); Mosca: data secrecy 1y + migration 0.25y <= 3.1y to CRQC planning year 2030 - within margin; Exposure: internet; Criticality: high; Deadline 2030-12-31: EO 14412: PQC key establishment by 2030-12-31
-
-Locations:
-- endpoint:track.logistics.example.net:443
-
-Steps:
-1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
-2. Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
-3. Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
-4. For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
-5. Roll out to canary, check handshake errors and p99 latency, then fleet
-6. Re-run the probe and record the negotiated group as evidence
-
-Verify:
-openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'
-openssl s_client -connect HOST:443 -tls1_3 -groups X25519MLKEM768 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'
-python3 scripts/pqc.py probe --targets HOST:443   # records negotiated groups per endpoint
-
-Playbook: tls-config (PQC_REMEDIATION_PLAN.md)"
 PQC-6B1769,[PQC P1] Certificate with RSA key (shipment-tracking),High,P1,72.0,shipment-tracking,Tracking platform team,2027-12-03,2031-12-31,1.0,"pqc,pqc-p1,nsa-action-4,certificate",cert-reissue,"Certificate with RSA key
 
 Why: Quantum-vulnerable RSA (signature, certificate); Signatures/trust must outlive 5y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2031-12-31: EO 14412: PQC digital signatures by 2031-12-31
@@ -356,30 +296,10 @@ python3 scripts/pqc.py scan . --only material
 Playbook: cert-reissue (PQC_REMEDIATION_PLAN.md)"
 PQC-D960B1,[PQC P1] Certificate with RSA key (carrier-edi),High,P1,71.0,carrier-edi,Carrier integrations team,2027-12-03,2031-12-31,1.0,"pqc,pqc-p1,nsa-action-4,certificate",cert-reissue,"Certificate with RSA key
 
-Why: Quantum-vulnerable RSA (signature, certificate); Signatures/trust must outlive 5y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: partner; Criticality: mission-critical; Deadline 2031-12-31: EO 14412: PQC digital signatures by 2031-12-31
+Why: Quantum-vulnerable RSA (signature, certificate); Signatures/trust must outlive 5y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: partner; Criticality: mission-critical; Deadline 2031-12-31: EO 14412: PQC digital signatures by 2031-12-31; Same resource and problem also reported by the live TLS probe: PROBE-TLS-CERT at endpoint:edi.logistics.example.net:443 (merged from PQC-ECBAC7)
 
 Locations:
 - azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-certificate:kv-logistics-prod/edi-partner-mtls
-
-Steps:
-1. Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
-2. Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal
-3. Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates
-4. Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)
-5. NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)
-6. Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)
-7. Remove expired / unused certificates from the repository
-
-Verify:
-openssl x509 -in cert.pem -noout -text | grep -E 'Public Key Algorithm|NIST CURVE|Signature Algorithm|Not After'
-python3 scripts/pqc.py scan . --only material
-
-Playbook: cert-reissue (PQC_REMEDIATION_PLAN.md)"
-PQC-ECBAC7,[PQC P1] Certificate with RSA key (carrier-edi),High,P1,71.0,carrier-edi,Carrier integrations team,2027-12-03,2031-12-31,1.0,"pqc,pqc-p1,nsa-action-4,certificate",cert-reissue,"Certificate with RSA key
-
-Why: Quantum-vulnerable RSA (signature, certificate); Signatures/trust must outlive 5y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: partner; Criticality: mission-critical; Deadline 2031-12-31: EO 14412: PQC digital signatures by 2031-12-31
-
-Locations:
 - endpoint:edi.logistics.example.net:443
 
 Steps:
@@ -440,30 +360,10 @@ python3 scripts/pqc.py scan . --only material
 Playbook: cert-reissue (PQC_REMEDIATION_PLAN.md)"
 PQC-C7A7F4,[PQC P1] Certificate with RSA key (public-web),High,P1,68.3,public-web,Web team,2027-12-03,2031-12-31,1.0,"pqc,pqc-p1,nsa-action-4,certificate",cert-reissue,"Certificate with RSA key
 
-Why: Quantum-vulnerable RSA (signature, certificate); Signatures/trust must outlive 5y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: moderate; Deadline 2031-12-31: EO 14412: PQC digital signatures by 2031-12-31
+Why: Quantum-vulnerable RSA (signature, certificate); Signatures/trust must outlive 5y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: moderate; Deadline 2031-12-31: EO 14412: PQC digital signatures by 2031-12-31; Same resource and problem also reported by the live TLS probe: PROBE-TLS-CERT at endpoint:shipper.logistics.example.net:443 (merged from PQC-E1D267)
 
 Locations:
 - azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-certificate:kv-logistics-prod/shipper-portal-tls
-
-Steps:
-1. Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
-2. Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal
-3. Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates
-4. Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)
-5. NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)
-6. Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)
-7. Remove expired / unused certificates from the repository
-
-Verify:
-openssl x509 -in cert.pem -noout -text | grep -E 'Public Key Algorithm|NIST CURVE|Signature Algorithm|Not After'
-python3 scripts/pqc.py scan . --only material
-
-Playbook: cert-reissue (PQC_REMEDIATION_PLAN.md)"
-PQC-E1D267,[PQC P1] Certificate with RSA key (public-web),High,P1,68.3,public-web,Web team,2027-12-03,2031-12-31,1.0,"pqc,pqc-p1,nsa-action-4,certificate",cert-reissue,"Certificate with RSA key
-
-Why: Quantum-vulnerable RSA (signature, certificate); Signatures/trust must outlive 5y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: moderate; Deadline 2031-12-31: EO 14412: PQC digital signatures by 2031-12-31
-
-Locations:
 - endpoint:shipper.logistics.example.net:443
 
 Steps:
@@ -555,35 +455,15 @@ openssl s_client -connect HOST:443 -tls1_3 -groups X25519MLKEM768 </dev/null 2>&
 python3 scripts/pqc.py probe --targets HOST:443   # records negotiated groups per endpoint
 
 Playbook: tls-config (PQC_REMEDIATION_PLAN.md)"
-PQC-9FF000,[PQC P2] TLS 1.2 still accepted (classical-only fallback) (2 locations) (public-web),Medium,P2,42.5,public-web,Web team,2030-12-31,2030-12-31,0.6,"pqc,pqc-p2,nsa-action-2,endpoint",tls-config,"TLS 1.2 still accepted (classical-only fallback) (2 locations)
-
-Why: Quantum-vulnerable TLS1.2 (protocol, transport); Mosca: data secrecy 1y + migration 0.25y <= 3.1y to CRQC planning year 2030 - within margin; Exposure: internet; Criticality: moderate; Deadline 2030-12-31: EO 14412: PQC key establishment by 2030-12-31; Detection confidence low - verify
-
-Locations:
-- endpoint:shipper.logistics.example.net:443
-- endpoint:www.logistics.example.net:443
-
-Steps:
-1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
-2. Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
-3. Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
-4. For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
-5. Roll out to canary, check handshake errors and p99 latency, then fleet
-6. Re-run the probe and record the negotiated group as evidence
-
-Verify:
-openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'
-openssl s_client -connect HOST:443 -tls1_3 -groups X25519MLKEM768 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'
-python3 scripts/pqc.py probe --targets HOST:443   # records negotiated groups per endpoint
-
-Playbook: tls-config (PQC_REMEDIATION_PLAN.md)"
 PQC-B465D7,[PQC P2] Minimum TLS version is 1.2 (classical-only fallback allowed) (2 locations) (public-web),Medium,P2,42.5,public-web,Web team,2030-12-31,2030-12-31,0.6,"pqc,pqc-p2,nsa-action-2,infra",tls-config,"Minimum TLS version is 1.2 (classical-only fallback allowed) (2 locations)
 
-Why: Quantum-vulnerable TLS1.2 (protocol, transport); Mosca: data secrecy 1y + migration 0.25y <= 3.1y to CRQC planning year 2030 - within margin; Exposure: internet; Criticality: moderate; Deadline 2030-12-31: EO 14412: PQC key establishment by 2030-12-31; Detection confidence low - verify
+Why: Quantum-vulnerable TLS1.2 (protocol, transport); Mosca: data secrecy 1y + migration 0.25y <= 3.1y to CRQC planning year 2030 - within margin; Exposure: internet; Criticality: moderate; Deadline 2030-12-31: EO 14412: PQC key establishment by 2030-12-31; Detection confidence low - verify; Same resource and problem also reported by the live TLS probe: PROBE-TLS-PROTOCOL-TLS12 at endpoint:shipper.logistics.example.net:443, endpoint:www.logistics.example.net:443 (merged from PQC-9FF000)
 
 Locations:
 - azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:www.logistics.example.net
 - azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:shipper.logistics.example.net
+- endpoint:shipper.logistics.example.net:443
+- endpoint:www.logistics.example.net:443
 
 Steps:
 1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
