@@ -96,6 +96,13 @@ Hygiene rules:
 - A private key committed to the repo is at least P1: rotate it, then purge it from history. The exception is a
   test key that nothing outside the tests trusts: that is `test_only`. If an image build copies it in (`COPY .`),
   add a `.dockerignore` step instead of escalating it.
+- A BIP-32 extended private key in the repo (`KEY-XPRV-IN-REPO`) is the same finding for a wallet, and a wallet key
+  cannot be revoked: the fix is a new seed and moving the funds. An extended public key (`KEY-XPUB`) is not a secret
+  leak today, but with one broken key under it a quantum computer derives every non-hardened key below, so ask where
+  else it is stored. The engine already treats the specifications' own test keys as test material (BIP-32 test
+  vectors, the BIP-39 "abandon ... about" seed). Any other example key in help text or API documentation is
+  `false_positive` (say which). A testnet key (`KEY-XPRV-TESTNET`, or a testnet `KEY-XPUB`) stays P2 until you learn
+  whether its seed is shared with a mainnet wallet: `confirmed` if it is, `false_positive` if it is not.
 - Encrypted secrets in git (sops, age, Sealed Secrets, git-crypt, PGP) are harvest-now-decrypt-later by design when
   any recipient is classical. **Rotate the secret first**, then re-encrypt to PQ or KMS recipients. Re-encrypting
   alone leaves the old ciphertext in history.
@@ -126,7 +133,10 @@ Where the exposure really is (details and sources: `references/nsa-cnsa2-baselin
 - Never present P-384 or RSA-3072 as a post-quantum "bridge". They are quantum-vulnerable; NIST IR 8547 deprecates
   them after 2030 like RSA-2048, and CNSA 1.0 sizes are an NSS-only rule.
 - Blockchains: the exposure is published public keys (Taproot key-path, reused addresses, account-model chains)
-  and coins whose owners cannot migrate, more than the code.
+  and coins whose owners cannot migrate, more than the code. For an HD wallet (BIP-32) the unit of exposure is the
+  extended public key: an xpub and one broken key under it give every non-hardened key below, spent from or not.
+  Report where xpubs and descriptors are stored and sent, not only where the code signs. `ANY-BIP32-LIB` and
+  `ANY-BIP32-PATH` mark where the code derives keys, `ANY-BIP32-MASTER` a wallet that implements BIP-32 itself.
 
 ### 4. Infrastructure (opt-in — ask first, every time)
 The repo shows intent. Infra shows what is deployed and what endpoints actually negotiate. **Confirm scope with the
@@ -227,7 +237,7 @@ ids, so they should review before sharing externally.
 - `references/nsa-cnsa2-baseline.md`: algorithms, status vocabulary, deadlines per profile, protocol facts and
   library versions.
 - `references/risk-model.md`: scoring formula, Mosca, tiers, context precedence and effort.
-- `references/remediation-playbooks.md`: steps, snippets, verification and rollback for all 31 remediation types.
+- `references/remediation-playbooks.md`: steps, snippets, verification and rollback for all 32 remediation types.
 - `references/infra-audit.md`: each collector's commands, permissions and safety, plus how probes work.
 - `references/context-questionnaire.md`: what to ask, and how to infer it instead.
 - `references/report-guide.md`: artefacts, audiences, narrative and sharing.

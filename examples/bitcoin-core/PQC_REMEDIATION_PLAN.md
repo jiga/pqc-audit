@@ -8,9 +8,9 @@
 ## Summary
 
 - **PQC readiness:** 0/100 under NIST PQC
-- **Open issues:** 8 (P0 1 / P1 5 / P2 0 / P3 2); 1 exposed to harvest-now-decrypt-later
-- **Findings:** 28 total, 28 need action, 0 already PQ-safe, 0 informational
-- **Estimated effort:** 6.7 person-weeks (P0 1.0 / P1 5.3 / P2 0.0 / P3 0.4)
+- **Open issues:** 20 (P0 1 / P1 6 / P2 0 / P3 13); 1 exposed to harvest-now-decrypt-later
+- **Findings:** 116 total, 111 need action, 0 already PQ-safe, 0 informational
+- **Estimated effort:** 11.2 person-weeks (P0 1.0 / P1 6.4 / P2 0.0 / P3 3.8)
 - **Deployment-context coverage:** 100% of risk findings have known exposure and criticality
 
 ### Key dates
@@ -27,9 +27,9 @@
 | Tier | Window | Open issues | Effort (pw) |
 |---|---|---|---|
 | P0 | Act now (0-90 days) | 1 | 1.0 |
-| P1 | Next 12 months | 5 | 5.3 |
+| P1 | Next 12 months | 6 | 6.4 |
 | P2 | Plan before the deadline | 0 | 0.0 |
-| P3 | Backlog, before the deadline | 2 | 0.4 |
+| P3 | Backlog, before the deadline | 13 | 3.8 |
 
 ## How to use this plan
 
@@ -49,6 +49,7 @@
 | P0 | [Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)](#ws-kex-code) | 5 | 1 | 1.0 | P2P transport maintainers (BIP324) |
 | P1 | [Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)](#ws-pki-ca) | 3 | 1 | 0.0 | Release maintainers |
 | P1 | [Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it](#ws-cert-reissue) | 4 | 1 | 1.0 | Release maintainers |
+| P1 | [Protect extended keys and plan HD wallet derivation for post-quantum signatures](#ws-hd-wallet) | 5 | 12 | 4.5 | Bitcoin protocol (BIP process) / libsecp256k1 maintainers, Wallet / custody engineering, Wallet maintainers |
 | P1 | [Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)](#ws-sig-code) | 5 | 5 | 4.5 | Application engineering, Bitcoin protocol (BIP process) / libsecp256k1 maintainers, P2P maintainers (depends on I2P), P2P maintainers (depends on Tor) |
 | P3 | [Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses](#ws-weak-hash) | 5 | 1 | 0.2 | Application engineering |
 
@@ -271,6 +272,87 @@ python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM posi
 
 References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; NSA PP-26-4956 action 5
 
+<a id="ws-hd-wallet"></a>
+### Protect extended keys and plan HD wallet derivation for post-quantum signatures
+
+`hd-wallet` | highest tier **P1** | 12 issue(s) | ~4.5 person-weeks | Bitcoin protocol (BIP process) / libsecp256k1 maintainers, Wallet / custody engineering, Wallet maintainers
+
+A BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only.
+
+**Issues closed by this workstream**
+
+| ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
+|---|---|---|---|---|---|---|---|
+| PQC-9671DB | P1 | 68.6 | keys-signatures-transport | ECDSA | `src/key.cpp:308`, `src/pubkey.cpp:355` | 2027-12-03 | open |
+| PQC-205E8A | P3 | 26.0 | test | ECDSA | `test/functional/mocks/invalid_signer.py:24`, `test/functional/test_framework/extendedkey.py:167`, `test/functional/rpc_deriveaddresses.py:24`, `test/functional/rpc_generate.py:115`, `test/functional/rpc_getdescriptorinfo.py:70` (+11 more) | 2030-12-31 | test_only |
+| PQC-A92474 | P3 | 26.0 | test | ECDSA | `test/functional/wallet_derivehdkey.py:67`, `test/functional/wallet_derivehdkey.py:77`, `test/functional/wallet_derivehdkey.py:78`, `test/functional/wallet_derivehdkey.py:103`, `test/functional/wallet_derivehdkey.py:107` (+36 more) | 2030-12-31 | test_only |
+| PQC-20F839 | P3 | 24.4 | keys-signatures-transport | ECDSA | `src/wallet/test/psbt_wallet_tests.cpp:53` | 2027-03-03 | test_only |
+| PQC-B3ADC3 | P3 | 24.3 | keys-signatures-transport | ECDSA | `src/wallet/test/walletload_tests.cpp:77`, `src/wallet/test/walletload_tests.cpp:58` | 2030-12-31 | test_only |
+| PQC-92AA82 | P3 | 24.0 | src | ECDSA | `src/test/bip328_tests.cpp:38`, `src/test/bip32_tests.cpp:45`, `src/test/descriptor_tests.cpp:656`, `src/test/descriptor_tests.cpp:658` | 2030-12-31 | test_only |
+| PQC-5F81DD | P3 | 23.4 | src | ECDSA | `src/test/bip32_tests.cpp:46`, `src/test/descriptor_tests.cpp:656`, `src/test/descriptor_tests.cpp:831` | 2027-03-03 | test_only |
+| PQC-CB80AA | P3 | 23.4 | doc | ECDSA | `doc/descriptors.md:42`, `doc/descriptors.md:49`, `doc/offline-signing-tutorial.md:98` | 2030-12-31 | test_only |
+| PQC-1EBC95 | P3 | 22.5 | test | ECDSA | `test/functional/data/README.md:33`, `test/functional/test_framework/extendedkey.py:167` | 2027-03-03 | test_only |
+| PQC-88B702 | P3 | 21.0 | test | ECDSA | `test/functional/test_framework/extendedkey.py:61` | 2030-12-31 | test_only |
+| PQC-A73EA2 | P3 | 18.2 | test | ECDSA | `test/functional/rpc_deriveaddresses.py:17`, `test/functional/rpc_scantxoutset.py:46`, `test/functional/wallet_backwards_compatibility.py:335`, `test/functional/wallet_exported_watchonly.py:172`, `test/functional/wallet_importdescriptors.py:182` (+2 more) | 2030-12-31 | test_only |
+| PQC-C8F848 | P3 | 14.0 | keys-signatures-transport | ECDSA | `src/wallet/test/fuzz/spend.cpp:37` | 2030-12-31 | test_only |
+
+**Prerequisites**
+
+- [ ] List each wallet, its derivation paths, and every system that stores or receives its extended public keys and descriptors
+
+**Steps**
+
+1. An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+2. Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+3. Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+4. Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+5. Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+6. Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+7. Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+8. Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+
+*Repository-specific steps:*
+
+- [ ] PQC-9671DB: src/key.cpp:308 (CKey::Derive) and src/pubkey.cpp:355 (CPubKey::Derive) are BIP-32 child derivation. CPubKey::Derive is the public form: it needs only an extended public key (key and chain code), which is why an xpub and one broken key under it give every non-hardened private key below, spent from or not
+- [ ] PQC-9671DB: List where extended public keys leave the wallet: listdescriptors, gethdkeys and derivehdkey (src/wallet/rpc/), watch-only wallets built from them, and PSBT global xpubs. State in the RPC help and in doc/descriptors.md that an xpub is sensitive: for privacy today, and for funds once secp256k1 keys can be broken
+- [ ] PQC-9671DB: Keep hardened levels above every exported key. Default descriptors derive at 84h/coin/0h and 86h/coin/0h (src/wallet/walletutil.cpp:145-168), and derivehdkey already requires a path with at least one hardened step (src/wallet/rpc/wallet.cpp). Hold new descriptor types and RPCs to the same rule
+- [ ] PQC-9671DB: Consensus-bound like the signatures: FIPS 204 and FIPS 205 define no public child derivation, so address generation from an xpub needs a new design for any post-quantum output type. Raise it in the BIP process with the signature scheme, not after it
+
+*git*
+
+```
+git filter-repo --invert-paths --path path/to/wallet-file   # coordinate: rewrites history
+# purging does not un-leak the key: move the funds to a new seed first
+```
+
+*wallet*
+
+```
+# Bitcoin Core: the descriptors a wallet holds, each key with its origin path
+bitcoin-cli listdescriptors
+# [d34db33f/84h/0h/0h]xpub.../0/*  -> the xpub sits below three hardened steps: an account key
+# xpub.../84/0/0/*                 -> no hardened step: this xpub covers the whole wallet
+```
+
+**Verification**
+
+```bash
+python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged
+Every exported xpub is a hardened account key, and no two services share one
+```
+
+**Acceptance criteria**
+
+- [ ] No extended private key in the repository or its history, and the funds of any that was there have moved
+- [ ] Every copy of an xpub or descriptor has an owner, access control and encryption at rest
+- [ ] A written plan for generating addresses without public derivation
+
+**Rollback**
+
+- None for a leaked extended key: only moving the funds removes the exposure
+
+References: BIP-32; BIP-39; SLIP-132; BIP-360 (draft); FIPS 204; FIPS 205; IACR ePrint 2026/380 (lattice HD wallets; research); NSA PP-26-4956 action 5
+
 <a id="ws-sig-code"></a>
 ### Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)
 
@@ -417,10 +499,22 @@ References: NIST SP 800-131A; CNSA 2.0
 | PQC-26533C | P1 | 78.7 | CA certificate with RSA key (2 locations) | release-signing | RSA | quantum-vulnerable | Release maintainers | 1.0 (S) | 2027-12-03 | 2030-12-31 | accepted_risk |
 | PQC-0C2C98 | P1 | 71.3 | libsecp256k1 ECDSA (7 locations) | keys-signatures-transport | ECDSA | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 1.1 (M) | 2027-12-03 | 2030-12-31 | open |
 | PQC-F5F2F5 | P1 | 71.0 | libsecp256k1 Schnorr (BIP-340 / MuSig2) (6 locations) | keys-signatures-transport | Schnorr | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 1.2 (M) | 2027-12-03 | 2030-12-31 | open |
+| PQC-9671DB | P1 | 68.6 | libsecp256k1 additive key tweak (BIP-32 child derivation) (2 locations) | keys-signatures-transport | ECDSA | quantum-vulnerable | Wallet maintainers | 1.1 (M) | 2027-12-03 | 2030-12-31 | open |
 | PQC-0556EC | P1 | 66.6 | Certificate with RSA key | release-signing | RSA | quantum-vulnerable | Release maintainers | 1.0 (S) | 2027-12-03 | 2030-12-31 | open |
 | PQC-533FBA | P1 | 61.5 | Tor v3 onion service key (Ed25519) (2 locations) | anonymity-networks | EdDSA | quantum-vulnerable | P2P maintainers (depends on Tor) | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-CC58DE | P1 | 61.5 | I2P destination key (Ed25519) (2 locations) | anonymity-networks | EdDSA | quantum-vulnerable | P2P maintainers (depends on I2P) | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-205E8A | P3 | 26.0 | Extended public key (BIP-32 xpub) (16 locations) | test | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.6 (S) | 2030-12-31 | 2030-12-31 | test_only |
+| PQC-A92474 | P3 | 26.0 | BIP-32 derivation path (secp256k1 HD wallet) (41 locations) | test | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.4 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-8B5A69 | P3 | 24.9 | Tor v3 onion service key (Ed25519) (6 locations) | test | EdDSA | quantum-vulnerable | Application engineering | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
+| PQC-20F839 | P3 | 24.4 | Extended private key committed to repository (BIP-32) | keys-signatures-transport | ECDSA | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 0.2 (S) | 2027-03-03 | 2027-03-03 | test_only |
+| PQC-B3ADC3 | P3 | 24.3 | Extended public key (BIP-32 xpub) (2 locations) | keys-signatures-transport | ECDSA | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
+| PQC-92AA82 | P3 | 24.0 | Extended public key (BIP-32 xpub) (4 locations) | src | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.3 (S) | 2030-12-31 | 2030-12-31 | test_only |
+| PQC-5F81DD | P3 | 23.4 | Extended private key committed to repository (BIP-32) (3 locations) | src | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.3 (S) | 2027-03-03 | 2027-03-03 | test_only |
+| PQC-CB80AA | P3 | 23.4 | Extended public key (BIP-32 xpub) (3 locations) | doc | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.3 (S) | 2030-12-31 | 2030-12-31 | test_only |
+| PQC-1EBC95 | P3 | 22.5 | Extended private key committed to repository (BIP-32) (2 locations) | test | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.3 (S) | 2027-03-03 | 2027-03-03 | test_only |
+| PQC-88B702 | P3 | 21.0 | BIP-32 master key derivation (own implementation) | test | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
+| PQC-A73EA2 | P3 | 18.2 | Testnet extended private key in repository (BIP-32) (7 locations) | test | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.4 (S) | 2030-12-31 | 2030-12-31 | test_only |
+| PQC-C8F848 | P3 | 14.0 | Testnet extended private key in repository (BIP-32) | keys-signatures-transport | ECDSA | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-D02448 | P3 | 14.0 | Weak hash (MD5/SHA-1) | test | SHA-1 | classically-broken | Application engineering | 0.2 (S) | 2027-03-03 | 2027-03-03 | test_only |
 
 ## Appendix B - Scoring model and assumptions
@@ -442,9 +536,14 @@ References: NIST SP 800-131A; CNSA 2.0
 
 **Context and triage**
 - Components and exposure come from `.pqc/context.json` (shipped next to this report): the consensus signing, verification and BIP324 transport code is internet-facing and mission-critical. Keys are given a 20-year lifetime because coins can stay under one key for decades.
-- Every P0/P1 location was read in the source. The Tor and I2P detections are confirmed; two test-only findings are marked as such.
+- Every P0/P1 location was read in the source. The Tor and I2P detections are confirmed. Five RPC help-text examples (one descriptor with an extended public key, four derivation paths) are false positives. Test-only findings are marked as such.
+
+**HD wallet (BIP-32)**
+- `CKey::Derive` (`src/key.cpp:308`) and `CPubKey::Derive` (`src/pubkey.cpp:355`) are the child derivation. The public form needs only an extended public key, so an xpub and one broken key under it give every non-hardened key below. Hardened derivation and the seed hold.
+- The extended keys in the repository are test vectors and documentation examples (`src/test/`, `src/wallet/test/`, `test/functional/`, `doc/`). They are reported once per file, never copied into a report, and capped at P3. Keys that the BIP-32 and BIP-39 specifications publish are recognised as test material.
 
 **Not covered by this scan**
 - Symmetric primitives that are already post-quantum adequate: ChaCha20-Poly1305 and HKDF-SHA256 (BIP324), AES-256-CBC wallet encryption, and SHA-256, RIPEMD-160 and SHA-1 as script opcodes. They are implemented in-house in `src/crypto/` and are not part of the public-key migration.
 - The pure-Python secp256k1, ECDSA, Schnorr and ElligatorSwift implementations in `test/functional/test_framework/`, which are test-only.
-- Release attestations and builder PGP keys (guix.sigs repository), Tor's and I2P's internal handshakes, and wallet key storage on users' machines.
+- Release attestations and builder PGP keys (guix.sigs repository), and Tor's and I2P's internal handshakes.
+- Wallets on users' machines. The scan covers the derivation code and the extended keys in the repository, not the descriptors and extended keys a running wallet stores or exports.

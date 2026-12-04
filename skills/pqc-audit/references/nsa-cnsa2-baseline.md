@@ -205,6 +205,15 @@ Use these when triaging and when writing the narrative. Re-check the provider an
   chains), in dormant coins whose owners cannot migrate, and in coordinating the change. BIP-360 is now
   "Pay-to-Merkle-Root (P2MR)", a merged Draft that removes the key-path spend and defines no post-quantum signature
   scheme of its own. Ethereum's roadmap is at pq.ethereum.org (planning targets around 2029).
+- **HD wallets (BIP-32):** the unit of exposure is the extended public key, not the single address. A non-hardened
+  child key is the parent key plus HMAC-SHA512(chain code, parent public key ‖ index), and an xpub is exactly that
+  public key and chain code. So an xpub and one broken key under it (the xpub's own, or any child whose key is on
+  chain) give every non-hardened private key below, including addresses never spent from. Xpubs sit on watch-only
+  and payment servers, in descriptors, PSBTs and backups, for years. Hardened derivation and the seed hold: both put
+  the parent private key through HMAC-SHA512. FIPS 204 and FIPS 205 define no public child derivation, so "derive
+  fresh addresses on a server from an xpub" has no standardised post-quantum equivalent; constructions are research
+  (IACR ePrint 2026/380). BIP-360 names extended public keys among the ways public-key data is exposed. Checked
+  2026-12-04 against BIP-32, SLIP-132, BIP-360 and the two FIPS texts.
 - **Optional external cross-check** for a public site: ismywebsitepostquantum.vercel.app (MIT,
   github.com/rauchg/ismywebsitepostquantum) scores the negotiated group and the certificate chain. It contacts the
   site, so it is a live probe: ask before using it, as with `probe`.

@@ -178,10 +178,12 @@ _ECDH_OP = re.compile(r"\bECDH_compute_key\s*\(|\bEVP_PKEY_derive\s*\(")
 _ECDSA_OP = re.compile(r"\bECDSA_(?:do_)?(?:sign|verify)\w*\s*\(|\bEVP_(?:DigestSign|DigestVerify|PKEY_sign|PKEY_verify)\w*\s*\(")
 _EC_AS_ECDH = {"C-EC": "OpenSSL EC key for ECDH", "C-EC-NID": "OpenSSL named curve for ECDH"}
 # A C header declares the API it wraps (`int crypto_sign_ed25519(...);`): a return type before the name means a
-# prototype, not a call. The rules still fire on calls and macros in headers. `extern` declares in any C file.
+# prototype, not a call. Export and attribute macros in capitals may come first, as in libsecp256k1's own headers
+# (`SECP256K1_API SECP256K1_WARN_UNUSED_RESULT int secp256k1_ecdsa_verify(`). The rules still fire on calls and
+# macros in headers. `extern` declares in any C file.
 _HEADER = (".h", ".hh", ".hpp", ".hxx")
 _EXTERN = re.compile(r"\s*extern\s")
-_PROTOTYPE = re.compile(r"\s*(?:(?:extern|static|inline|const|unsigned|signed|struct|enum)\s+)*"
+_PROTOTYPE = re.compile(r"\s*(?:(?:extern|static|inline|const|unsigned|signed|struct|enum|[A-Z][A-Z0-9_]*)\s+)*"
                         r"(?!(?:return|else|case|goto|sizeof)\b)[A-Za-z_]\w*[\s*]+")
 # Rust unit tests: a `#[cfg(test)] mod tests { ... }` block, usually at the end of the file but not always
 _RUST_TEST_MOD = re.compile(r"(?m)^[ \t]*#\[cfg\(test\)\]\s*\n[ \t]*(?:pub(?:\([\w:]+\))?\s+)?mod\s+\w+\s*\{")

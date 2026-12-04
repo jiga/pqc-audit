@@ -22,12 +22,17 @@ signatures depend on Bitcoin's consensus process, not on this repository alone.
 |---|---|---|
 | P0 | ECDH on secp256k1 for the BIP324 encrypted P2P transport: harvest-now-decrypt-later exposure of transaction-relay privacy | `src/key.cpp:336` |
 | P1 | ECDSA and BIP-340 Schnorr / MuSig2 on secp256k1: consensus signatures, which need a soft fork to change | `src/key.cpp`, `src/pubkey.cpp`, `src/musig.cpp` |
+| P1 | BIP-32 child key derivation (`CKey::Derive`, `CPubKey::Derive`): an extended public key and one broken key under it give every non-hardened key below | `src/key.cpp:308`, `src/pubkey.cpp:355` |
 | P1 | Windows Authenticode certificate (RSA-4096, expires 2027-05-31) and its DigiCert CA chain. The chain is accepted risk and tracked in the POA&M | `contrib/windeploy/win-codesign.cert` |
 | P1 | Tor v3 onion service and I2P destination identities (Ed25519) | `src/torcontrol.cpp`, `src/i2p.cpp` |
-| P3 | Test-only uses | `test/functional/` |
+| P3 | Test-only uses: Tor keys and a SHA-1 call in the functional tests, and the wallet's test vectors (extended keys, derivation paths). Each extended key is cut to its first eight characters in every output | `test/functional/`, `src/test/`, `src/wallet/test/`, `doc/` |
 
 The P0 comes from the rule that key exchange on a curve named by NSA PP-26-4956, on an internet-facing component, is
 treated as at risk now. Encrypted traffic recorded today can be decrypted later.
+
+Of the 116 findings, 88 are in test and documentation paths. They make 13 of the 20 open issues, all capped at P3,
+and about 3.8 of the 11.2 person-weeks. Keys that the BIP-32 and BIP-39 specifications publish are recognised as test
+material wherever they sit.
 
 ## How it was produced
 
@@ -37,7 +42,8 @@ treated as at risk now. Encrypted traffic recorded today can be decrypted later.
    - keys get a 20-year lifetime, because coins can stay under one key for decades;
    - profile `nist`, as for an open-source project. The strict `cnsa2` profile is for US National Security Systems.
 3. Triage after reading each P0/P1 call site, with owners, repository-specific steps and narratives, all in
-   [`inputs/annotations.json`](inputs/annotations.json).
+   [`inputs/annotations.json`](inputs/annotations.json). Five examples in RPC help text (one descriptor with an
+   extended public key, four derivation paths) are marked `false_positive`.
 4. The vendored subtrees (`src/secp256k1`, `src/leveldb`, `src/crc32c`, `src/minisketch`, `src/crypto/ctaes`,
    `src/ipc/libmultiprocess`) are excluded. They are separate projects; the scan covers Bitcoin Core's calls into
    them.

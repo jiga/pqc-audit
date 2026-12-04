@@ -57,6 +57,30 @@
               }
             },
             {
+              "id": "KEY-XPUB",
+              "name": "KeyXpub",
+              "shortDescription": {
+                "text": "Extended public key (BIP-32 xpub)"
+              },
+              "fullDescription": {
+                "text": "A BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only."
+              },
+              "help": {
+                "text": "Protect extended keys and plan HD wallet derivation for post-quantum signatures: An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet; Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers; Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager; Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account; Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private; Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength; Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added; Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them",
+                "markdown": "**Protect extended keys and plan HD wallet derivation for post-quantum signatures**\n\nA BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only.\n\n1. An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet\n2. Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers\n3. Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager\n4. Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account\n5. Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private\n6. Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength\n7. Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added\n8. Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "2.3"
+              }
+            },
+            {
               "id": "I2P-SAM-ED25519",
               "name": "I2PSamEd25519",
               "shortDescription": {
@@ -92,6 +116,30 @@
               "help": {
                 "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
                 "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "6.7"
+              }
+            },
+            {
+              "id": "C-SECP256K1-TWEAK",
+              "name": "CSecp256K1Tweak",
+              "shortDescription": {
+                "text": "libsecp256k1 additive key tweak (BIP-32 child derivation)"
+              },
+              "fullDescription": {
+                "text": "A BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only."
+              },
+              "help": {
+                "text": "Protect extended keys and plan HD wallet derivation for post-quantum signatures: An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet; Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers; Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager; Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account; Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private; Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength; Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added; Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them",
+                "markdown": "**Protect extended keys and plan HD wallet derivation for post-quantum signatures**\n\nA BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only.\n\n1. An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet\n2. Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers\n3. Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager\n4. Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account\n5. Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private\n6. Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength\n7. Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added\n8. Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them"
               },
               "properties": {
                 "tags": [
@@ -177,6 +225,54 @@
               }
             },
             {
+              "id": "KEY-XPRV-IN-REPO",
+              "name": "KeyXprvInRepo",
+              "shortDescription": {
+                "text": "Extended private key committed to repository (BIP-32)"
+              },
+              "fullDescription": {
+                "text": "A BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only."
+              },
+              "help": {
+                "text": "Protect extended keys and plan HD wallet derivation for post-quantum signatures: An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet; Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers; Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager; Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account; Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private; Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength; Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added; Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them",
+                "markdown": "**Protect extended keys and plan HD wallet derivation for post-quantum signatures**\n\nA BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only.\n\n1. An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet\n2. Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers\n3. Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager\n4. Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account\n5. Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private\n6. Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength\n7. Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added\n8. Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "2.4"
+              }
+            },
+            {
+              "id": "KEY-XPRV-TESTNET",
+              "name": "KeyXprvTestnet",
+              "shortDescription": {
+                "text": "Testnet extended private key in repository (BIP-32)"
+              },
+              "fullDescription": {
+                "text": "A BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only."
+              },
+              "help": {
+                "text": "Protect extended keys and plan HD wallet derivation for post-quantum signatures: An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet; Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers; Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager; Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account; Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private; Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength; Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added; Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them",
+                "markdown": "**Protect extended keys and plan HD wallet derivation for post-quantum signatures**\n\nA BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only.\n\n1. An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet\n2. Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers\n3. Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager\n4. Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account\n5. Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private\n6. Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength\n7. Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added\n8. Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "low",
+                "security-severity": "1.4"
+              }
+            },
+            {
               "id": "PY-WEAK-HASH",
               "name": "PyWeakHash",
               "shortDescription": {
@@ -198,6 +294,54 @@
                 ],
                 "precision": "medium",
                 "security-severity": "1.4"
+              }
+            },
+            {
+              "id": "ANY-BIP32-PATH",
+              "name": "AnyBip32Path",
+              "shortDescription": {
+                "text": "BIP-32 derivation path (secp256k1 HD wallet)"
+              },
+              "fullDescription": {
+                "text": "A BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only."
+              },
+              "help": {
+                "text": "Protect extended keys and plan HD wallet derivation for post-quantum signatures: An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet; Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers; Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager; Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account; Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private; Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength; Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added; Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them",
+                "markdown": "**Protect extended keys and plan HD wallet derivation for post-quantum signatures**\n\nA BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only.\n\n1. An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet\n2. Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers\n3. Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager\n4. Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account\n5. Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private\n6. Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength\n7. Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added\n8. Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "medium",
+                "security-severity": "2.1"
+              }
+            },
+            {
+              "id": "ANY-BIP32-MASTER",
+              "name": "AnyBip32Master",
+              "shortDescription": {
+                "text": "BIP-32 master key derivation (own implementation)"
+              },
+              "fullDescription": {
+                "text": "A BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only."
+              },
+              "help": {
+                "text": "Protect extended keys and plan HD wallet derivation for post-quantum signatures: An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet; Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers; Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager; Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account; Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private; Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength; Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added; Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them",
+                "markdown": "**Protect extended keys and plan HD wallet derivation for post-quantum signatures**\n\nA BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every non-hardened private key under it, including addresses never spent from. Xpubs are copied to watch-only servers, payment processors and backups and kept for years, so a copy taken today is enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research only.\n\n1. An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet\n2. Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers\n3. Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager\n4. Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account\n5. Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private\n6. Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength\n7. Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added\n8. Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "2.1"
               }
             }
           ]
@@ -317,6 +461,99 @@
               "justification": "Risk accepted (POA&M)"
             }
           ]
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "doc/descriptors.md",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 42
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-fbd1ce3ba1"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-CB80AA",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "doc/descriptors.md",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a3f5c224df"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-CB80AA",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "doc/offline-signing-tutorial.md",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 98
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f519962361"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-CB80AA",
+            "deadline": "2030-12-31"
+          }
         },
         {
           "ruleId": "I2P-SAM-ED25519",
@@ -532,6 +769,37 @@
             "score": 67.1,
             "status": "quantum-vulnerable",
             "issue": "PQC-0C2C98",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-TWEAK",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 additive key tweak (BIP-32 child derivation) [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/key.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 308
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-6dae0db7e2"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-9671DB",
             "deadline": "2030-12-31"
           }
         },
@@ -815,6 +1083,37 @@
           }
         },
         {
+          "ruleId": "C-SECP256K1-TWEAK",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 additive key tweak (BIP-32 child derivation) [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/pubkey.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 355
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-94c3282268"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-9671DB",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
           "ruleId": "TOR-ONION-V3",
           "level": "error",
           "message": {
@@ -873,6 +1172,347 @@
             "score": 60.0,
             "status": "quantum-vulnerable",
             "issue": "PQC-533FBA",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/test/bip328_tests.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 38
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-c47a188f29"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-92AA82",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/test/bip32_tests.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 45
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-b875e2a25c"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-92AA82",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-IN-REPO",
+          "level": "note",
+          "message": {
+            "text": "Extended private key committed to repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/test/bip32_tests.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 46
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-de512ee883"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-5F81DD",
+            "deadline": "2027-03-03"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-IN-REPO",
+          "level": "note",
+          "message": {
+            "text": "Extended private key committed to repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/test/descriptor_tests.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 656
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-6c58167d68"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-5F81DD",
+            "deadline": "2027-03-03"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/test/descriptor_tests.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 656
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-db032e5d04"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-92AA82",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/test/descriptor_tests.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 658
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-0c9aaeef10"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-92AA82",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-IN-REPO",
+          "level": "note",
+          "message": {
+            "text": "Extended private key committed to repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/test/descriptor_tests.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 831
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-ceb2f081a4"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-5F81DD",
+            "deadline": "2027-03-03"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-IN-REPO",
+          "level": "note",
+          "message": {
+            "text": "Extended private key committed to repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/wallet/test/psbt_wallet_tests.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-38acc09500"
+          },
+          "properties": {
+            "security-severity": "2.4",
+            "tier": "P3",
+            "score": 24.4,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-20F839",
+            "deadline": "2027-03-03"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/wallet/test/walletload_tests.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 58
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-c786f2ead2"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-B3ADC3",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/wallet/test/walletload_tests.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 77
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-da8c94a1ef"
+          },
+          "properties": {
+            "security-severity": "2.3",
+            "tier": "P3",
+            "score": 22.8,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-B3ADC3",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-TESTNET",
+          "level": "note",
+          "message": {
+            "text": "Testnet extended private key in repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/wallet/test/fuzz/spend.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a98ebd7c14"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-C8F848",
             "deadline": "2030-12-31"
           }
         },
@@ -1090,6 +1730,2083 @@
             "score": 21.0,
             "status": "quantum-vulnerable",
             "issue": "PQC-8B5A69",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-TESTNET",
+          "level": "note",
+          "message": {
+            "text": "Testnet extended private key in repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/rpc_deriveaddresses.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f507747921"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A73EA2",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/rpc_deriveaddresses.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-33600afa5f"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/rpc_generate.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 115
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-b6aebc6daa"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/rpc_getdescriptorinfo.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 70
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-be4258c3a4"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/rpc_psbt.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 422
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-c1f79901c7"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/rpc_psbt.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1467
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-9d6362c21b"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/rpc_scanblocks.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-d99af9f519"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-TESTNET",
+          "level": "note",
+          "message": {
+            "text": "Testnet extended private key in repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/rpc_scantxoutset.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 46
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-c8e7f02c53"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A73EA2",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/rpc_scantxoutset.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 105
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-5570bc7567"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-TESTNET",
+          "level": "note",
+          "message": {
+            "text": "Testnet extended private key in repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_backwards_compatibility.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 335
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-cb6f2ba068"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A73EA2",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_backwards_compatibility.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 335
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-4fdeaf5b01"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_basic.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 597
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-b579825fa6"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_derivehdkey.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 67
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-749022226c"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_derivehdkey.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 77
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-87e1625730"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_derivehdkey.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 78
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-4b42fb204c"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_derivehdkey.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 103
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a8d8286068"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_derivehdkey.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 107
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-cc16f429af"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_derivehdkey.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 140
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-c57b08811c"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_derivehdkey.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 142
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-ba4956efc2"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_derivehdkey.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 219
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-547ae7d9c6"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 106
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a69d844131"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 112
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-8f4db50e6b"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 117
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-9a6a2cafdc"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 122
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-9ed3b8c91d"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 128
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-d106b8cc40"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 133
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-6ec6b24503"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 138
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-b60f2698f9"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 143
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-121930c4ca"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 211
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-451a040f1c"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 212
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-112fb7a328"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 213
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f430f840cb"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 214
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-dee93f7df9"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 215
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-18e38cd81d"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 216
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-8fced941cc"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 217
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f3657c9f7b"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_descriptor.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 218
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-e40abfe992"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-TESTNET",
+          "level": "note",
+          "message": {
+            "text": "Testnet extended private key in repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_exported_watchonly.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 172
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-e5be4db04a"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A73EA2",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_exported_watchonly.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 174
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a868022b17"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_fundrawtransaction.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 779
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-07b98b5572"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_hd.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 98
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-8d411df628"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_hd.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 116
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-00afdd3557"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_hd.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 126
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-35ddc108dc"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_hd.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 148
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-2c38478d76"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_hd.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 187
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f63f5a4412"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_importdescriptors.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 755
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-87fe6b926c"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_importdescriptors.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 756
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-1f96165eaa"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-TESTNET",
+          "level": "note",
+          "message": {
+            "text": "Testnet extended private key in repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_importdescriptors.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 182
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-39417c2557"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A73EA2",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_keypool_topup.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 85
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-07051b0e26"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_keypool_topup.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 87
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-5f925679df"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_keypool_topup.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 89
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-1c30a288a1"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_keypool_topup.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 91
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-af7e57066c"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_listsinceblock.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 421
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-69fb03735a"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_migration.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 332
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-915a7c0b17"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-TESTNET",
+          "level": "note",
+          "message": {
+            "text": "Testnet extended private key in repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_miniscript.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-dd7750cce1"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A73EA2",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_miniscript.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-416a2437f2"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_multisig_descriptor_psbt.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f81de26830"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_signer.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 96
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a6e1bd2947"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_signer.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 103
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-d3112f97f8"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_signer.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 110
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a9c8bdc717"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-PATH",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 derivation path (secp256k1 HD wallet) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_signer.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 117
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a9caa2b413"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A92474",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-TESTNET",
+          "level": "note",
+          "message": {
+            "text": "Testnet extended private key in repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/wallet_signer.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 163
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-592dee4157"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A73EA2",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-IN-REPO",
+          "level": "note",
+          "message": {
+            "text": "Extended private key committed to repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/data/README.md",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-b456938ec7"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-1EBC95",
+            "deadline": "2027-03-03"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/mocks/invalid_signer.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-9c8c635d36"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/mocks/signer.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-1b42804c5e"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-BIP32-MASTER",
+          "level": "note",
+          "message": {
+            "text": "BIP-32 master key derivation (own implementation) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/test_framework/extendedkey.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 61
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-92244ee3b6"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-88B702",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-XPRV-IN-REPO",
+          "level": "note",
+          "message": {
+            "text": "Extended private key committed to repository (BIP-32) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/test_framework/extendedkey.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 167
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-fa5ab3f506"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-1EBC95",
+            "deadline": "2027-03-03"
+          }
+        },
+        {
+          "ruleId": "KEY-XPUB",
+          "level": "note",
+          "message": {
+            "text": "Extended public key (BIP-32 xpub) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: hd-wallet"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/test_framework/extendedkey.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 167
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-1c192a7a95"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-205E8A",
             "deadline": "2030-12-31"
           }
         }

@@ -8,14 +8,15 @@ from typing import Any, Dict, List, Sequence
 from ..model import Finding, envelope, target_label
 from ..rules.code_rules import EXT_LANGS
 from .code import scan_code
-from .common import BINARY_CRYPTO_SUFFIXES, WalkOptions, read_bytes, read_text, walk
+from .common import BINARY_CRYPTO_SUFFIXES, XKEY_PREFIXES, WalkOptions, read_bytes, read_text, walk
 from .configs import is_config_file, scan_config
 from .deps import manifest_kind, scan_manifest
 from .material import scan_binary_material, scan_material
 from .sealed import SEALED_HINTS, scan_sealed, scan_sealed_binary
 from .storage import Declaration, declarations, resolve
 
-MATERIAL_HINTS = ("-----BEGIN", "ssh-rsa", "ssh-ed25519", "ssh-dss", "ssh-mldsa", "ecdsa-sha2-", '"kty"', "tls.crt")
+MATERIAL_HINTS = ("-----BEGIN", "ssh-rsa", "ssh-ed25519", "ssh-dss", "ssh-mldsa", "ecdsa-sha2-", '"kty"',
+                  "tls.crt") + XKEY_PREFIXES
 
 
 def scan_repo(root: str, excludes: Sequence[str] = (), include_vendored: bool = False,

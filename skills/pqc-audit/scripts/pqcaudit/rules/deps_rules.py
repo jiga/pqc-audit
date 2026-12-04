@@ -11,6 +11,9 @@ from __future__ import annotations
 from typing import Dict, Tuple
 
 LibInfo = Tuple[str, str, str]
+# BIP-32 hierarchical-deterministic wallets: one seed derives every key, and an extended public key derives every
+# non-hardened child (rules/code_rules.py ANY-BIP32-*, playbook hd-wallet)
+BIP32 = "BIP-32 HD wallet keys (secp256k1 - protocol-bound)"
 WEBPUSH = "Web Push: RFC 8291 payload encryption (ECDH P-256) and RFC 8292 VAPID (ES256)"
 
 LIBS: Dict[str, Dict[str, LibInfo]] = {
@@ -34,6 +37,8 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "ethers": ("ECDSA", "classical", "Ethereum (secp256k1 ECDSA - protocol-bound)"),
         "web3": ("ECDSA", "classical", "Ethereum (secp256k1 ECDSA - protocol-bound)"),
         "bitcoinjs-lib": ("ECDSA", "classical", "Bitcoin (secp256k1 - protocol-bound)"),
+        "@scure/bip32": ("ECDSA", "classical", BIP32), "bip32": ("ECDSA", "classical", BIP32),
+        "hdkey": ("ECDSA", "classical", BIP32),
         "@noble/post-quantum": ("ML-KEM/ML-DSA/SLH-DSA", "pq", "FIPS 203/204/205 implementations"),
         "mlkem": ("ML-KEM", "pq", "ML-KEM implementation"),
         "crystals-kyber": ("Kyber", "prestandard", "Pre-standard Kyber - migrate to ML-KEM"),
@@ -58,6 +63,10 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "pgpy": ("RSA/ECDSA", "classical", "OpenPGP"),
         "coincurve": ("ECDSA", "classical", "secp256k1"),
         "eth-keys": ("ECDSA", "classical", "Ethereum keys"),
+        "bip32": ("ECDSA", "classical", BIP32),
+        # requirements files normalise "_" to "-", pyproject and lock files do not: both spellings
+        "bip-utils": ("ECDSA/EdDSA", "classical", "BIP-32 / SLIP-10 HD wallet keys (secp256k1, Ed25519 and others)"),
+        "bip_utils": ("ECDSA/EdDSA", "classical", "BIP-32 / SLIP-10 HD wallet keys (secp256k1, Ed25519 and others)"),
         "liboqs-python": ("ML-KEM/ML-DSA", "pq", "Open Quantum Safe (not FIPS-validated)"),
         "oqs": ("ML-KEM/ML-DSA", "pq", "Open Quantum Safe (not FIPS-validated)"),
         "pqcrypto": ("ML-KEM/ML-DSA", "pq", "PQClean bindings"),
@@ -74,6 +83,8 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "github.com/go-jose/go-jose": ("RSA/ECDSA", "classical", "JOSE"),
         "gopkg.in/square/go-jose": ("RSA/ECDSA", "classical", "JOSE"),
         "github.com/ethereum/go-ethereum": ("ECDSA", "classical", "Ethereum (secp256k1 - protocol-bound)"),
+        # btcd's hdkeychain is a package of the btcutil module, so go.mod never names it: ANY-BIP32-LIB sees the calls
+        "github.com/tyler-smith/go-bip32": ("ECDSA", "classical", BIP32),
         "github.com/cloudflare/circl": ("ML-KEM/ML-DSA", "pq", "CIRCL PQ primitives"),
         "github.com/open-quantum-safe/liboqs-go": ("ML-KEM/ML-DSA", "pq", "Open Quantum Safe"),
         "filippo.io/mlkem768": ("ML-KEM-768", "pq", "ML-KEM-768 (pre-stdlib) - CNSA 2.0 needs ML-KEM-1024"),
@@ -108,6 +119,7 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "jsonwebtoken": ("RSA/ECDSA", "classical", "JWT"),
         "josekit": ("RSA/ECDSA", "classical", "JOSE"),
         "secp256k1": ("ECDSA", "classical", "secp256k1"),
+        "bip32": ("ECDSA", "classical", BIP32),
         "ml-kem": ("ML-KEM", "pq", "RustCrypto ML-KEM"), "ml-dsa": ("ML-DSA", "pq", "RustCrypto ML-DSA"),
         "slh-dsa": ("SLH-DSA", "pq", "RustCrypto SLH-DSA"),
         "pqcrypto": ("ML-KEM/ML-DSA", "pq", "PQClean bindings"), "oqs": ("ML-KEM/ML-DSA", "pq", "liboqs bindings"),

@@ -69,7 +69,14 @@ in context.
 - Classically broken with high confidence (not integrity-only), or triaged `confirmed` → at least **82** (P0).
 - Other classically broken findings, typically MD5/SHA-1 whose security use is unproven (cache keys, ETags) → at least
   **40** (P2) until triage confirms them (→ P0) or marks them `false_positive`.
-- A private key committed to the repository → at least **75** (P1), whatever the algorithm.
+- A private key committed to the repository → at least **75** (P1), whatever the algorithm. That covers PEM, OpenSSH
+  and OpenPGP keys (`KEY-PRIVATE-IN-REPO`) and a mainnet BIP-32 extended private key (`KEY-XPRV-IN-REPO`).
+- A testnet extended key (`KEY-XPRV-TESTNET`, or a testnet `KEY-XPUB`) is a low-confidence detection: testnet coins
+  have no value, but the key is a mainnet key with four other version bytes. It stays at P2 until triage says
+  whether the seed is shared with a mainnet wallet (`confirmed` → the P1 floor below; `false_positive` → inactive).
+  A mainnet `KEY-XPUB` is a long-lived secp256k1 key and scores as one (P1 floor below); it is never HNDL-flagged.
+  A key the specifications publish (BIP-32 test vectors 1-4; the root and account keys of the BIP-39
+  "abandon ... about" seed) is test material in any file, so it is capped like a test path.
 - Hand-written ML-KEM / ML-DSA arithmetic (`ANY-PQ-HANDWRITTEN`, status `unknown`) → at least **40** (P2), with a
   90-day review deadline: unvetted code risks side channels and fixes the algorithm in the application.
 - A column or wire field too small for a post-quantum key or signature (`ANY-PQ-STORAGE`) has status `info`, because it

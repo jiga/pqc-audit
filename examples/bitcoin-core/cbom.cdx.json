@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:5905bd43-ba4c-5207-a213-55360c992ac5",
+  "serialNumber": "urn:uuid:654d2279-76bc-5b84-aa90-6455f69d7631",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -257,6 +257,440 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-secp256k1",
+      "name": "ECDSA-secp256k1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "secp256k1",
+          "curve": "secp256k1",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/key.cpp",
+            "line": 219,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_sign("
+          },
+          {
+            "location": "src/key.cpp",
+            "line": 224,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_sign("
+          },
+          {
+            "location": "src/key.cpp",
+            "line": 233,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_verify("
+          },
+          {
+            "location": "src/key.cpp",
+            "line": 257,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_sign_recoverable("
+          },
+          {
+            "location": "src/key.cpp",
+            "line": 267,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_recover("
+          },
+          {
+            "location": "src/key.cpp",
+            "line": 308,
+            "additionalContext": "C-SECP256K1-TWEAK: secp256k1_ec_seckey_tweak_add("
+          },
+          {
+            "location": "src/pubkey.cpp",
+            "line": 297,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_verify("
+          },
+          {
+            "location": "src/pubkey.cpp",
+            "line": 310,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_recover("
+          },
+          {
+            "location": "src/pubkey.cpp",
+            "line": 355,
+            "additionalContext": "C-SECP256K1-TWEAK: secp256k1_ec_pubkey_tweak_add("
+          },
+          {
+            "location": "test/functional/wallet_derivehdkey.py",
+            "line": 67,
+            "additionalContext": "ANY-BIP32-PATH: m/87h/0h"
+          },
+          {
+            "location": "test/functional/wallet_derivehdkey.py",
+            "line": 77,
+            "additionalContext": "ANY-BIP32-PATH: m/87h/0h/0h/0"
+          },
+          {
+            "location": "test/functional/wallet_derivehdkey.py",
+            "line": 78,
+            "additionalContext": "ANY-BIP32-PATH: m/87h/0h/0h/0"
+          },
+          {
+            "location": "test/functional/wallet_derivehdkey.py",
+            "line": 103,
+            "additionalContext": "ANY-BIP32-PATH: m/87h/0h/0h/0"
+          },
+          {
+            "location": "test/functional/wallet_derivehdkey.py",
+            "line": 107,
+            "additionalContext": "ANY-BIP32-PATH: m/87h/0h/0h/0"
+          },
+          {
+            "location": "test/functional/wallet_derivehdkey.py",
+            "line": 140,
+            "additionalContext": "ANY-BIP32-PATH: m/44h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_derivehdkey.py",
+            "line": 142,
+            "additionalContext": "ANY-BIP32-PATH: m/44h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_derivehdkey.py",
+            "line": 219,
+            "additionalContext": "ANY-BIP32-PATH: m/44h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 106,
+            "additionalContext": "ANY-BIP32-PATH: m/44h/1h/0h/0/0'"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 112,
+            "additionalContext": "ANY-BIP32-PATH: m/49h/1h/0h/0/0'"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 117,
+            "additionalContext": "ANY-BIP32-PATH: m/84h/1h/0h/0/0'"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 122,
+            "additionalContext": "ANY-BIP32-PATH: m/86h/1h/0h/0/0'"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 128,
+            "additionalContext": "ANY-BIP32-PATH: m/44h/1h/0h/1/0'"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 133,
+            "additionalContext": "ANY-BIP32-PATH: m/49h/1h/0h/1/0'"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 138,
+            "additionalContext": "ANY-BIP32-PATH: m/84h/1h/0h/1/0'"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 143,
+            "additionalContext": "ANY-BIP32-PATH: m/86h/1h/0h/1/0'"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 211,
+            "additionalContext": "ANY-BIP32-PATH: 44h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 212,
+            "additionalContext": "ANY-BIP32-PATH: 49h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 213,
+            "additionalContext": "ANY-BIP32-PATH: 84h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 214,
+            "additionalContext": "ANY-BIP32-PATH: 86h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 215,
+            "additionalContext": "ANY-BIP32-PATH: 44h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 216,
+            "additionalContext": "ANY-BIP32-PATH: 49h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 217,
+            "additionalContext": "ANY-BIP32-PATH: 84h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_descriptor.py",
+            "line": 218,
+            "additionalContext": "ANY-BIP32-PATH: 86h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_hd.py",
+            "line": 98,
+            "additionalContext": "ANY-BIP32-PATH: m/84h/1h/0h/1/0"
+          },
+          {
+            "location": "test/functional/wallet_hd.py",
+            "line": 116,
+            "additionalContext": "ANY-BIP32-PATH: m/84h/1h/0h/0/"
+          },
+          {
+            "location": "test/functional/wallet_hd.py",
+            "line": 126,
+            "additionalContext": "ANY-BIP32-PATH: m/84h/1h/0h/1/1"
+          },
+          {
+            "location": "test/functional/wallet_hd.py",
+            "line": 148,
+            "additionalContext": "ANY-BIP32-PATH: m/84h/1h/0h/0/"
+          },
+          {
+            "location": "test/functional/wallet_hd.py",
+            "line": 187,
+            "additionalContext": "ANY-BIP32-PATH: m/84h/1h/0h/1/"
+          },
+          {
+            "location": "test/functional/wallet_importdescriptors.py",
+            "line": 755,
+            "additionalContext": "ANY-BIP32-PATH: 84h/0h/0h"
+          },
+          {
+            "location": "test/functional/wallet_importdescriptors.py",
+            "line": 756,
+            "additionalContext": "ANY-BIP32-PATH: 84h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_keypool_topup.py",
+            "line": 85,
+            "additionalContext": "ANY-BIP32-PATH: m/44h/1h/0h/0/110"
+          },
+          {
+            "location": "test/functional/wallet_keypool_topup.py",
+            "line": 87,
+            "additionalContext": "ANY-BIP32-PATH: m/49h/1h/0h/0/110"
+          },
+          {
+            "location": "test/functional/wallet_keypool_topup.py",
+            "line": 89,
+            "additionalContext": "ANY-BIP32-PATH: m/84h/1h/0h/0/110"
+          },
+          {
+            "location": "test/functional/wallet_keypool_topup.py",
+            "line": 91,
+            "additionalContext": "ANY-BIP32-PATH: m/86h/1h/0h/0/110"
+          },
+          {
+            "location": "test/functional/wallet_migration.py",
+            "line": 332,
+            "additionalContext": "ANY-BIP32-PATH: m/84h/1h/0h/0/0"
+          },
+          {
+            "location": "test/functional/wallet_multisig_descriptor_psbt.py",
+            "line": 33,
+            "additionalContext": "ANY-BIP32-PATH: m/44h/1h/0h"
+          },
+          {
+            "location": "test/functional/wallet_signer.py",
+            "line": 96,
+            "additionalContext": "ANY-BIP32-PATH: m/84h/1h/0h/0/0"
+          },
+          {
+            "location": "test/functional/wallet_signer.py",
+            "line": 103,
+            "additionalContext": "ANY-BIP32-PATH: m/49h/1h/0h/0/0"
+          },
+          {
+            "location": "test/functional/wallet_signer.py",
+            "line": 110,
+            "additionalContext": "ANY-BIP32-PATH: m/44h/1h/0h/0/0"
+          },
+          {
+            "location": "test/functional/wallet_signer.py",
+            "line": 117,
+            "additionalContext": "ANY-BIP32-PATH: m/86h/1h/0h/0/0"
+          },
+          {
+            "location": "test/functional/test_framework/extendedkey.py",
+            "line": 61,
+            "additionalContext": "ANY-BIP32-MASTER: \"Bitcoin seed\""
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-0C2C98,PQC-88B702,PQC-9671DB,PQC-A92474"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-fbd1ce3ba1",
+      "name": "public-key ECDSA (doc/descriptors.md)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "doc/descriptors.md",
+            "line": 42,
+            "additionalContext": "KEY-XPUB: 9 extended public keys (6 distinct), mainnet, depths 0 (master) to 4, 4 under a hardened step. Published test key (BIP-3"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-CB80AA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-a3f5c224df",
+      "name": "public-key ECDSA (doc/descriptors.md)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "doc/descriptors.md",
+            "line": 49,
+            "additionalContext": "KEY-XPUB: 7 extended public keys (7 distinct), testnet, depth 3, 7 under a hardened step. Testnet coins have no value; confirm the"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-CB80AA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-f519962361",
+      "name": "public-key ECDSA (doc/offline-signing-tutorial.md)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "doc/offline-signing-tutorial.md",
+            "line": 98,
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 3, 1 under a hardened step. Testnet coins have no value; confirm the "
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-CB80AA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "crypto/algorithm/eddsa",
       "name": "EdDSA",
       "cryptoProperties": {
@@ -349,91 +783,6 @@
         {
           "name": "pqc-audit:issues",
           "value": "PQC-533FBA,PQC-8B5A69,PQC-CC58DE"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "crypto/algorithm/ecdsa-secp256k1",
-      "name": "ECDSA-secp256k1",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "signature",
-          "executionEnvironment": "unknown",
-          "implementationPlatform": "unknown",
-          "certificationLevel": [
-            "unknown"
-          ],
-          "cryptoFunctions": [
-            "sign",
-            "verify"
-          ],
-          "parameterSetIdentifier": "secp256k1",
-          "curve": "secp256k1",
-          "classicalSecurityLevel": 128,
-          "nistQuantumSecurityLevel": 0
-        }
-      },
-      "evidence": {
-        "occurrences": [
-          {
-            "location": "src/key.cpp",
-            "line": 219,
-            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_sign("
-          },
-          {
-            "location": "src/key.cpp",
-            "line": 224,
-            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_sign("
-          },
-          {
-            "location": "src/key.cpp",
-            "line": 233,
-            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_verify("
-          },
-          {
-            "location": "src/key.cpp",
-            "line": 257,
-            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_sign_recoverable("
-          },
-          {
-            "location": "src/key.cpp",
-            "line": 267,
-            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_recover("
-          },
-          {
-            "location": "src/pubkey.cpp",
-            "line": 297,
-            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_verify("
-          },
-          {
-            "location": "src/pubkey.cpp",
-            "line": 310,
-            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_recover("
-          }
-        ]
-      },
-      "properties": [
-        {
-          "name": "pqc-audit:status",
-          "value": "quantum-vulnerable"
-        },
-        {
-          "name": "pqc-audit:nist-pq-safe",
-          "value": "false"
-        },
-        {
-          "name": "pqc-audit:cnsa2-compliant",
-          "value": "false"
-        },
-        {
-          "name": "pqc-audit:math-family",
-          "value": "elliptic-curve"
-        },
-        {
-          "name": "pqc-audit:issues",
-          "value": "PQC-0C2C98"
         }
       ]
     },
@@ -572,6 +921,479 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-c47a188f29",
+      "name": "public-key ECDSA (src/test/bip328_tests.cpp)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/test/bip328_tests.cpp",
+            "line": 38,
+            "additionalContext": "KEY-XPUB: 3 extended public keys (3 distinct), mainnet, depth 0 (master). Lines 38, 48, 59"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-92AA82"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-b875e2a25c",
+      "name": "public-key ECDSA (src/test/bip32_tests.cpp)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/test/bip32_tests.cpp",
+            "line": 45,
+            "additionalContext": "KEY-XPUB: 17 extended public keys (17 distinct), mainnet, depths 0 (master) to 5, 7 under a hardened step. Published test key (BIP"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-92AA82"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-de512ee883",
+      "name": "private-key ECDSA (src/test/bip32_tests.cpp)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/test/bip32_tests.cpp",
+            "line": 46,
+            "additionalContext": "KEY-XPRV-IN-REPO: 17 extended private keys (17 distinct), mainnet, depths 0 (master) to 5, 7 under a hardened step. Published test key (BI"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-5F81DD"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-6c58167d68",
+      "name": "private-key ECDSA (src/test/descriptor_tests.cpp)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/test/descriptor_tests.cpp",
+            "line": 656,
+            "additionalContext": "KEY-XPRV-IN-REPO: 184 extended private keys (6 distinct), mainnet, depths 0 (master) to 4, 127 under a hardened step. Published test key ("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-5F81DD"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-db032e5d04",
+      "name": "public-key ECDSA (src/test/descriptor_tests.cpp)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/test/descriptor_tests.cpp",
+            "line": 656,
+            "additionalContext": "KEY-XPUB: 316 extended public keys (6 distinct), mainnet, depths 0 (master) to 4, 242 under a hardened step. Published test key (B"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-92AA82"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-0c9aaeef10",
+      "name": "public-key ECDSA (src/test/descriptor_tests.cpp)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/test/descriptor_tests.cpp",
+            "line": 658,
+            "additionalContext": "KEY-XPUB: 111 extended public keys (16 distinct), mainnet, depths 0 (master) to 5, 20 under a hardened step. Lines 658, 673, 712 ."
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-92AA82"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-ceb2f081a4",
+      "name": "private-key ECDSA (src/test/descriptor_tests.cpp)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/test/descriptor_tests.cpp",
+            "line": 831,
+            "additionalContext": "KEY-XPRV-IN-REPO: 60 extended private keys (9 distinct), mainnet, depths 0 (master) to 4, 6 under a hardened step. Lines 831, 834, 835 ..."
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-5F81DD"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-38acc09500",
+      "name": "private-key ECDSA (src/wallet/test/psbt_wallet_tests.cpp)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/wallet/test/psbt_wallet_tests.cpp",
+            "line": 53,
+            "additionalContext": "KEY-XPRV-IN-REPO: 5 extended private keys (1 distinct), mainnet, depth 0 (master). Lines 53, 53, 54 ..."
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-20F839"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-c786f2ead2",
+      "name": "public-key ECDSA (src/wallet/test/walletload_tests.cpp)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/wallet/test/walletload_tests.cpp",
+            "line": 58,
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-B3ADC3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-da8c94a1ef",
+      "name": "public-key ECDSA (src/wallet/test/walletload_tests.cpp)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/wallet/test/walletload_tests.cpp",
+            "line": 77,
+            "additionalContext": "KEY-XPUB: 2 extended public keys (1 distinct), mainnet, depth 3, 2 under a hardened step. Lines 77, 96"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-B3ADC3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-a98ebd7c14",
+      "name": "private-key ECDSA (src/wallet/test/fuzz/spend.cpp)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/wallet/test/fuzz/spend.cpp",
+            "line": 37,
+            "additionalContext": "KEY-XPRV-TESTNET: 1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-C8F848"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "crypto/algorithm/sha-1",
       "name": "SHA-1",
       "cryptoProperties": {
@@ -613,6 +1435,1081 @@
         {
           "name": "pqc-audit:issues",
           "value": "PQC-D02448"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-f507747921",
+      "name": "private-key ECDSA (test/functional/rpc_deriveaddresses.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/rpc_deriveaddresses.py",
+            "line": 17,
+            "additionalContext": "KEY-XPRV-TESTNET: 13 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not u"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A73EA2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-33600afa5f",
+      "name": "public-key ECDSA (test/functional/rpc_deriveaddresses.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/rpc_deriveaddresses.py",
+            "line": 24,
+            "additionalContext": "KEY-XPUB: 4 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-b6aebc6daa",
+      "name": "public-key ECDSA (test/functional/rpc_generate.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/rpc_generate.py",
+            "line": 115,
+            "additionalContext": "KEY-XPUB: 2 extended public keys (1 distinct), testnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification): it "
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-be4258c3a4",
+      "name": "public-key ECDSA (test/functional/rpc_getdescriptorinfo.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/rpc_getdescriptorinfo.py",
+            "line": 70,
+            "additionalContext": "KEY-XPUB: 14 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not us"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-c1f79901c7",
+      "name": "public-key ECDSA (test/functional/rpc_psbt.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/rpc_psbt.py",
+            "line": 422,
+            "additionalContext": "KEY-XPUB: 2 extended public keys (1 distinct), testnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification): it "
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-9d6362c21b",
+      "name": "public-key ECDSA (test/functional/rpc_psbt.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/rpc_psbt.py",
+            "line": 1467,
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-d99af9f519",
+      "name": "public-key ECDSA (test/functional/rpc_scanblocks.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/rpc_scanblocks.py",
+            "line": 36,
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-c8e7f02c53",
+      "name": "private-key ECDSA (test/functional/rpc_scantxoutset.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/rpc_scantxoutset.py",
+            "line": 46,
+            "additionalContext": "KEY-XPRV-TESTNET: 24 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not u"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A73EA2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-5570bc7567",
+      "name": "public-key ECDSA (test/functional/rpc_scantxoutset.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/rpc_scantxoutset.py",
+            "line": 105,
+            "additionalContext": "KEY-XPUB: 8 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-cb6f2ba068",
+      "name": "private-key ECDSA (test/functional/wallet_backwards_compatibility.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/wallet_backwards_compatibility.py",
+            "line": 335,
+            "additionalContext": "KEY-XPRV-TESTNET: 1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A73EA2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-4fdeaf5b01",
+      "name": "public-key ECDSA (test/functional/wallet_backwards_compatibility.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/wallet_backwards_compatibility.py",
+            "line": 335,
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-b579825fa6",
+      "name": "public-key ECDSA (test/functional/wallet_basic.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/wallet_basic.py",
+            "line": 597,
+            "additionalContext": "KEY-XPUB: 4 extended public keys (3 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-e5be4db04a",
+      "name": "private-key ECDSA (test/functional/wallet_exported_watchonly.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/wallet_exported_watchonly.py",
+            "line": 172,
+            "additionalContext": "KEY-XPRV-TESTNET: 4 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not us"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A73EA2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-a868022b17",
+      "name": "public-key ECDSA (test/functional/wallet_exported_watchonly.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/wallet_exported_watchonly.py",
+            "line": 174,
+            "additionalContext": "KEY-XPUB: 3 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-07b98b5572",
+      "name": "public-key ECDSA (test/functional/wallet_fundrawtransaction.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/wallet_fundrawtransaction.py",
+            "line": 779,
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-39417c2557",
+      "name": "private-key ECDSA (test/functional/wallet_importdescriptors.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/wallet_importdescriptors.py",
+            "line": 182,
+            "additionalContext": "KEY-XPRV-TESTNET: 1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A73EA2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-69fb03735a",
+      "name": "public-key ECDSA (test/functional/wallet_listsinceblock.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/wallet_listsinceblock.py",
+            "line": 421,
+            "additionalContext": "KEY-XPUB: 4 extended public keys (3 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-dd7750cce1",
+      "name": "private-key ECDSA (test/functional/wallet_miniscript.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/wallet_miniscript.py",
+            "line": 14,
+            "additionalContext": "KEY-XPRV-TESTNET: 3 extended private keys (3 distinct), testnet, depths 0 (master) to 4. Testnet coins have no value; confirm the seed is "
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A73EA2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-416a2437f2",
+      "name": "public-key ECDSA (test/functional/wallet_miniscript.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/wallet_miniscript.py",
+            "line": 19,
+            "additionalContext": "KEY-XPUB: 7 extended public keys (7 distinct), testnet, depths 0 (master) to 4. Testnet coins have no value; confirm the seed is n"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-592dee4157",
+      "name": "private-key ECDSA (test/functional/wallet_signer.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/wallet_signer.py",
+            "line": 163,
+            "additionalContext": "KEY-XPRV-TESTNET: 2 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not us"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A73EA2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-b456938ec7",
+      "name": "private-key ECDSA (test/functional/data/README.md)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/data/README.md",
+            "line": 33,
+            "additionalContext": "KEY-XPRV-IN-REPO: 1 extended private key (1 distinct), mainnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification): it "
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-1EBC95"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-9c8c635d36",
+      "name": "public-key ECDSA (test/functional/mocks/invalid_signer.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/mocks/invalid_signer.py",
+            "line": 24,
+            "additionalContext": "KEY-XPUB: 3 extended public keys (3 distinct), mainnet, depth 3, 3 under a hardened step. Lines 24, 25, 26"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-1b42804c5e",
+      "name": "public-key ECDSA (test/functional/mocks/signer.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/mocks/signer.py",
+            "line": 24,
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-fa5ab3f506",
+      "name": "private-key ECDSA (test/functional/test_framework/extendedkey.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/test_framework/extendedkey.py",
+            "line": 167,
+            "additionalContext": "KEY-XPRV-IN-REPO: 12 extended private keys (12 distinct), mainnet, depths 0 (master) to 5, 4 under a hardened step. Published test key (BI"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-1EBC95"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-1c192a7a95",
+      "name": "public-key ECDSA (test/functional/test_framework/extendedkey.py)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/test_framework/extendedkey.py",
+            "line": 167,
+            "additionalContext": "KEY-XPUB: 12 extended public keys (12 distinct), mainnet, depths 0 (master) to 5, 4 under a hardened step. Published test key (BIP"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-205E8A"
         }
       ]
     }

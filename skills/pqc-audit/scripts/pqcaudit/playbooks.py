@@ -863,6 +863,63 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
         "refs": ["FIPS 204 (ML-DSA sizes)", "FIPS 205 (SLH-DSA sizes)", "NSA PP-26-4956 action 5",
                  "pqc101.com (2026-12-03): sizes and the checks that catch migrations out"],
     },
+    "hd-wallet": {
+        "title": "Protect extended keys and plan HD wallet derivation for post-quantum signatures",
+        "action": 5,
+        "why": "A BIP-32 wallet derives every key from one seed. A non-hardened child key is the parent key plus "
+               "HMAC-SHA512(chain code, parent public key || index), and the extended public key (xpub: public key "
+               "and chain code) is all it takes to compute that offset. Whoever holds an xpub and breaks one key of "
+               "its subtree with a quantum computer, the xpub's own or any child seen on-chain, has every "
+               "non-hardened private key under it, including addresses never spent from. Xpubs are copied to "
+               "watch-only servers, payment processors and backups and kept for years, so a copy taken today is "
+               "enough. Hardened derivation and the seed hold: they pass the parent private key through HMAC-SHA512. "
+               "ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) define no public child derivation, so deriving fresh "
+               "addresses from an xpub has no standardised post-quantum equivalent; constructions exist as research "
+               "only.",
+        "prereqs": ["List each wallet, its derivation paths, and every system that stores or receives its extended "
+                    "public keys and descriptors"],
+        "steps": ["An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is "
+                  "compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed "
+                  "offline and move the funds, then delete the file, purge it from git history and add secret "
+                  "scanning. A testnet key matters only if its seed is also used on mainnet",
+                  "Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, "
+                  "logs, analytics, support tools, PSBT files, third-party APIs and block explorers",
+                  "Treat an xpub as confidential: access control and encryption at rest like other key material, "
+                  "never in logs, URLs or source. Load it from a secrets manager",
+                  "Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, "
+                  "84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened "
+                  "step, and give each service or counterparty its own hardened account, so one xpub exposes one "
+                  "account",
+                  "Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) "
+                  "reveals the key when it is spent; a Taproot output, a reused address and an account-model chain "
+                  "publish it. The hash protects an address only while the xpub above it stays private",
+                  "Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, "
+                  "the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised "
+                  "model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength",
+                  "Plan address generation that needs no public derivation: let the signing device export batches "
+                  "of addresses for servers to hand out, and store the algorithm and derivation scheme next to each "
+                  "key so a post-quantum scheme can be added",
+                  "Follow the chain's own migration: wallet signatures change only when the protocol does (for "
+                  "Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and "
+                  "derivation records, since migration and recovery proposals start from them"],
+        "snippets": {
+            "wallet": "# Bitcoin Core: the descriptors a wallet holds, each key with its origin path\n"
+                      "bitcoin-cli listdescriptors\n"
+                      "# [d34db33f/84h/0h/0h]xpub.../0/*  -> the xpub sits below three hardened steps: an account key\n"
+                      "# xpub.../84/0/0/*                 -> no hardened step: this xpub covers the whole wallet",
+            "git": "git filter-repo --invert-paths --path path/to/wallet-file   # coordinate: rewrites history\n"
+                   "# purging does not un-leak the key: move the funds to a new seed first",
+        },
+        "verify": ["python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged",
+                   "Every exported xpub is a hardened account key, and no two services share one"],
+        "acceptance": ["No extended private key in the repository or its history, and the funds of any that was "
+                       "there have moved",
+                       "Every copy of an xpub or descriptor has an owner, access control and encryption at rest",
+                       "A written plan for generating addresses without public derivation"],
+        "rollback": ["None for a leaked extended key: only moving the funds removes the exposure"],
+        "refs": ["BIP-32", "BIP-39", "SLIP-132", "BIP-360 (draft)", "FIPS 204", "FIPS 205",
+                 "IACR ePrint 2026/380 (lattice HD wallets; research)", "NSA PP-26-4956 action 5"],
+    },
     "weak-hash": {
         "title": "Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses",
         "action": 5,
@@ -1033,6 +1090,7 @@ SHORT = {
     "kms": "KMS / HSM PQ keys", "runtime-upgrade": "PQ-capable runtimes & images",
     "pre-standard-pq": "Replace draft PQ (Kyber...)", "pq-param-upgrade": "Raise PQ parameters to CNSA",
     "hand-written-pq": "Hand-written PQ to a vetted library", "pq-storage": "Widen key/signature storage",
+    "hd-wallet": "HD wallet extended keys",
     "weak-hash": "Replace weak hashes", "weak-cipher": "Replace weak ciphers", "ssh-hostkeys": "SSH host keys",
     "ssh-keys": "SSH user keys", "inventory": "Confirm inventory items", "asset-vendor": "Vendor PQ roadmaps",
     "asset-isolate": "Isolate & monitor (POA&M)", "committed-ciphertext": "Secrets & ciphertext in git",

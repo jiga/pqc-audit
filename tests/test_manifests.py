@@ -4,7 +4,7 @@ import unittest
 
 import helpers  # noqa: F401  (import path)
 
-from pqcaudit.model import PQ_PRESTANDARD, PQ_SAFE, QUANTUM_VULNERABLE
+from pqcaudit.model import INFO, PQ_PRESTANDARD, PQ_SAFE, QUANTUM_VULNERABLE
 from pqcaudit.scanners.deps import manifest_kind, scan_manifest
 
 
@@ -105,6 +105,23 @@ class Libraries(unittest.TestCase):
                  '[dev-dependencies]\nrsa = "0.9"\n[features]\nopenssl = []\n')
         self.assertEqual(libs(scan("Cargo.toml", cargo)), {"ring": "DEP-CRYPTO-LIB", "ml-kem": "DEP-PQ-LIB",
                                                            "pqc_kyber": "DEP-PRESTANDARD-PQ", "rsa": "DEP-CRYPTO-LIB"})
+
+    def test_hd_wallet_libraries(self):
+        # BIP-32 libraries are inventory rows like the other wallet libraries: listed, not scored
+        npm = json.dumps({"dependencies": {"@scure/bip32": "^1.4.0", "bip32": "^4.0.0", "hdkey": "2.1.0"}})
+        pypi = "bip32==3.4\nbip-utils==2.9.3\nbip_utils>=2\n"
+        gomod = "module example.com/x\n\nrequire github.com/tyler-smith/go-bip32 v1.0.0\n"
+        cargo = '[package]\nname = "x"\nversion = "0.1.0"\n[dependencies]\nbip32 = "0.5"\n'
+        for name, text, want in (("package.json", npm, {"@scure/bip32", "bip32", "hdkey"}),
+                                 ("requirements.txt", pypi, {"bip32", "bip-utils"}),
+                                 ("go.mod", gomod, {"github.com/tyler-smith/go-bip32"}),
+                                 ("Cargo.toml", cargo, {"bip32"})):
+            fs = [f for f in scan(name, text) if "package" in f.extra]
+            self.assertEqual({f.extra["package"] for f in fs}, want, name)
+            for f in fs:
+                self.assertEqual((f.rule_id, f.status, f.extra["library_kind"]),
+                                 ("DEP-CRYPTO-LIB", INFO, "classical"), f.extra["package"])
+                self.assertIn("HD wallet keys", f.evidence + f.title + json.dumps(f.extra), f.extra["package"])
 
     def test_ruby_php_dotnet_swift(self):
         self.assertEqual(set(libs(scan("Gemfile", "source 'https://rubygems.org'\ngem 'jwt', '~> 2.7'\ngem \"rbnacl\"\n"))),

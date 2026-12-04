@@ -41,6 +41,22 @@ TEST_PATH_RE = re.compile(
 MONOREPO_ROOTS = {"services", "apps", "packages", "libs", "lib", "cmd", "modules", "projects", "components",
                   "microservices", "functions", "lambdas", "plugins", "crates", "infra", "deploy", "charts"}
 
+# BIP-32 extended keys in their Base58Check text form: a SLIP-132 prefix (xpub, xprv, ypub, zpub, tpub, ...) and 107
+# more Base58 characters, 111 in all for every standard version. scanners/material.py decodes and reports them.
+BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+XKEY_PREFIXES = tuple(c + kind for c in "xyztuvYZUV" for kind in ("pub", "prv"))
+XKEY_RE = re.compile(r"(?<![A-Za-z0-9])[xyztuvYZUV]p(?:ub|rv)[" + BASE58 + r"]{107}(?![A-Za-z0-9])")
+XKEY_SHOWN = 8      # characters of a key that outputs keep: the prefix and the start of the (public) depth field
+
+
+def redact_xkeys(text: str) -> str:
+    """Cut every extended key to its first characters. An xprv is a whole wallet and an xpub every address under it,
+    and a code finding's snippet is the source line, so without this a key next to a derivation call would be copied
+    into every report."""
+    if "pub" not in text and "prv" not in text:
+        return text
+    return XKEY_RE.sub(lambda m: m.group(0)[:XKEY_SHOWN] + "...", text)
+
 
 class WalkOptions:
     def __init__(self, excludes: Sequence[str] = (), include_vendored: bool = False, max_file_mb: float = 2.0):
@@ -135,6 +151,7 @@ def make_finding(*, rule_id: str, category: str, title: str, algorithm: str, pri
                  nsa_action: Optional[int] = None, status_override: Optional[dict] = None,
                  extra: Optional[dict] = None) -> Finding:
     cls = status_override or classify(algorithm, key_size, curve)
+    snippet, evidence = redact_xkeys(snippet), redact_xkeys(evidence)
     f = Finding(
         rule_id=rule_id, category=category, title=title, algorithm=str(cls.get("algorithm") or algorithm),
         primitive=primitive, function=function, path=path, line=line, snippet=snippet,
