@@ -20,10 +20,10 @@ OpenSSH already uses post-quantum key exchange by default: mlkem768x25519-sha256
 - **P0** OpenSSL EC key for ECDH (4 locations) (`key-exchange`), OpenSSH developers (key exchange), target 2027-03-03
 - **P0** OpenSSL finite-field DH (4 locations) (`key-exchange`), OpenSSH developers (key exchange), target 2027-03-03
 - **P0** OpenSSL ECDH (`key-exchange`), OpenSSH developers (key exchange), target 2027-03-03
+- **P1** OpenPGP signature (RSA, SHA-512) (`commit-signing`), OpenSSH developers (commit signing), target 2027-12-03
 - **P1** SSH key exchange (classical) named in code (8 locations) (`key-exchange`), OpenSSH developers (key exchange), target 2027-12-03
 - **P1** libsodium Ed25519 signature (12 locations) (`host-and-user-keys`), OpenSSH developers (keys and authentication), target 2027-12-03
 - **P1** OpenSSL Curve25519/448 key (6 locations) (`host-and-user-keys`), OpenSSH developers (keys and authentication), target 2027-12-03
-- **P1** OpenPGP signature (RSA, SHA-512) (`commit-signing`), OpenSSH developers (commit signing), target 2027-12-03
 
 ## Decisions needed
 

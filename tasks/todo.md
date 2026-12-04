@@ -842,3 +842,70 @@ NIST, CSA, CIRG and Cloudflare sources before use.
   - Function definitions in `.c` files count as uses (27 tweak hits inside vendored libsecp256k1).
   - Two literals on one line give two findings.
   - The cover's "findings needing action" counts test-path findings; the charts under the same label do not.
+
+## Iteration 17: RFC 9958, "Post-Quantum Cryptography for Engineers" (user asked to "understand this ... and see what can be improved", 2026-12-04)
+- [x] Engine: a component's `upgradeability` sets the minimum migration time (RFC 9958 section 7).
+  - `context.UPGRADE_FIX` is shared with asset rows.
+  - `risk.lead_fix` takes the slower of the rule's fix type and the component's; Mosca y and difficulty U use it.
+  - The rationale names the component ("migration 2y (vendor-dependent component)").
+  - Deadlines, effort and the displayed fix type are unchanged; `software` and `unknown` change nothing.
+  - The Mosca chart (`html.mosca_values`) uses the same helper.
+- [x] Symmetric wording (section 3.1): Grover's search runs serially, so AES-128 holds; AES-256 is a CNSA 2.0
+  compliance rule. Infographic, executive text and the AES-128 note now say so.
+- [x] CBOM `nistQuantumSecurityLevel`:
+  - 0 for quantum-broken families and colliding hashes;
+  - levels for FN-DSA, HQC, FrodoKEM, Classic McEliece and X-Wing;
+  - a hybrid's hash suffix no longer sets its level (sntrup761x25519-sha512 had been 5).
+- [x] Detection:
+  - BBS: `ANY-BBS-SIGNATURE`, plus three npm packages and one crate, each checked on its registry; pairing family.
+  - ElGamal APIs: `PY-ELGAMAL`, `JAVA-ELGAMAL`, `GO-ELGAMAL`.
+- [x] Playbooks `kex-code`, `sig-code`, `pki-ca`, `firmware-signing`, `ipsec-ike`, `ssh-kex` and `asset-vendor` gain
+  the RFC's pitfalls:
+  - KEM is not DH; KDF binding; implicit rejection;
+  - standard combiners; fresh hybrid component keys; pure-mode signing;
+  - FN-DSA side channels; one signer per stateful key; LMS sizes;
+  - IKE_INTERMEDIATE with fragmentation; full vendor lead time.
+  Reference regenerated.
+- [x] Docs:
+  - baseline §11 "Engineering notes from RFC 9958", with every claim re-read against the RFC text;
+  - §4 cites RFC 9941 and RFC 9881;
+  - `SKILL.md`, `risk-model.md` and `context-questionnaire.md` updated.
+- [x] Tests: `tests/test_rfc9958.py` (15), and the `nist` quantum panel added to the SVG fit test.
+- [x] All eight examples regenerated. The acme READMEs and narratives are updated for the tier moves, and one
+  logistics note for the harvest-now count.
+
+## Review (iteration 17)
+- Tier moves (scores rise only for issues in components marked `vendor-dependent`, `firmware-updatable` or
+  `hardware-fixed`):
+  - Acme Payments, P0 4 -> 9:
+    - settlement (vendor-dependent): `PQC-9B8345` (RSA-wrapped files), `PQC-69E9C1` (no post-quantum key exchange),
+      `PQC-E964B4` (no TLS 1.3) and `PQC-02DD97` (RSA CA chain);
+    - terminal-pki (firmware-updatable): `PQC-EBE3B5` (Terminal Root CA).
+  - Acme Health, P0 5 -> 6: `PQC-680654` (the laboratory proxy's classical key exchange; vendor-dependent).
+  - Acme Logistics, P0 9 -> 11: `PQC-B50CBD` and `PQC-F8782D` (carrier EDI: no post-quantum key exchange, no
+    TLS 1.3). Two years of secrecy plus two years of vendor lead time passes 2030, so harvest-now issues go 2 -> 7.
+  - Accepted risks move P1 -> P0, with open counts unchanged: Bitcoin Core `PQC-26533C` (DigiCert chain), Tailscale
+    `PQC-187E96` and `PQC-B63A52` (baked-in ISRG roots).
+  - Unchanged in all eight examples: readiness, findings, issue ids and the P0+P1 effort. Issue order changes with
+    the scores.
+- Example docs:
+  - the acme READMEs, the executive and engineering narratives, and one logistics note now match the new tiers;
+  - the Bitcoin Core and Tailscale READMEs already list those issues as accepted.
+  - No new orphan annotations; the 8 in OpenSSH, libsignal and Tailscale predate this change.
+- Found during verification: the `classical (EC)DHE groups` label had no math family and no CBOM level. It is now
+  `algorithms.CLASSICAL_GROUPS` (elliptic-curve + discrete-log, level 0), used by both scanners. Every CBOM
+  algorithm now has a level, except:
+  - names without a parameter set (`ML-KEM/ML-DSA`, `KYBER`, `runtime`);
+  - sntrup761, which is not a NIST category.
+- Rendered executive page 4 checked: OpenSSH (`nist`) and a `cnsa2` run of the test fixture. Both keep lines fit;
+  "halved" is gone. The Mosca source line names the component's lead time in Payments, Logistics and Bitcoin Core.
+- 462 tests pass on Python 3.14.7 and 3.9.6. Also clean:
+  - `compileall` on 3.9;
+  - pyright 1.1.389 (0 errors);
+  - pylint (only the three known `risk.py` warnings, also at HEAD);
+  - quick_validate;
+  - both `claude plugin validate --strict` runs (CLI 2.1.223);
+  - `make_assets.py --check`;
+  - the playbook reference (current; hunks only in the seven edited playbooks);
+  - the leak scan (444 files).
+- Not done: version bump, commit and push (not asked).

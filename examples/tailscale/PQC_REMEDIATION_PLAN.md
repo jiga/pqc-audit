@@ -84,12 +84,12 @@ Every certificate migration depends on a PQ root and issuing CA, and roots take 
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-187E96 | P1 | 78.7 | fallback-trust-roots | RSA | `net/bakedroots/bakedroots.go:92`, `net/bakedroots/bakedroots.go:175` | 2027-12-03 | accepted_risk |
-| PQC-B63A52 | P1 | 78.7 | fallback-trust-roots | ECDSA | `net/bakedroots/bakedroots.go:131`, `net/bakedroots/bakedroots.go:154` | 2027-12-03 | accepted_risk |
+| PQC-187E96 | P0 | 81.4 | fallback-trust-roots | RSA | `net/bakedroots/bakedroots.go:92`, `net/bakedroots/bakedroots.go:175` | 2027-03-03 | accepted_risk |
+| PQC-B63A52 | P0 | 81.4 | fallback-trust-roots | ECDSA | `net/bakedroots/bakedroots.go:131`, `net/bakedroots/bakedroots.go:154` | 2027-03-03 | accepted_risk |
 | PQC-27ED23 | P3 | 28.0 | control-protocol | ECDSA | `control/controlhttp/http_test.go:517` | 2030-12-31 | test_only |
+| PQC-A25E5E | P3 | 27.8 | https-certificates | RSA | `feature/acme/testdata/rootCA.pem:1` | 2030-12-31 | test_only |
 | PQC-2DF532 | P3 | 27.0 | kube | RSA | `kube/kubeclient/client_test.go:198` | 2030-12-31 | test_only |
 | PQC-D1D51D | P3 | 27.0 | ipn | RSA | `ipn/ipnlocal/testdata/rootCA.pem:1` | 2030-12-31 | test_only |
-| PQC-A25E5E | P3 | 23.8 | https-certificates | RSA | `feature/acme/testdata/rootCA.pem:1` | 2030-12-31 | test_only |
 | PQC-BC9076 | P3 | 22.5 | tests-and-demos | RSA | `cmd/k8s-operator/e2e/certs/pebble.minica.crt:1`, `cmd/k8s-operator/e2e/certs/letsencrypt-stg-root-x1.pem:1` | 2030-12-31 | test_only |
 | PQC-F64AF8 | P3 | 18.1 | tests-and-demos | ECDSA | `prober/tls_test.go:211`, `prober/tls_test.go:224`, `prober/tls_test.go:275` | 2030-12-31 | test_only |
 | PQC-E4CDEC | P3 | 17.2 | tests-and-demos | RSA | `prober/tls_test.go:32`, `prober/tls_test.go:47` | 2030-12-31 | test_only |
@@ -103,7 +103,7 @@ Every certificate migration depends on a PQ root and issuing CA, and roots take 
 
 **Steps**
 
-1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration. Use explicitly defined composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing classical key; two related certificates (RFC 9763) work only where relying parties enforce that both are used together (RFC 9958 section 13.3)
 2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
 3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
 4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
@@ -146,7 +146,7 @@ openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
 
 - Classical hierarchy remains authoritative until cut-over; PQ chain is additive
 
-References: NSA PP-26-4956 action 3; IETF LAMPS ML-DSA certificate profile; FIPS 204; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+References: NSA PP-26-4956 action 3; RFC 9881 (ML-DSA in X.509); FIPS 204; RFC 9958 section 13; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
 
 ## NSA action 4 - Replace certificates; re-sign software and firmware
 
@@ -161,9 +161,9 @@ Anyone with repository access (or a leaked clone) holds the key. This is a prese
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-2AFE47 | P3 | 25.2 | https-certificates | ECDSA | `tempfork/acme/jws_test.go:70`, `tempfork/acme/jws_test.go:78`, `tempfork/acme/jws_test.go:87` | 2027-03-03 | test_only |
+| PQC-2AFE47 | P3 | 27.3 | https-certificates | ECDSA | `tempfork/acme/jws_test.go:70`, `tempfork/acme/jws_test.go:78`, `tempfork/acme/jws_test.go:87` | 2027-03-03 | test_only |
+| PQC-C9ADBA | P3 | 26.4 | https-certificates | RSA | `feature/acme/testdata/example.com-key.pem:1`, `tempfork/acme/jws_test.go:36` | 2027-03-03 | test_only |
 | PQC-D4B6F6 | P3 | 25.0 | control-protocol | ECDSA | `control/controlhttp/http_test.go:528` | 2027-03-03 | test_only |
-| PQC-C9ADBA | P3 | 24.3 | https-certificates | RSA | `feature/acme/testdata/example.com-key.pem:1`, `tempfork/acme/jws_test.go:36` | 2027-03-03 | test_only |
 | PQC-2324C0 | P3 | 24.1 | ipn | RSA | `ipn/ipnlocal/testdata/example.com-key.pem:1` | 2027-03-03 | test_only |
 | PQC-D2B25D | P3 | 23.4 | tests-and-demos | ECDSA | `prober/tls_test.go:159`, `prober/tls_test.go:166`, `prober/tls_test.go:173` | 2027-03-03 | test_only |
 
@@ -221,9 +221,9 @@ Certificate keys are quantum-vulnerable at every classical size: NIST IR 8547 (f
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-4EEB2D | P3 | 23.3 | fallback-trust-roots | ECDSA | `net/tlsdial/blockblame/blockblame_test.go:13` | 2030-12-31 | test_only |
+| PQC-531E21 | P3 | 25.7 | https-certificates | RSA | `feature/acme/testdata/example.com.pem:1`, `tempfork/acme/acme_test.go:564` | 2030-12-31 | test_only |
+| PQC-4EEB2D | P3 | 24.3 | fallback-trust-roots | ECDSA | `net/tlsdial/blockblame/blockblame_test.go:13` | 2030-12-31 | test_only |
 | PQC-DB5A68 | P3 | 23.3 | ipn | RSA | `ipn/ipnlocal/testdata/example.com.pem:1` | 2030-12-31 | test_only |
-| PQC-531E21 | P3 | 22.9 | https-certificates | RSA | `feature/acme/testdata/example.com.pem:1`, `tempfork/acme/acme_test.go:564` | 2030-12-31 | test_only |
 
 **Prerequisites**
 
@@ -295,14 +295,15 @@ RSA key transport and (EC)DH agreement in application code are harvest-now-decry
 
 **Steps**
 
-1. Introduce an algorithm identifier in the message/key format (crypto agility)
-2. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
-3. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-4. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-5. Receiver: decapsulate; reject unknown algorithm identifiers
-6. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
-7. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-8. Remove the classical path once all peers are upgraded
+1. First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
+2. Introduce an algorithm identifier in the message/key format (crypto agility)
+3. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
+4. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+5. Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
+6. Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
+7. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+8. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+9. Remove the classical path once all peers are upgraded
 
 *Repository-specific steps:*
 
@@ -345,7 +346,7 @@ python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM posi
 
 - Feature flag the new algorithm; keep decrypt-only support for old ciphertexts
 
-References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; NSA PP-26-4956 action 5
+References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; RFC 9958 sections 9 and 15.5; NSA PP-26-4956 action 5
 
 <a id="ws-sig-code"></a>
 ### Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)
@@ -359,8 +360,8 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
 | PQC-745FCB | P1 | 72.1 | tailnet-lock | EdDSA | `ipn/ipnlocal/tailnet-lock.go:1241`, `tka/aum.go:311`, `tka/sig.go:458`, `types/key/tl.go:58`, `types/key/tl.go:119` (+28 more) | 2027-12-03 | confirmed |
+| PQC-3FDCF8 | P1 | 71.0 | https-certificates | ECDSA | `feature/acme/cert.go:598`, `feature/acme/certstore.go:383`, `tempfork/acme/acme.go:831`, `feature/acme/c2n_test.go:240`, `feature/acme/cert_test.go:62` (+2 more) | 2027-12-03 | confirmed |
 | PQC-5EDC92 | P1 | 71.0 | client-update-signing | EdDSA | `clientupdate/distsign/distsign.go:84`, `clientupdate/distsign/distsign.go:113`, `clientupdate/distsign/distsign.go:123`, `clientupdate/distsign/distsign.go:153`, `clientupdate/distsign/distsign_test.go:76` (+1 more) | 2027-12-03 | confirmed |
-| PQC-3FDCF8 | P1 | 64.8 | https-certificates | ECDSA | `feature/acme/cert.go:598`, `feature/acme/certstore.go:383`, `tempfork/acme/acme.go:831`, `feature/acme/c2n_test.go:240`, `feature/acme/cert_test.go:62` (+2 more) | 2027-12-03 | confirmed |
 | PQC-F543F9 | P1 | 64.8 | derp-relays | ECDSA | `cmd/derper/cert.go:194`, `cmd/derper/ipcert.go:122`, `cmd/derper/ipcert.go:406`, `cmd/derper/cert_test.go:38`, `cmd/derper/ipcert_test.go:53` (+2 more) | 2027-12-03 | accepted_risk |
 | PQC-A330C3 | P1 | 64.5 | https-certificates | ECDSA | `feature/acme/cert.go:598`, `feature/acme/certstore.go:383`, `tempfork/acme/acme.go:831`, `feature/acme/c2n_test.go:240`, `feature/acme/cert_test.go:62` (+3 more) | 2027-12-03 | confirmed |
 | PQC-B313A0 | P1 | 64.2 | derp-relays | ECDSA | `cmd/derper/cert.go:194`, `cmd/derper/ipcert.go:122`, `cmd/derper/ipcert.go:406`, `cmd/derper/cert_test.go:38`, `cmd/derper/ipcert_test.go:53` (+2 more) | 2027-12-03 | accepted_risk |
@@ -392,9 +393,13 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 *Repository-specific steps:*
 
@@ -402,12 +407,12 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 - [ ] PQC-745FCB: Add a post-quantum KeyKind. Trusted keys sign rarely and live long, which suits a hash-based signature (SLH-DSA) and keeps them independent of lattices; ML-DSA-65 is the general choice
 - [ ] PQC-745FCB: Size the change: a node-key signature travels in the netmap for every peer, so ML-DSA-65's 3,309-byte signatures grow netmaps of large tailnets; measure before choosing
 - [ ] PQC-745FCB: Plan the rotation: a locked tailnet moves to post-quantum trusted keys by signing an AUM that adds them and later removes the Ed25519 ones, once every node runs a client that understands the new kind
+- [ ] PQC-3FDCF8: Make the certificate key type a setting (cert.go:598, certstore.go:383); there is none today (cmd/tailscale/cli/cert.go:42-45)
+- [ ] PQC-3FDCF8: Post-quantum certificates depend on Let's Encrypt issuing them and on the browsers and clients that connect to Serve and Funnel accepting them. Track both; certificates last 90 days, so the switch itself is quick once they do
 - [ ] PQC-5EDC92: Lead time drives this one: a client trusts only the roots compiled into it, and installed clients update from those roots for years. Ship a post-quantum root next to the Ed25519 ones in a release well before it is needed
 - [ ] PQC-5EDC92: A hash-based signature (SLH-DSA) suits the offline, low-volume root keys; the signing keys can be ML-DSA-65 or SLH-DSA
 - [ ] PQC-5EDC92: Add an algorithm identifier: today keys other than 32 bytes are rejected (distsign.go:462-464), any unexpected PEM block fails the bundle (:426-433) and .sig downloads are cut to 64 bytes (:74, :321-328). Old clients must skip new key types instead of failing
 - [ ] PQC-5EDC92: Dual-sign during the transition: VerifyAny (distsign.go:469-476) already accepts a signature from any trusted key, so files can carry Ed25519 and post-quantum signatures side by side
-- [ ] PQC-3FDCF8: Make the certificate key type a setting (cert.go:598, certstore.go:383); there is none today (cmd/tailscale/cli/cert.go:42-45)
-- [ ] PQC-3FDCF8: Post-quantum certificates depend on Let's Encrypt issuing them and on the browsers and clients that connect to Serve and Funnel accepting them. Track both; certificates last 90 days, so the switch itself is quick once they do
 - [ ] PQC-F543F9: When Go's crypto/tls accepts ML-DSA certificates on both sides, generate this certificate with an ML-DSA key; the pin is a hash, so clients need no change
 - [ ] PQC-A330C3: Make the certificate key type a setting (cert.go:598, certstore.go:383); there is none today (cmd/tailscale/cli/cert.go:42-45)
 - [ ] PQC-A330C3: Post-quantum certificates depend on Let's Encrypt issuing them and on the browsers and clients that connect to Serve and Funnel accepting them. Track both; certificates last 90 days, so the switch itself is quick once they do
@@ -452,7 +457,7 @@ Verifier rejects classical-only signatures after cut-over date
 
 - Dual-sign period allows reverting verifiers without re-signing
 
-References: FIPS 204; NSA PP-26-4956 action 5; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+References: FIPS 204; NSA PP-26-4956 action 5; RFC 9958 sections 10 and 13; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
 
 <a id="ws-jwt-signing"></a>
 ### JWT / JOSE: plan ML-DSA signing; protect JWE key agreement first
@@ -465,8 +470,8 @@ RS*/ES*/PS*/EdDSA tokens become forgeable with a CRQC; JWE using RSA-OAEP or ECD
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-844ECA | P1 | 63.6 | https-certificates | ECDSA | `tempfork/acme/jws.go:189`, `tempfork/acme/jws_test.go:105`, `tempfork/acme/jws_test.go:372`, `tempfork/acme/jws_test.go:513` | 2027-12-03 | confirmed |
-| PQC-A52C7C | P1 | 63.0 | https-certificates | RSA | `tempfork/acme/jws.go:168`, `tempfork/acme/jws_test.go:155`, `tempfork/acme/jws_test.go:379` | 2027-12-03 | confirmed |
+| PQC-844ECA | P1 | 69.8 | https-certificates | ECDSA | `tempfork/acme/jws.go:189`, `tempfork/acme/jws_test.go:105`, `tempfork/acme/jws_test.go:372`, `tempfork/acme/jws_test.go:513` | 2027-12-03 | confirmed |
+| PQC-A52C7C | P1 | 69.2 | https-certificates | RSA | `tempfork/acme/jws.go:168`, `tempfork/acme/jws_test.go:155`, `tempfork/acme/jws_test.go:379` | 2027-12-03 | confirmed |
 
 **Prerequisites**
 
@@ -627,8 +632,8 @@ References: OpenSSH 10.6 release notes; NSA PP-26-4956
 | ID | Tier | Component | Title | Deadline | Note |
 |---|---|---|---|---|---|
 | PQC-C44CEF | P0 | disco-path-discovery | X25519 key agreement | 2030-12-31 | Read types/key/disco.go:30, :72, :216-239, disco/disco.go:45-53 and wgengine/magicsock/magicsock.go:610: disco keys are Curve25519 with NaCl box and are new each time tailscaled starts. Disco messages carry endpoints and path metadata, not user data, and WireGuard authenticates peers independently. Recorded disco traffic would show device endpoints |
-| PQC-187E96 | P1 | fallback-trust-roots | CA certificate with RSA key (2 locations) | 2030-12-31 | net/bakedroots/bakedroots.go:16-25: the four ISRG (Let's Encrypt) roots, X1 and YR (RSA-4096) and X2 and YE (ECDSA P-384), used only when the system trust store fails (net/tlsdial/tlsdial.go:183-240). Tailscale cannot choose their algorithms |
-| PQC-B63A52 | P1 | fallback-trust-roots | CA certificate with ECDSA key (2 locations) | 2030-12-31 | net/bakedroots/bakedroots.go:16-25: the four ISRG (Let's Encrypt) roots, X1 and YR (RSA-4096) and X2 and YE (ECDSA P-384), used only when the system trust store fails (net/tlsdial/tlsdial.go:183-240). Tailscale cannot choose their algorithms |
+| PQC-187E96 | P0 | fallback-trust-roots | CA certificate with RSA key (2 locations) | 2030-12-31 | net/bakedroots/bakedroots.go:16-25: the four ISRG (Let's Encrypt) roots, X1 and YR (RSA-4096) and X2 and YE (ECDSA P-384), used only when the system trust store fails (net/tlsdial/tlsdial.go:183-240). Tailscale cannot choose their algorithms |
+| PQC-B63A52 | P0 | fallback-trust-roots | CA certificate with ECDSA key (2 locations) | 2030-12-31 | net/bakedroots/bakedroots.go:16-25: the four ISRG (Let's Encrypt) roots, X1 and YR (RSA-4096) and X2 and YE (ECDSA P-384), used only when the system trust store fails (net/tlsdial/tlsdial.go:183-240). Tailscale cannot choose their algorithms |
 | PQC-F543F9 | P1 | derp-relays | crypto/ecdsa (7 locations) | 2030-12-31 | Read cmd/derper/cert.go:117-148, :194-220: derper creates a self-signed ECDSA P-256 certificate only with --certmode=manual and an IP address as the hostname. Clients pin it by SHA-256 (derp/derphttp/derphttp_client.go:750-754), and DERP relays packets WireGuard has already encrypted. The defaults are letsencrypt and derp.tailscale.com (cmd/derper/derper.go:64-66). The scanner reports the key generation and the curve as two issues |
 | PQC-B313A0 | P1 | derp-relays | crypto/elliptic curve (7 locations) | 2030-12-31 | Read cmd/derper/cert.go:117-148, :194-220: derper creates a self-signed ECDSA P-256 certificate only with --certmode=manual and an IP address as the hostname. Clients pin it by SHA-256 (derp/derphttp/derphttp_client.go:750-754), and DERP relays packets WireGuard has already encrypted. The defaults are letsencrypt and derp.tailscale.com (cmd/derper/derper.go:64-66). The scanner reports the key generation and the curve as two issues |
 | PQC-08B027 | P1 | tailscale-ssh | Ed25519 signature (3 locations) | 2030-12-31 | Read ssh/tailssh/hostkeys.go:40-60, :140-146 and :180-200: Tailscale SSH offers RSA-2048, ECDSA P-256 and Ed25519 host keys beside an ML-DSA-44 key, each when golang.org/x/crypto/ssh supports it. The classical keys stay for clients without ML-DSA. Tailscale SSH is reachable only over the tailnet, and WireGuard authenticates the peer node (the comments at hostkeys.go:187-195 say as much). Keys are never rotated |
@@ -647,16 +652,16 @@ References: OpenSSH 10.6 release notes; NSA PP-26-4956
 | PQC-AC6FA8 | P0 | 84.4 | Noise protocol with classical DH only (25519) (3 locations) | control-protocol | X25519 | quantum-vulnerable | Tailscale maintainers (control protocol) | 1.1 (M) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-70E6C7 | P0 | 82.0 | X25519 key agreement | wireguard-data-plane | X25519 | quantum-vulnerable | Tailscale maintainers (WireGuard data plane) | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-C44CEF | P0 | 82.0 | X25519 key agreement | disco-path-discovery | X25519 | quantum-vulnerable | Tailscale maintainers (magicsock and disco) | 1.0 (S) | 2027-03-03 | 2030-12-31 | accepted_risk |
-| PQC-187E96 | P1 | 78.7 | CA certificate with RSA key (2 locations) | fallback-trust-roots | RSA | quantum-vulnerable | Tailscale maintainers (networking) / ISRG (Let's Encrypt) | 1.0 (S) | 2027-12-03 | 2030-12-31 | accepted_risk |
-| PQC-B63A52 | P1 | 78.7 | CA certificate with ECDSA key (2 locations) | fallback-trust-roots | ECDSA | quantum-vulnerable | Tailscale maintainers (networking) / ISRG (Let's Encrypt) | 1.0 (S) | 2027-12-03 | 2030-12-31 | accepted_risk |
+| PQC-187E96 | P0 | 81.4 | CA certificate with RSA key (2 locations) | fallback-trust-roots | RSA | quantum-vulnerable | Tailscale maintainers (networking) / ISRG (Let's Encrypt) | 1.0 (S) | 2027-03-03 | 2030-12-31 | accepted_risk |
+| PQC-B63A52 | P0 | 81.4 | CA certificate with ECDSA key (2 locations) | fallback-trust-roots | ECDSA | quantum-vulnerable | Tailscale maintainers (networking) / ISRG (Let's Encrypt) | 1.0 (S) | 2027-03-03 | 2030-12-31 | accepted_risk |
 | PQC-745FCB | P1 | 72.1 | Ed25519 signature (33 locations) | tailnet-lock | EdDSA | quantum-vulnerable | Tailscale maintainers (Tailnet Lock) | 1.8 (M) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-3FDCF8 | P1 | 71.0 | crypto/ecdsa (7 locations) | https-certificates | ECDSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 1.5 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-5EDC92 | P1 | 71.0 | Ed25519 signature (6 locations) | client-update-signing | EdDSA | quantum-vulnerable | Tailscale release engineering | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-3FDCF8 | P1 | 64.8 | crypto/ecdsa (7 locations) | https-certificates | ECDSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 1.5 (M) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-844ECA | P1 | 69.8 | JSON Web Key (EC) (4 locations) | https-certificates | ECDSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-A52C7C | P1 | 69.2 | JSON Web Key (RSA) (3 locations) | https-certificates | RSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-F543F9 | P1 | 64.8 | crypto/ecdsa (7 locations) | derp-relays | ECDSA | quantum-vulnerable | Tailscale maintainers (DERP) | 1.4 (M) | 2027-12-03 | 2030-12-31 | accepted_risk |
 | PQC-A330C3 | P1 | 64.5 | crypto/elliptic curve (8 locations) | https-certificates | ECDSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 1.6 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-B313A0 | P1 | 64.2 | crypto/elliptic curve (7 locations) | derp-relays | ECDSA | quantum-vulnerable | Tailscale maintainers (DERP) | 1.4 (M) | 2027-12-03 | 2030-12-31 | accepted_risk |
-| PQC-844ECA | P1 | 63.6 | JSON Web Key (EC) (4 locations) | https-certificates | ECDSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-A52C7C | P1 | 63.0 | JSON Web Key (RSA) (3 locations) | https-certificates | RSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-08B027 | P1 | 62.4 | Ed25519 signature (3 locations) | tailscale-ssh | EdDSA | quantum-vulnerable | Tailscale maintainers (Tailscale SSH) | 1.2 (M) | 2027-12-03 | 2030-12-31 | accepted_risk |
 | PQC-AC8A1A | P1 | 61.5 | crypto/elliptic curve (2 locations) | tailscale-ssh | ECDSA | quantum-vulnerable | Tailscale maintainers (Tailscale SSH) | 1.1 (M) | 2027-12-03 | 2030-12-31 | accepted_risk |
 | PQC-C20C50 | P1 | 61.5 | crypto/elliptic curve (2 locations) | hardware-attestation | ECDSA | quantum-vulnerable | Tailscale maintainers / TPM and platform key-store vendors | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
@@ -668,22 +673,22 @@ References: OpenSSH 10.6 release notes; NSA PP-26-4956
 | PQC-BC14D2 | P3 | 36.2 | golang.org/x/crypto/ssh signer (4 locations) | tailscale-ssh | RSA/ECDSA | quantum-vulnerable | Tailscale maintainers (Tailscale SSH) | 1.2 (M) | 2030-12-31 | 2030-12-31 | accepted_risk |
 | PQC-25465C | P3 | 28.7 | crypto/rsa key/signature | https-certificates | RSA | classically-broken | Tailscale maintainers (tailscale cert) / Let's Encrypt | 0.2 (S) | 2027-03-03 | 2027-03-03 | test_only |
 | PQC-27ED23 | P3 | 28.0 | CA certificate with ECDSA key | control-protocol | ECDSA | quantum-vulnerable | Tailscale maintainers (control protocol) | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
+| PQC-A25E5E | P3 | 27.8 | CA certificate with RSA key | https-certificates | RSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
+| PQC-2AFE47 | P3 | 27.3 | Private key committed to repository (ECDSA) (3 locations) | https-certificates | ECDSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 0.2 (S) | 2027-03-03 | 2027-03-03 | test_only |
 | PQC-2DF532 | P3 | 27.0 | CA certificate with RSA key | kube | RSA | quantum-vulnerable | PKI / Security engineering | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-D1D51D | P3 | 27.0 | CA certificate with RSA key | ipn | RSA | quantum-vulnerable | PKI / Security engineering | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
-| PQC-2AFE47 | P3 | 25.2 | Private key committed to repository (ECDSA) (3 locations) | https-certificates | ECDSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 0.2 (S) | 2027-03-03 | 2027-03-03 | test_only |
+| PQC-C9ADBA | P3 | 26.4 | Private key committed to repository (RSA) (2 locations) | https-certificates | RSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 0.3 (S) | 2027-03-03 | 2027-03-03 | test_only |
+| PQC-531E21 | P3 | 25.7 | Certificate with RSA key (2 locations) | https-certificates | RSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 0.3 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-D4B6F6 | P3 | 25.0 | Private key committed to repository (ECDSA) | control-protocol | ECDSA | quantum-vulnerable | Tailscale maintainers (control protocol) | 0.2 (S) | 2027-03-03 | 2027-03-03 | test_only |
-| PQC-C9ADBA | P3 | 24.3 | Private key committed to repository (RSA) (2 locations) | https-certificates | RSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 0.3 (S) | 2027-03-03 | 2027-03-03 | test_only |
+| PQC-4EEB2D | P3 | 24.3 | Certificate with ECDSA key | fallback-trust-roots | ECDSA | quantum-vulnerable | Tailscale maintainers (networking) / ISRG (Let's Encrypt) | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-2324C0 | P3 | 24.1 | Private key committed to repository (RSA) | ipn | RSA | quantum-vulnerable | Security engineering | 0.2 (S) | 2027-03-03 | 2027-03-03 | test_only |
 | PQC-9A0999 | P3 | 24.0 | crypto/ecdsa (4 locations) | tests-and-demos | ECDSA | quantum-vulnerable | Tailscale maintainers (test infrastructure) | 0.3 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-CE0765 | P3 | 24.0 | crypto/ecdsa (2 locations) | tsnet | ECDSA | quantum-vulnerable | Application engineering | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-D721D4 | P3 | 24.0 | crypto/elliptic curve (4 locations) | tests-and-demos | ECDSA | quantum-vulnerable | Tailscale maintainers (test infrastructure) | 0.3 (S) | 2030-12-31 | 2030-12-31 | test_only |
-| PQC-A25E5E | P3 | 23.8 | CA certificate with RSA key | https-certificates | RSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-582D30 | P3 | 23.4 | Ed25519 signature (3 locations) | tests-and-demos | EdDSA | quantum-vulnerable | Tailscale maintainers (test infrastructure) | 0.3 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-D2B25D | P3 | 23.4 | Private key committed to repository (ECDSA) (3 locations) | tests-and-demos | ECDSA | quantum-vulnerable | Tailscale maintainers (test infrastructure) | 0.2 (S) | 2027-03-03 | 2027-03-03 | test_only |
-| PQC-4EEB2D | P3 | 23.3 | Certificate with ECDSA key | fallback-trust-roots | ECDSA | quantum-vulnerable | Tailscale maintainers (networking) / ISRG (Let's Encrypt) | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-DB5A68 | P3 | 23.3 | Certificate with RSA key | ipn | RSA | quantum-vulnerable | PKI / Security engineering | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-E40EE3 | P3 | 23.1 | SSH public key (ssh-ed25519) (2 locations) | tailcfg | EdDSA | quantum-vulnerable | Infrastructure / IAM | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
-| PQC-531E21 | P3 | 22.9 | Certificate with RSA key (2 locations) | https-certificates | RSA | quantum-vulnerable | Tailscale maintainers (tailscale cert) / Let's Encrypt | 0.3 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-BC9076 | P3 | 22.5 | CA certificate with RSA key (2 locations) | tests-and-demos | RSA | quantum-vulnerable | Tailscale maintainers (test infrastructure) | 0.3 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-D38980 | P3 | 22.5 | crypto/ecdsa | net | ECDSA | quantum-vulnerable | Application engineering | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-E92B28 | P3 | 22.5 | crypto/elliptic curve (2 locations) | tsnet | ECDSA | quantum-vulnerable | Application engineering | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |

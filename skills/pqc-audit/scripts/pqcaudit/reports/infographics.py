@@ -254,13 +254,14 @@ def mosca(x: float, y: float, z: float, *, crqc_year: int, as_of: str, illustrat
 
 def quantum_impact(profile: str, *, label: str = "What a quantum computer breaks") -> str:
     w, h = 640, 270
-    keep = "AES-256 and SHA-384 or larger (CNSA 2.0)" if profile == "cnsa2" else "AES-256, SHA-256 or larger"
+    # RFC 9958 section 3.1: Grover's search runs serially, so AES-128 holds in practice; AES-256 is CNSA 2.0 compliance
+    keep = "AES-256 and SHA-384 or larger (CNSA 2.0)" if profile == "cnsa2" else "AES-128 or larger, SHA-256 or larger"
     cols = [
         ("crit", "✕", "Broken by Shor's algorithm", "Public-key cryptography",
          ["RSA encryption and signatures", "Diffie-Hellman, ECDH, X25519", "ECDSA, EdDSA, DSA"],
          "Replace with ML-KEM, ML-DSA, SLH-DSA"),
-        ("good", "✓", "Weakened by Grover's algorithm", "Symmetric ciphers and hashes",
-         ["AES (security roughly halved)", "SHA-2 and SHA-3 hashes", "HMAC and KDFs built on them"],
+        ("good", "✓", "Not broken by Grover's search", "Symmetric ciphers and hashes",
+         ["AES (Grover can't run in parallel)", "SHA-2 and SHA-3 hashes", "HMAC and KDFs built on them"],
          f"Keep: {keep}"),
     ]
     b: List[str] = [f'<rect class="bg" width="{w}" height="{h}"/>']

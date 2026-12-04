@@ -28,19 +28,23 @@ the probe negotiated X25519MLKEM768 there.
 | Tier | Issue | Where |
 |---|---|---|
 | P0 | The carrier EDI gateway accepts TLS 1.0 and 1.1, in its App Gateway policy and in its own code | `agw-carrier-edi`, `src/EdiGateway/Program.cs:10` |
-| P0 | A billing database and a document storage account allow TLS 1.0 and are open to public networks: the two harvest-now issues | `sql-legacy-billing`, `stlogisticsdocs` |
+| P0 | The carrier EDI gateway has no TLS 1.3 and no post-quantum key exchange. The carriers' software sets the pace, so the change takes their lead time | `agw-carrier-edi`, `edi.logistics.example.net` |
+| P0 | A billing database and a document storage account allow TLS 1.0 and are open to public networks, with three years of secrecy | `sql-legacy-billing`, `stlogisticsdocs` |
 | P0 | Customs manifests: content keys wrapped with RSA-OAEP for the customs broker | `src/Manifests/ManifestEnvelope.cs:9-10` |
 | P0 | Certificate chains from public CAs: a request to the CA vendors, not a migration | tracking, EDI and web endpoints |
-| P1 | No post-quantum key exchange on the App Gateways or on the shipper portal's Front Door domain, and no TLS 1.3 on the EDI gateway | `agw-tracking`, `agw-carrier-edi`, `shipper.logistics.example.net` |
+| P1 | No post-quantum key exchange on the tracking App Gateway or on the shipper portal's Front Door domain, and the EDI gateway's code pins TLS 1.2 (closes with the P0 fix) | `agw-tracking`, `shipper.logistics.example.net`, `src/EdiGateway/Program.cs:10` |
 | P1 | Classical Key Vault keys and certificates: receipt signing (P-256), customs keys (RSA), TLS certificates | `kv-logistics-prod` |
 | P2 | The internal ops gateway (classical suites) and TLS 1.2 fallbacks | `agw-ops-internal`, Front Door, probe |
 | P3 | A local test double for receipt signing (test-only), the TLS 1.2 minimum on the ops gateway, and the shipper domain's missing key-exchange policy (fixed with the P1 issue) | `src/Receipts/ReceiptSigner.cs:12`, `agw-ops-internal`, Front Door |
 
-Under EO 14412, high-impact systems need post-quantum key establishment by 2030-12-31 and post-quantum signatures
-by 2031-12-31. The deadline, not data lifetime, drives most of this plan. When the cloud inventory and the live probe
-report the same gateway or certificate with the same problem, the audit makes them one issue that lists both
-locations. Different problems on one gateway, and the code behind it, stay separate issues, and each note says which
-one carries the fix.
+Under EO 14412, high-impact systems need post-quantum key establishment by 2030-12-31 and post-quantum signatures by
+2031-12-31. The deadline, not data lifetime, drives most of this plan. The carrier EDI gateway is the exception: its
+data stays sensitive for two years, and the carriers' software sets what it can negotiate, so the scorer counts two
+years of vendor lead time (RFC 9958 section 7). Together they run past the 2030 planning year, so its issues carry
+harvest-now risk, and its missing TLS 1.3 and key exchange are P0. When the cloud inventory and the live probe report
+the same gateway or certificate with the same problem, the audit makes them one issue that lists both locations.
+Different problems on one gateway, and the code behind it, stay separate issues, and each note says which one carries
+the fix.
 
 ## How it was produced
 

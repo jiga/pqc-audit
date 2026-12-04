@@ -13,7 +13,7 @@ from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Tu
 from ..links import endpoint, endpoint_finding, iac_hostnames
 from ..model import (CLASSICALLY_BROKEN, INFO, PQ_NONCOMPLIANT, PQ_PRESTANDARD, PQ_SAFE, QUANTUM_VULNERABLE,
                      Finding)
-from ..rules.algorithms import classify, classify_group_list, norm_curve, nsa_flag_groups
+from ..rules.algorithms import CLASSICAL_GROUPS, classify, classify_group_list, norm_curve, nsa_flag_groups
 from ..rules.infer import infer_protocol
 from .common import make_finding
 
@@ -140,7 +140,7 @@ def _min_version_findings(value: str) -> List[dict]:
 
 def _groups_findings(value: str) -> List[dict]:
     cls = classify_group_list(value)
-    label = ", ".join(cls["groups"]) if cls["groups"] else "classical (EC)DHE groups"  # type: ignore[arg-type]
+    label = ", ".join(cls["groups"]) if cls["groups"] else CLASSICAL_GROUPS  # type: ignore[arg-type]
     return [dict(algorithm=label, primitive="key-agreement", function="key-establishment", remediation="tls-config",
                  evidence=f"groups: {' '.join(value.split())[:160]}", title="TLS key-exchange groups",
                  status_override=cls, extra={"groups": cls["groups"]})]

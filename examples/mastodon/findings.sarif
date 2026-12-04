@@ -18,8 +18,8 @@
                 "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
               },
               "help": {
-                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
-                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it; Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3); FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement; BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it\n6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)\n8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work\n10. Switch verifiers to require ML-DSA; then stop classical signing\n11. Re-sign long-lived artefacts"
               },
               "properties": {
                 "tags": [
@@ -29,7 +29,7 @@
                   "nsa-action-5"
                 ],
                 "precision": "high",
-                "security-severity": "6.4"
+                "security-severity": "6.7"
               }
             },
             {
@@ -53,7 +53,7 @@
                   "nsa-action-5"
                 ],
                 "precision": "high",
-                "security-severity": "6.9"
+                "security-severity": "7.2"
               }
             },
             {
@@ -66,8 +66,8 @@
                 "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
               },
               "help": {
-                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
-                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it; Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3); FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement; BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it\n6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)\n8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work\n10. Switch verifiers to require ML-DSA; then stop classical signing\n11. Re-sign long-lived artefacts"
               },
               "properties": {
                 "tags": [
@@ -101,7 +101,7 @@
                   "nsa-action-5"
                 ],
                 "precision": "high",
-                "security-severity": "6.4"
+                "security-severity": "6.7"
               }
             },
             {
@@ -114,8 +114,8 @@
                 "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
               },
               "help": {
-                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
-                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it; Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3); FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement; BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it\n6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)\n8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work\n10. Switch verifiers to require ML-DSA; then stop classical signing\n11. Re-sign long-lived artefacts"
               },
               "properties": {
                 "tags": [
@@ -162,8 +162,8 @@
                 "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
               },
               "help": {
-                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
-                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it; Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3); FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement; BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it\n6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)\n8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work\n10. Switch verifiers to require ML-DSA; then stop classical signing\n11. Re-sign long-lived artefacts"
               },
               "properties": {
                 "tags": [
@@ -234,9 +234,9 @@
             "pqcFindingId": "F-4b89842149"
           },
           "properties": {
-            "security-severity": "6.4",
+            "security-severity": "6.7",
             "tier": "P1",
-            "score": 64.4,
+            "score": 67.1,
             "status": "quantum-vulnerable",
             "issue": "PQC-589913",
             "deadline": "2030-12-31"
@@ -265,9 +265,9 @@
             "pqcFindingId": "F-ff3a11ef96"
           },
           "properties": {
-            "security-severity": "6.9",
+            "security-severity": "7.2",
             "tier": "P1",
-            "score": 69.3,
+            "score": 72.0,
             "status": "quantum-vulnerable",
             "issue": "PQC-7C0049",
             "deadline": "2030-12-31"
@@ -296,9 +296,9 @@
             "pqcFindingId": "F-75a7bf45cb"
           },
           "properties": {
-            "security-severity": "6.9",
+            "security-severity": "7.2",
             "tier": "P1",
-            "score": 69.3,
+            "score": 72.0,
             "status": "quantum-vulnerable",
             "issue": "PQC-7C0049",
             "deadline": "2030-12-31"
@@ -327,9 +327,9 @@
             "pqcFindingId": "F-36a4e9ef88"
           },
           "properties": {
-            "security-severity": "6.4",
+            "security-severity": "6.7",
             "tier": "P1",
-            "score": 64.4,
+            "score": 67.1,
             "status": "quantum-vulnerable",
             "issue": "PQC-589913",
             "deadline": "2030-12-31"
@@ -358,9 +358,9 @@
             "pqcFindingId": "F-bad0eac164"
           },
           "properties": {
-            "security-severity": "6.4",
+            "security-severity": "6.7",
             "tier": "P1",
-            "score": 64.4,
+            "score": 67.1,
             "status": "quantum-vulnerable",
             "issue": "PQC-589913",
             "deadline": "2030-12-31"
@@ -420,9 +420,9 @@
             "pqcFindingId": "F-7d033d6525"
           },
           "properties": {
-            "security-severity": "6.9",
+            "security-severity": "7.2",
             "tier": "P1",
-            "score": 69.3,
+            "score": 72.0,
             "status": "quantum-vulnerable",
             "issue": "PQC-7C0049",
             "deadline": "2030-12-31"
@@ -513,9 +513,9 @@
             "pqcFindingId": "F-c0cf72d292"
           },
           "properties": {
-            "security-severity": "6.4",
+            "security-severity": "6.7",
             "tier": "P1",
-            "score": 64.4,
+            "score": 67.1,
             "status": "quantum-vulnerable",
             "issue": "PQC-589913",
             "deadline": "2030-12-31"
@@ -544,9 +544,9 @@
             "pqcFindingId": "F-8a74cc4e4e"
           },
           "properties": {
-            "security-severity": "6.4",
+            "security-severity": "6.7",
             "tier": "P1",
-            "score": 64.4,
+            "score": 67.1,
             "status": "quantum-vulnerable",
             "issue": "PQC-589913",
             "deadline": "2030-12-31"
@@ -575,9 +575,9 @@
             "pqcFindingId": "F-99382f70e4"
           },
           "properties": {
-            "security-severity": "6.4",
+            "security-severity": "6.7",
             "tier": "P1",
-            "score": 64.4,
+            "score": 67.1,
             "status": "quantum-vulnerable",
             "issue": "PQC-81E39F",
             "deadline": "2030-12-31"
@@ -613,9 +613,9 @@
             "pqcFindingId": "F-5aeeddf758"
           },
           "properties": {
-            "security-severity": "6.4",
+            "security-severity": "6.7",
             "tier": "P1",
-            "score": 64.4,
+            "score": 67.1,
             "status": "quantum-vulnerable",
             "issue": "PQC-81E39F",
             "deadline": "2030-12-31"

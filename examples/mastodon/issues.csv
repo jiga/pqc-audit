@@ -1,7 +1,7 @@
 ID,Summary,Priority,Tier,Score,Component,Owner role,Due date,Deadline,Estimate (person-weeks),Labels,Playbook,Description
-PQC-7C0049,"[PQC P1] Web Push payload encryption (RFC 8291, ECDH P-256) (3 locations) (web-push)",High,P1,71.7,web-push,Mastodon notifications maintainers (depends on browsers and push services),2027-12-03,2030-12-31,1.1,"pqc,pqc-p1,nsa-action-5,code",web-push,"Web Push payload encryption (RFC 8291, ECDH P-256) (3 locations)
+PQC-7C0049,"[PQC P1] Web Push payload encryption (RFC 8291, ECDH P-256) (3 locations) (web-push)",High,P1,74.4,web-push,Mastodon notifications maintainers (depends on browsers and push services),2027-12-03,2030-12-31,1.1,"pqc,pqc-p1,nsa-action-5,code",web-push,"Web Push payload encryption (RFC 8291, ECDH P-256) (3 locations)
 
-Why: Quantum-vulnerable ECDH (key-agreement, key-establishment); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1, not P0: recorded traffic also needs a second secret (below); Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 1y vs 3.1y to 2030) is halved; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+Why: Quantum-vulnerable ECDH (key-agreement, key-establishment); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1, not P0: recorded traffic also needs a second secret (below); Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 2y (vendor-dependent component) vs 3.1y to 2030) is halved; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
 
 Locations:
 - app/lib/web_push_request.rb:38
@@ -22,9 +22,9 @@ End-to-end test: the client still shows the notification after fetching it over 
 python3 scripts/pqc.py scan . --only code  # Web Push findings stay until HPKE push ships; the payload review is the evidence for this workstream
 
 Playbook: web-push (PQC_REMEDIATION_PLAN.md)"
-PQC-589913,[PQC P1] Ruby OpenSSL RSA (5 locations) (federation-signatures),High,P1,67.9,federation-signatures,Mastodon federation maintainers (with the wider fediverse),2027-12-03,2030-12-31,1.4,"pqc,pqc-p1,nsa-action-5,code",sig-code,"Ruby OpenSSL RSA (5 locations)
+PQC-589913,[PQC P1] Ruby OpenSSL RSA (5 locations) (federation-signatures),High,P1,70.6,federation-signatures,Mastodon federation maintainers (with the wider fediverse),2027-12-03,2030-12-31,1.4,"pqc,pqc-p1,nsa-action-5,code",sig-code,"Ruby OpenSSL RSA (5 locations)
 
-Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
 
 Locations:
 - app/lib/multibase.rb:56
@@ -38,18 +38,22 @@ Steps:
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 Verify:
 Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
 Verifier rejects classical-only signatures after cut-over date
 
 Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
-PQC-81E39F,"[PQC P1] Web Push VAPID key (RFC 8292, ES256) (2 locations) (web-push)",High,P1,65.9,web-push,Mastodon notifications maintainers (depends on browsers and push services),2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-5,code",web-push,"Web Push VAPID key (RFC 8292, ES256) (2 locations)
+PQC-81E39F,"[PQC P1] Web Push VAPID key (RFC 8292, ES256) (2 locations) (web-push)",High,P1,68.6,web-push,Mastodon notifications maintainers (depends on browsers and push services),2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-5,code",web-push,"Web Push VAPID key (RFC 8292, ES256) (2 locations)
 
-Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Risk accepted (track in POA&M; re-review before deadline)
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Risk accepted (track in POA&M; re-review before deadline)
 
 Locations:
 - lib/tasks/mastodon.rake:60
@@ -81,9 +85,13 @@ Steps:
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 Verify:
 Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
@@ -102,9 +110,13 @@ Steps:
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 Verify:
 Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
@@ -147,9 +159,13 @@ Steps:
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 Verify:
 Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
@@ -170,9 +186,13 @@ Steps:
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 Verify:
 Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
@@ -212,9 +232,13 @@ Steps:
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 Verify:
 Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
@@ -255,9 +279,13 @@ Steps:
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 Verify:
 Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
@@ -281,9 +309,13 @@ Steps:
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 Verify:
 Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)

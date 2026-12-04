@@ -135,7 +135,7 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-589913 | P1 | 67.9 | federation-signatures | RSA | `app/lib/multibase.rb:56`, `app/models/account.rb:565`, `app/models/keypair.rb:62`, `db/migrate/20190715164535_add_instance_actor.rb:13`, `lib/mastodon/cli/accounts.rb:575` | 2027-12-03 | confirmed |
+| PQC-589913 | P1 | 70.6 | federation-signatures | RSA | `app/lib/multibase.rb:56`, `app/models/account.rb:565`, `app/models/keypair.rb:62`, `db/migrate/20190715164535_add_instance_actor.rb:13`, `lib/mastodon/cli/accounts.rb:575` | 2027-12-03 | confirmed |
 | PQC-65B7AE | P1 | 60.0 | fasp-experimental | EdDSA | `app/models/fasp/provider.rb:129` | 2027-12-03 | confirmed |
 | PQC-AB56F5 | P3 | 28.7 | spec | RSA | `spec/models/account_spec.rb:782` | 2027-03-03 | test_only |
 | PQC-04E996 | P3 | 24.3 | spec | RSA | `spec/services/activitypub/fetch_remote_key_service_spec.rb:12`, `spec/services/activitypub/fetch_remote_key_service_spec.rb:150`, `spec/services/activitypub/process_activity_service_spec.rb:288`, `spec/support/signing_keys_helpers.rb:5` | 2030-12-31 | test_only |
@@ -155,9 +155,13 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 *Repository-specific steps:*
 
@@ -189,7 +193,7 @@ Verifier rejects classical-only signatures after cut-over date
 
 - Dual-sign period allows reverting verifiers without re-signing
 
-References: FIPS 204; NSA PP-26-4956 action 5; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+References: FIPS 204; NSA PP-26-4956 action 5; RFC 9958 sections 10 and 13; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
 
 <a id="ws-web-push"></a>
 ### Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it
@@ -202,8 +206,8 @@ RFC 8291 encrypts every push payload with ECDH on P-256, a classical key exchang
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-7C0049 | P1 | 71.7 | web-push | ECDH | `app/lib/web_push_request.rb:38`, `app/lib/web_push_request.rb:46`, `app/validators/web_push_key_validator.rb:6` | 2027-12-03 | confirmed |
-| PQC-81E39F | P1 | 65.9 | web-push | ECDSA | `lib/tasks/mastodon.rake:60`, `lib/tasks/mastodon.rake:593` | 2027-12-03 | accepted_risk |
+| PQC-7C0049 | P1 | 74.4 | web-push | ECDH | `app/lib/web_push_request.rb:38`, `app/lib/web_push_request.rb:46`, `app/validators/web_push_key_validator.rb:6` | 2027-12-03 | confirmed |
+| PQC-81E39F | P1 | 68.6 | web-push | ECDSA | `lib/tasks/mastodon.rake:60`, `lib/tasks/mastodon.rake:593` | 2027-12-03 | accepted_risk |
 | PQC-76F236 | P3 | 22.5 | dev-and-test-tooling | ECDSA | `config/environments/development.rb:44`, `config/environments/test.rb:52` | 2030-12-31 | test_only |
 
 **Prerequisites**
@@ -316,9 +320,9 @@ References: NIST SP 800-131A; CNSA 2.0
 
 | ID | Tier | Score | Title | Component | Algorithm | Status | Owner | Effort | Target | Deadline | Triage |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| PQC-7C0049 | P1 | 71.7 | Web Push payload encryption (RFC 8291, ECDH P-256) (3 locations) | web-push | ECDH | quantum-vulnerable | Mastodon notifications maintainers (depends on browsers and push services) | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-589913 | P1 | 67.9 | Ruby OpenSSL RSA (5 locations) | federation-signatures | RSA | quantum-vulnerable | Mastodon federation maintainers (with the wider fediverse) | 1.4 (M) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-81E39F | P1 | 65.9 | Web Push VAPID key (RFC 8292, ES256) (2 locations) | web-push | ECDSA | quantum-vulnerable | Mastodon notifications maintainers (depends on browsers and push services) | 1.0 (S) | 2027-12-03 | 2030-12-31 | accepted_risk |
+| PQC-7C0049 | P1 | 74.4 | Web Push payload encryption (RFC 8291, ECDH P-256) (3 locations) | web-push | ECDH | quantum-vulnerable | Mastodon notifications maintainers (depends on browsers and push services) | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-589913 | P1 | 70.6 | Ruby OpenSSL RSA (5 locations) | federation-signatures | RSA | quantum-vulnerable | Mastodon federation maintainers (with the wider fediverse) | 1.4 (M) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-81E39F | P1 | 68.6 | Web Push VAPID key (RFC 8292, ES256) (2 locations) | web-push | ECDSA | quantum-vulnerable | Mastodon notifications maintainers (depends on browsers and push services) | 1.0 (S) | 2027-12-03 | 2030-12-31 | accepted_risk |
 | PQC-65B7AE | P1 | 60.0 | Ruby OpenSSL PKey (generic API) | fasp-experimental | EdDSA | quantum-vulnerable | Mastodon maintainers (FASP, experimental) | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-AB56F5 | P3 | 28.7 | Ruby OpenSSL RSA | spec | RSA | classically-broken | Application engineering | 0.2 (S) | 2027-03-03 | 2027-03-03 | test_only |
 | PQC-A47ACF | P3 | 24.4 | Private key committed to repository (RSA) (2 locations) | spec | RSA | quantum-vulnerable | Security engineering | 0.3 (S) | 2027-03-03 | 2027-03-03 | test_only |

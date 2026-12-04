@@ -29,7 +29,7 @@
                   "nsa-action-2"
                 ],
                 "precision": "low",
-                "security-severity": "4.6"
+                "security-severity": "4.9"
               }
             },
             {
@@ -90,8 +90,8 @@
                 "text": "RSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use."
               },
               "help": {
-                "text": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0): Introduce an algorithm identifier in the message/key format (crypto agility); Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage); Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published; Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key; Receiver: decapsulate; reject unknown algorithm identifiers; Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later; Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap); Remove the classical path once all peers are upgraded",
-                "markdown": "**Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)**\n\nRSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use.\n\n1. Introduce an algorithm identifier in the message/key format (crypto agility)\n2. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)\n3. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published\n4. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key\n5. Receiver: decapsulate; reject unknown algorithm identifiers\n6. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later\n7. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)\n8. Remove the classical path once all peers are upgraded"
+                "text": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0): First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message; Introduce an algorithm identifier in the message/key format (crypto agility); Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage); Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published; Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5); Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation; Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later; Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap); Remove the classical path once all peers are upgraded",
+                "markdown": "**Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)**\n\nRSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use.\n\n1. First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message\n2. Introduce an algorithm identifier in the message/key format (crypto agility)\n3. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)\n4. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published\n5. Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)\n6. Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation\n7. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later\n8. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)\n9. Remove the classical path once all peers are upgraded"
               },
               "properties": {
                 "tags": [
@@ -101,7 +101,7 @@
                   "nsa-action-5"
                 ],
                 "precision": "high",
-                "security-severity": "7.9"
+                "security-severity": "8.2"
               }
             },
             {
@@ -114,8 +114,8 @@
                 "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
               },
               "help": {
-                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
-                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it; Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3); FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement; BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it\n6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)\n8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work\n10. Switch verifiers to require ML-DSA; then stop classical signing\n11. Re-sign long-lived artefacts"
               },
               "properties": {
                 "tags": [
@@ -125,7 +125,7 @@
                   "nsa-action-5"
                 ],
                 "precision": "high",
-                "security-severity": "6.5"
+                "security-severity": "6.8"
               }
             },
             {
@@ -138,8 +138,8 @@
                 "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
               },
               "help": {
-                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
-                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it; Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3); FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement; BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it\n6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)\n8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work\n10. Switch verifiers to require ML-DSA; then stop classical signing\n11. Re-sign long-lived artefacts"
               },
               "properties": {
                 "tags": [
@@ -173,7 +173,7 @@
                   "nsa-action-5"
                 ],
                 "precision": "high",
-                "security-severity": "4.2"
+                "security-severity": "4.3"
               }
             }
           ]
@@ -210,9 +210,9 @@
             "pqcFindingId": "F-24a4568036"
           },
           "properties": {
-            "security-severity": "4.6",
+            "security-severity": "4.9",
             "tier": "P2",
-            "score": 45.8,
+            "score": 49.1,
             "status": "quantum-vulnerable",
             "issue": "PQC-5ED73E",
             "deadline": "2030-12-31"
@@ -284,7 +284,7 @@
           "ruleId": "PY-RSA-ENCRYPT",
           "level": "error",
           "message": {
-            "text": "RSA encryption / key transport [RSA] - P1 (Next 12 months); Quantum-vulnerable RSA (pke, key-establishment). Playbook: kex-code"
+            "text": "RSA encryption / key transport [RSA] - P0 (Act now (0-90 days)); Quantum-vulnerable RSA (pke, key-establishment). Playbook: kex-code"
           },
           "locations": [
             {
@@ -303,9 +303,9 @@
             "pqcFindingId": "F-ff5ec4335c"
           },
           "properties": {
-            "security-severity": "7.9",
-            "tier": "P1",
-            "score": 79.1,
+            "security-severity": "8.2",
+            "tier": "P0",
+            "score": 81.9,
             "status": "quantum-vulnerable",
             "issue": "PQC-9B8345",
             "deadline": "2030-12-31"
@@ -334,9 +334,9 @@
             "pqcFindingId": "F-e6f89b6a5c"
           },
           "properties": {
-            "security-severity": "6.5",
+            "security-severity": "6.8",
             "tier": "P1",
-            "score": 64.9,
+            "score": 67.6,
             "status": "quantum-vulnerable",
             "issue": "PQC-36DC96",
             "deadline": "2030-12-31"
@@ -396,9 +396,9 @@
             "pqcFindingId": "F-1d8a399d17"
           },
           "properties": {
-            "security-severity": "4.2",
+            "security-severity": "4.3",
             "tier": "P2",
-            "score": 41.5,
+            "score": 43.5,
             "status": "info",
             "issue": "PQC-AD4815",
             "deadline": "2030-12-31"

@@ -54,10 +54,10 @@
       "action": 3,
       "issues": [
         "PQC-4A4EFF",
-        "PQC-C90119",
-        "PQC-E69B92",
         "PQC-C28C09",
         "PQC-8826C4",
+        "PQC-C90119",
+        "PQC-E69B92",
         "PQC-7C1414",
         "PQC-CBABCA"
       ],

@@ -18,11 +18,11 @@ Tailscale already protects most device-to-device traffic against a future quantu
 - **P0** Noise protocol with classical DH only (25519) (3 locations) (`control-protocol`), Tailscale maintainers (control protocol), target 2027-03-03
 - **P0** X25519 key agreement (`wireguard-data-plane`), Tailscale maintainers (WireGuard data plane), target 2027-03-03
 - **P1** Ed25519 signature (33 locations) (`tailnet-lock`), Tailscale maintainers (Tailnet Lock), target 2027-12-03
-- **P1** Ed25519 signature (6 locations) (`client-update-signing`), Tailscale release engineering, target 2027-12-03
 - **P1** crypto/ecdsa (7 locations) (`https-certificates`), Tailscale maintainers (tailscale cert) / Let's Encrypt, target 2027-12-03
-- **P1** crypto/elliptic curve (8 locations) (`https-certificates`), Tailscale maintainers (tailscale cert) / Let's Encrypt, target 2027-12-03
+- **P1** Ed25519 signature (6 locations) (`client-update-signing`), Tailscale release engineering, target 2027-12-03
 - **P1** JSON Web Key (EC) (4 locations) (`https-certificates`), Tailscale maintainers (tailscale cert) / Let's Encrypt, target 2027-12-03
 - **P1** JSON Web Key (RSA) (3 locations) (`https-certificates`), Tailscale maintainers (tailscale cert) / Let's Encrypt, target 2027-12-03
+- **P1** crypto/elliptic curve (8 locations) (`https-certificates`), Tailscale maintainers (tailscale cert) / Let's Encrypt, target 2027-12-03
 - **P1** crypto/elliptic curve (2 locations) (`hardware-attestation`), Tailscale maintainers / TPM and platform key-store vendors, target 2027-12-03
 
 ## Decisions needed

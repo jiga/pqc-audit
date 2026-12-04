@@ -8,6 +8,24 @@
   "profile": "nist",
   "workstreams": [
     {
+      "key": "pki-ca",
+      "title": "Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)",
+      "short": "PQ CA / roots of trust",
+      "action": 3,
+      "issues": [
+        "PQC-26533C"
+      ],
+      "effort_weeks": 0.0,
+      "owners": [
+        "Release maintainers"
+      ],
+      "platforms": [
+        "openssl"
+      ],
+      "tier": "P0",
+      "accepted": 1
+    },
+    {
       "key": "kex-code",
       "title": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)",
       "short": "ML-KEM in application code",
@@ -24,24 +42,6 @@
       ],
       "tier": "P0",
       "accepted": 0
-    },
-    {
-      "key": "pki-ca",
-      "title": "Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)",
-      "short": "PQ CA / roots of trust",
-      "action": 3,
-      "issues": [
-        "PQC-26533C"
-      ],
-      "effort_weeks": 0.0,
-      "owners": [
-        "Release maintainers"
-      ],
-      "platforms": [
-        "openssl"
-      ],
-      "tier": "P1",
-      "accepted": 1
     },
     {
       "key": "cert-reissue",
@@ -69,8 +69,8 @@
       "issues": [
         "PQC-9671DB",
         "PQC-205E8A",
-        "PQC-A92474",
         "PQC-20F839",
+        "PQC-A92474",
         "PQC-B3ADC3",
         "PQC-92AA82",
         "PQC-5F81DD",

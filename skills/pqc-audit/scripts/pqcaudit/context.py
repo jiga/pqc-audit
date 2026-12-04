@@ -21,6 +21,9 @@ from .scanners.common import WalkOptions, make_finding, read_text, walk
 EXPOSURE = {"internet": 1.0, "partner": 0.8, "internal": 0.5, "airgapped": 0.25, "unknown": 0.6}
 CRITICALITY = {"mission-critical": 1.0, "high": 0.8, "moderate": 0.55, "low": 0.3, "unknown": 0.55}
 UPGRADEABILITY = ("software", "firmware-updatable", "vendor-dependent", "hardware-fixed", "unknown")
+# who can change the crypto, as the fix type whose lead time that implies (risk.MIGRATION_YEARS). For a component it
+# is the floor on every finding's migration time; software and unknown add nothing
+UPGRADE_FIX = {"hardware-fixed": "hardware", "vendor-dependent": "vendor", "firmware-updatable": "vendor"}
 REGULATORY = ("nss", "federal-hva", "federal-high-impact", "dib-contractor", "critical-infrastructure",
               "fedramp", "pci", "hipaa", "commercial")
 
@@ -183,8 +186,7 @@ def asset_findings(assets: List[Dict[str, Any]]) -> List[Finding]:
         atype = (a.get("type") or "server").lower()
         function, action = _ASSET_FUNCTION.get(atype, ("key-establishment", 5))
         upg = (a.get("upgradeability") or "unknown").lower()
-        fix = {"hardware-fixed": "hardware", "vendor-dependent": "vendor", "firmware-updatable": "vendor",
-               "software": "library-upgrade"}.get(upg, "vendor")
+        fix = {**UPGRADE_FIX, "software": "library-upgrade"}.get(upg, "vendor")
         roadmap = (a.get("pq_roadmap") or "unknown").lower()
         crypto = a.get("crypto") or ""
         tokens = [t.strip() for t in re.split(r"[;,|]", crypto) if t.strip()] or [""]

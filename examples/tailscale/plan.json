@@ -39,8 +39,8 @@
       "action": 5,
       "issues": [
         "PQC-745FCB",
-        "PQC-5EDC92",
         "PQC-3FDCF8",
+        "PQC-5EDC92",
         "PQC-F543F9",
         "PQC-A330C3",
         "PQC-B313A0",
@@ -124,9 +124,9 @@
         "PQC-187E96",
         "PQC-B63A52",
         "PQC-27ED23",
+        "PQC-A25E5E",
         "PQC-2DF532",
         "PQC-D1D51D",
-        "PQC-A25E5E",
         "PQC-BC9076",
         "PQC-F64AF8",
         "PQC-E4CDEC"
@@ -153,8 +153,8 @@
       "action": 4,
       "issues": [
         "PQC-2AFE47",
-        "PQC-D4B6F6",
         "PQC-C9ADBA",
+        "PQC-D4B6F6",
         "PQC-2324C0",
         "PQC-D2B25D"
       ],
@@ -177,9 +177,9 @@
       "short": "Certificate automation",
       "action": 4,
       "issues": [
+        "PQC-531E21",
         "PQC-4EEB2D",
-        "PQC-DB5A68",
-        "PQC-531E21"
+        "PQC-DB5A68"
       ],
       "effort_weeks": 0.7,
       "owners": [

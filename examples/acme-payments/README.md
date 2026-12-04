@@ -29,19 +29,25 @@ negotiated it. A pilot receipt-signing key in KMS is ML-DSA-65.
 | P0 | The merchant-portal and partner-settlement listeners accept TLS 1.0 and 1.1 (seen in the configuration and by the probe) | ELB listeners `merchant-portal`, `partner-settlement` |
 | P0 | The payment-terminal gateway pins classical key-exchange groups | `deploy/nginx/terminal-gateway.conf:12` |
 | P0 | Checkout's certificate chain is ECDSA from a public CA: a request to the CA, not a migration | `checkout-public-….elb.example.com:443` |
-| P1 | Settlement files: AES keys wrapped with RSA-OAEP, card data secret for seven years | `services/settlement/files.py:13-24`, KMS key `chargeback-files` |
-| P1 | No post-quantum key exchange on the portal, settlement, API and internal ledger endpoints | ELB and API Gateway TLS policies |
-| P1 | Terminal Root CA (ECDSA P-256, valid to 2039) and terminal attestation | private CA, `services/terminals/attestation.py:11` |
-| P1 | Classical KMS signing keys: webhooks (RSA), session tokens (ECDSA), releases (Ed25519) | KMS keys, `services/checkout/session_tokens.py:9` |
+| P0 | Settlement files: AES keys wrapped with RSA-OAEP, card data secret for seven years | `services/settlement/files.py:13-24` |
+| P0 | The partner-settlement listener has no TLS 1.3 and no post-quantum key exchange, and its chain is from an RSA public CA | ELB listener `partner-settlement`, probe |
+| P0 | Terminal Root CA (ECDSA P-256, valid to 2039) | private CA |
+| P1 | No post-quantum key exchange on the portal, API and internal ledger endpoints | ELB and API Gateway TLS policies |
+| P1 | Terminal attestation, which changes with the device certificates | `services/terminals/attestation.py:11` |
+| P1 | Classical KMS keys: the settlement file key `chargeback-files` (RSA), and signing keys for webhooks (RSA), session tokens (ECDSA) and releases (Ed25519) | KMS keys, `services/checkout/session_tokens.py:9` |
 | P1 | RSA certificates and chains from the public CA, and the service mesh CA (RSA-2048) | ACM, private CA, probe |
 | P2 | Database server CAs, an RSA SSH key pair from 2019, TLS 1.2 fallbacks | RDS, EC2 key pairs, probe |
 | P2 | The terminal registry's attestation-key column is too small for an ML-DSA key: widen it before the terminal root changes | `services/terminals/schema.sql:6` |
 | P3 | A throwaway key for the local webhook simulator (test-only) | `services/webhooks/signing.py:10` |
 
-When the cloud inventory and the live probe report the same listener or certificate with the same problem, the
-audit makes them one issue that lists both locations. Different problems on one listener, such as legacy TLS versions
-and classical key exchange, stay separate issues, and each note says which one carries the fix. The CA issues score P0 because checkout is
-mission-critical and internet-facing; signatures protect only live handshakes, so they carry no harvest-now risk.
+When the cloud inventory and the live probe report the same listener or certificate with the same problem, the audit
+makes them one issue that lists both locations. Different problems on one listener, such as legacy TLS versions and
+classical key exchange, stay separate issues, and each note says which one carries the fix. Checkout's CA issue scores
+P0 because checkout is mission-critical and internet-facing; signatures protect only live handshakes, so they carry no
+harvest-now risk. Settlement and the Terminal Root CA are P0 because others decide when their crypto can change: the
+acquiring banks' gateways for settlement, and terminals that stay in shops for about ten years for the root. The context
+marks them vendor-dependent and firmware-updatable, so the scorer counts at least two years of migration (RFC 9958
+section 7).
 
 ## How it was produced
 

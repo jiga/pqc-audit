@@ -147,22 +147,34 @@ PRIM = {"signature": "signature", "kem": "kem", "key-agreement": "key-agree", "p
         "symmetric": "block-cipher", "mac": "mac"}
 FUNCS = {"signature": ["sign", "verify"], "kem": ["encapsulate", "decapsulate"], "key-agreement": ["keygen"],
          "pke": ["encrypt", "decrypt"], "hash": ["digest"], "symmetric": ["encrypt", "decrypt"], "mac": ["tag"]}
-PQ_LEVEL = [(r"ML-KEM-512|MLKEM512", 1), (r"ML-KEM-768|MLKEM768|X25519MLKEM768|SECP256R1MLKEM768", 3),
-            (r"ML-KEM-1024|MLKEM1024|SECP384R1MLKEM1024", 5), (r"ML-DSA-44", 2), (r"ML-DSA-65", 3), (r"ML-DSA-87", 5),
-            (r"SLH-DSA.*128", 1), (r"SLH-DSA.*192", 3), (r"SLH-DSA.*256", 5), (r"AES-?128", 1), (r"AES-?192", 3),
-            (r"AES-?256", 5), (r"SHA-?256|SHA3-256", 2), (r"SHA-?384|SHA3-384", 4), (r"SHA-?512|SHA3-512", 5)]
+# NIST PQC security categories (RFC 9958 Table 2; HQC, FrodoKEM and Classic McEliece from their specifications),
+# matched after hyphens, underscores and spaces are dropped: ML-KEM-768, MLKEM768 and mlkem768x25519-sha256 all match.
+# A hybrid takes its post-quantum part's category; one without a category here (sntrup761x25519) gets none, never its
+# hash's
+PQ_LEVEL = [(r"MLKEM512", 1), (r"MLKEM768|XWING", 3), (r"MLKEM1024", 5),
+            (r"MLDSA44", 2), (r"MLDSA65", 3), (r"MLDSA87", 5),
+            (r"(?:FNDSA|FALCON)512", 1), (r"(?:FNDSA|FALCON)1024", 5),
+            (r"SLHDSA\w*128", 1), (r"SLHDSA\w*192", 3), (r"SLHDSA\w*256", 5),
+            (r"HQC128", 1), (r"HQC192", 3), (r"HQC256", 5),
+            (r"FRODOKEM\w*640", 1), (r"FRODOKEM\w*976", 3), (r"FRODOKEM\w*1344", 5),
+            (r"MCELIECE348864", 1), (r"MCELIECE460896", 3), (r"MCELIECE(?:6688128|6960119|8192128)", 5)]
+# symmetric primitives and hashes (names with no public-key family)
+SYMMETRIC_LEVEL = [(r"AES128", 1), (r"AES192", 3), (r"AES256", 5), (r"SHA3?256", 2), (r"SHA3?384", 4), (r"SHA3?512", 5)]
+# category 0 ("none met"): every public-key family Shor's algorithm breaks, and hashes with practical collisions
+QUANTUM_BROKEN_FAMILIES = {"elliptic-curve", "integer-factorization", "discrete-log", "pairing"}
+COLLIDING_HASHES = {"MD2", "MD4", "MD5", "SHA1"}
 CURVE_SEC = {"P-192": 96, "P-224": 112, "P-256": 128, "P-384": 192, "P-521": 256, "Curve25519": 128,
              "X25519": 128, "Ed25519": 128, "Ed448": 224, "X448": 224, "secp256k1": 128}
 RSA_SEC = [(1024, 80), (2048, 112), (3072, 128), (4096, 152), (7680, 192), (15360, 256)]
-CLASSICAL = {"RSA", "DSA", "DH", "ECDH", "ECDSA", "EDDSA", "X25519", "X448", "ED25519", "ED448"}
 
 
 def _nist_level(alg: str) -> Optional[int]:
-    a = alg.upper()
-    if a.split("-")[0] in CLASSICAL or a in CLASSICAL:
+    a = re.sub(r"[-_\s]", "", alg.upper())
+    families = set((math_family(alg) or "").split("+")) - {""}
+    if a in COLLIDING_HASHES or (families and families <= QUANTUM_BROKEN_FAMILIES):
         return 0
-    for rx, lvl in PQ_LEVEL:
-        if re.search(rx, a, re.I):
+    for rx, lvl in PQ_LEVEL if families else SYMMETRIC_LEVEL:
+        if re.search(rx, a):
             return lvl
     return None
 

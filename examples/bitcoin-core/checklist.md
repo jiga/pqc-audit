@@ -18,16 +18,17 @@
 - [ ] Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys
 - [ ] Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it
 
-## P0 - Act now (0-90 days) (1 issues, ~1.0 person-weeks)
+## P0 - Act now (0-90 days) (2 issues, ~1.0 person-weeks)
 
 - [ ] **PQC-2511F8** libsecp256k1 ECDH - `keys-signatures-transport` | P2P transport maintainers (BIP324) | target 2027-03-03 | playbook `kex-code`
   - Locations: `src/key.cpp:336`
+  - [ ] First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
   - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
   - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
   - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-  - [ ] Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+  - [ ] Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
+  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
+  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
   - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
   - [ ] Remove the classical path once all peers are upgraded
   - [ ] src/key.cpp:336 CKey::ComputeBIP324ECDHSecret is the node's only key exchange. src/bip324.cpp derives every v2 session key from it, so recorded v2 P2P traffic is the harvest-now-decrypt-later exposure. It reveals transaction-relay metadata (which peer sent what), not keys or funds
@@ -37,12 +38,9 @@
   - [ ] Verify: `Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library`
   - [ ] Accept: All key establishment in this component uses ML-KEM-1024 (CNSA) / ML-KEM-768+ (NIST)
   - [ ] Accept: Algorithm identifier in wire format; classical path removed or scheduled
-
-## P1 - Next 12 months (7 issues, ~6.4 person-weeks)
-
-- [ ] **PQC-26533C** CA certificate with RSA key (2 locations) - `release-signing` | Release maintainers | target 2027-12-03 | playbook `pki-ca`
+- [ ] **PQC-26533C** CA certificate with RSA key (2 locations) - `release-signing` | Release maintainers | target 2027-03-03 | playbook `pki-ca`
   - Locations: `contrib/windeploy/win-codesign.cert:43`, `contrib/windeploy/win-codesign.cert:81`
-  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration. Use explicitly defined composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing classical key; two related certificates (RFC 9763) work only where relying parties enforce that both are used together (RFC 9958 section 13.3)
   - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
   - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
   - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
@@ -57,13 +55,20 @@
   - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
   - [ ] Accept: PQ root and issuing CA operational in HSM
   - [ ] Accept: Root distributed to all managed trust stores
+
+## P1 - Next 12 months (6 issues, ~6.4 person-weeks)
+
 - [ ] **PQC-0C2C98** libsecp256k1 ECDSA (7 locations) - `keys-signatures-transport` | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | target 2027-12-03 | playbook `sig-code`
   - Locations: `src/key.cpp:219`, `src/key.cpp:224`, `src/key.cpp:233`, `src/key.cpp:257`, `src/key.cpp:267`, `src/pubkey.cpp:297`, `src/pubkey.cpp:310`
   - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
   - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
   - [ ] Add algorithm identifiers / key IDs to signed formats
   - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
   - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
   - [ ] Switch verifiers to require ML-DSA; then stop classical signing
   - [ ] Re-sign long-lived artefacts
   - [ ] Consensus-bound: ECDSA (legacy and SegWit v0) and BIP-340 Schnorr (Taproot) are verified in src/pubkey.cpp and produced in src/key.cpp. They cannot change without a soft fork, and no post-quantum signature is specified for Bitcoin yet
@@ -79,7 +84,11 @@
   - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
   - [ ] Add algorithm identifiers / key IDs to signed formats
   - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
   - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
   - [ ] Switch verifiers to require ML-DSA; then stop classical signing
   - [ ] Re-sign long-lived artefacts
   - [ ] Consensus-bound: ECDSA (legacy and SegWit v0) and BIP-340 Schnorr (Taproot) are verified in src/pubkey.cpp and produced in src/key.cpp. They cannot change without a soft fork, and no post-quantum signature is specified for Bitcoin yet
@@ -128,7 +137,11 @@
   - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
   - [ ] Add algorithm identifiers / key IDs to signed formats
   - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
   - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
   - [ ] Switch verifiers to require ML-DSA; then stop classical signing
   - [ ] Re-sign long-lived artefacts
   - [ ] src/torcontrol.cpp:72 requests NEW:ED25519-V3, the only onion-service key type Tor offers. Keep it in this one constant so a future post-quantum type is a one-line change, and track Tor's onion-service plans. Tor circuit key exchange happens inside Tor, outside this repository
@@ -141,7 +154,11 @@
   - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
   - [ ] Add algorithm identifiers / key IDs to signed formats
   - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
   - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
   - [ ] Switch verifiers to require ML-DSA; then stop classical signing
   - [ ] Re-sign long-lived artefacts
   - [ ] src/i2p.cpp:359 and :427 request SIGNATURE_TYPE=7 (Ed25519). Track the I2P router project's post-quantum roadmap; the exposure is forgery of the node's I2P identity, not of funds
@@ -153,6 +170,19 @@
 
 - [ ] **PQC-205E8A** Extended public key (BIP-32 xpub) (16 locations) - `test` | Wallet / custody engineering | target 2030-12-31 | playbook `hd-wallet`
   - Locations: `test/functional/mocks/invalid_signer.py:24`, `test/functional/test_framework/extendedkey.py:167`, `test/functional/rpc_deriveaddresses.py:24`, `test/functional/rpc_generate.py:115`, `test/functional/rpc_getdescriptorinfo.py:70`, `test/functional/rpc_psbt.py:422`, `test/functional/rpc_psbt.py:1467`, `test/functional/rpc_scanblocks.py:36` (+8 more)
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
+- [ ] **PQC-20F839** Extended private key committed to repository (BIP-32) - `keys-signatures-transport` | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | target 2027-03-03 | playbook `hd-wallet`
+  - Locations: `src/wallet/test/psbt_wallet_tests.cpp:53`
   - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
   - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
   - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
@@ -177,31 +207,6 @@
   - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
   - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
   - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
-- [ ] **PQC-8B5A69** Tor v3 onion service key (Ed25519) (6 locations) - `test` | Application engineering | target 2030-12-31 | playbook `sig-code`
-  - Locations: `test/functional/feature_torcontrol.py:17`, `test/functional/feature_torcontrol.py:187`, `test/functional/feature_torcontrol.py:367`, `test/functional/feature_torcontrol.py:411`, `test/functional/feature_torcontrol.py:412`, `test/functional/feature_torcontrol.py:413`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
-- [ ] **PQC-20F839** Extended private key committed to repository (BIP-32) - `keys-signatures-transport` | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | target 2027-03-03 | playbook `hd-wallet`
-  - Locations: `src/wallet/test/psbt_wallet_tests.cpp:53`
-  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
-  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
-  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
-  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
-  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
-  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
-  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
-  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
-  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
-  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
-  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
 - [ ] **PQC-B3ADC3** Extended public key (BIP-32 xpub) (2 locations) - `keys-signatures-transport` | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | target 2030-12-31 | playbook `hd-wallet`
   - Locations: `src/wallet/test/walletload_tests.cpp:77`, `src/wallet/test/walletload_tests.cpp:58`
   - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
@@ -215,6 +220,22 @@
   - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
   - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
   - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
+- [ ] **PQC-8B5A69** Tor v3 onion service key (Ed25519) (6 locations) - `test` | Application engineering | target 2030-12-31 | playbook `sig-code`
+  - Locations: `test/functional/feature_torcontrol.py:17`, `test/functional/feature_torcontrol.py:187`, `test/functional/feature_torcontrol.py:367`, `test/functional/feature_torcontrol.py:411`, `test/functional/feature_torcontrol.py:412`, `test/functional/feature_torcontrol.py:413`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
 - [ ] **PQC-92AA82** Extended public key (BIP-32 xpub) (4 locations) - `src` | Wallet / custody engineering | target 2030-12-31 | playbook `hd-wallet`
   - Locations: `src/test/bip328_tests.cpp:38`, `src/test/bip32_tests.cpp:45`, `src/test/descriptor_tests.cpp:656`, `src/test/descriptor_tests.cpp:658`
   - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet

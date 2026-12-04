@@ -22,12 +22,13 @@
 
 - [ ] **PQC-29FC2C** Rust X25519 - `messaging-protocol` | libsignal maintainers (protocol) | target 2027-03-03 | playbook `kex-code`
   - Locations: `rust/core/src/curve/curve25519.rs:14`
+  - [ ] First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
   - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
   - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
   - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-  - [ ] Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+  - [ ] Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
+  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
+  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
   - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
   - [ ] Remove the classical path once all peers are upgraded
   - [ ] Sealed sender v1 (sealed_sender_encrypt_from_usmc, rust/protocol/src/sealed_sender.rs:973) and v2 (apply_agreement_xor :1086, compute_authentication_tag :1126) key the envelope from X25519 with the recipient's identity key only. A recorded envelope could later be opened, revealing the sender certificate (sender UUID, device, identity key) and any group id; message bodies stay protected by PQXDH and SPQR. Design a hybrid envelope that adds an ML-KEM encapsulation to a recipient KEM key and feeds both secrets into the HKDF
@@ -50,12 +51,13 @@
   - [ ] Accept: Negotiated group asserted in CI
 - [ ] **PQC-FED947** Noise protocol with classical DH only (25519) - `enclave-channels` | libsignal maintainers (enclave clients) / Signal server team | target 2027-03-03 | playbook `kex-code`
   - Locations: `rust/attest/src/client_connection.rs:17`
+  - [ ] First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
   - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
   - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
   - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-  - [ ] Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+  - [ ] Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
+  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
+  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
   - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
   - [ ] Remove the classical path once all peers are upgraded
   - [ ] Verify: `Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library`
@@ -66,7 +68,7 @@
 
 - [ ] **PQC-4A4EFF** CA certificate with ECDSA key - `attestation-roots` | libsignal maintainers (roots operated by AWS and Intel) | target 2027-12-03 | playbook `pki-ca`
   - Locations: `rust/attest/res/nitro_root_certificate.pem:3`
-  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration. Use explicitly defined composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing classical key; two related certificates (RFC 9763) work only where relying parties enforce that both are used together (RFC 9958 section 13.3)
   - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
   - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
   - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
@@ -80,41 +82,9 @@
   - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
   - [ ] Accept: PQ root and issuing CA operational in HSM
   - [ ] Accept: Root distributed to all managed trust stores
-- [ ] **PQC-C90119** CA certificate with EdDSA key - `network-services` | libsignal-net maintainers / Signal server team | target 2027-12-03 | playbook `pki-ca`
-  - Locations: `rust/net/res/signal-ed25519.cer:1`
-  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
-  - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
-  - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
-  - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
-  - [ ] Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
-  - [ ] Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
-  - [ ] Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
-  - [ ] Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
-  - [ ] Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
-  - [ ] Same migration as signal.cer (PQC-E69B92): add a post-quantum root beside this one in SIGNAL_ROOT_CERTIFICATES, and drop the classical roots only once clients that lack the new root have aged out
-  - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
-  - [ ] Accept: PQ root and issuing CA operational in HSM
-  - [ ] Accept: Root distributed to all managed trust stores
-- [ ] **PQC-E69B92** CA certificate with RSA key - `network-services` | libsignal-net maintainers / Signal server team | target 2027-12-03 | playbook `pki-ca`
-  - Locations: `rust/net/res/signal.cer:1`
-  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
-  - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
-  - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
-  - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
-  - [ ] Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
-  - [ ] Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
-  - [ ] Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
-  - [ ] Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
-  - [ ] Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
-  - [ ] Not flagged by the scan, and the larger exposure here: rust/net/infra/src/tcp_ssl.rs:240 fixes TLS key exchange to X25519:P-256:P-384 for every libsignal-net connection; the comment at :237-238 says chat-server does not support ML-KEM in TLS yet. Recorded chat traffic, including the sealed-sender envelopes inside it, is harvest-now-decrypt-later exposed. Put X25519MLKEM768 first in that list as soon as the servers accept it, keeping the classical groups for the fallback proxies
-  - [ ] Plan a post-quantum (ML-DSA) Signal root and add it to SIGNAL_ROOT_CERTIFICATES (rust/net/src/certs.rs:8-13) at least one client release before the servers present chains under it. Add the algorithm to the accepted signature list (tcp_ssl.rs:225-235) once the BoringSSL fork (Cargo.toml:112) supports it
-  - [ ] signal.cer expires on 2032-01-24, after NIST IR 8547 deprecates RSA at every size (end of 2030). Renewing it as RSA would only buy time, so aim to have the ML-DSA root pinned in shipped clients before then, and keep the root key in an HSM
-  - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
-  - [ ] Accept: PQ root and issuing CA operational in HSM
-  - [ ] Accept: Root distributed to all managed trust stores
 - [ ] **PQC-C28C09** CA certificate with RSA key (4 locations) - `censorship-proxy-roots` | libsignal-net maintainers (roots operated by Google) | target 2027-12-03 | playbook `pki-ca`
   - Locations: `rust/net/res/GIAG2.cer:1`, `rust/net/res/GSR2.cer:1`, `rust/net/res/GTSR1.cer:1`, `rust/net/res/GTSR2.cer:1`
-  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration. Use explicitly defined composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing classical key; two related certificates (RFC 9763) work only where relying parties enforce that both are used together (RFC 9958 section 13.3)
   - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
   - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
   - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
@@ -130,7 +100,7 @@
   - [ ] Accept: Root distributed to all managed trust stores
 - [ ] **PQC-8826C4** CA certificate with ECDSA key (3 locations) - `censorship-proxy-roots` | libsignal-net maintainers (roots operated by Google) | target 2027-12-03 | playbook `pki-ca`
   - Locations: `rust/net/res/GSR4.cer:1`, `rust/net/res/GTSR3.cer:1`, `rust/net/res/GTSR4.cer:1`
-  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration. Use explicitly defined composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing classical key; two related certificates (RFC 9763) work only where relying parties enforce that both are used together (RFC 9958 section 13.3)
   - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
   - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
   - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
@@ -143,14 +113,47 @@
   - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
   - [ ] Accept: PQ root and issuing CA operational in HSM
   - [ ] Accept: Root distributed to all managed trust stores
+- [ ] **PQC-C90119** CA certificate with EdDSA key - `network-services` | libsignal-net maintainers / Signal server team | target 2027-12-03 | playbook `pki-ca`
+  - Locations: `rust/net/res/signal-ed25519.cer:1`
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration. Use explicitly defined composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing classical key; two related certificates (RFC 9763) work only where relying parties enforce that both are used together (RFC 9958 section 13.3)
+  - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+  - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+  - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+  - [ ] Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+  - [ ] Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
+  - [ ] Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+  - [ ] Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+  - [ ] Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+  - [ ] Same migration as signal.cer (PQC-E69B92): add a post-quantum root beside this one in SIGNAL_ROOT_CERTIFICATES, and drop the classical roots only once clients that lack the new root have aged out
+  - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
+  - [ ] Accept: PQ root and issuing CA operational in HSM
+  - [ ] Accept: Root distributed to all managed trust stores
+- [ ] **PQC-E69B92** CA certificate with RSA key - `network-services` | libsignal-net maintainers / Signal server team | target 2027-12-03 | playbook `pki-ca`
+  - Locations: `rust/net/res/signal.cer:1`
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration. Use explicitly defined composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing classical key; two related certificates (RFC 9763) work only where relying parties enforce that both are used together (RFC 9958 section 13.3)
+  - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+  - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+  - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+  - [ ] Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+  - [ ] Outside NSS, a long-lived root that signs rarely can be SLH-DSA (FIPS 205) where relying parties verify it: its security rests on hash functions alone, independent of lattices, and its large signatures (7,856 bytes and up) matter little at a root. CNSA 2.0 roots stay ML-DSA-87
+  - [ ] Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+  - [ ] Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+  - [ ] Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+  - [ ] Not flagged by the scan, and the larger exposure here: rust/net/infra/src/tcp_ssl.rs:240 fixes TLS key exchange to X25519:P-256:P-384 for every libsignal-net connection; the comment at :237-238 says chat-server does not support ML-KEM in TLS yet. Recorded chat traffic, including the sealed-sender envelopes inside it, is harvest-now-decrypt-later exposed. Put X25519MLKEM768 first in that list as soon as the servers accept it, keeping the classical groups for the fallback proxies
+  - [ ] Plan a post-quantum (ML-DSA) Signal root and add it to SIGNAL_ROOT_CERTIFICATES (rust/net/src/certs.rs:8-13) at least one client release before the servers present chains under it. Add the algorithm to the accepted signature list (tcp_ssl.rs:225-235) once the BoringSSL fork (Cargo.toml:112) supports it
+  - [ ] signal.cer expires on 2032-01-24, after NIST IR 8547 deprecates RSA at every size (end of 2030). Renewing it as RSA would only buy time, so aim to have the ML-DSA root pinned in shipped clients before then, and keep the root key in an HSM
+  - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
+  - [ ] Accept: PQ root and issuing CA operational in HSM
+  - [ ] Accept: Root distributed to all managed trust stores
 - [ ] **PQC-DDE8C2** HPKE with classical DHKEM (X25519) (4 locations) - `hpke` | libsignal maintainers (crypto) | target 2027-12-03 | playbook `kex-code`
   - Locations: `rust/crypto/src/hpke.rs:46`, `rust/crypto/src/hpke/provider.rs:32`, `rust/crypto/src/hpke/provider.rs:78`, `rust/crypto/src/hpke/provider.rs:92`
+  - [ ] First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
   - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
   - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
   - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-  - [ ] Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+  - [ ] Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
+  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
+  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
   - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
   - [ ] Remove the classical path once all peers are upgraded
   - [ ] Add a ciphertext type with a hybrid ML-KEM KEM (draft-ietf-hpke-pq) next to the X25519 one; the type byte lets receivers accept both during the move
@@ -164,7 +167,11 @@
   - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
   - [ ] Add algorithm identifiers / key IDs to signed formats
   - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
   - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
   - [ ] Switch verifiers to require ML-DSA; then stop classical signing
   - [ ] Re-sign long-lived artefacts
   - [ ] verify_tree_head_signature (rust/keytrans/src/verify.rs:119-132) checks Ed25519 tree-head signatures from the log operator and, in third-party modes, from auditors. A forged tree head would let a quantum attacker hide a key substitution from monitoring clients
@@ -183,7 +190,11 @@
   - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
   - [ ] Add algorithm identifiers / key IDs to signed formats
   - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
   - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
   - [ ] Switch verifiers to require ML-DSA; then stop classical signing
   - [ ] Re-sign long-lived artefacts
   - [ ] Check in the apps that the device-transfer TLS session uses TLS 1.3 key exchange and never TLS 1.2 RSA key transport; with RSA key transport this key would also protect the recorded transfer
@@ -197,7 +208,7 @@
 
 - [ ] **PQC-7C1414** CA certificate with RSA key (3 locations) - `attestation-roots` | libsignal maintainers (roots operated by AMD and Google) | target 2030-12-31 | playbook `pki-ca`
   - Locations: `rust/attest/res/ark_genoa.pem:1`, `rust/attest/res/ark_milan.pem:1`, `rust/attest/res/goog_akcert_root.pem:1`
-  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration. Use explicitly defined composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing classical key; two related certificates (RFC 9763) work only where relying parties enforce that both are used together (RFC 9958 section 13.3)
   - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
   - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
   - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
@@ -243,7 +254,7 @@
   - [ ] Accept: No pre-standard algorithm identifiers remain
 - [ ] **PQC-CBABCA** CA certificate with RSA key - `net-test-certificate` | libsignal-net maintainers | target 2030-12-31 | playbook `pki-ca`
   - Locations: `rust/net/res/sgx_test_server_cert.cer:1`
-  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration. Use explicitly defined composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing classical key; two related certificates (RFC 9763) work only where relying parties enforce that both are used together (RFC 9958 section 13.3)
   - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
   - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
   - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm

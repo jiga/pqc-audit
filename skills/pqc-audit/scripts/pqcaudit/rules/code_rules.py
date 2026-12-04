@@ -149,6 +149,8 @@ CODE_RULES: List[CodeRule] = [
     R("PY-PAIRING-BLS12", PY, r"\bpy_ecc\.(?:optimized_)?bls12_381\b|\bpy_ecc\.bls\b|"
       r"\bfrom\s+py_ecc\s+import\s+(?:optimized_)?bls12_381\b", "BLS12-381 pairing curve (py_ecc)",
       algorithm="BLS12-381", confidence="medium", **SIG),
+    R("PY-ELGAMAL", PY, r"\bCrypto\.PublicKey\.ElGamal\b|\bfrom\s+Crypto\.PublicKey\s+import\b[^#\n]*\bElGamal\b",
+      "ElGamal key (PyCryptodome)", algorithm="ElGamal", remediation="kex-code", **PKE),
     R("PY-ECDSA-PKG", PY, r"\bSigningKey\.(?:generate|from_pem|from_string)\s*\(\s*(?:curve\s*=\s*)?(?P<curve>NIST\d+p|SECP256k1)?",
       "ECDSA (python-ecdsa)", algorithm="ECDSA", guard=r"^[ \t]*(?:import\s+ecdsa|from\s+ecdsa\b)", **SIG),
     # PyNaCl: `nacl.signing.SigningKey`, or the import (`from nacl.signing import SigningKey`, `from nacl import signing`)
@@ -219,6 +221,8 @@ CODE_RULES: List[CodeRule] = [
     R("JAVA-SIG", JAVA, r"""\bSignature\.getInstance\s*\(\s*"(?P<alg>(?i:\w*with(?:RSA|ECDSA|DSA|RSA/PSS|RSAandMGF1)\w*|Ed25519|Ed448|EdDSA|RSASSA-PSS))\"""",
       "JCA Signature (classical)", **SIG),
     R("JAVA-RSA-CIPHER", JAVA, r"""\bCipher\.getInstance\s*\(\s*"RSA""", "RSA encryption (JCA Cipher)", algorithm="RSA", **PKE),
+    R("JAVA-ELGAMAL", JAVA, r"""\bnew\s+ElGamal(?:Engine|KeyPairGenerator)\s*\(|\b(?:Cipher|KeyPairGenerator)\.getInstance\s*\(\s*"ElGamal""",
+      "ElGamal encryption (Bouncy Castle / JCA)", algorithm="ElGamal", remediation="kex-code", **PKE),
     R("JAVA-KEYFACTORY", JAVA, r"""\bKeyFactory\.getInstance\s*\(\s*"(?P<alg>RSA|EC|DSA|DH|Ed25519|EdDSA|X25519|XDH)\"""",
       "JCA KeyFactory (classical key import)", confidence="medium"),
     R("JAVA-ECGENSPEC", JAVA, r"""\bnew\s+ECGenParameterSpec\s*\(\s*"(?P<curve>[^"]+)\"""", "EC curve parameter spec",
@@ -254,6 +258,8 @@ CODE_RULES: List[CodeRule] = [
     R("GO-ED25519", GO, r"\bed25519\.(?:GenerateKey|Sign|NewKeyFromSeed)\s*\(", "Ed25519 signature", algorithm="EdDSA", **SIG),
     R("GO-CURVE25519", GO, r"\bcurve25519\.(?:X25519|ScalarMult|ScalarBaseMult)\s*\(", "X25519 key agreement",
       algorithm="X25519", **KEX),
+    R("GO-ELGAMAL", GO, r"\belgamal\.(?:Encrypt|Decrypt)\s*\(", "ElGamal encryption (x/crypto/openpgp/elgamal)",
+      guard=r'"golang\.org/x/crypto/openpgp/elgamal"', algorithm="ElGamal", remediation="kex-code", **PKE),
     R("GO-DSA", GO, r"\bdsa\.(?:GenerateKey|GenerateParameters|Sign)\s*\(", "crypto/dsa", algorithm="DSA",
       guard=r'"crypto/dsa"', **SIG),
     # struct literal (MinVersion: tls.X) or assignment (cfg.MinVersion = tls.X); `==` comparisons do not match
@@ -468,6 +474,10 @@ CODE_RULES: List[CodeRule] = [
     R("ANY-NOISE-SECP256K1", ANY, r"(?<![A-Za-z0-9])Noise_[A-Za-z0-9]+_secp256k1_",
       "Noise protocol with classical DH only (secp256k1)", algorithm="ECDH", curve="secp256k1", remediation="kex-code",
       **KEX),
+    # BBS selective-disclosure signatures (W3C VC cryptosuite bbs-2023; the older BbsBlsSignature2020 suite), on
+    # BLS12-381 pairings. RFC 9958 section 4: a quantum computer breaks their authenticity, not the proofs' privacy
+    R("ANY-BBS-SIGNATURE", ANY, r"""['"`]bbs-2023['"`]|(?<![A-Za-z0-9])BbsBlsSignature(?:Proof)?2020(?![A-Za-z0-9])""",
+      "BBS selective-disclosure signature (BLS12-381 pairing)", algorithm="BBS", remediation="sig-code", **SIG),
 
     # ------------------------------------------------------- HD wallets (BIP-32)
     # A derivation path in a string: "m/84'/0'/0'/0/0", "44'/60'/0'/0/0" (no "m/"), "m/84h/0h/0h", 'm/44\'/60\'',

@@ -36,7 +36,9 @@ ENDPOINT_FUNCTIONS = {"certificate", "pki-ca"}
 # ------------------------------------------------------------------ host names named in IaC / config files
 
 HOST_PATTERNS = [
-    re.compile(r"(?m)^[ \t]*server_name\s+([^;#]+);"),                                  # nginx
+    # the value starts with a non-space, so \s+ and the value never split a run of blanks between them (a line of
+    # blanks with no ';' was quadratic)
+    re.compile(r"(?m)^[ \t]*server_name\s+([^;#\s][^;#]*);"),                             # nginx
     re.compile(r"(?m)^[ \t]*Server(?:Name|Alias)[ \t]+(.+)$"),                              # apache
     re.compile(r"(?m)^[ \t]*(?:-[ \t]*)?host:[ \t]*[\"']?([A-Za-z0-9.-]+)"),                   # k8s ingress rules
     re.compile(r"\b(?:domain_name|host_name|hostname|server_name|fqdn)\s*=\s*\"([A-Za-z0-9.-]+)\""),  # terraform

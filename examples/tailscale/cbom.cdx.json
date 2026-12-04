@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:3e9fc6d0-234f-52fe-a493-d629859ff682",
+  "serialNumber": "urn:uuid:dc5dc81a-fe37-5e60-9bd6-d16f889cb80e",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -792,7 +792,8 @@
           "cryptoFunctions": [
             "sign",
             "verify"
-          ]
+          ],
+          "nistQuantumSecurityLevel": 0
         }
       },
       "evidence": {
@@ -2209,7 +2210,8 @@
           ],
           "cryptoFunctions": [
             "digest"
-          ]
+          ],
+          "nistQuantumSecurityLevel": 0
         }
       },
       "evidence": {
@@ -2255,7 +2257,8 @@
           ],
           "cryptoFunctions": [
             "digest"
-          ]
+          ],
+          "nistQuantumSecurityLevel": 0
         }
       },
       "evidence": {

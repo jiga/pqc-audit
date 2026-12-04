@@ -8,9 +8,9 @@
 ## Summary
 
 - **PQC readiness:** 8/100 under NIST PQC
-- **Open issues:** 35 (P0 5 / P1 20 / P2 6 / P3 4); 14 exposed to harvest-now-decrypt-later
+- **Open issues:** 35 (P0 6 / P1 19 / P2 6 / P3 4); 14 exposed to harvest-now-decrypt-later
 - **Findings:** 79 total, 67 need action, 7 already PQ-safe, 2 informational
-- **Estimated effort:** 26.1 person-weeks (P0 4.1 / P1 16.8 / P2 3.2 / P3 2.0)
+- **Estimated effort:** 26.1 person-weeks (P0 4.7 / P1 16.2 / P2 3.2 / P3 2.0)
 - **Deployment-context coverage:** 100% of risk findings have known exposure and criticality
 
 ### Key dates
@@ -26,8 +26,8 @@
 
 | Tier | Window | Open issues | Effort (pw) |
 |---|---|---|---|
-| P0 | Act now (0-90 days) | 5 | 4.1 |
-| P1 | Next 12 months | 20 | 16.8 |
+| P0 | Act now (0-90 days) | 6 | 4.7 |
+| P1 | Next 12 months | 19 | 16.2 |
 | P2 | Plan before the deadline | 6 | 3.2 |
 | P3 | Backlog, before the deadline | 4 | 2.0 |
 
@@ -46,11 +46,11 @@
 
 | Tier | Workstream | NSA action | Issues | Effort (pw) | Owner(s) |
 |---|---|---|---|---|---|
+| P0 | [Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints](#ws-tls-config) | 2 | 10 | 5.3 | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team |
 | P0 | [Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3](#ws-legacy-tls) | 2 | 2 | 1.0 | Interoperability team, Lab integrations team |
 | P0 | [Make application TLS settings PQ-capable (version and groups)](#ws-tls-code) | 2 | 1 | 1.0 | Lab integrations team |
 | P0 | [Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)](#ws-pki-ca) | 3 | 6 | 6.1 | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team |
 | P0 | [Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)](#ws-kex-code) | 5 | 1 | 1.0 | Records platform team |
-| P1 | [Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints](#ws-tls-config) | 2 | 10 | 5.3 | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team |
 | P1 | [Database TLS: TLS 1.3, PQ groups, CNSA-strength server certificates](#ws-db-tls) | 2 | 2 | 1.0 | Data platform team |
 | P1 | [Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it](#ws-cert-reissue) | 4 | 7 | 7.2 | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team |
 | P1 | [Cloud KMS / HSM keys: move asymmetric keys to PQ key specs](#ws-kms) | 5 | 3 | 1.5 | Lab integrations team, Privacy engineering, Records platform team |
@@ -75,6 +75,86 @@
 
 ## NSA action 2 - TLS 1.3 with PQ / hybrid key establishment
 
+<a id="ws-tls-config"></a>
+### Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints
+
+`tls-config` | highest tier **P0** | 10 issue(s) | ~5.3 person-weeks | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team
+
+TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other. A classical + ML-KEM hybrid guards against a flaw in either half, not against a quantum break of lattices (the classical half falls too); TLS negotiates groups by name, so a cross-family group (ML-KEM + HQC) can be added by configuration once one is standardized.
+
+**Issues closed by this workstream**
+
+| ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
+|---|---|---|---|---|---|---|---|
+| PQC-680654 | P0 | 80.6 | lab-results-feed | ECDHE (classical) | `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-03-03 | confirmed |
+| PQC-4AFB0C | P1 | 66.3 | gke-platform | ECDHE (classical) | `endpoint:203.0.113.20:443` | 2027-12-03 | confirmed |
+| PQC-1515D5 | P2 | 49.5 | fhir-api | TLS1.2 | `endpoint:203.0.113.11:443`, `endpoint:fhir.health.example.org:443` | 2030-12-31 | confirmed |
+| PQC-5D6F39 | P2 | 49.0 | lab-results-feed | TLS1.2 | `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2030-12-31 | confirmed |
+| PQC-0B8C50 | P2 | 46.4 | patient-portal | TLS1.2 | `k8s/clinical/portal.yaml:8`, `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/ingress/portal`, `endpoint:app.health.example.org:443` | 2030-12-31 | confirmed |
+| PQC-1F9547 | P2 | 46.4 | patient-portal | TLS1.2 | `endpoint:203.0.113.21:443` | 2030-12-31 | confirmed |
+| PQC-7FE662 | P2 | 46.4 | patient-portal | TLS1.2 | `gcp:acme-health-example:target-https-proxy:portal-proxy`, `endpoint:203.0.113.10:443`, `endpoint:portal.health.example.org:443` | 2030-12-31 | confirmed |
+| PQC-AA54BD | P2 | 42.5 | ehr-database | TLS1.2 | `gcp:acme-health-example:target-https-proxy:ehr-internal-proxy` | 2030-12-31 | confirmed |
+| PQC-5AFEE4 | P3 | 39.8 | gke-platform | TLS1.2 | `endpoint:203.0.113.20:443` | 2030-12-31 | confirmed |
+| PQC-F1DCE6 | P3 | 39.8 | gke-platform | TLS1.2 | `k8s:gke_acme-health-example_us-central1_clinical-prod/ingress-nginx/configmap/ingress-nginx-controller` | 2030-12-31 | confirmed |
+
+**Prerequisites**
+
+- [ ] TLS stack with ML-KEM groups: OpenSSL >= 3.5, BoringSSL/AWS-LC current, Go >= 1.24, Go >= 1.26 for SecP384r1MLKEM1024, JDK >= 27 (JEP 527) for hybrid TLS groups, rustls with aws-lc-rs
+- [ ] TLS 1.3 enabled (see legacy-tls)
+- [ ] Load balancers / middleboxes tested with larger ClientHello (~1.2-1.6 KB key shares)
+
+**Steps**
+
+1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
+2. Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
+3. Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
+4. For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
+5. Roll out to canary, check handshake errors and p99 latency, then fleet
+6. Re-run the probe and record the negotiated group as evidence
+
+*k8s*
+
+```
+# ingress-nginx ConfigMap
+data:
+  ssl-protocols: "TLSv1.3"
+  ssl-ecdh-curve: "SecP384r1MLKEM1024:X25519MLKEM768:secp384r1"
+```
+
+*openssl*
+
+```
+# openssl.cnf (system-wide default for OpenSSL-linked services)
+openssl_conf = openssl_init
+[openssl_init]
+ssl_conf = ssl_sect
+[ssl_sect]
+system_default = system_default_sect
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = SecP384r1MLKEM1024:X25519MLKEM768:secp384r1
+```
+
+**Verification**
+
+```bash
+openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'
+openssl s_client -connect HOST:443 -tls1_3 -groups X25519MLKEM768 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'
+python3 scripts/pqc.py probe --targets HOST:443   # records negotiated groups per endpoint
+```
+
+**Acceptance criteria**
+
+- [ ] Probe shows SecP384r1MLKEM1024 negotiated (CNSA) or X25519MLKEM768 (NIST profile)
+- [ ] No increase in handshake failures after 7 days in production
+- [ ] Classical-only fallback documented with an end date
+
+**Rollback**
+
+- Restore the previous groups line; PQ groups are additive so fallback is safe
+
+References: NSA PP-26-4956 action 2; RFC 10024 hybrid ML-KEM TLS groups (X25519MLKEM768 0x11EC, SecP256r1MLKEM768 0x11EB, SecP384r1MLKEM1024 0x11ED); OpenSSL 3.5 release notes
+
 <a id="ws-legacy-tls"></a>
 ### Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3
 
@@ -87,7 +167,7 @@ Legacy protocol versions are exploitable today and cannot negotiate post-quantum
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
 | PQC-B976FF | P0 | 84.6 | fhir-api | TLS1.0 | `gcp:acme-health-example:target-https-proxy:fhir-proxy`, `endpoint:203.0.113.11:443`, `endpoint:fhir.health.example.org:443` | 2027-03-03 | confirmed |
-| PQC-5337D6 | P0 | 82.0 | lab-results-feed | TLS1.0 | `gcp:acme-health-example:target-ssl-proxy:lab-proxy`, `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-03-03 | confirmed |
+| PQC-5337D6 | P0 | 83.7 | lab-results-feed | TLS1.0 | `gcp:acme-health-example:target-ssl-proxy:lab-proxy`, `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-03-03 | confirmed |
 
 **Prerequisites**
 
@@ -214,86 +294,6 @@ python3 scripts/pqc.py scan . --only code  # finding disappears
 
 References: NSA PP-26-4956 action 2
 
-<a id="ws-tls-config"></a>
-### Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints
-
-`tls-config` | highest tier **P1** | 10 issue(s) | ~5.3 person-weeks | Data platform team, Interoperability team, Lab integrations team, Patient experience team, Platform team
-
-TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other. A classical + ML-KEM hybrid guards against a flaw in either half, not against a quantum break of lattices (the classical half falls too); TLS negotiates groups by name, so a cross-family group (ML-KEM + HQC) can be added by configuration once one is standardized.
-
-**Issues closed by this workstream**
-
-| ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
-|---|---|---|---|---|---|---|---|
-| PQC-680654 | P1 | 75.1 | lab-results-feed | ECDHE (classical) | `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-12-03 | confirmed |
-| PQC-4AFB0C | P1 | 66.3 | gke-platform | ECDHE (classical) | `endpoint:203.0.113.20:443` | 2027-12-03 | confirmed |
-| PQC-1515D5 | P2 | 49.5 | fhir-api | TLS1.2 | `endpoint:203.0.113.11:443`, `endpoint:fhir.health.example.org:443` | 2030-12-31 | confirmed |
-| PQC-0B8C50 | P2 | 46.4 | patient-portal | TLS1.2 | `k8s/clinical/portal.yaml:8`, `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/ingress/portal`, `endpoint:app.health.example.org:443` | 2030-12-31 | confirmed |
-| PQC-1F9547 | P2 | 46.4 | patient-portal | TLS1.2 | `endpoint:203.0.113.21:443` | 2030-12-31 | confirmed |
-| PQC-7FE662 | P2 | 46.4 | patient-portal | TLS1.2 | `gcp:acme-health-example:target-https-proxy:portal-proxy`, `endpoint:203.0.113.10:443`, `endpoint:portal.health.example.org:443` | 2030-12-31 | confirmed |
-| PQC-5D6F39 | P2 | 45.7 | lab-results-feed | TLS1.2 | `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2030-12-31 | confirmed |
-| PQC-AA54BD | P2 | 42.5 | ehr-database | TLS1.2 | `gcp:acme-health-example:target-https-proxy:ehr-internal-proxy` | 2030-12-31 | confirmed |
-| PQC-5AFEE4 | P3 | 39.8 | gke-platform | TLS1.2 | `endpoint:203.0.113.20:443` | 2030-12-31 | confirmed |
-| PQC-F1DCE6 | P3 | 39.8 | gke-platform | TLS1.2 | `k8s:gke_acme-health-example_us-central1_clinical-prod/ingress-nginx/configmap/ingress-nginx-controller` | 2030-12-31 | confirmed |
-
-**Prerequisites**
-
-- [ ] TLS stack with ML-KEM groups: OpenSSL >= 3.5, BoringSSL/AWS-LC current, Go >= 1.24, Go >= 1.26 for SecP384r1MLKEM1024, JDK >= 27 (JEP 527) for hybrid TLS groups, rustls with aws-lc-rs
-- [ ] TLS 1.3 enabled (see legacy-tls)
-- [ ] Load balancers / middleboxes tested with larger ClientHello (~1.2-1.6 KB key shares)
-
-**Steps**
-
-1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
-2. Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
-3. Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
-4. For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
-5. Roll out to canary, check handshake errors and p99 latency, then fleet
-6. Re-run the probe and record the negotiated group as evidence
-
-*k8s*
-
-```
-# ingress-nginx ConfigMap
-data:
-  ssl-protocols: "TLSv1.3"
-  ssl-ecdh-curve: "SecP384r1MLKEM1024:X25519MLKEM768:secp384r1"
-```
-
-*openssl*
-
-```
-# openssl.cnf (system-wide default for OpenSSL-linked services)
-openssl_conf = openssl_init
-[openssl_init]
-ssl_conf = ssl_sect
-[ssl_sect]
-system_default = system_default_sect
-[system_default_sect]
-MinProtocol = TLSv1.3
-Groups = SecP384r1MLKEM1024:X25519MLKEM768:secp384r1
-```
-
-**Verification**
-
-```bash
-openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'
-openssl s_client -connect HOST:443 -tls1_3 -groups X25519MLKEM768 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'
-python3 scripts/pqc.py probe --targets HOST:443   # records negotiated groups per endpoint
-```
-
-**Acceptance criteria**
-
-- [ ] Probe shows SecP384r1MLKEM1024 negotiated (CNSA) or X25519MLKEM768 (NIST profile)
-- [ ] No increase in handshake failures after 7 days in production
-- [ ] Classical-only fallback documented with an end date
-
-**Rollback**
-
-- Restore the previous groups line; PQ groups are additive so fallback is safe
-
-References: NSA PP-26-4956 action 2; RFC 10024 hybrid ML-KEM TLS groups (X25519MLKEM768 0x11EC, SecP256r1MLKEM768 0x11EB, SecP384r1MLKEM1024 0x11ED); OpenSSL 3.5 release notes
-
 <a id="ws-db-tls"></a>
 ### Database TLS: TLS 1.3, PQ groups, CNSA-strength server certificates
 
@@ -370,7 +370,7 @@ Managed TLS terminators negotiate key exchange on your behalf. Providers now pub
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-C497EE | P3 | 32.8 | lab-results-feed | ECDH | `gcp:acme-health-example:target-ssl-proxy:lab-proxy` | 2027-03-03 | confirmed |
+| PQC-C497EE | P3 | 35.2 | lab-results-feed | ECDH | `gcp:acme-health-example:target-ssl-proxy:lab-proxy` | 2027-03-03 | confirmed |
 | PQC-4C9D9F | P3 | 31.7 | ehr-database | ECDH | `gcp:acme-health-example:target-https-proxy:ehr-internal-proxy` | 2027-03-03 | open |
 
 **Prerequisites**
@@ -432,7 +432,7 @@ Every certificate migration depends on a PQ root and issuing CA, and roots take 
 | PQC-0B01C9 | P1 | 78.9 | gke-platform | RSA | `endpoint:203.0.113.20:443` | 2027-12-03 | confirmed |
 | PQC-255768 | P1 | 78.9 | patient-portal | ECDSA | `gcp:acme-health-example:ssl-certificate:portal-cert`, `endpoint:203.0.113.10:443`, `endpoint:portal.health.example.org:443` | 2027-12-03 | confirmed |
 | PQC-3EFB79 | P1 | 78.9 | patient-portal | RSA | `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/secret/portal-tls`, `endpoint:203.0.113.21:443`, `endpoint:app.health.example.org:443` | 2027-12-03 | confirmed |
-| PQC-777B4D | P1 | 75.2 | lab-results-feed | RSA | `gcp:acme-health-example:ssl-certificate:lab-cert`, `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-12-03 | confirmed |
+| PQC-777B4D | P1 | 78.0 | lab-results-feed | RSA | `gcp:acme-health-example:ssl-certificate:lab-cert`, `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-12-03 | confirmed |
 | PQC-3CBD95 | P1 | 72.5 | ehr-database | RSA | `gcp:acme-health-example:ssl-certificate:ehr-internal-cert` | 2027-12-03 | confirmed |
 
 **Prerequisites**
@@ -444,7 +444,7 @@ Every certificate migration depends on a PQ root and issuing CA, and roots take 
 
 **Steps**
 
-1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration. Use explicitly defined composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing classical key; two related certificates (RFC 9763) work only where relying parties enforce that both are used together (RFC 9958 section 13.3)
 2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
 3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
 4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
@@ -490,7 +490,7 @@ openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
 
 - Classical hierarchy remains authoritative until cut-over; PQ chain is additive
 
-References: NSA PP-26-4956 action 3; IETF LAMPS ML-DSA certificate profile; FIPS 204; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+References: NSA PP-26-4956 action 3; RFC 9881 (ML-DSA in X.509); FIPS 204; RFC 9958 section 13; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
 
 ## NSA action 4 - Replace certificates; re-sign software and firmware
 
@@ -510,7 +510,7 @@ Certificate keys are quantum-vulnerable at every classical size: NIST IR 8547 (f
 | PQC-01D9A9 | P1 | 69.6 | patient-portal | RSA | `k8s/clinical/portal.yaml:28`, `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/secret/portal-tls`, `k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/certificate/portal`, `endpoint:203.0.113.21:443`, `endpoint:app.health.example.org:443` | 2027-12-03 | confirmed |
 | PQC-54A64A | P1 | 68.1 | gke-platform | RSA | `endpoint:203.0.113.20:443` | 2027-12-03 | confirmed |
 | PQC-BBBCC8 | P1 | 68.1 | patient-portal | ECDSA | `gcp:acme-health-example:ssl-certificate:portal-cert`, `endpoint:203.0.113.10:443`, `endpoint:portal.health.example.org:443` | 2027-12-03 | confirmed |
-| PQC-29129A | P1 | 64.4 | lab-results-feed | RSA | `gcp:acme-health-example:ssl-certificate:lab-cert`, `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-12-03 | confirmed |
+| PQC-29129A | P1 | 67.2 | lab-results-feed | RSA | `gcp:acme-health-example:ssl-certificate:lab-cert`, `endpoint:203.0.113.12:443`, `endpoint:lab-results.health.example.org:443` | 2027-12-03 | confirmed |
 | PQC-336039 | P1 | 61.6 | ehr-database | RSA | `gcp:acme-health-example:ssl-certificate:ehr-internal-cert` | 2027-12-03 | confirmed |
 
 **Prerequisites**
@@ -592,14 +592,15 @@ RSA key transport and (EC)DH agreement in application code are harvest-now-decry
 
 **Steps**
 
-1. Introduce an algorithm identifier in the message/key format (crypto agility)
-2. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
-3. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-4. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-5. Receiver: decapsulate; reject unknown algorithm identifiers
-6. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
-7. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-8. Remove the classical path once all peers are upgraded
+1. First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
+2. Introduce an algorithm identifier in the message/key format (crypto agility)
+3. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
+4. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+5. Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
+6. Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
+7. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+8. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+9. Remove the classical path once all peers are upgraded
 
 *Repository-specific steps:*
 
@@ -634,7 +635,7 @@ python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM posi
 
 - Feature flag the new algorithm; keep decrypt-only support for old ciphertexts
 
-References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; NSA PP-26-4956 action 5
+References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; RFC 9958 sections 9 and 15.5; NSA PP-26-4956 action 5
 
 <a id="ws-kms"></a>
 ### Cloud KMS / HSM keys: move asymmetric keys to PQ key specs
@@ -648,8 +649,8 @@ Data encrypted with AES-256 is not at risk; what matters is how its data keys ar
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
 | PQC-E20B19 | P1 | 68.5 | records-encryption | RSA | `gcp:acme-health-example:kms:us/keyRings/clinical/cryptoKeys/phi-field-wrap` | 2027-12-03 | confirmed |
+| PQC-A3214A | P1 | 64.9 | lab-results-feed | ECDSA | `gcp:acme-health-example:kms:us/keyRings/labs/cryptoKeys/result-signing` | 2027-12-03 | confirmed |
 | PQC-6A1C12 | P1 | 60.0 | consent | EdDSA | `gcp:acme-health-example:kms:us/keyRings/clinical/cryptoKeys/consent-signing` | 2027-12-03 | confirmed |
-| PQC-A3214A | P1 | 60.0 | lab-results-feed | ECDSA | `gcp:acme-health-example:kms:us/keyRings/labs/cryptoKeys/result-signing` | 2027-12-03 | confirmed |
 
 **Prerequisites**
 
@@ -710,9 +711,13 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 *Repository-specific steps:*
 
@@ -745,7 +750,7 @@ Verifier rejects classical-only signatures after cut-over date
 
 - Dual-sign period allows reverting verifiers without re-signing
 
-References: FIPS 204; NSA PP-26-4956 action 5; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+References: FIPS 204; NSA PP-26-4956 action 5; RFC 9958 sections 10 and 13; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
 
 ## Accepted risks / POA&M
 
@@ -756,15 +761,15 @@ None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...
 | ID | Tier | Score | Title | Component | Algorithm | Status | Owner | Effort | Target | Deadline | Triage |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | PQC-B976FF | P0 | 84.6 | Load balancer uses the default SSL policy (COMPATIBLE, TLS 1.0+) | fhir-api | TLS1.0 | classically-broken | Interoperability team | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
+| PQC-5337D6 | P0 | 83.7 | Minimum TLS version allows legacy protocols | lab-results-feed | TLS1.0 | classically-broken | Lab integrations team | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
 | PQC-D7EA80 | P0 | 83.2 | CA certificate with RSA key (2 locations) | fhir-api | RSA | quantum-vulnerable | Interoperability team | 1.1 (M) | 2027-03-03 | 2030-12-31 | confirmed |
-| PQC-5337D6 | P0 | 82.0 | Minimum TLS version allows legacy protocols | lab-results-feed | TLS1.0 | classically-broken | Lab integrations team | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
 | PQC-7749E1 | P0 | 82.0 | tls.Config CurvePreferences | lab-results-feed | classical (EC)DHE groups | quantum-vulnerable | Lab integrations team | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
+| PQC-680654 | P0 | 80.6 | Endpoint offers only classical key exchange (2 locations) | lab-results-feed | ECDHE (classical) | quantum-vulnerable | Lab integrations team | 0.6 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-8E13C8 | P0 | 73.6 | crypto/rsa encryption | records-encryption | RSA | quantum-vulnerable | Records platform team | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-0B01C9 | P1 | 78.9 | CA certificate with RSA key | gke-platform | RSA | quantum-vulnerable | Platform team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-255768 | P1 | 78.9 | CA certificate with ECDSA key | patient-portal | ECDSA | quantum-vulnerable | Patient experience team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-3EFB79 | P1 | 78.9 | CA certificate with RSA key | patient-portal | RSA | quantum-vulnerable | Patient experience team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-777B4D | P1 | 75.2 | CA certificate with RSA key | lab-results-feed | RSA | quantum-vulnerable | Lab integrations team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-680654 | P1 | 75.1 | Endpoint offers only classical key exchange (2 locations) | lab-results-feed | ECDHE (classical) | quantum-vulnerable | Lab integrations team | 0.6 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-777B4D | P1 | 78.0 | CA certificate with RSA key | lab-results-feed | RSA | quantum-vulnerable | Lab integrations team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-3CBD95 | P1 | 72.5 | CA certificate with RSA key | ehr-database | RSA | quantum-vulnerable | Data platform team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-B40CE3 | P1 | 72.3 | cert-manager Certificate fhir-internal uses ECDSA (2 locations) | fhir-api | ECDSA | quantum-vulnerable | Interoperability team | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-9EBEAE | P1 | 70.8 | Certificate with RSA key | fhir-api | RSA | quantum-vulnerable | Interoperability team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
@@ -774,21 +779,21 @@ None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...
 | PQC-E20B19 | P1 | 68.5 | Cloud KMS RSA key | records-encryption | RSA | quantum-vulnerable | Records platform team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-54A64A | P1 | 68.1 | Certificate with RSA key | gke-platform | RSA | quantum-vulnerable | Platform team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-BBBCC8 | P1 | 68.1 | Certificate with ECDSA key | patient-portal | ECDSA | quantum-vulnerable | Patient experience team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-29129A | P1 | 67.2 | Certificate with RSA key | lab-results-feed | RSA | quantum-vulnerable | Lab integrations team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-4AFB0C | P1 | 66.3 | Endpoint offers only classical key exchange | gke-platform | ECDHE (classical) | quantum-vulnerable | Platform team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-29129A | P1 | 64.4 | Certificate with RSA key | lab-results-feed | RSA | quantum-vulnerable | Lab integrations team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-A3214A | P1 | 64.9 | Cloud KMS EC key | lab-results-feed | ECDSA | quantum-vulnerable | Lab integrations team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-336039 | P1 | 61.6 | Certificate with RSA key | ehr-database | RSA | quantum-vulnerable | Data platform team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-17D0D9 | P1 | 60.0 | Ed25519 signature | consent | EdDSA | quantum-vulnerable | Privacy engineering | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-6A1C12 | P1 | 60.0 | Cloud KMS EdDSA key | consent | EdDSA | quantum-vulnerable | Privacy engineering | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-A3214A | P1 | 60.0 | Cloud KMS EC key | lab-results-feed | ECDSA | quantum-vulnerable | Lab integrations team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-1515D5 | P2 | 49.5 | TLS 1.2 still accepted (classical-only fallback) (2 locations) | fhir-api | TLS1.2 | quantum-vulnerable | Interoperability team | 0.6 (S) | 2030-12-31 | 2030-12-31 | confirmed |
+| PQC-5D6F39 | P2 | 49.0 | TLS 1.2 still accepted (classical-only fallback) (2 locations) | lab-results-feed | TLS1.2 | quantum-vulnerable | Lab integrations team | 0.6 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-0B8C50 | P2 | 46.4 | TLS 1.2 still enabled (classical-only fallback) | patient-portal | TLS1.2 | quantum-vulnerable | Patient experience team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-1F9547 | P2 | 46.4 | TLS 1.2 still accepted (classical-only fallback) | patient-portal | TLS1.2 | quantum-vulnerable | Patient experience team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-7FE662 | P2 | 46.4 | Minimum TLS version is 1.2 (classical-only fallback allowed) | patient-portal | TLS1.2 | quantum-vulnerable | Patient experience team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
-| PQC-5D6F39 | P2 | 45.7 | TLS 1.2 still accepted (classical-only fallback) (2 locations) | lab-results-feed | TLS1.2 | quantum-vulnerable | Lab integrations team | 0.6 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-AA54BD | P2 | 42.5 | Minimum TLS version is 1.2 (classical-only fallback allowed) | ehr-database | TLS1.2 | quantum-vulnerable | Data platform team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-5AFEE4 | P3 | 39.8 | TLS 1.2 still accepted (classical-only fallback) | gke-platform | TLS1.2 | quantum-vulnerable | Platform team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-F1DCE6 | P3 | 39.8 | TLS 1.2 still enabled (classical-only fallback) | gke-platform | TLS1.2 | quantum-vulnerable | Platform team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
-| PQC-C497EE | P3 | 32.8 | Load balancer key-exchange groups are not visible in its SSL policy | lab-results-feed | ECDH | unknown | Lab integrations team | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
+| PQC-C497EE | P3 | 35.2 | Load balancer key-exchange groups are not visible in its SSL policy | lab-results-feed | ECDH | unknown | Lab integrations team | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
 | PQC-4C9D9F | P3 | 31.7 | Load balancer key-exchange groups are not visible in its SSL policy | ehr-database | ECDH | unknown | Data platform team | 0.5 (S) | 2027-03-03 | 2027-03-03 | open |
 
 ## Appendix B - Scoring model and assumptions
@@ -810,7 +815,7 @@ None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...
 - Code: `inputs/repo`, five files, scanned with the `nist` profile as of 2026-12-03.
 
 **Context and triage**
-- Components and exposure come from `.pqc/context.json`. Clinical data carries 25 years of secrecy, the consent service has a 25-year asset life, and the laboratory feed depends on the laboratories.
+- Components and exposure come from `.pqc/context.json`. Clinical data carries 25 years of secrecy, the consent service has a 25-year asset life, and the laboratory feed depends on the laboratories. Its issues therefore count at least two years of migration (RFC 9958 section 7), which puts the laboratory proxy's classical key exchange at P0.
 - PQC-8E13C8 (RSA-wrapped record keys) was raised from P1 to P0 by annotation, and its rationale records it. The scorer treats the component as internal, but stored ciphertext can be harvested without intercepting any traffic.
 - When the configuration, the cloud or cluster inventory and the live probe report the same resource with the same problem, the audit makes them one issue, which lists every source's location. Different problems on one resource, such as legacy TLS versions and classical key exchange on the same load balancer, stay separate issues; each note says which one carries the fix, and the others close with it. Three key-exchange unknowns are marked false positive because the probe negotiated X25519MLKEM768 at those addresses.
 - Already post-quantum: the portal, FHIR and ingress-nginx endpoints negotiated X25519MLKEM768 over TLS 1.3, and the Cloud KMS key audit-log-signing is PQ_SIGN_ML_DSA_65.

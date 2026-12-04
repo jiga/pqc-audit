@@ -46,8 +46,8 @@
 
 | Tier | Workstream | NSA action | Issues | Effort (pw) | Owner(s) |
 |---|---|---|---|---|---|
+| P0 | [Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)](#ws-pki-ca) | 3 | 1 | 0.0 | Release maintainers |
 | P0 | [Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)](#ws-kex-code) | 5 | 1 | 1.0 | P2P transport maintainers (BIP324) |
-| P1 | [Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)](#ws-pki-ca) | 3 | 1 | 0.0 | Release maintainers |
 | P1 | [Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it](#ws-cert-reissue) | 4 | 1 | 1.0 | Release maintainers |
 | P1 | [Protect extended keys and plan HD wallet derivation for post-quantum signatures](#ws-hd-wallet) | 5 | 12 | 4.5 | Bitcoin protocol (BIP process) / libsecp256k1 maintainers, Wallet / custody engineering, Wallet maintainers |
 | P1 | [Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)](#ws-sig-code) | 5 | 5 | 4.5 | Application engineering, Bitcoin protocol (BIP process) / libsecp256k1 maintainers, P2P maintainers (depends on I2P), P2P maintainers (depends on Tor) |
@@ -74,7 +74,7 @@
 <a id="ws-pki-ca"></a>
 ### Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)
 
-`pki-ca` | highest tier **P1** | 1 issue(s) | ~0.0 person-weeks | Release maintainers
+`pki-ca` | highest tier **P0** | 1 issue(s) | ~0.0 person-weeks | Release maintainers
 
 Every certificate migration depends on a PQ root and issuing CA, and roots take the longest to distribute into trust stores and devices. Verifiers move first: an attacker chooses which certificate to present, so a relying party that still trusts the classical root stays exposed however many services have moved. A trust path has migrated only when its relying parties stop trusting the classical root.
 
@@ -82,7 +82,7 @@ Every certificate migration depends on a PQ root and issuing CA, and roots take 
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-26533C | P1 | 78.7 | release-signing | RSA | `contrib/windeploy/win-codesign.cert:43`, `contrib/windeploy/win-codesign.cert:81` | 2027-12-03 | accepted_risk |
+| PQC-26533C | P0 | 81.4 | release-signing | RSA | `contrib/windeploy/win-codesign.cert:43`, `contrib/windeploy/win-codesign.cert:81` | 2027-03-03 | accepted_risk |
 
 **Prerequisites**
 
@@ -93,7 +93,7 @@ Every certificate migration depends on a PQ root and issuing CA, and roots take 
 
 **Steps**
 
-1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration. Use explicitly defined composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing classical key; two related certificates (RFC 9763) work only where relying parties enforce that both are used together (RFC 9958 section 13.3)
 2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
 3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
 4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
@@ -137,7 +137,7 @@ openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
 
 - Classical hierarchy remains authoritative until cut-over; PQ chain is additive
 
-References: NSA PP-26-4956 action 3; IETF LAMPS ML-DSA certificate profile; FIPS 204; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+References: NSA PP-26-4956 action 3; RFC 9881 (ML-DSA in X.509); FIPS 204; RFC 9958 section 13; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
 
 ## NSA action 4 - Replace certificates; re-sign software and firmware
 
@@ -152,7 +152,7 @@ Certificate keys are quantum-vulnerable at every classical size: NIST IR 8547 (f
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-0556EC | P1 | 66.6 | release-signing | RSA | `contrib/windeploy/win-codesign.cert:1` | 2027-12-03 | open |
+| PQC-0556EC | P1 | 69.3 | release-signing | RSA | `contrib/windeploy/win-codesign.cert:1` | 2027-12-03 | open |
 
 **Prerequisites**
 
@@ -216,7 +216,7 @@ RSA key transport and (EC)DH agreement in application code are harvest-now-decry
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-2511F8 | P0 | 82.0 | keys-signatures-transport | ECDH | `src/key.cpp:336` | 2027-03-03 | open |
+| PQC-2511F8 | P0 | 83.7 | keys-signatures-transport | ECDH | `src/key.cpp:336` | 2027-03-03 | open |
 
 **Prerequisites**
 
@@ -226,14 +226,15 @@ RSA key transport and (EC)DH agreement in application code are harvest-now-decry
 
 **Steps**
 
-1. Introduce an algorithm identifier in the message/key format (crypto agility)
-2. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
-3. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-4. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-5. Receiver: decapsulate; reject unknown algorithm identifiers
-6. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
-7. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-8. Remove the classical path once all peers are upgraded
+1. First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
+2. Introduce an algorithm identifier in the message/key format (crypto agility)
+3. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
+4. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+5. Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
+6. Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
+7. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+8. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+9. Remove the classical path once all peers are upgraded
 
 *Repository-specific steps:*
 
@@ -270,7 +271,7 @@ python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM posi
 
 - Feature flag the new algorithm; keep decrypt-only support for old ciphertexts
 
-References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; NSA PP-26-4956 action 5
+References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; RFC 9958 sections 9 and 15.5; NSA PP-26-4956 action 5
 
 <a id="ws-hd-wallet"></a>
 ### Protect extended keys and plan HD wallet derivation for post-quantum signatures
@@ -283,18 +284,18 @@ A BIP-32 wallet derives every key from one seed. A non-hardened child key is the
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-9671DB | P1 | 68.6 | keys-signatures-transport | ECDSA | `src/key.cpp:308`, `src/pubkey.cpp:355` | 2027-12-03 | open |
+| PQC-9671DB | P1 | 71.3 | keys-signatures-transport | ECDSA | `src/key.cpp:308`, `src/pubkey.cpp:355` | 2027-12-03 | open |
 | PQC-205E8A | P3 | 26.0 | test | ECDSA | `test/functional/mocks/invalid_signer.py:24`, `test/functional/test_framework/extendedkey.py:167`, `test/functional/rpc_deriveaddresses.py:24`, `test/functional/rpc_generate.py:115`, `test/functional/rpc_getdescriptorinfo.py:70` (+11 more) | 2030-12-31 | test_only |
+| PQC-20F839 | P3 | 26.0 | keys-signatures-transport | ECDSA | `src/wallet/test/psbt_wallet_tests.cpp:53` | 2027-03-03 | test_only |
 | PQC-A92474 | P3 | 26.0 | test | ECDSA | `test/functional/wallet_derivehdkey.py:67`, `test/functional/wallet_derivehdkey.py:77`, `test/functional/wallet_derivehdkey.py:78`, `test/functional/wallet_derivehdkey.py:103`, `test/functional/wallet_derivehdkey.py:107` (+36 more) | 2030-12-31 | test_only |
-| PQC-20F839 | P3 | 24.4 | keys-signatures-transport | ECDSA | `src/wallet/test/psbt_wallet_tests.cpp:53` | 2027-03-03 | test_only |
-| PQC-B3ADC3 | P3 | 24.3 | keys-signatures-transport | ECDSA | `src/wallet/test/walletload_tests.cpp:77`, `src/wallet/test/walletload_tests.cpp:58` | 2030-12-31 | test_only |
+| PQC-B3ADC3 | P3 | 25.9 | keys-signatures-transport | ECDSA | `src/wallet/test/walletload_tests.cpp:77`, `src/wallet/test/walletload_tests.cpp:58` | 2030-12-31 | test_only |
 | PQC-92AA82 | P3 | 24.0 | src | ECDSA | `src/test/bip328_tests.cpp:38`, `src/test/bip32_tests.cpp:45`, `src/test/descriptor_tests.cpp:656`, `src/test/descriptor_tests.cpp:658` | 2030-12-31 | test_only |
 | PQC-5F81DD | P3 | 23.4 | src | ECDSA | `src/test/bip32_tests.cpp:46`, `src/test/descriptor_tests.cpp:656`, `src/test/descriptor_tests.cpp:831` | 2027-03-03 | test_only |
 | PQC-CB80AA | P3 | 23.4 | doc | ECDSA | `doc/descriptors.md:42`, `doc/descriptors.md:49`, `doc/offline-signing-tutorial.md:98` | 2030-12-31 | test_only |
 | PQC-1EBC95 | P3 | 22.5 | test | ECDSA | `test/functional/data/README.md:33`, `test/functional/test_framework/extendedkey.py:167` | 2027-03-03 | test_only |
 | PQC-88B702 | P3 | 21.0 | test | ECDSA | `test/functional/test_framework/extendedkey.py:61` | 2030-12-31 | test_only |
 | PQC-A73EA2 | P3 | 18.2 | test | ECDSA | `test/functional/rpc_deriveaddresses.py:17`, `test/functional/rpc_scantxoutset.py:46`, `test/functional/wallet_backwards_compatibility.py:335`, `test/functional/wallet_exported_watchonly.py:172`, `test/functional/wallet_importdescriptors.py:182` (+2 more) | 2030-12-31 | test_only |
-| PQC-C8F848 | P3 | 14.0 | keys-signatures-transport | ECDSA | `src/wallet/test/fuzz/spend.cpp:37` | 2030-12-31 | test_only |
+| PQC-C8F848 | P3 | 14.6 | keys-signatures-transport | ECDSA | `src/wallet/test/fuzz/spend.cpp:37` | 2030-12-31 | test_only |
 
 **Prerequisites**
 
@@ -364,8 +365,8 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-0C2C98 | P1 | 71.3 | keys-signatures-transport | ECDSA | `src/key.cpp:219`, `src/key.cpp:224`, `src/key.cpp:233`, `src/key.cpp:257`, `src/key.cpp:267` (+2 more) | 2027-12-03 | open |
-| PQC-F5F2F5 | P1 | 71.0 | keys-signatures-transport | Schnorr | `src/key.cpp:426`, `src/key.cpp:431`, `src/musig.cpp:234`, `src/musig.cpp:241`, `src/musig.cpp:325` (+1 more) | 2027-12-03 | open |
+| PQC-0C2C98 | P1 | 74.0 | keys-signatures-transport | ECDSA | `src/key.cpp:219`, `src/key.cpp:224`, `src/key.cpp:233`, `src/key.cpp:257`, `src/key.cpp:267` (+2 more) | 2027-12-03 | open |
+| PQC-F5F2F5 | P1 | 73.7 | keys-signatures-transport | Schnorr | `src/key.cpp:426`, `src/key.cpp:431`, `src/musig.cpp:234`, `src/musig.cpp:241`, `src/musig.cpp:325` (+1 more) | 2027-12-03 | open |
 | PQC-533FBA | P1 | 61.5 | anonymity-networks | EdDSA | `src/torcontrol.cpp:72`, `src/torcontrol.cpp:73` | 2027-12-03 | confirmed |
 | PQC-CC58DE | P1 | 61.5 | anonymity-networks | EdDSA | `src/i2p.cpp:359`, `src/i2p.cpp:427` | 2027-12-03 | confirmed |
 | PQC-8B5A69 | P3 | 24.9 | test | EdDSA | `test/functional/feature_torcontrol.py:17`, `test/functional/feature_torcontrol.py:187`, `test/functional/feature_torcontrol.py:367`, `test/functional/feature_torcontrol.py:411`, `test/functional/feature_torcontrol.py:412` (+1 more) | 2030-12-31 | test_only |
@@ -381,9 +382,13 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 *Repository-specific steps:*
 
@@ -437,7 +442,7 @@ Verifier rejects classical-only signatures after cut-over date
 
 - Dual-sign period allows reverting verifiers without re-signing
 
-References: FIPS 204; NSA PP-26-4956 action 5; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+References: FIPS 204; NSA PP-26-4956 action 5; RFC 9958 sections 10 and 13; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
 
 <a id="ws-weak-hash"></a>
 ### Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses
@@ -489,32 +494,32 @@ References: NIST SP 800-131A; CNSA 2.0
 
 | ID | Tier | Component | Title | Deadline | Note |
 |---|---|---|---|---|---|
-| PQC-26533C | P1 | release-signing | CA certificate with RSA key (2 locations) | 2030-12-31 | Third-party public CA chain (DigiCert Trusted Root G4 and its RSA-4096 code-signing intermediate) bundled for Authenticode. Post-quantum Authenticode depends on Microsoft and the CA; review at the 2027-05-31 leaf renewal |
+| PQC-26533C | P0 | release-signing | CA certificate with RSA key (2 locations) | 2030-12-31 | Third-party public CA chain (DigiCert Trusted Root G4 and its RSA-4096 code-signing intermediate) bundled for Authenticode. Post-quantum Authenticode depends on Microsoft and the CA; review at the 2027-05-31 leaf renewal |
 
 ## Appendix A - Issue register
 
 | ID | Tier | Score | Title | Component | Algorithm | Status | Owner | Effort | Target | Deadline | Triage |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| PQC-2511F8 | P0 | 82.0 | libsecp256k1 ECDH | keys-signatures-transport | ECDH | quantum-vulnerable | P2P transport maintainers (BIP324) | 1.0 (S) | 2027-03-03 | 2030-12-31 | open |
-| PQC-26533C | P1 | 78.7 | CA certificate with RSA key (2 locations) | release-signing | RSA | quantum-vulnerable | Release maintainers | 1.0 (S) | 2027-12-03 | 2030-12-31 | accepted_risk |
-| PQC-0C2C98 | P1 | 71.3 | libsecp256k1 ECDSA (7 locations) | keys-signatures-transport | ECDSA | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 1.1 (M) | 2027-12-03 | 2030-12-31 | open |
-| PQC-F5F2F5 | P1 | 71.0 | libsecp256k1 Schnorr (BIP-340 / MuSig2) (6 locations) | keys-signatures-transport | Schnorr | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 1.2 (M) | 2027-12-03 | 2030-12-31 | open |
-| PQC-9671DB | P1 | 68.6 | libsecp256k1 additive key tweak (BIP-32 child derivation) (2 locations) | keys-signatures-transport | ECDSA | quantum-vulnerable | Wallet maintainers | 1.1 (M) | 2027-12-03 | 2030-12-31 | open |
-| PQC-0556EC | P1 | 66.6 | Certificate with RSA key | release-signing | RSA | quantum-vulnerable | Release maintainers | 1.0 (S) | 2027-12-03 | 2030-12-31 | open |
+| PQC-2511F8 | P0 | 83.7 | libsecp256k1 ECDH | keys-signatures-transport | ECDH | quantum-vulnerable | P2P transport maintainers (BIP324) | 1.0 (S) | 2027-03-03 | 2030-12-31 | open |
+| PQC-26533C | P0 | 81.4 | CA certificate with RSA key (2 locations) | release-signing | RSA | quantum-vulnerable | Release maintainers | 1.0 (S) | 2027-03-03 | 2030-12-31 | accepted_risk |
+| PQC-0C2C98 | P1 | 74.0 | libsecp256k1 ECDSA (7 locations) | keys-signatures-transport | ECDSA | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 1.1 (M) | 2027-12-03 | 2030-12-31 | open |
+| PQC-F5F2F5 | P1 | 73.7 | libsecp256k1 Schnorr (BIP-340 / MuSig2) (6 locations) | keys-signatures-transport | Schnorr | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 1.2 (M) | 2027-12-03 | 2030-12-31 | open |
+| PQC-9671DB | P1 | 71.3 | libsecp256k1 additive key tweak (BIP-32 child derivation) (2 locations) | keys-signatures-transport | ECDSA | quantum-vulnerable | Wallet maintainers | 1.1 (M) | 2027-12-03 | 2030-12-31 | open |
+| PQC-0556EC | P1 | 69.3 | Certificate with RSA key | release-signing | RSA | quantum-vulnerable | Release maintainers | 1.0 (S) | 2027-12-03 | 2030-12-31 | open |
 | PQC-533FBA | P1 | 61.5 | Tor v3 onion service key (Ed25519) (2 locations) | anonymity-networks | EdDSA | quantum-vulnerable | P2P maintainers (depends on Tor) | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-CC58DE | P1 | 61.5 | I2P destination key (Ed25519) (2 locations) | anonymity-networks | EdDSA | quantum-vulnerable | P2P maintainers (depends on I2P) | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-205E8A | P3 | 26.0 | Extended public key (BIP-32 xpub) (16 locations) | test | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.6 (S) | 2030-12-31 | 2030-12-31 | test_only |
+| PQC-20F839 | P3 | 26.0 | Extended private key committed to repository (BIP-32) | keys-signatures-transport | ECDSA | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 0.2 (S) | 2027-03-03 | 2027-03-03 | test_only |
 | PQC-A92474 | P3 | 26.0 | BIP-32 derivation path (secp256k1 HD wallet) (41 locations) | test | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.4 (S) | 2030-12-31 | 2030-12-31 | test_only |
+| PQC-B3ADC3 | P3 | 25.9 | Extended public key (BIP-32 xpub) (2 locations) | keys-signatures-transport | ECDSA | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-8B5A69 | P3 | 24.9 | Tor v3 onion service key (Ed25519) (6 locations) | test | EdDSA | quantum-vulnerable | Application engineering | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
-| PQC-20F839 | P3 | 24.4 | Extended private key committed to repository (BIP-32) | keys-signatures-transport | ECDSA | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 0.2 (S) | 2027-03-03 | 2027-03-03 | test_only |
-| PQC-B3ADC3 | P3 | 24.3 | Extended public key (BIP-32 xpub) (2 locations) | keys-signatures-transport | ECDSA | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-92AA82 | P3 | 24.0 | Extended public key (BIP-32 xpub) (4 locations) | src | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.3 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-5F81DD | P3 | 23.4 | Extended private key committed to repository (BIP-32) (3 locations) | src | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.3 (S) | 2027-03-03 | 2027-03-03 | test_only |
 | PQC-CB80AA | P3 | 23.4 | Extended public key (BIP-32 xpub) (3 locations) | doc | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.3 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-1EBC95 | P3 | 22.5 | Extended private key committed to repository (BIP-32) (2 locations) | test | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.3 (S) | 2027-03-03 | 2027-03-03 | test_only |
 | PQC-88B702 | P3 | 21.0 | BIP-32 master key derivation (own implementation) | test | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-A73EA2 | P3 | 18.2 | Testnet extended private key in repository (BIP-32) (7 locations) | test | ECDSA | quantum-vulnerable | Wallet / custody engineering | 0.4 (S) | 2030-12-31 | 2030-12-31 | test_only |
-| PQC-C8F848 | P3 | 14.0 | Testnet extended private key in repository (BIP-32) | keys-signatures-transport | ECDSA | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
+| PQC-C8F848 | P3 | 14.6 | Testnet extended private key in repository (BIP-32) | keys-signatures-transport | ECDSA | quantum-vulnerable | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-D02448 | P3 | 14.0 | Weak hash (MD5/SHA-1) | test | SHA-1 | classically-broken | Application engineering | 0.2 (S) | 2027-03-03 | 2027-03-03 | test_only |
 
 ## Appendix B - Scoring model and assumptions

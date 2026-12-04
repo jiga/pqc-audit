@@ -40,7 +40,7 @@ score = 100 × Q × (0.25·F + 0.20·E + 0.15·C + 0.20·H + 0.10·U + 0.10·D) 
 | **E** exposure | who can reach or record it | internet 1.0, partner 0.8, internal 0.5, air-gapped 0.25, unknown 0.6 |
 | **C** criticality | business / mission impact | mission-critical 1.0, high 0.8, moderate 0.55, low 0.3, unknown 0.55 |
 | **H** harvest / forge pressure | Mosca test (below) | 0–1 |
-| **U** migration difficulty | longer lead time means start sooner | config 0.2, library-upgrade 0.4, code 0.5, cert-reissue 0.5, vendor 0.8, hardware 1.0 |
+| **U** migration difficulty | longer lead time means start sooner (the lead fix type, below) | config 0.2, library-upgrade 0.4, code 0.5, cert-reissue 0.5, vendor 0.8, hardware 1.0 |
 | **D** deadline proximity | months to the profile deadline | ≤12 → 1.0, ≤36 → 0.7, ≤60 → 0.5, otherwise 0.3 |
 | confidence | detection certainty | high 1.0, medium 0.85, low 0.6 |
 | regulatory | strictest class that applies | nss / federal-hva / federal-high-impact 1.0, dib-contractor / critical-infrastructure / fedramp 0.95, pci / hipaa 0.92, commercial 0.9 |
@@ -50,7 +50,13 @@ Let `Z` be the number of years until the CRQC planning year. The default is 2030
 in context.
 - **Key establishment** (KEM, key agreement, PKE, protocols): `H = min(1, (X + Y) / Z)`.
   - `X` is the data-secrecy lifetime.
-  - `Y` is the migration time for the fix type: config 0.25 y, library 0.5 y, code 1 y, vendor 2 y, hardware 4 y.
+  - `Y` is the migration time for the lead fix type: config 0.25 y, library 0.5 y, code 1 y, vendor 2 y,
+    hardware 4 y. The lead fix type is the finding's own, or the one its component's `upgradeability` implies,
+    whichever is slower: `vendor-dependent` and `firmware-updatable` count as vendor (2 y), `hardware-fixed` as
+    hardware (4 y). `software` and `unknown` add nothing. RFC 9958 section 7: replacing hardware, waiting on vendors
+    and recertifying are part of the migration, so a code change in a hardware-fixed component takes the hardware's
+    lead time. The rationale names the component's upgradeability when it sets `Y`, and the executive report's Mosca
+    chart uses the same `Y`.
   - `X + Y > Z` marks the issue **HNDL-exposed**: traffic recorded today can be decrypted later.
   - Some protocols also derive the key from a secret that whoever records the traffic never sees. Web Push (RFC 8291)
     mixes each subscription's auth secret, held only by the browser and the application server, into every content

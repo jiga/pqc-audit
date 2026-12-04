@@ -298,7 +298,7 @@
           },
           "high": {
             "issues": 2,
-            "max": 71.7
+            "max": 74.4
           },
           "moderate": {
             "issues": 8,
@@ -526,7 +526,7 @@
               "triage": "confirmed",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 69.3,
+              "score": 72.0,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -534,7 +534,7 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 0.5,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -542,7 +542,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDH (key-agreement, key-establishment)",
                 "NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1, not P0: recorded traffic also needs a second secret (below)",
-                "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 1y vs 3.1y to 2030) is halved",
+                "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 2y (vendor-dependent component) vs 3.1y to 2030) is halved",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -592,7 +592,7 @@
               "triage": "confirmed",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 69.3,
+              "score": 72.0,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -600,7 +600,7 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 0.5,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -608,7 +608,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDH (key-agreement, key-establishment)",
                 "NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1, not P0: recorded traffic also needs a second secret (below)",
-                "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 1y vs 3.1y to 2030) is halved",
+                "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 2y (vendor-dependent component) vs 3.1y to 2030) is halved",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -658,7 +658,7 @@
               "triage": "confirmed",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 69.3,
+              "score": 72.0,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -666,7 +666,7 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 0.5,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -674,7 +674,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDH (key-agreement, key-establishment)",
                 "NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1, not P0: recorded traffic also needs a second secret (below)",
-                "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 1y vs 3.1y to 2030) is halved",
+                "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 2y (vendor-dependent component) vs 3.1y to 2030) is halved",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -693,7 +693,7 @@
           "id": "F-7d033d6525"
         }
       ],
-      "score": 71.7,
+      "score": 74.4,
       "tier": "P1",
       "deadline": "2030-12-31",
       "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -705,7 +705,7 @@
       "rationale": [
         "Quantum-vulnerable ECDH (key-agreement, key-establishment)",
         "NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1, not P0: recorded traffic also needs a second secret (below)",
-        "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 1y vs 3.1y to 2030) is halved",
+        "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 2y (vendor-dependent component) vs 3.1y to 2030) is halved",
         "Exposure: internet",
         "Criticality: high",
         "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -716,7 +716,7 @@
         "E": 1.0,
         "C": 0.8,
         "H": 0.5,
-        "U": 0.5,
+        "U": 0.8,
         "D": 0.5,
         "conf": 1.0,
         "reg": 0.9
@@ -787,7 +787,7 @@
               "triage": "confirmed",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 64.4,
+              "score": 67.1,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -795,14 +795,14 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
               },
               "rationale": [
                 "Quantum-vulnerable RSA (signature, authentication)",
-                "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -850,7 +850,7 @@
               "triage": "confirmed",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 64.4,
+              "score": 67.1,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -858,14 +858,14 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
               },
               "rationale": [
                 "Quantum-vulnerable RSA (signature, authentication)",
-                "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -913,7 +913,7 @@
               "triage": "confirmed",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 64.4,
+              "score": 67.1,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -921,14 +921,14 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
               },
               "rationale": [
                 "Quantum-vulnerable RSA (signature, authentication)",
-                "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -976,7 +976,7 @@
               "triage": "confirmed",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 64.4,
+              "score": 67.1,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -984,14 +984,14 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
               },
               "rationale": [
                 "Quantum-vulnerable RSA (signature, authentication)",
-                "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1039,7 +1039,7 @@
               "triage": "confirmed",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 64.4,
+              "score": 67.1,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1047,14 +1047,14 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
               },
               "rationale": [
                 "Quantum-vulnerable RSA (signature, authentication)",
-                "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1073,7 +1073,7 @@
           "id": "F-8a74cc4e4e"
         }
       ],
-      "score": 67.9,
+      "score": 70.6,
       "tier": "P1",
       "deadline": "2030-12-31",
       "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -1084,7 +1084,7 @@
       "effort_size": "M",
       "rationale": [
         "Quantum-vulnerable RSA (signature, authentication)",
-        "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+        "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
         "Exposure: internet",
         "Criticality: high",
         "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1095,7 +1095,7 @@
         "E": 1.0,
         "C": 0.8,
         "H": 0.6,
-        "U": 0.5,
+        "U": 0.8,
         "D": 0.5,
         "conf": 1.0,
         "reg": 0.9
@@ -1167,7 +1167,7 @@
               "triage": "accepted_risk",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 64.4,
+              "score": 67.1,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1175,7 +1175,7 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1183,7 +1183,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDSA (signature, authentication)",
                 "NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -1233,7 +1233,7 @@
               "triage": "accepted_risk",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 64.4,
+              "score": 67.1,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1241,7 +1241,7 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1249,7 +1249,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDSA (signature, authentication)",
                 "NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -1269,7 +1269,7 @@
           "id": "F-5aeeddf758"
         }
       ],
-      "score": 65.9,
+      "score": 68.6,
       "tier": "P1",
       "deadline": "2030-12-31",
       "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -1281,7 +1281,7 @@
       "rationale": [
         "Quantum-vulnerable ECDSA (signature, authentication)",
         "NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-        "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+        "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
         "Exposure: internet",
         "Criticality: high",
         "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -1293,7 +1293,7 @@
         "E": 1.0,
         "C": 0.8,
         "H": 0.6,
-        "U": 0.5,
+        "U": 0.8,
         "D": 0.5,
         "conf": 1.0,
         "reg": 0.9
@@ -4321,7 +4321,7 @@
           "triage": "confirmed",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 64.4,
+          "score": 67.1,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -4329,14 +4329,14 @@
             "E": 1.0,
             "C": 0.8,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
           },
           "rationale": [
             "Quantum-vulnerable RSA (signature, authentication)",
-            "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -4527,7 +4527,7 @@
           "triage": "confirmed",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 69.3,
+          "score": 72.0,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -4535,7 +4535,7 @@
             "E": 1.0,
             "C": 0.8,
             "H": 0.5,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -4543,7 +4543,7 @@
           "rationale": [
             "Quantum-vulnerable ECDH (key-agreement, key-establishment)",
             "NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1, not P0: recorded traffic also needs a second secret (below)",
-            "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 1y vs 3.1y to 2030) is halved",
+            "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 2y (vendor-dependent component) vs 3.1y to 2030) is halved",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -4593,7 +4593,7 @@
           "triage": "confirmed",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 69.3,
+          "score": 72.0,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -4601,7 +4601,7 @@
             "E": 1.0,
             "C": 0.8,
             "H": 0.5,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -4609,7 +4609,7 @@
           "rationale": [
             "Quantum-vulnerable ECDH (key-agreement, key-establishment)",
             "NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1, not P0: recorded traffic also needs a second secret (below)",
-            "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 1y vs 3.1y to 2030) is halved",
+            "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 2y (vendor-dependent component) vs 3.1y to 2030) is halved",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -4798,7 +4798,7 @@
           "triage": "confirmed",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 64.4,
+          "score": 67.1,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -4806,14 +4806,14 @@
             "E": 1.0,
             "C": 0.8,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
           },
           "rationale": [
             "Quantum-vulnerable RSA (signature, authentication)",
-            "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -4908,7 +4908,7 @@
           "triage": "confirmed",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 64.4,
+          "score": 67.1,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -4916,14 +4916,14 @@
             "E": 1.0,
             "C": 0.8,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
           },
           "rationale": [
             "Quantum-vulnerable RSA (signature, authentication)",
-            "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -5180,7 +5180,7 @@
           "triage": "confirmed",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 69.3,
+          "score": 72.0,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -5188,7 +5188,7 @@
             "E": 1.0,
             "C": 0.8,
             "H": 0.5,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -5196,7 +5196,7 @@
           "rationale": [
             "Quantum-vulnerable ECDH (key-agreement, key-establishment)",
             "NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1, not P0: recorded traffic also needs a second secret (below)",
-            "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 1y vs 3.1y to 2030) is halved",
+            "Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 2y (vendor-dependent component) vs 3.1y to 2030) is halved",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -5426,7 +5426,7 @@
           "triage": "confirmed",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 64.4,
+          "score": 67.1,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -5434,14 +5434,14 @@
             "E": 1.0,
             "C": 0.8,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
           },
           "rationale": [
             "Quantum-vulnerable RSA (signature, authentication)",
-            "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -5489,7 +5489,7 @@
           "triage": "confirmed",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 64.4,
+          "score": 67.1,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -5497,14 +5497,14 @@
             "E": 1.0,
             "C": 0.8,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
           },
           "rationale": [
             "Quantum-vulnerable RSA (signature, authentication)",
-            "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -5553,7 +5553,7 @@
           "triage": "accepted_risk",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 64.4,
+          "score": 67.1,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -5561,7 +5561,7 @@
             "E": 1.0,
             "C": 0.8,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -5569,7 +5569,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -5619,7 +5619,7 @@
           "triage": "accepted_risk",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 64.4,
+          "score": 67.1,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -5627,7 +5627,7 @@
             "E": 1.0,
             "C": 0.8,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -5635,7 +5635,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",

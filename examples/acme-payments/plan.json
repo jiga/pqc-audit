@@ -15,10 +15,10 @@
       "issues": [
         "PQC-5E8750",
         "PQC-E964B4",
+        "PQC-5ED73E",
         "PQC-F1CDCA",
         "PQC-9A5332",
-        "PQC-DDEA62",
-        "PQC-5ED73E"
+        "PQC-DDEA62"
       ],
       "effort_weeks": 3.0,
       "owners": [
@@ -36,13 +36,38 @@
       "accepted": 0
     },
     {
+      "key": "cloud-tls-policy",
+      "title": "Move managed load balancers / CDNs / gateways to PQ TLS policies",
+      "short": "Cloud PQ TLS policies",
+      "action": 2,
+      "issues": [
+        "PQC-69E9C1",
+        "PQC-A66750",
+        "PQC-EA33AD",
+        "PQC-BC2EB9"
+      ],
+      "effort_weeks": 2.0,
+      "owners": [
+        "Developer platform team",
+        "Ledger team",
+        "Merchant experience team",
+        "Settlement engineering"
+      ],
+      "platforms": [
+        "aws",
+        "openssl"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
       "key": "legacy-tls",
       "title": "Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3",
       "short": "Turn off legacy TLS",
       "action": 2,
       "issues": [
-        "PQC-DEBB4C",
-        "PQC-FC575A"
+        "PQC-FC575A",
+        "PQC-DEBB4C"
       ],
       "effort_weeks": 1.0,
       "owners": [
@@ -63,10 +88,10 @@
       "action": 3,
       "issues": [
         "PQC-B52841",
-        "PQC-15F985",
-        "PQC-4DD15E",
         "PQC-02DD97",
         "PQC-EBE3B5",
+        "PQC-15F985",
+        "PQC-4DD15E",
         "PQC-20558F"
       ],
       "effort_weeks": 6.0,
@@ -86,28 +111,21 @@
       "accepted": 0
     },
     {
-      "key": "cloud-tls-policy",
-      "title": "Move managed load balancers / CDNs / gateways to PQ TLS policies",
-      "short": "Cloud PQ TLS policies",
-      "action": 2,
+      "key": "kex-code",
+      "title": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)",
+      "short": "ML-KEM in application code",
+      "action": 5,
       "issues": [
-        "PQC-A66750",
-        "PQC-EA33AD",
-        "PQC-69E9C1",
-        "PQC-BC2EB9"
+        "PQC-9B8345"
       ],
-      "effort_weeks": 2.0,
+      "effort_weeks": 1.0,
       "owners": [
-        "Developer platform team",
-        "Ledger team",
-        "Merchant experience team",
         "Settlement engineering"
       ],
       "platforms": [
-        "aws",
-        "openssl"
+        "python"
       ],
-      "tier": "P1",
+      "tier": "P0",
       "accepted": 0
     },
     {
@@ -117,9 +135,9 @@
       "action": 4,
       "issues": [
         "PQC-76F055",
+        "PQC-566957",
         "PQC-126EA6",
-        "PQC-72F8A7",
-        "PQC-566957"
+        "PQC-72F8A7"
       ],
       "effort_weeks": 4.0,
       "owners": [
@@ -141,9 +159,9 @@
       "short": "KMS / HSM PQ keys",
       "action": 5,
       "issues": [
+        "PQC-E91C18",
         "PQC-59DB1D",
         "PQC-634FE8",
-        "PQC-E91C18",
         "PQC-CFF63D"
       ],
       "effort_weeks": 2.0,
@@ -194,24 +212,6 @@
       ],
       "platforms": [
         "aws"
-      ],
-      "tier": "P1",
-      "accepted": 0
-    },
-    {
-      "key": "kex-code",
-      "title": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)",
-      "short": "ML-KEM in application code",
-      "action": 5,
-      "issues": [
-        "PQC-9B8345"
-      ],
-      "effort_weeks": 1.0,
-      "owners": [
-        "Settlement engineering"
-      ],
-      "platforms": [
-        "python"
       ],
       "tier": "P1",
       "accepted": 0

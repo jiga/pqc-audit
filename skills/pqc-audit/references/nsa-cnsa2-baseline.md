@@ -129,12 +129,13 @@ Classically broken items, private keys in source control, hand-written ML-KEM / 
   pure ML-KEM groups MLKEM512/768/1024. TLS 1.2 has no standard PQ key exchange.
 - **SSH key exchange:** OpenSSH 9.9 added `mlkem768x25519-sha256`, which is the default from 10.0. 10.1 warns on
   non-PQ key exchange. Upstream also has `mlkem768nistp256-sha256`. RFC 10042 defines `mlkem1024nistp384-sha384`; upstream
-  OpenSSH does not implement it, and it exists only as a downstream distribution patch. `sntrup761x25519-sha512` is
-  quantum-resistant but not NIST or CNSA.
+  OpenSSH does not implement it, and it exists only as a downstream distribution patch. `sntrup761x25519-sha512`
+  (RFC 9941) is quantum-resistant but not NIST or CNSA.
 - **SSH authentication:** OpenSSH 10.4 shipped experimental ML-DSA keys under `@openssh.com` names. 10.6 enables the
   composite `ssh-mldsa44-ed25519` for host and user keys (`ssh-keygen -t mldsa44-ed25519`). 10.6p2 adds CA signing.
   `WarnWeakCrypto` reports classical choices. ML-DSA-44 is NIST PQ-safe, below CNSA parameters.
-- **IPsec / IKEv2:** RFC 9370 additional key exchanges (e.g. strongSwan `ke1_mlkem1024`).
+- **IPsec / IKEv2:** RFC 9370 additional key exchanges (e.g. strongSwan `ke1_mlkem1024`). IKE_SA_INIT cannot be
+  fragmented, so the ML-KEM exchange runs in IKE_INTERMEDIATE (RFC 9242), which can (RFC 7383 fragmentation).
 - **Web Push:** RFC 8291 payload encryption is ECDH on P-256 with AES-128-GCM, and RFC 8292 VAPID keys are ES256.
   Ciphertexts pass through the browser vendors' push services, but the content key also depends on a 16-byte auth
   secret: `PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)` (RFC 8291 sections 3.3-3.4). The user agent generates
@@ -148,7 +149,8 @@ Classically broken items, private keys in source control, hand-written ML-KEM / 
   MLKEM768-X25519 hybrid mandatory to implement. Until browsers and push services ship it, the fix within an
   application's control is to put less in the payload (e.g. a notification ID that the client resolves over TLS).
 - **X.509:** ML-DSA public keys and signatures use the NIST OIDs `2.16.840.1.101.3.4.3.17/18/19` (ML-DSA-44/65/87),
-  and ML-KEM keys use `2.16.840.1.101.3.4.4.1/2/3`. The IETF LAMPS certificate profiles define their use in X.509. Treat browser and public WebPKI acceptance of ML-DSA leaf certificates
+  and ML-KEM keys use `2.16.840.1.101.3.4.4.1/2/3`. RFC 9881 defines ML-DSA in X.509, and the IETF LAMPS profiles
+  cover the rest. Treat browser and public WebPKI acceptance of ML-DSA leaf certificates
   as not yet available unless you verify it. Private PKI is where action 3 starts.
 
 ## 5. Library and platform capability (verify before advising — these move fast)
@@ -368,3 +370,107 @@ base64 text, and double the bytes when the name says hex. The evidence also give
   strings (Rails `t.string`, JPA and TypeORM `@Column` without a length) count as unbounded, although JPA, and
   Rails or TypeORM on MySQL, make them VARCHAR(255). YAML and JSON Liquibase changelogs are not read. Fixed arrays in code (`uint8_t pk[32]`) are typed
   to their algorithm and out of scope.
+
+## 11. Engineering notes from RFC 9958 (June 2026)
+
+RFC 9958, "Post-Quantum Cryptography for Engineers" (IETF, Informational, June 2026), is IETF consensus on what the
+migration changes for engineers. It defers to the IRTF CFRG where the two conflict. Use it when writing steps and
+narratives. What it adds to the sections above:
+
+- **Symmetric cryptography:** Grover's quadratic speed-up is theoretical. The search must run serially: 2^c quantum
+  computers in parallel shorten it only by a factor of 2^(c/2). Expert consensus is that AES-128 stays secure in
+  practice and key sizes need not double. NIST defines its post-quantum security categories against AES-128/192/256.
+  AES-256 is a compliance requirement (CNSA 2.0, ANSSI). The tool follows this: `nist` and `eo14412` accept AES-128,
+  and `cnsa2` flags it `below-cnsa-strength` at low weight.
+- **Migration time ("y" in Mosca) is longer than a patch cycle:**
+  - most migrations replace some hardware: CPUs with PQC acceleration, PQC TPMs, TEEs and secure enclaves, smart
+    cards and their readers;
+  - y also covers integration, testing, auditing, recertification, vendor lead times and regulators adopting PQC
+    policies.
+
+  The tool takes the slower of the fix type's estimate and the component's `upgradeability` (`vendor-dependent` or
+  `firmware-updatable`: 2 years; `hardware-fixed`: 4 years) for Mosca pressure and difficulty. See
+  `risk-model.md`.
+- **Order:** key exchange first. Hybrid key exchange is mostly a library change, and harvest-now-decrypt-later makes
+  it urgent. Signatures come next: they reach certificates, CAs, certificate management protocols, HSMs and trust
+  anchors. Prototype them early to find those dependencies.
+- **A KEM is not Diffie-Hellman:**
+  - No post-quantum algorithm does both key establishment and signatures, as RSA and elliptic curves do. Replace each
+    use with a KEM or a signature, by what it does.
+  - A KEM exchange is authenticated (which needs a round trip) or non-interactive, never both. Protocols that combine
+    static keys without a round trip need a redesign:
+    - NaCl/libsodium `crypto_box`;
+    - Noise patterns with static-static DH;
+    - X3DH;
+    - HPKE's Auth modes, which ML-KEM does not support;
+    - EDHOC's static-DH methods.
+
+    The `kex-code` playbook lists the options.
+  - **Binding:** pass the shared secret through a KDF with everything the protocol must bind (ciphertext, public
+    key, context). The KEM alone gives no source authentication, replay protection or freshness.
+  - Several ciphertexts can encapsulate the same shared secret. With DH, the public key determines the secret. Never
+    treat a ciphertext as the secret's identity.
+  - Lattice KEMs fail to decrypt with negligible probability. Handle a failure like a fatal transport error: run a
+    fresh KEM.
+  - **Combiners:** use a vetted one. Examples:
+    - concatenation into the TLS 1.3 key schedule;
+    - a cascaded KDF in IKEv2 (RFC 9370);
+    - X-Wing and draft-irtf-cfrg-hybrid-kems.
+
+    Plain concatenation is not enough where IND-CCA2 must survive one malicious input, or where binding requires the
+    ciphertexts and public keys to go into the combiner.
+- **Signatures:**
+  - **Pre-hashing:** ML-DSA, FN-DSA and SLH-DSA hash the message internally with key material, so a precomputed hash
+    collision does not yield a forgery. Pre-hashing (HashML-DSA, or hashing at the protocol level) brings that
+    weakness back. Sign the full message where the application allows; pre-hash only where HSM bandwidth or message
+    size forces it.
+  - **FN-DSA side channels:** signing needs constant-time 64-bit floating point to resist side channels, and that
+    depends on the platform. ML-DSA is easier to implement; FN-DSA has the smallest key plus signature.
+  - **Stateful hash-based signatures** (LMS/HSS, XMSS/XMSS^MT): signing twice from one state breaks the key.
+    - A 20-year root outlives its hardware, so state migration and disaster recovery need procedures that never
+      reuse state.
+    - The simplest use is a short-lived key that signs a batch of firmware images and is then retired, with no
+      horizontal scaling.
+    - LMS sizes with 32-byte hashes (RFC 9958 Table 1): public key 56 bytes. Signature 1,452 bytes at H=10/W=8,
+      2,508 at H=10/W=4 and 8,844 at H=10/W=1; each level of H adds 32 bytes (H=20/W=8: 1,772).
+  - **More SLH-DSA sizes:**
+
+    | Parameter set | Public key (bytes) | Signature (bytes) |
+    |---|---|---|
+    | SLH-DSA-192s | 48 | 16,224 |
+    | SLH-DSA-192f | 48 | 35,664 |
+    | SLH-DSA-256s | 64 | 29,792 |
+    | SLH-DSA-256f | 64 | 49,856 |
+- **Hybrids:**
+  - Hybrid confidentiality holds while either component holds. Hybrid authentication buys time if one algorithm falls.
+  - **Never make an existing key a component of a hybrid key.** Take an {RSA, ML-DSA} key whose RSA key also sits in
+    a single-algorithm certificate: its signatures can be stripped to RSA-only ones. Reuse the whole hybrid key, or
+    generate every component fresh.
+  - Prefer explicit composites (named, known-good pairs) to generic ones (any two algorithms).
+  - Two separate certificates (RFC 9763) keep tooling simple, but move the pairing problem into certificate
+    management. Unless relying parties enforce the pair, they allow cross-protocol misuse.
+  - Some deployments must keep a classical algorithm for compliance (FIPS key derivation under SP 800-56C, PCI DSS).
+    A hybrid keeps it while adding post-quantum protection.
+- **Jurisdictions:** national choices differ (NIST curves in the US, Brainpool in Germany, national standards in China
+  and Russia), and post-quantum cryptography will not unify them. BSI's recommendations differ from NIST's in
+  algorithm profiles. Every one of those classical curves, SM2 and GOST included, is quantum-vulnerable, and the scan
+  reports them.
+- **Transport and constrained devices:**
+  - Larger keys and signatures span more packets, so lossy links lose more handshakes and add latency (NIST SP
+    1800-38C).
+  - IKEv2 needs RFC 9242 and RFC 9370 because IKE_SA_INIT cannot be fragmented.
+  - Constrained devices pay in energy and fragmentation logic (draft-ietf-pquip-pqc-hsm-constrained).
+  - Overhead-spreading designs (draft-ietf-mls-combiner) apply post-quantum updates selectively.
+- **Side channels:** power-analysis attacks on lattice implementations have been published. Keep to vetted,
+  side-channel-hardened implementations, especially in hardware.
+- **Primitives easy to miss:** BBS selective-disclosure signatures (a quantum computer forges them, but the privacy of
+  proofs already shown holds), ElGamal and Schnorr. The tool detects them (`ANY-BBS-SIGNATURE`, `*-ELGAMAL`,
+  `C-SECP256K1-SCHNORR`). The CBOM gives every quantum-vulnerable family `nistQuantumSecurityLevel` 0.
+- **Quote numbers carefully:** RFC 9958 Table 4 lists the ML-KEM-1024 ciphertext as 1,588 bytes. FIPS 203 and the
+  RFC's own Table 5 give 1,568, which is correct.
+- **Related RFCs:**
+  - RFC 9794: hybrid terminology;
+  - RFC 9763: related certificates;
+  - RFC 9881: ML-DSA in X.509;
+  - RFC 9814: SLH-DSA in CMS;
+  - RFC 9941: sntrup761x25519-sha512 for SSH.

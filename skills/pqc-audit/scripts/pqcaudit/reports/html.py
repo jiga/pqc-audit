@@ -11,7 +11,7 @@ from ..context import DEFAULT_CONTEXT
 from ..model import PQ_SAFE, INFO, TOOL_VERSION, target_name
 from ..planner import _snippets, platform_of
 from ..risk import (MIGRATION_YEARS, NO_WORK_TRIAGE, NSA_ACTIONS, NSA_ACTIONS_SHORT, TIER_LABEL, TIERS, handwritten_in,
-                    second_secret_in)
+                    lead_fix, second_secret_in)
 from . import brand, charts, infographics, style
 
 PROFILE_SHORT = {"cnsa2": "CNSA 2.0", "nist": "NIST PQC", "eo14412": "EO 14412"}
@@ -224,7 +224,8 @@ def _to_do(scored: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 def mosca_values(scored: Dict[str, Any]) -> Dict[str, Any]:
     """x, y, z for the Mosca explainer, from the highest-scoring harvest-now-decrypt-later issue: x its data-secrecy
-    years (context), y the migration estimate for its fix type, z the years from as_of to the CRQC planning year.
+    years (context), y the migration estimate for its fix type or its component's upgradeability, whichever is
+    slower (as the score has it), z the years from as_of to the CRQC planning year.
     With no such issue, x is the context default and y the estimate for a code change; `issue` is None
     (the chart says the values are illustrative)."""
     as_of = date.fromisoformat(scored["as_of"])
@@ -233,7 +234,7 @@ def mosca_values(scored: Dict[str, Any]) -> Dict[str, Any]:
     hit = next((i for i in _to_do(scored) if (i.get("context") or {}).get("hndl")), None)
     if hit:
         x = float(hit["context"].get("data_secrecy_years") or 0)
-        y = float(MIGRATION_YEARS.get(hit.get("fix_type", ""), 1.0))
+        y = float(MIGRATION_YEARS.get(lead_fix(hit.get("fix_type", ""), hit["context"].get("upgradeability")), 1.0))
     else:
         x, y = float(DEFAULT_CONTEXT["defaults"]["data_secrecy_years"]), float(MIGRATION_YEARS["code"])
     return {"x": x, "y": y, "z": z, "crqc": crqc, "issue": hit}
@@ -396,8 +397,11 @@ def render_executive(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[str,
     m = mosca_values(scored)
     if m["issue"] is not None:
         hit = m["issue"]
+        fix, upg = hit.get("fix_type", "code"), hit["context"].get("upgradeability")
+        lead = lead_fix(fix, upg)
+        mig = f"a {fix} change" + ("" if lead == fix else f" in a {upg} component ({lead} lead time)")
         msrc = (f"Values from {_e(hit['id'])} ({_e(hit['title'])}): data secrecy from the deployment context, "
-                f"migration estimate for a {_e(hit.get('fix_type', 'code'))} change, CRQC planning year {m['crqc']}.")
+                f"migration estimate for {_e(mig)}, CRQC planning year {m['crqc']}.")
     else:
         msrc = ("Illustrative values: no issue in scope is harvest-now-decrypt-later exposed. Default data secrecy, "
                 f"a code-change migration estimate and CRQC planning year {m['crqc']}.")
@@ -411,8 +415,9 @@ def render_executive(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[str,
         "quantum computer (CRQC), data sent today is already exposed: it can be recorded now and decrypted then.</p>"
         f'{ch["mosca"]}<div class="src">{msrc}</div></div>'
         "<div><h3>What a quantum computer breaks, and what it doesn't</h3>"
-        "<p>Shor's algorithm breaks the public-key schemes used for key exchange and signatures today. Grover's "
-        "algorithm only weakens symmetric ciphers and hashes, which stay safe at today's larger sizes.</p>"
+        "<p>Shor's algorithm breaks the public-key schemes used for key exchange and signatures today. Symmetric "
+        "ciphers and hashes stay safe: Grover's search has to run serially, so even AES-128 holds in practice "
+        "(CNSA 2.0 still requires AES-256).</p>"
         f'{ch["quantum"]}<div class="src">Planning assumption: CRQC by {m["crqc"]}. The date is uncertain; the '
         "order of work is not.</div></div></div>"), pb=True))
 
