@@ -1,0 +1,228 @@
+{
+  "organization": {
+    "name": "Tailscale (example audit)",
+    "sector": "open-source software / mesh VPN and remote access",
+    "regulatory": ["commercial"]
+  },
+  "profile": "nist",
+  "assumptions": {
+    "crqc_planning_year": 2030,
+    "note": "Planning horizon for a cryptanalytically relevant quantum computer (Mosca X+Y>Z test). Kept at the tool default for comparability."
+  },
+  "defaults": {
+    "exposure": "internet",
+    "criticality": "high",
+    "data_secrecy_years": 5,
+    "asset_lifetime_years": 10,
+    "upgradeability": "software"
+  },
+  "components": [
+    {
+      "name": "wireguard-data-plane",
+      "paths": ["wgengine", "types/key/node.go", "ipn/ipnlocal/node_backend.go", "net/tstun"],
+      "exposure": "internet",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 10,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "Tailscale maintainers (WireGuard data plane)",
+      "_evidence": [
+        "ipn/ipnlocal/node_backend.go:300-310: a peer gets the hybrid post-quantum WireGuard handshake when its capability version is 152 or higher and control has not set nodecap DisableHybridHandshakes on it. It is on by default; there is no local setting",
+        "ipn/ipnstate/ipnstate.go:232-238: wg-v1-ts-pqh-v1 is the hybrid post-quantum Noise IKhfs+psk2 handshake using ML-KEM-768; wg-v1 is the classical Noise IKpsk2 handshake. tailscale status --verbose labels hybrid peers hybrid-pq (cmd/tailscale/cli/status.go:83)",
+        "tailcfg/tailcfg.go:203: capability version 152 (2026-11-17) is the first that supports hybrid handshakes. Older clients, and peers whose version control does not report (Cap 0, tailcfg.go:443), get classical WireGuard",
+        "tailcfg/nodecap/nodecap.go:94-101: DisableHybridHandshakes is a temporary kill switch for the rollout, to be deleted so that control can no longer downgrade hybrid handshakes",
+        "types/key/node.go:47-48, :111: node keys are Curve25519, the WireGuard static keys and the identity used with DERP. Peer authentication stays classical under the hybrid handshake",
+        "The handshake itself is in github.com/tailscale/wireguard-go (go.mod:129), outside this repository, so the scan cannot check its key combiner or failure handling",
+        "WireGuard carries all tailnet traffic between devices. Recorded traffic to and from a peer below capability version 152 is the harvest-now-decrypt-later exposure"
+      ]
+    },
+    {
+      "name": "control-protocol",
+      "paths": ["control", "types/key/machine.go"],
+      "exposure": "internet",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 5,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "Tailscale maintainers (control protocol)",
+      "_evidence": [
+        "control/controlbase/handshake.go:31, :371: the ts2021 control protocol is Noise_IK_25519_ChaChaPoly_BLAKE2s; MixDH is curve25519.X25519 with the machine key (types/key/machine.go:66). There is no pre-shared key or KEM",
+        "control/controlhttp/client.go:12-20: the repository says ts2021 Noise is classical, and prefers outer HTTPS with post-quantum TLS 1.3 as an interim defense against harvest-now-decrypt-later until the control protocol itself is upgraded",
+        "control/controlhttp/client.go:345-359: the dial order is pq-https (TLS 1.3 with SecP384r1MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768, then P-521 and P-384; client.go:227-233), then plain HTTP on port 80, then HTTPS with Go's defaults. Each later attempt starts after 500 ms or when the previous one fails, and the first to succeed wins (client.go:102-107, 421-451)",
+        "control/controlhttp/client.go:610-624: outer TLS certificate errors are logged, not fatal. The outer layer adds confidentiality only; authentication rests on the Noise handshake",
+        "Recorded control traffic depends on classical X25519 alone when port 80 wins the race, when TS_DISABLE_NOISE_PQ_HTTPS is set (client.go:196-199), for an http:// control URL on a private or loopback host (control/ts2021/client.go:150-172), or when TLS settles on P-384, P-521 or a classical default group",
+        "Control traffic carries the netmap: this node and its peers, their keys and addresses, packet filters, DNS configuration and user profiles (tailcfg/tailcfg.go:2032-2167)"
+      ]
+    },
+    {
+      "name": "disco-path-discovery",
+      "paths": ["disco", "types/key/disco.go"],
+      "exposure": "internet",
+      "criticality": "moderate",
+      "data_secrecy_years": 1,
+      "asset_lifetime_years": 1,
+      "upgradeability": "software",
+      "owner": "Tailscale maintainers (magicsock and disco)",
+      "_evidence": [
+        "types/key/disco.go:30, :72: disco keys are Curve25519, used for peer-to-peer path discovery with NaCl box (disco.go:82, 216-239)",
+        "disco/disco.go:45-53: disco messages are Ping, Pong, CallMeMaybe and UDP relay setup. They carry endpoints and path metadata, no user data",
+        "wgengine/magicsock/magicsock.go:610: a new disco key is generated each time tailscaled starts"
+      ]
+    },
+    {
+      "name": "derp-relays",
+      "paths": ["derp", "cmd/derper"],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 1,
+      "asset_lifetime_years": 1,
+      "upgradeability": "software",
+      "owner": "Tailscale maintainers (DERP)",
+      "_evidence": [
+        "derp/derp_client.go:206, 255-271: clients authenticate to a DERP server with their Curve25519 node key and a NaCl box; the server answers with a NaCl-boxed ServerInfo",
+        "DERP relays packets that WireGuard has already encrypted (derp/derp.go:75, FrameSendPacket), and disco messages",
+        "derp/derpserver/derpserver.go:865-905: an Ed25519 key generated at each start self-signs a meta certificate that carries the server's DERP key, so clients can skip a round trip. Clients never check its signature (derp/derphttp/derphttp_client.go:1278-1290)",
+        "cmd/derper/cert.go:117-129, :194, :211-220: only with --certmode=manual and an IP address as the hostname does derper create a self-signed ECDSA P-256 certificate, valid for a year and pinned by clients by hash. The defaults are letsencrypt and derp.tailscale.com (cmd/derper/derper.go:64-66)",
+        "No CurvePreferences are set in derp/ or cmd/derper, so DERP TLS uses Go's defaults, which include X25519MLKEM768 in the Go 1.27 toolchain (go.mod:3)"
+      ]
+    },
+    {
+      "name": "tailnet-lock",
+      "paths": ["tka", "types/key/tl.go", "ipn/ipnlocal/tailnet-lock.go", "cmd/tl-longchain"],
+      "exposure": "internet",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "Tailscale maintainers (Tailnet Lock)",
+      "_evidence": [
+        "Tailnet Lock signs AUMs (tka/aum.go:300-315, types/key/tl.go:116-120) and node-key signatures (tl.go:124-125) with Ed25519. Verification: tka/verify.go:19-36 and tka/sig.go:247-312",
+        "tka/key.go:16-22: KeyKind has one real value, Key25519. tka/aum.go:168-171 requires every signature to be ed25519.SignatureSize and every key ID 32 bytes; types/key/tl.go:129-131 fixes TLPublic at 32 bytes; NodeKeySignature has no algorithm field (tka/sig.go:94)",
+        "AUMs add, remove and update the trusted keys (tka/aum.go:73-94), and the netmap filter drops peers without a valid node-key signature (ipn/ipnlocal/tailnet-lock.go:189-221). A forged signature would add nodes or trusted keys to a locked tailnet",
+        "The node's Tailnet Lock key is created once and kept in Persist.NetworkLockKey (control/controlclient/direct.go:728-730, types/persist/persist.go:30). AUMs are stored on disk (tailnet-lock.go:532-533) and node-key signatures stay in use as long as the node key, so old signatures must stay verifiable"
+      ]
+    },
+    {
+      "name": "client-update-signing",
+      "paths": ["clientupdate", "cmd/distsign", "release"],
+      "exposure": "internet",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "Tailscale release engineering",
+      "_evidence": [
+        "clientupdate/distsign/distsign.go:12-34: offline root keys sign the signing keys, which sign each file; all are Ed25519. The root public keys are compiled into the client and rotating them needs a new client release",
+        "clientupdate/distsign/roots/: two embedded roots (roots.go:16-17). Signing keys are fetched as distsign.pub and checked against them before every download (distsign.go:298-318)",
+        "There is no algorithm field: keys other than 32 bytes are rejected (distsign.go:462-464) and .sig downloads are cut to 64 bytes (distsign.go:74, 321-328)",
+        "Callers: the Linux tarball (clientupdate/clientupdate.go:1053), Synology (:385), Windows MSI, which also checks Authenticode (clientupdate_windows.go:154-158), and gokrazy (clientupdate_gokrazy.go:61). A forged root signature would let an attacker ship arbitrary updates"
+      ]
+    },
+    {
+      "name": "fallback-trust-roots",
+      "paths": ["net/bakedroots", "net/tlsdial"],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 10,
+      "upgradeability": "vendor-dependent",
+      "owner": "Tailscale maintainers (networking) / ISRG (Let's Encrypt)",
+      "_evidence": [
+        "net/bakedroots/bakedroots.go:16-25: the baked-in roots are the four ISRG (Let's Encrypt) roots: X1 and YR (RSA-4096) and X2 and YE (ECDSA P-384)",
+        "net/tlsdial/tlsdial.go:183-240: system roots are tried first and the baked roots only if they fail. The feature can be compiled out (buildfeatures.HasBakedRoots)",
+        "net/tlsdial sets no CurvePreferences or MinVersion, so key exchange follows Go's defaults"
+      ]
+    },
+    {
+      "name": "tailscale-ssh",
+      "paths": ["ssh"],
+      "exposure": "internal",
+      "criticality": "high",
+      "data_secrecy_years": 5,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "Tailscale maintainers (Tailscale SSH)",
+      "_evidence": [
+        "ssh/tailssh/hostkeys.go:42-47: host key types are RSA, ECDSA, Ed25519 and ML-DSA-44, each kept only if golang.org/x/crypto/ssh supports it. hostkeys.go:183-200 generates Ed25519, ECDSA P-256, RSA-2048 and ML-DSA-44 keys",
+        "ssh/tailssh/process_unix.go:135-156: as root, Tailscale SSH uses OpenSSH's /etc/ssh/ssh_host_*_key files; otherwise it generates keys under $VARROOT/ssh. Keys are never rotated and are advertised to peers in Hostinfo (ipn/ipnlocal/local.go:7199)",
+        "Tailscale SSH is reachable only over the tailnet; the comments at hostkeys.go:187-195 note that the encryption that matters is WireGuard's",
+        "Key exchange follows the defaults of golang.org/x/crypto/ssh v0.59.0 (go.mod:140), outside this repository; tailssh sets no KeyExchanges. cmd/tailscaled/depaware.txt:680 shows crypto/mlkem linked from golang.org/x/crypto/ssh"
+      ]
+    },
+    {
+      "name": "https-certificates",
+      "paths": ["feature/acme", "tempfork/acme"],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 1,
+      "upgradeability": "vendor-dependent",
+      "owner": "Tailscale maintainers (tailscale cert) / Let's Encrypt",
+      "_evidence": [
+        "feature/acme/cert.go:598 and certstore.go:383: tailscaled requests certificates for tailscale cert, Serve and Funnel with an ECDSA P-256 key and an ECDSA P-256 ACME account key (ES256, tempfork/acme/jws.go:231-238). There is no option for another key type (cmd/tailscale/cli/cert.go:42-45)",
+        "tempfork/acme is a production fork of golang.org/x/crypto/acme, linked into tailscaled and tsnet through feature/condregister/maybe_acme.go:8",
+        "Post-quantum certificates depend on the CA (Let's Encrypt) and on the browsers and clients that verify them"
+      ]
+    },
+    {
+      "name": "tsidp",
+      "paths": ["cmd/tsidp"],
+      "exposure": "internal",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "Tailscale maintainers (tsidp)",
+      "_evidence": [
+        "cmd/tsidp/tsidp.go:1036-1061: tsidp, the tailnet OIDC identity provider, generates an RSA-2048 key once and saves it to oidc-key.json",
+        "tsidp.go:1020-1034, :1065-1090, :1149-1151: it signs ID tokens with RS256, publishes the key in its JWKS and advertises only RS256. Tokens last 5 minutes (:947); the key is never rotated (TODO at :1077)",
+        "With the key, an attacker could mint ID tokens for any user at the relying parties"
+      ]
+    },
+    {
+      "name": "hardware-attestation",
+      "paths": ["types/key/hardware_attestation.go", "feature/tpm"],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 10,
+      "upgradeability": "hardware-fixed",
+      "owner": "Tailscale maintainers / TPM and platform key-store vendors",
+      "_evidence": [
+        "types/key/hardware_attestation.go:22, :54-56, :117: the attestation key must be ECDSA P-256; the code panics on anything else",
+        "feature/tpm/attestation.go:56-82: on Linux and Windows the key is created in the TPM 2.0 as a fixed NistP256 ECDSA key",
+        "control/controlclient/direct.go:1110-1126: each MapRequest carries a signature over a timestamp and the node key, binding the node key to the device's hardware"
+      ]
+    },
+    {
+      "name": "release-packaging",
+      "paths": ["packages"],
+      "exposure": "internal",
+      "criticality": "low",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 1,
+      "upgradeability": "software",
+      "owner": "Tailscale release engineering",
+      "_evidence": [
+        "packages/deb/deb.go:4, :24-25, :34-39, :55, :83-85: MD5, SHA-1 and SHA-256 over a whole .deb, for the checksum fields of an apt repository index. No package in this repository imports it",
+        "The apt repository is signed (./scripts/installer.sh:559-569 installs tailscale-archive-keyring), and release files are also signed through clientupdate/distsign"
+      ]
+    },
+    {
+      "name": "tests-and-demos",
+      "paths": ["tstest", "cmd/tta", "cmd/ssh-auth-none-demo", "cmd/k8s-operator/e2e", "prober", "cmd/derpprobe", "cmd/vnet", "cmd/testcontrol", "ipn/lapitest", "gokrazy"],
+      "exposure": "internal",
+      "criticality": "low",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 1,
+      "upgradeability": "software",
+      "owner": "Tailscale maintainers (test infrastructure)",
+      "_evidence": [
+        "tstest/tstest.go:4: test utilities. No tstest package appears in any production depaware.txt",
+        "cmd/tta/tta.go:4: the Tailscale Test Agent for the NATLab VM tests; cmd/k8s-operator/e2e/doc.go: end-to-end tests for the operator",
+        "cmd/ssh-auth-none-demo: a demo SSH server for SSH client authors; nothing imports it and no release ships it",
+        "prober/prober.go:4: a blackbox prober used by cmd/derpprobe to monitor DERP servers; operations tooling, not shipped to users"
+      ]
+    }
+  ]
+}

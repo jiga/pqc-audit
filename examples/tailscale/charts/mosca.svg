@@ -1,0 +1,30 @@
+<svg class="pq-chart pq-dark" viewBox="0 0 600 240" width="100%" role="img" aria-label="Mosca&#x27;s inequality: secrecy plus migration time against time to a CRQC" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet" style="max-width:600px"><style>
+.pq-chart { font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; }
+.pq-chart text { fill: #0F172A; font-size: 12px; }
+.pq-chart .ink2 { fill: #475569; }
+.pq-chart .title { font-size: 13px; font-weight: 600; }
+.pq-chart .strong { font-weight: 700; }
+.pq-chart .inv { fill: #ffffff; }
+.pq-chart .grid { stroke: #E2E8F0; stroke-width: 1; }
+.pq-chart .axis { stroke: #CBD5E1; stroke-width: 1; }
+.pq-chart .today { stroke: #0F172A; stroke-width: 1.5; }
+.pq-chart .ms { stroke: #64748B; stroke-width: 1; }
+.pq-chart .s1 { fill: #257de0; }
+.pq-chart .t0 { fill: #7a1718; } .pq-chart .t1 { fill: #b52a2b; }
+.pq-chart .t2 { fill: #e05253; } .pq-chart .t3 { fill: #f0999a; }
+.pq-chart .empty { fill: #F1F5F9; }
+.pq-chart .track { fill: #E2E8F0; }
+.pq-chart .ribbon { fill: #257de0; opacity: .26; }
+.pq-chart g:hover > .ribbon { opacity: .5; }
+.pq-chart .node { fill: #0F172A; }
+.pq-dark text { fill: #E2E8F0; }
+.pq-dark .ink2 { fill: #94A3B8; }
+.pq-dark .ink-on { fill: #0B1426; font-weight: 700; }
+.pq-dark .grid { stroke: #22406A; }
+.pq-dark .axis { stroke: #3B5B8A; }
+.pq-dark .bg { fill: #0B1426; }
+.pq-dark .panel { fill: #13233D; stroke: #22406A; }
+.pq-chart .d1 { fill: #338ced; } .pq-chart .d2 { fill: #d28e05; } .pq-chart .d3 { fill: #00a888; }
+.pq-chart .crit { fill: #eb6263; } .pq-chart .good { fill: #0aac23; }
+.pq-chart .hatch { fill: url(#pq-hatch); }
+</style><rect width="100%" height="100%" fill="#ffffff"/><defs><pattern id="pq-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#0B1426"/><rect width="3" height="7" fill="#eb6263"/></pattern></defs><rect class="bg" width="600" height="240"/><text x="24" y="40" font-size="26" font-family="Iowan Old Style,Charter,Georgia,serif" font-style="italic">x + y &gt; z</text><text class="ink2" x="174" y="40" font-size="14">5 + 1 &gt; 3.1 years</text><line class="grid" x1="30.5" y1="70" x2="30.5" y2="208"/><text class="ink2" x="30.5" y="226" text-anchor="middle" font-size="11">2027</text><line class="grid" x1="112.6" y1="70" x2="112.6" y2="208"/><text class="ink2" x="112.6" y="226" text-anchor="middle" font-size="11">2028</text><line class="grid" x1="194.9" y1="70" x2="194.9" y2="208"/><text class="ink2" x="194.9" y="226" text-anchor="middle" font-size="11">2029</text><line class="grid" x1="277.0" y1="70" x2="277.0" y2="208"/><text class="ink2" x="277.0" y="226" text-anchor="middle" font-size="11">2030</text><line class="grid" x1="359.1" y1="70" x2="359.1" y2="208"/><text class="ink2" x="359.1" y="226" text-anchor="middle" font-size="11">2031</text><line class="grid" x1="441.2" y1="70" x2="441.2" y2="208"/><text class="ink2" x="441.2" y="226" text-anchor="middle" font-size="11">2032</text><line class="grid" x1="523.5" y1="70" x2="523.5" y2="208"/><text class="ink2" x="523.5" y="226" text-anchor="middle" font-size="11">2033</text><g><title>y: 1 years to migrate</title><rect class="d2" x="24.0" y="96" width="80.1" height="30" rx="4"/><text class="ink-on" x="32.0" y="116" font-size="12">y 1</text></g><g><title>x: 5 years of required secrecy</title><rect class="d1" x="106.1" y="96" width="410.7" height="30" rx="4"/><text class="ink-on" x="114.1" y="116" font-size="12">x 5</text></g><g><title>z: 3.1 years until 2030</title><rect class="d3" x="24.0" y="170" width="253.0" height="30" rx="4"/><text class="ink-on" x="32.0" y="190" font-size="12">z 3.1</text></g><line class="crqc" x1="277.0" y1="70" x2="277.0" y2="208" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4 4"/><text stroke="#0B1426" stroke-width="5" paint-order="stroke" stroke-linejoin="round" x="283.0" y="66" font-size="12" class="strong">CRQC 2030</text><text class="ink2" stroke="#0B1426" stroke-width="5" paint-order="stroke" stroke-linejoin="round" x="24" y="86" font-size="12">Data sent today: migrate (y), then it must stay secret (x)</text><text class="ink2" stroke="#0B1426" stroke-width="5" paint-order="stroke" stroke-linejoin="round" x="24" y="160" font-size="12">Time until the CRQC planning year (z)</text><g><title>Exposed: 2.9 years past 2030</title><rect class="hatch" x="277.0" y="92" width="239.9" height="38" rx="3" stroke="#eb6263" stroke-width="1.5"/></g><text stroke="#0B1426" stroke-width="5" paint-order="stroke" stroke-linejoin="round" x="396.9" y="150" text-anchor="middle" font-size="12" class="strong">✕ exposed 2.9 y</text></svg>

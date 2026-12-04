@@ -1,0 +1,235 @@
+{
+  "tool": "pqc-audit",
+  "version": "1.1.0",
+  "baseline_as_of": "2026-12-03",
+  "kind": "plan",
+  "generated": "2026-12-03",
+  "target": "github.com/tailscale/tailscale @ 5e622e4a4c85",
+  "profile": "nist",
+  "workstreams": [
+    {
+      "key": "kex-code",
+      "title": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)",
+      "short": "ML-KEM in application code",
+      "action": 5,
+      "issues": [
+        "PQC-DE6EA5",
+        "PQC-AC6FA8",
+        "PQC-70E6C7",
+        "PQC-C44CEF",
+        "PQC-75D79E"
+      ],
+      "effort_weeks": 3.5,
+      "owners": [
+        "Tailscale maintainers (WireGuard data plane)",
+        "Tailscale maintainers (control protocol)",
+        "Tailscale maintainers (magicsock and disco)",
+        "Tailscale maintainers (test infrastructure)"
+      ],
+      "platforms": [
+        "go"
+      ],
+      "tier": "P0",
+      "accepted": 1
+    },
+    {
+      "key": "pki-ca",
+      "title": "Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)",
+      "short": "PQ CA / roots of trust",
+      "action": 3,
+      "issues": [
+        "PQC-187E96",
+        "PQC-B63A52",
+        "PQC-27ED23",
+        "PQC-2DF532",
+        "PQC-D1D51D",
+        "PQC-A25E5E",
+        "PQC-BC9076",
+        "PQC-F64AF8",
+        "PQC-E4CDEC"
+      ],
+      "effort_weeks": 1.5,
+      "owners": [
+        "PKI / Security engineering",
+        "Tailscale maintainers (control protocol)",
+        "Tailscale maintainers (networking) / ISRG (Let's Encrypt)",
+        "Tailscale maintainers (tailscale cert) / Let's Encrypt",
+        "Tailscale maintainers (test infrastructure)"
+      ],
+      "platforms": [
+        "go",
+        "openssl"
+      ],
+      "tier": "P1",
+      "accepted": 2
+    },
+    {
+      "key": "sig-code",
+      "title": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)",
+      "short": "ML-DSA in application code",
+      "action": 5,
+      "issues": [
+        "PQC-745FCB",
+        "PQC-5EDC92",
+        "PQC-3FDCF8",
+        "PQC-F543F9",
+        "PQC-A330C3",
+        "PQC-B313A0",
+        "PQC-08B027",
+        "PQC-AC8A1A",
+        "PQC-C20C50",
+        "PQC-000805",
+        "PQC-3C7CEC",
+        "PQC-FAED6C",
+        "PQC-25465C",
+        "PQC-9A0999",
+        "PQC-CE0765",
+        "PQC-D721D4",
+        "PQC-582D30",
+        "PQC-D38980",
+        "PQC-E92B28",
+        "PQC-F7BE7C",
+        "PQC-E450F2",
+        "PQC-3D68F8"
+      ],
+      "effort_weeks": 10.5,
+      "owners": [
+        "Application engineering",
+        "Tailscale maintainers (DERP)",
+        "Tailscale maintainers (Tailnet Lock)",
+        "Tailscale maintainers (Tailscale SSH)",
+        "Tailscale maintainers (tailscale cert) / Let's Encrypt",
+        "Tailscale maintainers (test infrastructure)",
+        "Tailscale maintainers (tsidp)",
+        "Tailscale maintainers / TPM and platform key-store vendors",
+        "Tailscale release engineering"
+      ],
+      "platforms": [
+        "go"
+      ],
+      "tier": "P1",
+      "accepted": 6
+    },
+    {
+      "key": "jwt-signing",
+      "title": "JWT / JOSE: plan ML-DSA signing; protect JWE key agreement first",
+      "short": "JWT / JOSE algorithms",
+      "action": 5,
+      "issues": [
+        "PQC-844ECA",
+        "PQC-A52C7C"
+      ],
+      "effort_weeks": 2.2,
+      "owners": [
+        "Tailscale maintainers (tailscale cert) / Let's Encrypt"
+      ],
+      "platforms": [],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "weak-hash",
+      "title": "Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses",
+      "short": "Replace weak hashes",
+      "action": 5,
+      "issues": [
+        "PQC-22B660",
+        "PQC-913B67"
+      ],
+      "effort_weeks": 0.0,
+      "owners": [
+        "Tailscale release engineering"
+      ],
+      "platforms": [
+        "go"
+      ],
+      "tier": "P2",
+      "accepted": 2
+    },
+    {
+      "key": "private-key-in-repo",
+      "title": "Remove private keys from source control, rotate, and purge history",
+      "short": "Private keys out of git",
+      "action": 4,
+      "issues": [
+        "PQC-2AFE47",
+        "PQC-D4B6F6",
+        "PQC-C9ADBA",
+        "PQC-2324C0",
+        "PQC-D2B25D"
+      ],
+      "effort_weeks": 1.1,
+      "owners": [
+        "Security engineering",
+        "Tailscale maintainers (control protocol)",
+        "Tailscale maintainers (tailscale cert) / Let's Encrypt",
+        "Tailscale maintainers (test infrastructure)"
+      ],
+      "platforms": [
+        "git"
+      ],
+      "tier": "P3",
+      "accepted": 0
+    },
+    {
+      "key": "cert-reissue",
+      "title": "Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it",
+      "short": "Certificate automation",
+      "action": 4,
+      "issues": [
+        "PQC-4EEB2D",
+        "PQC-DB5A68",
+        "PQC-531E21"
+      ],
+      "effort_weeks": 0.7,
+      "owners": [
+        "PKI / Security engineering",
+        "Tailscale maintainers (networking) / ISRG (Let's Encrypt)",
+        "Tailscale maintainers (tailscale cert) / Let's Encrypt"
+      ],
+      "platforms": [
+        "openssl"
+      ],
+      "tier": "P3",
+      "accepted": 0
+    },
+    {
+      "key": "ssh-keys",
+      "title": "SSH user keys: rotate weak keys, move to ML-DSA keys and an SSH CA",
+      "short": "SSH user keys",
+      "action": 5,
+      "issues": [
+        "PQC-BC14D2",
+        "PQC-E40EE3",
+        "PQC-86ACB2"
+      ],
+      "effort_weeks": 0.5,
+      "owners": [
+        "Infrastructure / IAM",
+        "Tailscale maintainers (Tailscale SSH)",
+        "Tailscale maintainers (test infrastructure)"
+      ],
+      "platforms": [
+        "go",
+        "ssh"
+      ],
+      "tier": "P3",
+      "accepted": 1
+    }
+  ],
+  "phase0": [
+    "Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates",
+    "Confirm the compliance profile and regulatory scope in .pqc/context.json",
+    "Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component",
+    "Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score",
+    "Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)",
+    "Publish the CBOM (cbom.cdx.json) and regenerate it in CI",
+    "Run pqc-audit in CI with SARIF upload to block new classical-only crypto",
+    "Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)",
+    "Open a POA&M register for anything that cannot meet its deadline (NSA action 6)",
+    "Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and signing keys, and turn off classical-only key exchange? Measure it once",
+    "Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent 'rotate now' requests as possible phishing that uses the PQC headlines as a pretext",
+    "Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys",
+    "Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it"
+  ]
+}

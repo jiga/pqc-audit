@@ -139,7 +139,7 @@ Per agent:
 
 ## Example reports
 
-Complete runs on four open-source projects: the executive and engineering PDFs, the remediation plan, CBOM, SARIF
+Complete runs on five open-source projects: the executive and engineering PDFs, the remediation plan, CBOM, SARIF
 and CSVs, with the agent's context, triage, owners and repository-specific steps applied. They are examples of the
 tool's output, not security reviews, and are not endorsed by the projects. Each example's README explains how it
 was produced and how to reproduce it.
@@ -150,6 +150,7 @@ was produced and how to reproduce it.
 | [OpenSSH](examples/openssh/) | `7eb0ba1cbe23` | Post-quantum key exchange already the default; the classical fallback and classical keys remain | [`executive.pdf`](examples/openssh/executive.pdf) |
 | [libsignal](examples/libsignal/) | `b248c7c0fff7` | Post-quantum message encryption; metadata, TLS, enclave and identity keys still classical | [`executive.pdf`](examples/libsignal/executive.pdf) |
 | [Mastodon](examples/mastodon/) | `b9f92659ee91` | A web app: RSA federation signatures and Web Push encryption through third-party push services | [`executive.pdf`](examples/mastodon/executive.pdf) |
+| [Tailscale](examples/tailscale/) | `5e622e4a4c85` | Hybrid post-quantum WireGuard by default between current clients; the control handshake, Tailnet Lock and update-signing roots still classical | [`executive.pdf`](examples/tailscale/executive.pdf) |
 
 Three cloud audits of fictional companies show the infrastructure collectors and the TLS probe at work. Each
 combines a small made-up repository with a cloud estate replayed from synthetic answers: reserved example domains,

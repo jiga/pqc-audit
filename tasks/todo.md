@@ -739,3 +739,30 @@ NIST, CSA, CIRG and Cloudflare sources before use.
   - the column name is the resolution key;
   - unsized strings count as unbounded;
   - YAML and JSON Liquibase changelogs are not read.
+
+## Iteration 14: Tailscale example (2026-12-04)
+- [x] Shallow clone of github.com/tailscale/tailscale pinned at `5e622e4a4c85` (2026-12-03, 1.107.0), read-only.
+- [x] First scan (79 issues, 3 P0 all in `tempfork/sshtest`), then the code read for every P0-P2 location: the data
+  and control planes, signatures and trust anchors, and which paths are tests, demos or test-only forks.
+- [x] `examples/tailscale/inputs/context.json`: 14 components with file:line evidence. `tempfork/sshtest/*` is
+  excluded (a test-only fork of x/crypto/ssh); `tempfork/acme` is kept (production fork used by tailscaled).
+- [x] `inputs/annotations.json`: triage, owners, notes and steps for all 53 issues, plus both narratives.
+- [x] Reports regenerated with the README command and copied in; root README table updated (five projects).
+- [x] Tests, static checks and the leak scan; commit only this work's paths, then push.
+
+## Review (iteration 14)
+- Result: readiness 24/100; 39 open issues (P0 3, P1 7, P2 1, P3 28); 12 accepted risks, 2 false positives; 20.0
+  person-weeks. The three P0s are two problems: the classical ts2021 Noise handshake (reported as the X25519 call and
+  the protocol name) and classical WireGuard to peers below capability version 152.
+- Verified by reading code (three read-only subagents, key citations re-checked by hand): hybrid WireGuard is on by
+  default per peer (`node_backend.go:308-310`); the control client races pq-https, plain HTTP and default HTTPS;
+  Tailnet Lock and distsign have no usable algorithm agility; the DERP meta certificate's signature is never checked.
+- The scanner does not see hybrid WireGuard: the handshake is in wireguard-go and the repository only names it in
+  comments. The README and narrative say so.
+- 409 tests pass on Python 3.14.7 and 3.9.6; leak scan and `make_assets.py --check` are clean; no local paths in the
+  reports or PDFs. No engine code changed.
+- `test_docs` caught a note citing Tailscale's `scripts/installer.sh` as a dangling path in this repository; audited
+  paths that start like this repository's top-level folders are written `./scripts/...`.
+- Found, not fixed here: the executive "Top risks" lists (`reports/html.py:353`, `reports/exports.py:360`) include
+  accepted-risk issues, while the tier counts and `summary.top_issues` (`risk.py:600`) leave them out. Tailscale's
+  accepted disco P0 and libsignal's accepted roots show there.

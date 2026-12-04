@@ -1,0 +1,3327 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e9fc6d0-234f-52fe-a493-d629859ff682",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-03T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqc-audit",
+          "version": "1.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "tailscale",
+      "version": "5e622e4a4c85"
+    },
+    "properties": [
+      {
+        "name": "pqc-audit:profile",
+        "value": "nist"
+      },
+      {
+        "name": "pqc-audit:readiness",
+        "value": "23.9"
+      },
+      {
+        "name": "pqc-audit:baseline",
+        "value": "2026-12-03"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-kem-ml-dsa",
+      "name": "ML-KEM/ML-DSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "unknown"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "Dockerfile",
+            "line": 46,
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+          },
+          {
+            "location": "Dockerfile",
+            "line": 98,
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+          },
+          {
+            "location": "Dockerfile.base",
+            "line": 4,
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+          },
+          {
+            "location": "go.mod",
+            "line": 215,
+            "additionalContext": "DEP-PQ-LIB: CIRCL PQ primitives"
+          },
+          {
+            "location": "go.mod",
+            "line": 3,
+            "additionalContext": "RUNTIME-PQ-CAPABLE: Go 1.24 adds crypto/mlkem and enables X25519MLKEM768 by default in crypto/tls"
+          },
+          {
+            "location": "client/web/package.json",
+            "line": 6,
+            "additionalContext": "RUNTIME-PQ-CAPABLE: Node.js 24 line ships OpenSSL 3.5 (ML-KEM/ML-DSA, hybrid TLS groups) - check exact minor"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "module-lattice"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/eddsa",
+      "name": "EdDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "clientupdate/distsign/distsign.go",
+            "line": 84,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "clientupdate/distsign/distsign.go",
+            "line": 113,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "clientupdate/distsign/distsign.go",
+            "line": 123,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "clientupdate/distsign/distsign.go",
+            "line": 153,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "clientupdate/distsign/distsign_test.go",
+            "line": 76,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "clientupdate/distsign/distsign_test.go",
+            "line": 183,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "cmd/k8s-operator/e2e/ssh.go",
+            "line": 151,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "cmd/ssh-auth-none-demo/ssh-auth-none-demo.go",
+            "line": 178,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "cmd/tailscale/cli/ssh_test.go",
+            "line": 27,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "ipn/ipnlocal/tailnet-lock.go",
+            "line": 1241,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "ssh/tailssh/hostkeys.go",
+            "line": 185,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "ssh/tailssh/policy_recheck_test.go",
+            "line": 491,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "ssh/tailssh/tailssh_integration_fwd_test.go",
+            "line": 612,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "tka/aum.go",
+            "line": 311,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/builder_test.go",
+            "line": 23,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/chaintest_test.go",
+            "line": 269,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/chaintest_test.go",
+            "line": 278,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/fuzz_test.go",
+            "line": 34,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "tka/key_test.go",
+            "line": 28,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "tka/key_test.go",
+            "line": 52,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig.go",
+            "line": 458,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 31,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 75,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 91,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 123,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 148,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 166,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 216,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 226,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 273,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 294,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 334,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 349,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 357,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 379,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 387,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 411,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 419,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 427,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 446,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 496,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tka/sig_test.go",
+            "line": 524,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "tstest/natlab/vmtest/cloudinit.go",
+            "line": 513,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "types/key/tl.go",
+            "line": 58,
+            "additionalContext": "GO-ED25519: ed25519.GenerateKey("
+          },
+          {
+            "location": "types/key/tl.go",
+            "line": 119,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          },
+          {
+            "location": "types/key/tl.go",
+            "line": 125,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-08B027,PQC-582D30,PQC-5EDC92,PQC-745FCB,PQC-F7BE7C"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "P-256",
+          "curve": "P-256",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/derper/cert.go",
+            "line": 194,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "cmd/derper/cert.go",
+            "line": 194,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "cmd/derper/ipcert.go",
+            "line": 122,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "cmd/derper/ipcert.go",
+            "line": 122,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "cmd/derper/ipcert.go",
+            "line": 406,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "cmd/derper/ipcert.go",
+            "line": 406,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "cmd/derper/ipcert_test.go",
+            "line": 53,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "cmd/derper/ipcert_test.go",
+            "line": 53,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "cmd/ssh-auth-none-demo/ssh-auth-none-demo.go",
+            "line": 183,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "derp/derphttp/derphttp_ipcert_test.go",
+            "line": 157,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "derp/derphttp/derphttp_ipcert_test.go",
+            "line": 157,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "derp/derphttp/derphttp_ipcert_test.go",
+            "line": 185,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "derp/derphttp/derphttp_ipcert_test.go",
+            "line": 185,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "feature/acme/c2n_test.go",
+            "line": 240,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "feature/acme/c2n_test.go",
+            "line": 240,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "feature/acme/cert.go",
+            "line": 598,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "feature/acme/cert.go",
+            "line": 598,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "feature/acme/cert_test.go",
+            "line": 62,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "feature/acme/cert_test.go",
+            "line": 62,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "feature/acme/cert_test.go",
+            "line": 569,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "feature/acme/cert_test.go",
+            "line": 569,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "feature/acme/certstore.go",
+            "line": 383,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "feature/acme/certstore.go",
+            "line": 383,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "feature/acme/issue_test.go",
+            "line": 36,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "feature/acme/issue_test.go",
+            "line": 36,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "net/dnscache/dnscache_test.go",
+            "line": 444,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "net/dnscache/dnscache_test.go",
+            "line": 444,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "ssh/tailssh/hostkeys.go",
+            "line": 190,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "tempfork/acme/acme.go",
+            "line": 831,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "tempfork/acme/acme.go",
+            "line": 831,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "tsnet/tsnet_test.go",
+            "line": 253,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "tsnet/tsnet_test.go",
+            "line": 253,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "tsnet/tsnet_test.go",
+            "line": 292,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "tsnet/tsnet_test.go",
+            "line": 292,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "tstest/acmetest/acmetest.go",
+            "line": 131,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "tstest/acmetest/acmetest.go",
+            "line": 131,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "tstest/natlab/vnet/vnet.go",
+            "line": 890,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "tstest/natlab/vnet/vnet.go",
+            "line": 890,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "tstest/tlstest/tlstest.go",
+            "line": 52,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "tstest/tlstest/tlstest.go",
+            "line": 52,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "types/key/hardware_attestation.go",
+            "line": 117,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          },
+          {
+            "location": "types/key/hardware_attestation.go",
+            "line": 131,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P256()"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-3FDCF8,PQC-9A0999,PQC-A330C3,PQC-AC8A1A,PQC-B313A0,PQC-C20C50,PQC-CE0765,PQC-D38980,PQC-D721D4,PQC-E450F2,PQC-E92B28,PQC-F543F9"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa",
+      "name": "ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/derper/cert_test.go",
+            "line": 38,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "cmd/ssh-auth-none-demo/ssh-auth-none-demo.go",
+            "line": 184,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "prober/tls_test.go",
+            "line": 211,
+            "additionalContext": "GO-X509-SIGALG: x509.ECDSAWithSHA256"
+          },
+          {
+            "location": "prober/tls_test.go",
+            "line": 224,
+            "additionalContext": "GO-X509-SIGALG: x509.ECDSAWithSHA256"
+          },
+          {
+            "location": "prober/tls_test.go",
+            "line": 275,
+            "additionalContext": "GO-X509-SIGALG: x509.ECDSAWithSHA256"
+          },
+          {
+            "location": "ssh/tailssh/hostkeys.go",
+            "line": 191,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-9A0999,PQC-F543F9,PQC-F64AF8,PQC-FAED6C"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-224",
+      "name": "ECDSA-P-224",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "P-224",
+          "curve": "P-224",
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/derper/cert_test.go",
+            "line": 38,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P224()"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-B313A0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-ecdsa",
+      "name": "RSA/ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/k8s-operator/e2e/ssh.go",
+            "line": 70,
+            "additionalContext": "GO-SSH: ssh.NewSignerFromKey("
+          },
+          {
+            "location": "cmd/ssh-auth-none-demo/ssh-auth-none-demo.go",
+            "line": 155,
+            "additionalContext": "GO-SSH: ssh.ParsePrivateKey("
+          },
+          {
+            "location": "ssh/tailssh/hostkeys.go",
+            "line": 144,
+            "additionalContext": "GO-SSH: ssh.ParsePrivateKey("
+          },
+          {
+            "location": "ssh/tailssh/hostkeys.go",
+            "line": 236,
+            "additionalContext": "GO-SSH: ssh.ParsePrivateKey("
+          },
+          {
+            "location": "ssh/tailssh/tailssh_integration_lifetime_test.go",
+            "line": 779,
+            "additionalContext": "GO-SSH: ssh.ParsePrivateKey("
+          },
+          {
+            "location": "ssh/tailssh/tailssh_integration_test.go",
+            "line": 1062,
+            "additionalContext": "GO-SSH: ssh.ParsePrivateKey("
+          },
+          {
+            "location": "tstest/integration/vms/harness_test.go",
+            "line": 129,
+            "additionalContext": "GO-SSH: ssh.ParsePrivateKey("
+          },
+          {
+            "location": "tstest/natlab/vmtest/cloudinit.go",
+            "line": 506,
+            "additionalContext": "GO-SSH: ssh.ParsePrivateKey("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve+integer-factorization"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-86ACB2,PQC-BC14D2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-4096",
+      "name": "RSA-4096",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "4096",
+          "classicalSecurityLevel": 152,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "prober/tls_test.go",
+            "line": 59,
+            "additionalContext": "GO-RSA-SIGN: rsa.GenerateKey("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-3D68F8"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/e70570a989f8565aabdf7cae27abd1621872d6a3f811e3fef27e3dba02912198",
+      "name": "certificate (STAGING) Pretend Pear X1",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "(STAGING) Pretend Pear X1",
+          "issuerName": "(STAGING) Pretend Pear X1",
+          "notValidBefore": "2015-06-04T00:00:00Z",
+          "notValidAfter": "2035-06-04T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/k8s-operator/e2e/certs/letsencrypt-stg-root-x1.pem",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=(STAGING) Pretend Pear X1; issuer=(STAGING) Pretend Pear X1; key=RSA-4096; sig=sha256WithRSA; expires=2035-06-04; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "e70570a989f8565aabdf7cae27abd1621872d6a3f811e3fef27e3dba02912198"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-BC9076"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "2048",
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/tsidp/tsidp_test.go",
+            "line": 124,
+            "additionalContext": "GO-RSA-SIGN: rsa.GenerateKey("
+          },
+          {
+            "location": "ssh/tailssh/tailssh_integration_test.go",
+            "line": 1046,
+            "additionalContext": "GO-RSA-SIGN: rsa.GenerateKey("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-000805,PQC-3C7CEC"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/8b92f729e62c16361764370686b3a4d35157a9453ab8c738f7e9f0c335febc2a",
+      "name": "certificate minica root ca 24e2db",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "minica root ca 24e2db",
+          "issuerName": "minica root ca 24e2db",
+          "notValidBefore": "2017-12-06T00:00:00Z",
+          "notValidAfter": "2117-12-06T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/k8s-operator/e2e/certs/pebble.minica.crt",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=minica root ca 24e2db; issuer=minica root ca 24e2db; key=RSA-2048; sig=sha256WithRSA; expires=2117-12-06; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "8b92f729e62c16361764370686b3a4d35157a9453ab8c738f7e9f0c335febc2a"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-BC9076"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/ssh-auth-none-demo/ssh-auth-none-demo.go",
+            "line": 190,
+            "additionalContext": "GO-RSA-SIGN: rsa.GenerateKey("
+          },
+          {
+            "location": "cmd/tsidp/tsidp.go",
+            "line": 1390,
+            "additionalContext": "GO-RSA-SIGN: rsa.GenerateKey("
+          },
+          {
+            "location": "prober/tls_test.go",
+            "line": 32,
+            "additionalContext": "GO-X509-SIGALG: x509.SHA256WithRSA"
+          },
+          {
+            "location": "prober/tls_test.go",
+            "line": 47,
+            "additionalContext": "GO-X509-SIGALG: x509.SHA256WithRSA"
+          },
+          {
+            "location": "ssh/tailssh/hostkeys.go",
+            "line": 197,
+            "additionalContext": "GO-RSA-SIGN: rsa.GenerateKey("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-000805,PQC-3C7CEC,PQC-3D68F8,PQC-E4CDEC"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/x25519",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.3.101.110"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/tta/wgserver_linux.go",
+            "line": 96,
+            "additionalContext": "GO-CURVE25519: curve25519.X25519("
+          },
+          {
+            "location": "control/controlbase/handshake.go",
+            "line": 31,
+            "additionalContext": "ANY-NOISE-25519: Noise_IK_25519_"
+          },
+          {
+            "location": "control/controlbase/handshake.go",
+            "line": 371,
+            "additionalContext": "GO-CURVE25519: curve25519.X25519("
+          },
+          {
+            "location": "control/controlbase/noiseexplorer_test.go",
+            "line": 145,
+            "additionalContext": "GO-CURVE25519: curve25519.ScalarMult("
+          },
+          {
+            "location": "control/controlbase/noiseexplorer_test.go",
+            "line": 153,
+            "additionalContext": "GO-CURVE25519: curve25519.ScalarBaseMult("
+          },
+          {
+            "location": "control/controlbase/noiseexplorer_test.go",
+            "line": 295,
+            "additionalContext": "ANY-NOISE-25519: Noise_IK_25519_"
+          },
+          {
+            "location": "control/controlbase/noiseexplorer_test.go",
+            "line": 306,
+            "additionalContext": "ANY-NOISE-25519: Noise_IK_25519_"
+          },
+          {
+            "location": "types/key/disco.go",
+            "line": 72,
+            "additionalContext": "GO-CURVE25519: curve25519.ScalarBaseMult("
+          },
+          {
+            "location": "types/key/machine.go",
+            "line": 66,
+            "additionalContext": "GO-CURVE25519: curve25519.ScalarBaseMult("
+          },
+          {
+            "location": "types/key/node.go",
+            "line": 111,
+            "additionalContext": "GO-CURVE25519: curve25519.ScalarBaseMult("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-70E6C7,PQC-75D79E,PQC-AC6FA8,PQC-C44CEF,PQC-DE6EA5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/secp384r1mlkem1024",
+      "name": "SECP384R1MLKEM1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "control/controlhttp/client.go",
+            "line": 228,
+            "additionalContext": "ANY-PQ-SIGNAL: SecP384r1MLKEM1024"
+          },
+          {
+            "location": "control/controlhttp/client.go",
+            "line": 237,
+            "additionalContext": "ANY-PQ-SIGNAL: SecP384r1MLKEM1024"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve+module-lattice"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/x25519mlkem768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "control/controlhttp/client.go",
+            "line": 229,
+            "additionalContext": "ANY-PQ-SIGNAL: X25519MLKEM768"
+          },
+          {
+            "location": "control/controlhttp/client.go",
+            "line": 237,
+            "additionalContext": "ANY-PQ-SIGNAL: X25519MLKEM768"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve+module-lattice"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/secp256r1mlkem768",
+      "name": "SECP256R1MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "control/controlhttp/client.go",
+            "line": 230,
+            "additionalContext": "ANY-PQ-SIGNAL: SecP256r1MLKEM768"
+          },
+          {
+            "location": "control/controlhttp/client.go",
+            "line": 237,
+            "additionalContext": "ANY-PQ-SIGNAL: SecP256r1MLKEM768"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve+module-lattice"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-kem-1024",
+      "name": "ML-KEM-1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.4.3"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "control/controlhttp/client.go",
+            "line": 237,
+            "additionalContext": "ANY-PQ-SIGNAL: MLKEM1024"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "module-lattice"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/6fe52a4836b2ec7ec9e61f034c9f6a15bb4f0811e2ad182bc20de75ee70ff746",
+      "name": "certificate control/controlhttp/http_test.go",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "notValidBefore": "2017-10-20T00:00:00Z",
+          "notValidAfter": "2018-10-20T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/ecdsa-p-256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "control/controlhttp/http_test.go",
+            "line": 517,
+            "additionalContext": "CERT-CA-KEY: CN=(no CN); issuer=(no CN); key=ECDSA P-256; sig=ecdsa-with-SHA256; expires=2018-10-20 (EXPIRED); CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "ecdsa-with-SHA256"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "6fe52a4836b2ec7ec9e61f034c9f6a15bb4f0811e2ad182bc20de75ee70ff746"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-27ED23"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-795d887fef",
+      "name": "private-key ECDSA (control/controlhttp/http_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-256",
+          "format": "PEM",
+          "size": 256
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "control/controlhttp/http_test.go",
+            "line": 528,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: EC PRIVATE KEY; ECDSA-256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-D4B6F6"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-454e18b4bd",
+      "name": "private-key RSA (feature/acme/testdata/example.com-key.pem)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048",
+          "format": "PEM",
+          "size": 2048
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "feature/acme/testdata/example.com-key.pem",
+            "line": 1,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: PRIVATE KEY; RSA-2048"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-C9ADBA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/76a71aaaed475960621efbe9e4cd7069e09d5b39f4057edaad42087b7f0054a5",
+      "name": "certificate feature/acme/testdata/example.com.pem",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "issuerName": "mkcert fromberger@stardust.local (Michael J. Fromberger)",
+          "notValidBefore": "2023-02-07T00:00:00Z",
+          "notValidAfter": "2025-05-07T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "feature/acme/testdata/example.com.pem",
+            "line": 1,
+            "additionalContext": "CERT-KEY: CN=(no CN); issuer=mkcert fromberger@stardust.local (Michael J. Fromberger); key=RSA-2048; sig=sha256WithRSA; expires=20"
+          },
+          {
+            "location": "ipn/ipnlocal/testdata/example.com.pem",
+            "line": 1,
+            "additionalContext": "CERT-KEY: CN=(no CN); issuer=mkcert fromberger@stardust.local (Michael J. Fromberger); key=RSA-2048; sig=sha256WithRSA; expires=20"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "False"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "76a71aaaed475960621efbe9e4cd7069e09d5b39f4057edaad42087b7f0054a5"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-531E21,PQC-DB5A68"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-3072",
+      "name": "RSA-3072",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "3072",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/90504b0e44b03be23e3dbac76d7d616916c4163d5aa6ad4ee66427eebbc14a25",
+      "name": "certificate mkcert fromberger@stardust.local (Michael J. Fromberger)",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "mkcert fromberger@stardust.local (Michael J. Fromberger)",
+          "issuerName": "mkcert fromberger@stardust.local (Michael J. Fromberger)",
+          "notValidBefore": "2023-02-07T00:00:00Z",
+          "notValidAfter": "2033-02-07T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-3072"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "feature/acme/testdata/rootCA.pem",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=mkcert fromberger@stardust.local (Michael J. Fromberger); issuer=mkcert fromberger@stardust.local (Michael J. Fromber"
+          },
+          {
+            "location": "ipn/ipnlocal/testdata/rootCA.pem",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=mkcert fromberger@stardust.local (Michael J. Fromberger); issuer=mkcert fromberger@stardust.local (Michael J. Fromber"
+          },
+          {
+            "location": "kube/kubeclient/client_test.go",
+            "line": 198,
+            "additionalContext": "CERT-CA-KEY: CN=mkcert fromberger@stardust.local (Michael J. Fromberger); issuer=mkcert fromberger@stardust.local (Michael J. Fromber"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "90504b0e44b03be23e3dbac76d7d616916c4163d5aa6ad4ee66427eebbc14a25"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-2DF532,PQC-A25E5E,PQC-D1D51D"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-d76b2b3953",
+      "name": "private-key RSA (ipn/ipnlocal/testdata/example.com-key.pem)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048",
+          "format": "PEM",
+          "size": 2048
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ipn/ipnlocal/testdata/example.com-key.pem",
+            "line": 1,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: PRIVATE KEY; RSA-2048"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-2324C0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6",
+      "name": "certificate ISRG Root X1",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "ISRG Root X1",
+          "issuerName": "ISRG Root X1",
+          "notValidBefore": "2015-06-04T00:00:00Z",
+          "notValidAfter": "2035-06-04T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "net/bakedroots/bakedroots.go",
+            "line": 92,
+            "additionalContext": "CERT-CA-KEY: CN=ISRG Root X1; issuer=ISRG Root X1; key=RSA-4096; sig=sha256WithRSA; expires=2035-06-04; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-187E96"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-384",
+      "name": "ECDSA-P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "384",
+          "curve": "P-384",
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ssh/tailssh/tailssh_test.go",
+            "line": 1313,
+            "additionalContext": "GO-ECDSA: ecdsa.GenerateKey("
+          },
+          {
+            "location": "ssh/tailssh/tailssh_test.go",
+            "line": 1313,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P384()"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-AC8A1A,PQC-FAED6C"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/69729b8e15a86efc177a57afb7171dfc64add28c2fca8cf1507e34453ccb1470",
+      "name": "certificate ISRG Root X2",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "ISRG Root X2",
+          "issuerName": "ISRG Root X2",
+          "notValidBefore": "2020-09-04T00:00:00Z",
+          "notValidAfter": "2040-09-17T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/ecdsa-p-384"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "net/bakedroots/bakedroots.go",
+            "line": 131,
+            "additionalContext": "CERT-CA-KEY: CN=ISRG Root X2; issuer=ISRG Root X2; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2040-09-17; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "ecdsa-with-SHA384"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "69729b8e15a86efc177a57afb7171dfc64add28c2fca8cf1507e34453ccb1470"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-B63A52"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/e14ffcad5b0025731006caa43a121a22d8e9700f4fb9cf852f02a708aa5d5666",
+      "name": "certificate Root YE",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "Root YE",
+          "issuerName": "Root YE",
+          "notValidBefore": "2025-09-03T00:00:00Z",
+          "notValidAfter": "2045-09-02T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/ecdsa-p-384"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "net/bakedroots/bakedroots.go",
+            "line": 154,
+            "additionalContext": "CERT-CA-KEY: CN=Root YE; issuer=Root YE; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2045-09-02; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "ecdsa-with-SHA384"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "e14ffcad5b0025731006caa43a121a22d8e9700f4fb9cf852f02a708aa5d5666"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-B63A52"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/e57b7e6f150c419102e8d5c055729ff967b9d1a829bf00cec89ca604ebf4a86f",
+      "name": "certificate Root YR",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "Root YR",
+          "issuerName": "Root YR",
+          "notValidBefore": "2025-09-03T00:00:00Z",
+          "notValidAfter": "2045-09-02T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "net/bakedroots/bakedroots.go",
+            "line": 175,
+            "additionalContext": "CERT-CA-KEY: CN=Root YR; issuer=Root YR; key=RSA-4096; sig=sha256WithRSA; expires=2045-09-02; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "e57b7e6f150c419102e8d5c055729ff967b9d1a829bf00cec89ca604ebf4a86f"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-187E96"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/4c04c655067e988a152ed37a53d788d08ccfc3e4692baff9f76b67dc522a16aa",
+      "name": "certificate controlplane.tailscale.com",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "controlplane.tailscale.com",
+          "issuerName": "E6",
+          "notValidBefore": "2024-10-12T00:00:00Z",
+          "notValidAfter": "2025-01-10T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/ecdsa-p-256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "net/tlsdial/blockblame/blockblame_test.go",
+            "line": 13,
+            "additionalContext": "CERT-KEY: CN=controlplane.tailscale.com; issuer=E6; key=ECDSA P-256; sig=ecdsa-with-SHA384; expires=2025-01-10 (EXPIRED)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "ecdsa-with-SHA384"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "False"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "4c04c655067e988a152ed37a53d788d08ccfc3e4692baff9f76b67dc522a16aa"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-4EEB2D"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/md5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "packages/deb/deb.go",
+            "line": 55,
+            "additionalContext": "GO-WEAK-HASH: md5.New("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "classically-broken"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-913B67"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/sha-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "packages/deb/deb.go",
+            "line": 55,
+            "additionalContext": "GO-WEAK-HASH: sha1.New("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "classically-broken"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-22B660"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-99b5e2e44e",
+      "name": "private-key ECDSA (prober/tls_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-256",
+          "format": "PEM",
+          "size": 256
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "prober/tls_test.go",
+            "line": 159,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: EC PRIVATE KEY; ECDSA-256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-D2B25D"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-3309e2e319",
+      "name": "private-key ECDSA (prober/tls_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-256",
+          "format": "PEM",
+          "size": 256
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "prober/tls_test.go",
+            "line": 166,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: EC PRIVATE KEY; ECDSA-256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-D2B25D"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-20d4cd8c45",
+      "name": "private-key ECDSA (prober/tls_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-256",
+          "format": "PEM",
+          "size": 256
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "prober/tls_test.go",
+            "line": 173,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: EC PRIVATE KEY; ECDSA-256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-D2B25D"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-dsa-44",
+      "name": "ML-DSA-44",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 2
+        },
+        "oid": "2.16.840.1.101.3.4.3.17"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ssh/tailssh/hostkeys.go",
+            "line": 46,
+            "additionalContext": "ANY-PQ-SIGNAL: mldsa44"
+          },
+          {
+            "location": "ssh/tailssh/hostkeys.go",
+            "line": 198,
+            "additionalContext": "ANY-PQ-SIGNAL: mldsa44"
+          },
+          {
+            "location": "ssh/tailssh/hostkeys.go",
+            "line": 199,
+            "additionalContext": "ANY-PQ-SIGNAL: MLDSA44"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "module-lattice"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-0267c36809",
+      "name": "public-key EdDSA (tailcfg/tailcfg_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/eddsa"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tailcfg/tailcfg_test.go",
+            "line": 226,
+            "additionalContext": "SSH-PUBKEY: ssh-ed25519 SHA256:xGib3+FptS+cITct..."
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-E40EE3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-bfa1ffbc44",
+      "name": "public-key EdDSA (tailcfg/tailcfg_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/eddsa"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tailcfg/tailcfg_test.go",
+            "line": 328,
+            "additionalContext": "SSH-PUBKEY: ssh-ed25519 SHA256:xGib3+FptS+cITct..."
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-E40EE3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-1024",
+      "name": "RSA-1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "1024",
+          "classicalSecurityLevel": 80,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/acme_test.go",
+            "line": 860,
+            "additionalContext": "GO-RSA-SIGN: rsa.GenerateKey("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "classically-broken"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-25465C"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/41a6c95da31cf5a5125fa07f703210f25f6fd938de8784b226019ebfdfa1dcf4",
+      "name": "certificate tempfork/acme/acme_test.go",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "issuerName": "mkcert cpalmer@pumpkin.local (Chris Palmer)",
+          "notValidBefore": "2023-07-12T00:00:00Z",
+          "notValidAfter": "2025-10-12T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/acme_test.go",
+            "line": 564,
+            "additionalContext": "CERT-KEY: CN=(no CN); issuer=mkcert cpalmer@pumpkin.local (Chris Palmer); key=RSA-2048; sig=sha256WithRSA; expires=2025-10-12 (EXP"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "False"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "41a6c95da31cf5a5125fa07f703210f25f6fd938de8784b226019ebfdfa1dcf4"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-531E21"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-ec4e58ae28",
+      "name": "public-key RSA (tempfork/acme/jws.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/rsa"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/jws.go",
+            "line": 168,
+            "additionalContext": "JWK-KEY: kty=RSA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A52C7C"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-84422852ec",
+      "name": "public-key ECDSA (tempfork/acme/jws.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/jws.go",
+            "line": 189,
+            "additionalContext": "JWK-KEY: kty=EC"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-844ECA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-521",
+      "name": "ECDSA-P-521",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "P-521",
+          "curve": "P-521",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/jws_test.go",
+            "line": 535,
+            "additionalContext": "GO-ELLIPTIC: elliptic.P521()"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A330C3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-60f51a8a1d",
+      "name": "private-key RSA (tempfork/acme/jws_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048",
+          "format": "PEM",
+          "size": 2048
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/jws_test.go",
+            "line": 36,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: RSA PRIVATE KEY; RSA-2048"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-C9ADBA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-bbf8028efb",
+      "name": "private-key ECDSA (tempfork/acme/jws_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-256",
+          "format": "PEM",
+          "size": 256
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/jws_test.go",
+            "line": 70,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: EC PRIVATE KEY; ECDSA-256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-2AFE47"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-0c878f77f1",
+      "name": "private-key ECDSA (tempfork/acme/jws_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-384",
+          "format": "PEM",
+          "size": 384
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/jws_test.go",
+            "line": 78,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: EC PRIVATE KEY; ECDSA-384"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-2AFE47"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-eb0ae309b6",
+      "name": "private-key ECDSA (tempfork/acme/jws_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-521",
+          "format": "PEM",
+          "size": 521
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/jws_test.go",
+            "line": 87,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: EC PRIVATE KEY; ECDSA-521"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-2AFE47"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-e336a623b0",
+      "name": "public-key ECDSA (tempfork/acme/jws_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/jws_test.go",
+            "line": 105,
+            "additionalContext": "JWK-KEY: kty=EC"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-844ECA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-f8548e2eb4",
+      "name": "public-key RSA (tempfork/acme/jws_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/rsa"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/jws_test.go",
+            "line": 155,
+            "additionalContext": "JWK-KEY: kty=RSA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A52C7C"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-31be3cb074",
+      "name": "public-key ECDSA (tempfork/acme/jws_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/jws_test.go",
+            "line": 372,
+            "additionalContext": "JWK-KEY: kty=EC"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-844ECA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-ae4b8791d1",
+      "name": "public-key RSA (tempfork/acme/jws_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/rsa"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/jws_test.go",
+            "line": 379,
+            "additionalContext": "JWK-KEY: kty=RSA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A52C7C"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-ce1c2c4952",
+      "name": "public-key ECDSA (tempfork/acme/jws_test.go)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-521"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tempfork/acme/jws_test.go",
+            "line": 513,
+            "additionalContext": "JWK-KEY: kty=EC"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-844ECA"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/github.com/go-jose/go-jose/v4",
+      "name": "github.com/go-jose/go-jose/v4",
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "info"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve+integer-factorization"
+        },
+        {
+          "name": "pqc-audit:manifest",
+          "value": "go.mod"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/golang.org/x/crypto",
+      "name": "golang.org/x/crypto",
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "info"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve+integer-factorization"
+        },
+        {
+          "name": "pqc-audit:manifest",
+          "value": "go.mod"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/github.com/cloudflare/circl",
+      "name": "github.com/cloudflare/circl",
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "module-lattice"
+        },
+        {
+          "name": "pqc-audit:manifest",
+          "value": "go.mod"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/golang.org/x/crypto/x509roots/fallback",
+      "name": "golang.org/x/crypto/x509roots/fallback",
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "info"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve+integer-factorization"
+        },
+        {
+          "name": "pqc-audit:manifest",
+          "value": "go.mod"
+        }
+      ]
+    }
+  ]
+}
