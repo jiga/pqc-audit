@@ -244,3 +244,11 @@
 - Rule: before calling a key exchange HNDL-exposed, list everything that feeds its key derivation (auth secrets,
   PSKs, previously agreed keys) and who holds each one. If the recorder never sees one of them, mark the rule
   `hndl_also_needs` and send the exposure to wherever that secret travels (here, the API's TLS).
+
+## 2026-12-03 — "Ready to push" needs the checks CI runs, at CI's versions
+- Pattern: local checks passed, but the first public push failed CI twice. `ubuntu-latest` had moved to Ubuntu 26.04,
+  which has no Python 3.9 build. CI also installs the newest Claude Code CLI, whose strict plugin validation rejects a
+  root CLAUDE.md that the older local CLI accepted.
+- Rule: before calling a push ready, read `.github/workflows/ci.yml` and compare each tool's version with the local
+  one. Pin runner images where a version matrix depends on them. Treat a plugin-root CLAUDE.md as unsupported: keep
+  contributor context in `.claude/CLAUDE.md`, with imports relative to that file.
