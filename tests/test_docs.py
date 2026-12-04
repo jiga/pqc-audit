@@ -112,7 +112,10 @@ class InstallDocs(unittest.TestCase):
         recipes = {f: must(self.RECIPE.search(read(f))).group(1).strip() for f in ("README.md", "AGENTS.md")}
         self.assertEqual(len(set(recipes.values())), 1, recipes)
         self.assertIn("--copy", recipes["README.md"])                    # links into a deleted temp clone dangle
-        self.assertEqual(read("CLAUDE.md").strip(), "@AGENTS.md")
+        # contributor context lives in .claude/: a CLAUDE.md at the plugin root fails `claude plugin validate --strict`
+        # (it is not loaded for plugin users), and @-imports resolve relative to the importing file
+        self.assertEqual(read(".claude", "CLAUDE.md").strip(), "@../AGENTS.md")
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "CLAUDE.md")))
 
     def test_doctor_is_how_an_install_is_verified(self):
         self.assertIn("PQC doctor", read("skills", "pqc-audit", "SKILL.md"))

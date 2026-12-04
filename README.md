@@ -235,7 +235,8 @@ tests/                      unittest suite + fixtures
 evals/                      skill evals: trigger accuracy and a with/without-skill benchmark
 assets/                     logo, README banner and social preview (rebuilt by assets/make_assets.py)
 install.sh                  multi-agent installer (no plugin needed: copies or links the skill)
-AGENTS.md, CLAUDE.md        instructions for coding agents: installing, and working on this repo
+AGENTS.md                   instructions for coding agents: installing, and working on this repo
+.claude/CLAUDE.md           imports AGENTS.md for Claude Code (kept out of the plugin root)
 ```
 
 ## Develop
