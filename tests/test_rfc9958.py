@@ -6,6 +6,7 @@ import os
 import unittest
 
 from helpers import TempRepo
+from test_manifests import scan
 from test_risk import issue, score
 
 from pqcaudit.reports import infographics
@@ -13,7 +14,6 @@ from pqcaudit.reports.exports import _nist_level
 from pqcaudit.reports.html import mosca_values
 from pqcaudit.risk import DIFFICULTY, MIGRATION_YEARS, lead_fix
 from pqcaudit.scanners.code import scan_code
-from pqcaudit.scanners.deps import manifest_kind, scan_manifest
 
 
 class LeadTime(unittest.TestCase):
@@ -153,13 +153,11 @@ class BbsAndElGamal(unittest.TestCase):
     def test_bbs_libraries(self):
         pkg = json.dumps({"dependencies": {"@mattrglobal/bbs-signatures": "^1.3.1",
                                            "@digitalbazaar/bbs-2023-cryptosuite": "^2.0.0"}})
-        found = {f.extra.get("package"): f.algorithm for f in scan_manifest(manifest_kind("package.json"), pkg,
-                                                                              "package.json")}
+        found = {f.extra.get("package"): f.algorithm for f in scan("package.json", pkg)}
         self.assertIn("@mattrglobal/bbs-signatures", found)
         self.assertIn("@digitalbazaar/bbs-2023-cryptosuite", found)
         cargo = '[dependencies]\nzkryptium = "0.4"\n'
-        self.assertIn("zkryptium", {f.extra.get("package") for f in scan_manifest(manifest_kind("Cargo.toml"),
-                                                                                    cargo, "Cargo.toml")})
+        self.assertIn("zkryptium", {f.extra.get("package") for f in scan("Cargo.toml", cargo)})
 
     def test_elgamal_apis(self):
         cases = (("from Crypto.PublicKey import RSA, ElGamal\nk = ElGamal.generate(2048, rng)\n", "python", "a.py",
