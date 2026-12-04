@@ -118,7 +118,8 @@ transition. That is an NSS rule, not a post-quantum measure: the public-key ones
   or more (Tables 2 and 4). There is no 128-bit carve-out; the 2024 draft deprecated only the 112-bit sizes.
 - **2035-12-31**: the same algorithms disallowed.
 
-Classically broken items, private keys in source control and `unknown` crypto get a 90-day deadline under every profile.
+Classically broken items, private keys in source control, hand-written ML-KEM / ML-DSA and `unknown` crypto get a
+90-day deadline under every profile.
 
 ## 4. Protocol facts the probes and rules rely on
 
@@ -229,5 +230,11 @@ authentication steps.
 - **Firmware:** LMS combined with a classical signature has shipped in firmware signing from at least two vendors.
 - **Agent-written cryptography:** AI coding agents that implement primitives themselves undermine crypto agility.
   Remediation steps should call vetted libraries and KMS/HSM APIs, and reviews should flag hand-written cryptography.
+  Rule `ANY-PQ-HANDWRITTEN` does this for ML-KEM and ML-DSA. It fires on a source file whose code has the modulus
+  (q = 3329 or 8380417, or a constant such as `KYBER_Q`) and at least two kinds of lattice arithmetic: NTT,
+  Barrett/Montgomery reduction, zetas tables, `poly_`/`polyvec_` functions, compress/decompress or sampling
+  (SampleNTT, ExpandA). It skips test paths, test vectors and vendored copies of vetted libraries (liboqs, PQClean,
+  mlkem-native, BoringSSL, AWS-LC, RustCrypto, libcrux, CIRCL, Bouncy Castle, OpenSSL and others). Status `unknown`,
+  floored at P2, playbook `hand-written-pq`.
 - **Drafts to watch:** draft-ietf-plants-merkle-tree-certs (Merkle Tree Certificates), draft-celi-wiggers-tls-authkem
   (KEM-based TLS authentication), draft-ietf-lamps-pq-composite-sigs.

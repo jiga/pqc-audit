@@ -9,7 +9,8 @@ forge-later pressure (Mosca), U migration difficulty (longer lead time = start s
 D proximity of the profile deadline. Floors: classically broken -> P0 (P2 for unconfirmed weak hashes),
 private key in repo -> P1, primitives NSA PP-26-4956 names (curves other than P-384/P-521, X25519, EdDSA,
 pairing-based) -> P1, or P0 for their key exchange on internet/partner-facing components when that key exchange
-alone protects recorded traffic, RSA-2048 CA -> P1. Key exchange whose key also depends on a secret the recorder never
+alone protects recorded traffic, RSA-2048 CA -> P1, hand-written ML-KEM / ML-DSA arithmetic (ANY-PQ-HANDWRITTEN:
+not HNDL-exposed, the risk is the implementation) -> P2. Key exchange whose key also depends on a secret the recorder never
 sees (`extra.hndl_also_needs`, e.g. Web Push's auth secret) is not HNDL-exposed and gets half the Mosca pressure.
 """
 from __future__ import annotations
@@ -23,6 +24,7 @@ from .context import CRITICALITY, EXPOSURE, asset_findings, load_annotations, lo
 from .model import (CLASSICALLY_BROKEN, INFO, PQ_NONCOMPLIANT, PQ_PRESTANDARD, PQ_SAFE, QUANTUM_VULNERABLE, UNKNOWN,
                     WEAK_SYMMETRIC, Finding, Issue, envelope, issue_id, portable_path, target_label)
 from .rules.algorithms import PROFILES, is_risk
+from .rules.code_rules import HANDWRITTEN_PQ_RULE
 
 TIERS = ("P0", "P1", "P2", "P3")
 TIER_MIN = {"P0": 80.0, "P1": 60.0, "P2": 40.0, "P3": 0.0}
@@ -52,6 +54,8 @@ REG = {"nss": 1.0, "federal-hva": 1.0, "federal-high-impact": 1.0, "dib-contract
 KE_PRIMITIVES = {"kem", "key-agreement", "pke", "protocol"}
 NETWORK_REMEDIATIONS = {"tls-config", "legacy-tls", "cloud-tls-policy", "ssh-kex", "ipsec-ike", "db-tls"}
 HYGIENE_RULES = {"KEY-PRIVATE-IN-REPO"}
+# a post-quantum algorithm implemented in the application: the risk is the code (side channels, no crypto agility)
+HANDWRITTEN_RULES = {HANDWRITTEN_PQ_RULE}
 INACTIVE_TRIAGE = {"false_positive", "fixed"}
 # an issue mixing triage states takes the most actionable one: a confirmed or open finding outweighs accepted/test-only
 TRIAGE_PRECEDENCE = ("confirmed", "open", "accepted_risk", "test_only")
@@ -61,7 +65,8 @@ OWNER_ROLE = {
     "web-push": "Application engineering",
     "jwt-signing": "Application engineering / IAM", "weak-hash": "Application engineering",
     "weak-cipher": "Application engineering", "pre-standard-pq": "Application engineering",
-    "pq-param-upgrade": "Application engineering", "tls-config": "Platform / SRE", "legacy-tls": "Platform / SRE",
+    "pq-param-upgrade": "Application engineering", "hand-written-pq": "Application engineering + security review",
+    "tls-config": "Platform / SRE", "legacy-tls": "Platform / SRE",
     "cloud-tls-policy": "Cloud platform", "db-tls": "Data platform / DBA", "ssh-kex": "Infrastructure / SRE",
     "ssh-hostkeys": "Infrastructure / SRE", "ssh-keys": "Infrastructure / IAM", "ipsec-ike": "Network engineering",
     "pki-ca": "PKI / Security engineering", "cert-reissue": "PKI / Security engineering",
@@ -122,6 +127,8 @@ def deadline_for(f: Finding, profile: str, as_of: date) -> Tuple[str, str]:
         return soon, "Immediately - classically broken today"
     if f.rule_id in HYGIENE_RULES:
         return soon, "Immediately - key material exposed in source control"
+    if f.rule_id in HANDWRITTEN_RULES:
+        return soon, "Review now - unvetted implementation; replace it with a vetted library or KMS/HSM API"
     if f.status == UNKNOWN:
         return soon, "Inventory now (NSA action 1)"
     ke = _is_ke(f)
@@ -152,6 +159,11 @@ def second_secret_in(scored: Dict[str, Any]) -> bool:
                for f in i.get("findings", []))
 
 
+def handwritten_in(scored: Dict[str, Any]) -> bool:
+    """Whether any issue in a scored result is hand-written PQ arithmetic: the reports then state its P2 floor."""
+    return any(i.get("rule_id") in HANDWRITTEN_RULES for i in scored.get("issues", []))
+
+
 def _proximity(deadline: str, as_of: date) -> float:
     try:
         months = (date.fromisoformat(deadline) - as_of).days / 30.44
@@ -168,6 +180,9 @@ def _harvest(f: Finding, attrs: Dict[str, Any], as_of: date, crqc_year: int) -> 
     if f.status == PQ_PRESTANDARD:
         return 0.3, False, ("Pre-standard post-quantum algorithm: not harvest-now-decrypt-later exposed; "
                             "move to the FIPS version")
+    if f.rule_id in HANDWRITTEN_RULES:
+        return 0.3, False, ("Post-quantum algorithm: not harvest-now-decrypt-later exposed; the risk is the "
+                            "implementation")
     if _is_ke(f):
         x = attrs["data_secrecy_years"]
         needs = f.extra.get("hndl_also_needs")
@@ -260,6 +275,11 @@ def score_finding(f: Finding, attrs: Dict[str, Any], profile: str, as_of: date, 
         why.append(f"{f.algorithm} is a pre-standard PQ draft - not interoperable with FIPS 203/204")
     elif f.status == WEAK_SYMMETRIC:
         why.append(f"{f.algorithm} below CNSA 2.0 strength (AES-256 / SHA-384+ required)")
+    elif f.status == UNKNOWN and f.rule_id in HANDWRITTEN_RULES:
+        # like an unconfirmed weak hash: keep it visible until someone has reviewed and replaced it
+        score = max(score, TIER_MIN["P2"])
+        why.append(f"Hand-written {f.algorithm} arithmetic, not a vetted library: unreviewed for side channels and "
+                   "fixed in application code (no crypto agility) - floored at P2")
     elif f.status == UNKNOWN:
         why.append("Cryptography undetermined - must be inventoried")
     if hygiene:
@@ -512,6 +532,7 @@ def summarize(findings: List[Finding], issues: List[Issue], profile: str, today:
     }
 
 
-__all__ = ["score_all", "score_finding", "deadline_for", "summarize", "second_secret_in", "TIERS", "TIER_LABEL",
+__all__ = ["score_all", "score_finding", "deadline_for", "summarize", "second_secret_in", "handwritten_in", "TIERS",
+           "TIER_LABEL",
            "NSA_ACTIONS", "NSA_ACTIONS_SHORT",
            "OWNER_ROLE", "MILESTONES"]

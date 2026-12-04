@@ -162,7 +162,9 @@ config key, library version, cert profile), and record it with `annotate --issue
 version-sensitive claims against current vendor docs. `references/remediation-playbooks.md` has the generic steps,
 snippets, verification and rollback per remediation type. Your steps make them repo-specific. Steps call vetted
 libraries and KMS/HSM APIs; never write ML-KEM, ML-DSA or any other primitive yourself, and flag hand-written
-cryptography you find in the code.
+cryptography you find in the code. `ANY-PQ-HANDWRITTEN` marks ML-KEM / ML-DSA arithmetic. If the file is an unmodified
+copy of a vetted library under a path the rule did not recognise, triage it `false_positive` naming the library and
+version.
 
 ### 6. Report
 ```bash
@@ -211,7 +213,7 @@ ids, so they should review before sharing externally.
 - `references/nsa-cnsa2-baseline.md`: algorithms, status vocabulary, deadlines per profile, protocol facts and
   library versions.
 - `references/risk-model.md`: scoring formula, Mosca, tiers, context precedence and effort.
-- `references/remediation-playbooks.md`: steps, snippets, verification and rollback for all 29 remediation types.
+- `references/remediation-playbooks.md`: steps, snippets, verification and rollback for all 30 remediation types.
 - `references/infra-audit.md`: each collector's commands, permissions and safety, plus how probes work.
 - `references/context-questionnaire.md`: what to ask, and how to infer it instead.
 - `references/report-guide.md`: artefacts, audiences, narrative and sharing.

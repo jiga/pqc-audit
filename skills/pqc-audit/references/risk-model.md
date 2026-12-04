@@ -44,12 +44,16 @@ in context.
 - **Signatures and trust:** `H = min(1, (asset lifetime + Y) / Z) × w`, where `w` is 1.0 for firmware signing and
   CAs, 0.8 for code signing and 0.6 otherwise. A forgery window opens if the asset outlives the planning year.
 - **Hash, symmetric and MAC:** H = 0.2.
+- **Pre-standard post-quantum, and hand-written ML-KEM / ML-DSA** (`ANY-PQ-HANDWRITTEN`): H = 0.3, not HNDL-exposed.
+  The algorithm is post-quantum; the risk is the draft or the implementation.
 
 ### Floors and caps
 - Classically broken with high confidence (not integrity-only), or triaged `confirmed` → at least **82** (P0).
 - Other classically broken findings, typically MD5/SHA-1 whose security use is unproven (cache keys, ETags) → at least
   **40** (P2) until triage confirms them (→ P0) or marks them `false_positive`.
 - A private key committed to the repository → at least **75** (P1), whatever the algorithm.
+- Hand-written ML-KEM / ML-DSA arithmetic (`ANY-PQ-HANDWRITTEN`, status `unknown`) → at least **40** (P2), with a
+  90-day review deadline: unvetted code risks side channels and fixes the algorithm in the application.
 - **Primitives NSA PP-26-4956 names for inventory** (`extra.nsa_flagged`) are treated as at risk now, not only
   once a quantum computer exists. These are ECDH/ECDSA on curves other than P-384/P-521 (P-256, secp256k1,
   brainpool…), X25519/X448, EdDSA and pairing-based crypto (BN254, BLS12-381). Classical TLS/SSH group lists that

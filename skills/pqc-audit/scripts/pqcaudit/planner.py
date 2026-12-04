@@ -6,7 +6,7 @@ from typing import Any, Dict, List
 
 from . import playbooks
 from .model import envelope
-from .risk import NSA_ACTIONS, TIER_LABEL, TIERS, second_secret_in
+from .risk import NSA_ACTIONS, TIER_LABEL, TIERS, handwritten_in, second_secret_in
 
 INACTIVE = {"false_positive", "fixed"}
 PROFILE_SHORT = {"cnsa2": "CNSA 2.0", "nist": "NIST PQC", "eo14412": "EO 14412"}
@@ -270,8 +270,9 @@ def render_plan_md(scored: Dict[str, Any], plan: Dict[str, Any], max_locations: 
           "X25519, EdDSA, pairing-based (P1; P0 for their key exchange on internet/partner-facing components"
           + (", unless recorded traffic also needs a second secret such as Web Push's auth secret"
              if second_secret_in(scored) else "") + ") - "
-          "and RSA-2048 CAs (P1). Test code is "
-          "capped at P3. Full definitions are in `references/risk-model.md`.", "",
+          "and RSA-2048 CAs (P1)"
+          + ("; hand-written ML-KEM / ML-DSA arithmetic is floored at P2" if handwritten_in(scored) else "")
+          + ". Test code is capped at P3. Full definitions are in `references/risk-model.md`.", "",
           f"- CRQC planning year: {s['crqc_planning_year']} (Mosca: data secrecy + migration time vs years to CRQC)",
           "- Effort is a planning estimate in person-weeks per issue, by fix type, scaled by the number of locations.",
           "- Deadlines come from the selected profile. Tier targets are 90 days (P0) and 12 months (P1), never "

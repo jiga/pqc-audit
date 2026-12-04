@@ -630,3 +630,23 @@ are the participants' views, not IETF consensus, and the reference says so.
   - one root cause still appears as separate IaC, cloud and probe issues; the notes link them, but the engine could
     merge them;
   - a rule could flag hand-written ML-KEM or ML-DSA arithmetic (q = 3329, q = 8380417), as the workshop asked.
+
+## Iteration 11: flag hand-written ML-KEM / ML-DSA (workshop follow-up, 2026-12-03)
+- [x] Rule `ANY-PQ-HANDWRITTEN` (`code_rules.py` data, `scanners/code.py` `_handwritten_pq`): one finding per file and
+  algorithm when the code (comments blanked) has the modulus (3329 / 8380417, hex, digit separators, `KYBER_Q`-style
+  names) and at least two kinds of lattice arithmetic from identifier words: NTT, Barrett/Montgomery reduction, zetas,
+  `poly_`/`polyvec_` functions, compress/decompress or sampling (SampleNTT, ExpandA, Power2Round, hints).
+- [x] Quiet on test paths, test vectors / KAT harnesses and vendored vetted libraries by path. Distinctive names
+  also match file-name prefixes: OpenSSH vendors libcrux as root-level `libcrux_internal.h`, which fires for ML-KEM and
+  ML-DSA under any other name.
+- [x] Status `unknown`, confidence medium, playbook `hand-written-pq` (action 5). `risk.py`: H = 0.3 and not HNDL
+  (the algorithm is post-quantum), 90-day review deadline, P2 floor; reports state the floor only when such an issue
+  exists (`handwritten_in`), so existing examples are unchanged.
+- [x] Docs: baseline section 8 and section 3, risk-model.md, SKILL.md (30 remediation types, triage note),
+  remediation-playbooks.md regenerated.
+
+## Review (iteration 11)
+- 350 tests pass on Python 3.14 and 3.9.6 (20 new in `tests/test_handwritten_pq.py`); pyright 0 errors.
+- Depth-1 clones of the four open-source examples at their pinned commits, run with HEAD and with this change: same
+  findings, issues and summaries, byte-identical plan, checklist, CSVs, SARIF, CBOM and HTML; the rule does not fire,
+  even without the README `--exclude` flags. The acme examples replay byte for byte in the suite.

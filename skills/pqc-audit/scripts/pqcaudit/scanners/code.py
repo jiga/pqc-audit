@@ -5,11 +5,14 @@ import bisect
 import re
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
-from ..model import CLASSICALLY_BROKEN, PQ_SAFE, Finding
+from ..model import CLASSICALLY_BROKEN, PQ_SAFE, UNKNOWN, Finding
 from ..rules.algorithms import classify_group_list, norm_curve
-from ..rules.code_rules import HASH_COMMENT, SLASH_COMMENT, CodeRule, rules_for
+from ..rules.code_rules import (HANDWRITTEN_PQ, HANDWRITTEN_PQ_BIGRAMS, HANDWRITTEN_PQ_KINDS, HANDWRITTEN_PQ_MIN_KINDS,
+                                HANDWRITTEN_PQ_PREFIXES, HANDWRITTEN_PQ_RULE, HANDWRITTEN_PQ_VECTORS,
+                                HANDWRITTEN_PQ_VENDORED, HANDWRITTEN_PQ_WORDS, HASH_COMMENT, SLASH_COMMENT, CodeRule,
+                                rules_for)
 from ..rules.infer import infer, infer_protocol
-from .common import line_of, make_finding
+from .common import is_test_path, line_of, make_finding
 
 _GROUP_KEYS = ("alg", "alg2", "curve")
 # a modulus size on the line; digest sizes are not key sizes (hash: "SHA-512", sha3-512, RSA-OAEP-512 is SHA-512 OAEP)
@@ -216,6 +219,59 @@ def _as_ecdh(f: Finding) -> Finding:
                         remediation="kex-code", confidence=f.confidence, language=f.language, nsa_action=f.nsa_action)
 
 
+_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+")    # invNTT -> inv NTT, RejNTTPoly -> Rej NTT Poly
+
+
+def _arith_kinds(code: str) -> List[str]:
+    """Kinds of lattice arithmetic the identifiers in `code` name (rules/code_rules.py HANDWRITTEN_PQ_WORDS)."""
+    found: Set[str] = set()
+    for ident in dict.fromkeys(_IDENT.findall(code)):
+        words = [w.lower() for w in _WORD.findall(ident)]
+        if len(words) > 1 and words[0] in HANDWRITTEN_PQ_PREFIXES:
+            found.add(HANDWRITTEN_PQ_PREFIXES[words[0]])
+        for i, w in enumerate(words):
+            kind = HANDWRITTEN_PQ_WORDS.get(w) or HANDWRITTEN_PQ_WORDS.get(w.rstrip("0123456789"))
+            if kind:
+                found.add(kind)
+            if i and (words[i - 1], w) in HANDWRITTEN_PQ_BIGRAMS:
+                found.add(HANDWRITTEN_PQ_BIGRAMS[(words[i - 1], w)])
+        if len(found) == len(HANDWRITTEN_PQ_KINDS):
+            break
+    return [k for k in HANDWRITTEN_PQ_KINDS if k in found]
+
+
+def _handwritten_pq(text: str, rel: str, lang: str) -> List[Finding]:
+    """ML-KEM / ML-DSA arithmetic implemented in this file instead of called from a vetted library: one finding per
+    algorithm, at the first line that names its modulus. Test paths, test vectors and vendored libraries never fire."""
+    if (not any(spec["modulus"].search(text) for spec in HANDWRITTEN_PQ.values()) or is_test_path(rel)
+            or HANDWRITTEN_PQ_VENDORED.search(rel) or HANDWRITTEN_PQ_VECTORS.search(rel)):
+        return []
+    code = _blank_comments(text, lang)
+    kinds = _arith_kinds(code)
+    if len(kinds) < HANDWRITTEN_PQ_MIN_KINDS:
+        return []
+    lines = text.splitlines()
+    out: List[Finding] = []
+    for alg, spec in HANDWRITTEN_PQ.items():
+        hit = next(((i, m) for i, ln in enumerate(code.splitlines(), 1) for m in [spec["modulus"].search(ln)] if m),
+                   None)
+        if not hit:
+            continue
+        idx, m = hit
+        named = "" if re.sub(r"[_']", "", m.group(0)).startswith(spec["q"]) else f" ({m.group(0)})"   # KYBER_Q, 0xD01
+        note = (f"{alg} implemented in this code, not called from a vetted library: unreviewed for side channels, "
+                "and the algorithm is fixed in application code (no crypto agility)")
+        out.append(make_finding(
+            rule_id=HANDWRITTEN_PQ_RULE, category="code", title=f"Hand-written {alg} arithmetic (not a vetted library)",
+            algorithm=alg, primitive=spec["primitive"], function=spec["function"], path=rel, line=idx,
+            snippet=lines[idx - 1] if idx - 1 < len(lines) else "",
+            evidence=f"q = {spec['q']}{named} with {', '.join(kinds)}",
+            status_override={"status": UNKNOWN, "nist_pq_safe": False, "cnsa2_compliant": False, "note": note},
+            remediation="hand-written-pq", confidence="medium", language=lang, nsa_action=5))
+    return out
+
+
 def scan_code(text: str, rel: str, langs: Sequence[str]) -> List[Finding]:
     lines = text.splitlines()
     out: List[Finding] = []
@@ -264,6 +320,7 @@ def scan_code(text: str, rel: str, langs: Sequence[str]) -> List[Finding]:
     out = [f for f in out if not (f.rule_id == "ANY-PQ-SIGNAL" and f.line in grouped)]
     if "c" in langs and _ECDH_OP.search(text) and not _ECDSA_OP.search(text):
         out = [_as_ecdh(f) if f.rule_id in _EC_AS_ECDH and f.algorithm == "ECDSA" else f for f in out]
+    out += _handwritten_pq(text, rel, langs[0])
     if "rust" in langs:
         spans = _rust_test_lines(text)
         starts = [a for a, _ in spans]

@@ -1373,6 +1373,37 @@ NSA action 5. ML-KEM-512/768, ML-DSA-44/65, SLH-DSA and X25519MLKEM768 are NIST 
 
 References: CNSA 2.0 algorithm table
 
+## `hand-written-pq` - Replace hand-written ML-KEM / ML-DSA with a vetted library or KMS/HSM API
+
+NSA action 5. The code implements lattice arithmetic itself (NTT, Barrett/Montgomery reduction, compression, sampling) instead of calling a vetted implementation. It has not had the review, constant-time checks and known-answer testing that libraries get: KyberSlash (2024) showed that one secret-dependent division leaks the key, and it hit several Kyber implementations, the reference code among them. It also fixes the algorithm in application code, so a parameter change or a security fix means editing and redeploying that code, which defeats crypto agility. Participants at the IAB post-quantum authentication workshop warned that AI coding agents which implement primitives themselves undermine crypto agility.
+
+**Prerequisites**
+- Find who added the code and why (git log / blame); list its callers and the keys and data it protects
+- Choose the replacement: the platform library (OpenSSL >= 3.5, Go crypto/mlkem, JDK 24+, .NET 10, aws-lc-rs, CryptoKit), a FIPS 140-3 validated module where required, or a KMS/HSM API (kms)
+
+**Steps**
+1. Replace the hand-written code; do not patch or tune it
+2. Route every caller through one small interface that takes an algorithm identifier (crypto agility)
+3. Back that interface with the vetted library or KMS/HSM call: ML-KEM-1024 / ML-DSA-87 for CNSA 2.0. The kex-code (ML-KEM) and sig-code (ML-DSA) playbooks have per-language snippets
+4. Check key and wire formats: libraries differ on private keys (64-byte seed or the expanded FIPS 203 / 204 key). Re-generate keys the hand-written code produced unless they round-trip
+5. Rotate keys the hand-written code generated or used wherever an attacker could time it
+6. Delete the hand-written arithmetic (NTT, reduction, zetas tables, compression, sampling)
+7. Tell AI coding agents that work on this code to call the library and never implement primitives
+
+**Verification**
+- python3 scripts/pqc.py scan . --only code  # no ANY-PQ-HANDWRITTEN findings
+- The library's known-answer tests (or NIST ACVP vectors) pass through the new interface
+- Keys, ciphertexts and signatures interoperate with a second implementation (e.g. OpenSSL 3.5 CLI)
+
+**Acceptance**
+- No hand-written ML-KEM / ML-DSA arithmetic outside vendored, vetted libraries
+- Every post-quantum operation goes through the vetted library or KMS/HSM behind an algorithm identifier
+
+**Rollback**
+- Keep the old code decapsulate/verify-only behind a flag until stored data and peers have moved, then delete it
+
+References: FIPS 203; FIPS 204; KyberSlash (Bernstein et al., 2024); NSA PP-26-4956 action 5; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+
 ## `weak-hash` - Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses
 
 NSA action 5. MD5 and SHA-1 are collision-broken today. CNSA 2.0 requires SHA-384 or SHA-512.

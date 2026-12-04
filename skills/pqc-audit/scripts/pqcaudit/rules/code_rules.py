@@ -448,3 +448,64 @@ CODE_RULES: List[CodeRule] = [
 
 def rules_for(lang: str) -> List[CodeRule]:
     return [r for r in CODE_RULES if lang in r.langs]
+
+
+# ---------------------------------------------------------- hand-written post-quantum arithmetic
+# Code that implements ML-KEM or ML-DSA itself instead of calling a vetted library or a KMS/HSM API. Unvetted
+# implementations risk side channels (KyberSlash, 2024: secret-dependent division) and fix the algorithm in application
+# code, which breaks crypto agility. The IAB post-quantum authentication workshop (2026) asked reviews to flag them.
+# scanners/code.py fires once per file and algorithm when the code (comments blanked) has the modulus q AND at least
+# HANDWRITTEN_PQ_MIN_KINDS kinds of lattice arithmetic. The constant alone (a parameter table, an unrelated 3329) and
+# one kind alone (a Montgomery ladder in X25519 code, zlib "compress") do not fire.
+HANDWRITTEN_PQ_RULE = "ANY-PQ-HANDWRITTEN"
+HANDWRITTEN_PQ_MIN_KINDS = 2
+_INT_SUFFIX = r"(?:_?[iu](?:8|16|32|64|128|size)|[uUlL]{1,3})?(?![\w.'])"   # 3329u16, 3329_i32, 3329U, not 3329.5
+
+
+def _modulus(q: str, hex_q: str, names: str) -> Pattern:
+    """q in decimal (digit separators 8_380_417 / 8'380'417 allowed) or hex, or a named constant such as KYBER_Q."""
+    return re.compile(r"(?<![\w.'])(?:" + "[_']?".join(q) + r"|0[xX]0*(?i:" + hex_q + r"))" + _INT_SUFFIX +
+                      r"|(?i:\b(?:" + names + r")_q\b)")
+
+
+HANDWRITTEN_PQ: Dict[str, Dict[str, Any]] = {
+    # FIPS 203: q = 3329 = 0xD01
+    "ML-KEM": dict(modulus=_modulus("3329", "d01", "kyber|ml_?kem"), q="3329", primitive="kem",
+                   function="key-establishment"),
+    # FIPS 204: q = 8380417 = 2^23 - 2^13 + 1 = 0x7FE001
+    "ML-DSA": dict(modulus=_modulus("8380417", "7fe001", "dilithium|ml_?dsa"), q="8380417", primitive="signature",
+                   function="authentication"),
+}
+# Identifier words (snake_case and camelCase split, lower case) -> kind of lattice arithmetic. PREFIXES: an identifier
+# whose first word is the key and that has more words (poly_ntt, PolyAdd; not a bare `poly` variable).
+HANDWRITTEN_PQ_KINDS = ("NTT", "Barrett/Montgomery reduction", "zetas table", "poly_/polyvec_ functions",
+                        "compress/decompress or sampling")   # evidence lists them in this order
+_NTT, _REDUCE, _ZETAS, _POLY, _CODEC = HANDWRITTEN_PQ_KINDS
+HANDWRITTEN_PQ_WORDS: Dict[str, str] = {
+    "ntt": _NTT, "invntt": _NTT, "intt": _NTT,
+    "barrett": _REDUCE, "montgomery": _REDUCE, "fqmul": _REDUCE, "tomont": _REDUCE, "csubq": _REDUCE,
+    "caddq": _REDUCE,
+    "zeta": _ZETAS, "zetas": _ZETAS,
+    "polyvec": _POLY, "polyveck": _POLY, "polyvecl": _POLY,
+    # ML-KEM Compress/Decompress, SampleNTT, CBD; ML-DSA Power2Round, Decompose, RejNTTPoly / rej_uniform, ExpandA
+    "compress": _CODEC, "decompress": _CODEC, "samplentt": _CODEC, "cbd": _CODEC, "power2round": _CODEC,
+    "decompose": _CODEC, "rej": _CODEC, "expanda": _CODEC,
+}
+HANDWRITTEN_PQ_PREFIXES: Dict[str, str] = {"poly": _POLY}
+# consecutive words: SampleNTT, ExpandA, power2Round (camelCase splits after the digit), MakeHint, UseHint, SampleInBall
+HANDWRITTEN_PQ_BIGRAMS: Dict[Tuple[str, str], str] = {
+    ("sample", "ntt"): _CODEC, ("expand", "a"): _CODEC, ("power2", "round"): _CODEC, ("make", "hint"): _CODEC,
+    ("use", "hint"): _CODEC, ("in", "ball"): _CODEC}
+# Vendored copies of vetted implementations, by path: the library owns that code, not the application. A distinctive
+# name may start a directory or a file name (OpenSSH vendors libcrux as libcrux_internal.h and libcrux-mlkem-mldsa.c
+# in its root); a short or common one must be a whole directory name, with an optional version (Go module cache).
+_VETTED_PREFIX = (r"liboqs|oqs-provider|pqclean|ml[-_]?kem[-_]native|ml[-_]?dsa[-_]native|boringssl|aws[-_]lc|"
+                  r"rustcrypto|libcrux|bouncycastle|bc-?java|bc-?csharp|bc-?fips|wolfssl|leancrypto|noble-post-quantum")
+_VETTED_DIR = r"circl|openssl|botan|nss|ml-(?:kem|dsa)-\d[\w.+-]*"
+HANDWRITTEN_PQ_VENDORED = re.compile(
+    r"(?i)(?:^|/)(?:(?:" + _VETTED_PREFIX + r")[\w.@+-]*|(?:" + _VETTED_DIR + r")(?:@[\w.+-]+)?)(?:/|$)"
+    r"|(?:^|/)(?:org/bouncycastle|@noble/post-quantum)/")
+# Test vectors and known-answer harnesses (test directories are excluded as well, scanners/common.py TEST_PATH_RE).
+# Plural "vectors" only: vector.rs / vector.c is a SIMD module name in ML-KEM code, not test data.
+HANDWRITTEN_PQ_VECTORS = re.compile(r"(?i)(?:^|[/_.-])(?:pqcgenkat|genkat|kats?|test[-_]?vectors?|vectors|acvp|"
+                                    r"wycheproof)(?=[/_.-]|$)")
