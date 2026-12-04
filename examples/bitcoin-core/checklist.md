@@ -38,7 +38,7 @@
   - [ ] Accept: All key establishment in this component uses ML-KEM-1024 (CNSA) / ML-KEM-768+ (NIST)
   - [ ] Accept: Algorithm identifier in wire format; classical path removed or scheduled
 
-## P1 - Next 12 months (6 issues, ~5.3 person-weeks)
+## P1 - Next 12 months (7 issues, ~6.4 person-weeks)
 
 - [ ] **PQC-26533C** CA certificate with RSA key (2 locations) - `release-signing` | Release maintainers | target 2027-12-03 | playbook `pki-ca`
   - Locations: `contrib/windeploy/win-codesign.cert:43`, `contrib/windeploy/win-codesign.cert:81`
@@ -90,6 +90,23 @@
   - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
   - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
   - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-9671DB** libsecp256k1 additive key tweak (BIP-32 child derivation) (2 locations) - `keys-signatures-transport` | Wallet maintainers | target 2027-12-03 | playbook `hd-wallet`
+  - Locations: `src/key.cpp:308`, `src/pubkey.cpp:355`
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] src/key.cpp:308 (CKey::Derive) and src/pubkey.cpp:355 (CPubKey::Derive) are BIP-32 child derivation. CPubKey::Derive is the public form: it needs only an extended public key (key and chain code), which is why an xpub and one broken key under it give every non-hardened private key below, spent from or not
+  - [ ] List where extended public keys leave the wallet: listdescriptors, gethdkeys and derivehdkey (src/wallet/rpc/), watch-only wallets built from them, and PSBT global xpubs. State in the RPC help and in doc/descriptors.md that an xpub is sensitive: for privacy today, and for funds once secp256k1 keys can be broken
+  - [ ] Keep hardened levels above every exported key. Default descriptors derive at 84h/coin/0h and 86h/coin/0h (src/wallet/walletutil.cpp:145-168), and derivehdkey already requires a path with at least one hardened step (src/wallet/rpc/wallet.cpp). Hold new descriptor types and RPCs to the same rule
+  - [ ] Consensus-bound like the signatures: FIPS 204 and FIPS 205 define no public child derivation, so address generation from an xpub needs a new design for any post-quantum output type. Raise it in the BIP process with the signature scheme, not after it
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
 - [ ] **PQC-0556EC** Certificate with RSA key - `release-signing` | Release maintainers | target 2027-12-03 | playbook `cert-reissue`
   - Locations: `contrib/windeploy/win-codesign.cert:1`
   - [ ] Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
@@ -132,8 +149,34 @@
   - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
   - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
 
-## P3 - Backlog, before the deadline (2 issues, ~0.4 person-weeks)
+## P3 - Backlog, before the deadline (13 issues, ~3.8 person-weeks)
 
+- [ ] **PQC-205E8A** Extended public key (BIP-32 xpub) (16 locations) - `test` | Wallet / custody engineering | target 2030-12-31 | playbook `hd-wallet`
+  - Locations: `test/functional/mocks/invalid_signer.py:24`, `test/functional/test_framework/extendedkey.py:167`, `test/functional/rpc_deriveaddresses.py:24`, `test/functional/rpc_generate.py:115`, `test/functional/rpc_getdescriptorinfo.py:70`, `test/functional/rpc_psbt.py:422`, `test/functional/rpc_psbt.py:1467`, `test/functional/rpc_scanblocks.py:36` (+8 more)
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
+- [ ] **PQC-A92474** BIP-32 derivation path (secp256k1 HD wallet) (41 locations) - `test` | Wallet / custody engineering | target 2030-12-31 | playbook `hd-wallet`
+  - Locations: `test/functional/wallet_derivehdkey.py:67`, `test/functional/wallet_derivehdkey.py:77`, `test/functional/wallet_derivehdkey.py:78`, `test/functional/wallet_derivehdkey.py:103`, `test/functional/wallet_derivehdkey.py:107`, `test/functional/wallet_derivehdkey.py:140`, `test/functional/wallet_derivehdkey.py:142`, `test/functional/wallet_derivehdkey.py:219` (+33 more)
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
 - [ ] **PQC-8B5A69** Tor v3 onion service key (Ed25519) (6 locations) - `test` | Application engineering | target 2030-12-31 | playbook `sig-code`
   - Locations: `test/functional/feature_torcontrol.py:17`, `test/functional/feature_torcontrol.py:187`, `test/functional/feature_torcontrol.py:367`, `test/functional/feature_torcontrol.py:411`, `test/functional/feature_torcontrol.py:412`, `test/functional/feature_torcontrol.py:413`
   - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
@@ -146,6 +189,123 @@
   - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
   - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
   - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-20F839** Extended private key committed to repository (BIP-32) - `keys-signatures-transport` | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | target 2027-03-03 | playbook `hd-wallet`
+  - Locations: `src/wallet/test/psbt_wallet_tests.cpp:53`
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
+- [ ] **PQC-B3ADC3** Extended public key (BIP-32 xpub) (2 locations) - `keys-signatures-transport` | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | target 2030-12-31 | playbook `hd-wallet`
+  - Locations: `src/wallet/test/walletload_tests.cpp:77`, `src/wallet/test/walletload_tests.cpp:58`
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
+- [ ] **PQC-92AA82** Extended public key (BIP-32 xpub) (4 locations) - `src` | Wallet / custody engineering | target 2030-12-31 | playbook `hd-wallet`
+  - Locations: `src/test/bip328_tests.cpp:38`, `src/test/bip32_tests.cpp:45`, `src/test/descriptor_tests.cpp:656`, `src/test/descriptor_tests.cpp:658`
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
+- [ ] **PQC-5F81DD** Extended private key committed to repository (BIP-32) (3 locations) - `src` | Wallet / custody engineering | target 2027-03-03 | playbook `hd-wallet`
+  - Locations: `src/test/bip32_tests.cpp:46`, `src/test/descriptor_tests.cpp:656`, `src/test/descriptor_tests.cpp:831`
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
+- [ ] **PQC-CB80AA** Extended public key (BIP-32 xpub) (3 locations) - `doc` | Wallet / custody engineering | target 2030-12-31 | playbook `hd-wallet`
+  - Locations: `doc/descriptors.md:42`, `doc/descriptors.md:49`, `doc/offline-signing-tutorial.md:98`
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
+- [ ] **PQC-1EBC95** Extended private key committed to repository (BIP-32) (2 locations) - `test` | Wallet / custody engineering | target 2027-03-03 | playbook `hd-wallet`
+  - Locations: `test/functional/data/README.md:33`, `test/functional/test_framework/extendedkey.py:167`
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
+- [ ] **PQC-88B702** BIP-32 master key derivation (own implementation) - `test` | Wallet / custody engineering | target 2030-12-31 | playbook `hd-wallet`
+  - Locations: `test/functional/test_framework/extendedkey.py:61`
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
+- [ ] **PQC-A73EA2** Testnet extended private key in repository (BIP-32) (7 locations) - `test` | Wallet / custody engineering | target 2030-12-31 | playbook `hd-wallet`
+  - Locations: `test/functional/rpc_deriveaddresses.py:17`, `test/functional/rpc_scantxoutset.py:46`, `test/functional/wallet_backwards_compatibility.py:335`, `test/functional/wallet_exported_watchonly.py:172`, `test/functional/wallet_importdescriptors.py:182`, `test/functional/wallet_miniscript.py:14`, `test/functional/wallet_signer.py:163`
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
+- [ ] **PQC-C8F848** Testnet extended private key in repository (BIP-32) - `keys-signatures-transport` | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | target 2030-12-31 | playbook `hd-wallet`
+  - Locations: `src/wallet/test/fuzz/spend.cpp:37`
+  - [ ] An extended private key (xprv, tprv, ...) in the repository comes first: every key under it is compromised today, whatever the algorithm, and a wallet key cannot be revoked. Create a new seed offline and move the funds, then delete the file, purge it from git history and add secret scanning. A testnet key matters only if its seed is also used on mainnet
+  - [ ] Find every copy of each xpub and descriptor: watch-only and payment servers, databases, backups, logs, analytics, support tools, PSBT files, third-party APIs and block explorers
+  - [ ] Treat an xpub as confidential: access control and encryption at rest like other key material, never in logs, URLs or source. Load it from a secrets manager
+  - [ ] Keep a hardened level between the seed and every exported xpub (the account level of BIP-44, 49, 84 and 86: m/purpose'/coin'/account'). Never export a master key or a key above a non-hardened step, and give each service or counterparty its own hardened account, so one xpub exposes one account
+  - [ ] Do not reuse addresses. An output that holds only a hash of the key (P2PKH, P2WPKH, P2WSH) reveals the key when it is spent; a Taproot output, a reused address and an account-model chain publish it. The hash protects an address only while the xpub above it stays private
+  - [ ] Seeds: Shor's algorithm does not apply to a BIP-39 seed. A 12-word seed has 128 bits of entropy, the level of AES-128 (NIST category 1); Grover's search is a threat to it only in an idealised model. Use 24 words (256 bits) where CNSA 2.0 applies, since it requires AES-256 strength
+  - [ ] Plan address generation that needs no public derivation: let the signing device export batches of addresses for servers to hand out, and store the algorithm and derivation scheme next to each key so a post-quantum scheme can be added
+  - [ ] Follow the chain's own migration: wallet signatures change only when the protocol does (for Bitcoin, BIP-360 is a draft and defines no post-quantum signature scheme). Keep seeds and derivation records, since migration and recovery proposals start from them
+  - [ ] Verify: `python3 scripts/pqc.py scan . --only material  # no KEY-XPRV-IN-REPO; each KEY-XPUB left is triaged`
+  - [ ] Accept: No extended private key in the repository or its history, and the funds of any that was there have moved
+  - [ ] Accept: Every copy of an xpub or descriptor has an owner, access control and encryption at rest
 - [ ] **PQC-D02448** Weak hash (MD5/SHA-1) - `test` | Application engineering | target 2027-03-03 | playbook `weak-hash`
   - Locations: `test/functional/feature_taproot.py:1409`
   - [ ] Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384

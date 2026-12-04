@@ -96,6 +96,39 @@ _WEBPUSH_AUTH = ("the subscription's 16-byte auth secret, which RFC 8291 section
                  "(PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only "
                  "to the application server over a confidential channel; the push service never sees it")
 
+# BIP-32 (HD wallets). A hardened path level is marked ' (escaped in a single-quoted string), h or H.
+_HARD = r"(?:\\?'|[hH])"
+# Entry points of secp256k1 BIP-32 libraries, each read in the library's own source on 2026-12-04:
+#   JS      @scure/bip32 and hdkey: HDKey.fromMasterSeed / fromExtendedKey; bitcoinjs bip32: BIP32Factory(ecc);
+#           ethers v6 HDNodeWallet and v5 HDNode: fromSeed / fromPhrase / fromMnemonic / fromExtendedKey
+#   Python  python-bip32: BIP32.from_seed / from_xpub / from_xpriv; bip_utils: Bip32Slip10Secp256k1 (not its
+#           Bip44/49/84/86 classes, whose coin argument picks the curve)
+#   Go      btcd hdkeychain (btcutil and btcutil/v2): NewMaster / NewKeyFromString; go-bip32 (pkg.go.dev)
+#   Rust    rust-bitcoin: Xpriv::new_master, Xpub::from_priv (from_xpriv on master), FromStr; ExtendedPrivKey /
+#           ExtendedPubKey are the names before 0.31. bip32 crate: XPrv::new / derive_from_path
+#   Java    bitcoinj: HDKeyDerivation, DeterministicKey.deserializeB58; web3j: Bip32ECKeyPair
+#   C#      NBitcoin: ExtKey / ExtPubKey Parse, CreateFromSeed, the constructors (with their Bitcoin* wrappers:
+#           new BitcoinExtPubKey(text, network)) and Mnemonic.DeriveExtKey; NBXplorer:
+#           DerivationStrategyFactory.Parse(xpub scheme). Read at their call sites in BTCPay Server
+_BIP32_CALLS = (
+    r"\bHDKey\.(?:fromMasterSeed|fromExtendedKey)\s*\(|\bBIP32Factory\s*\(|"
+    r"\bHDNode(?:Wallet)?\.from(?:Seed|Phrase|Mnemonic|ExtendedKey)\s*\(|"
+    r"\bBIP32\.from_(?:seed|xpub|xpriv)\s*\(|\bBip32Slip10Secp256k1\.From(?:Seed|ExtendedKey)\s*\(|"
+    r"\bhdkeychain\.(?:NewMaster|NewKeyFromString)\s*\(|\bbip32\.(?:NewMasterKey|B58Deserialize)\s*\(|"
+    r"\b(?:Xpriv|ExtendedPrivKey)::new_master\s*\(|\b(?:Xpub|ExtendedPubKey)::from_x?priv\s*\(|"
+    r"\b(?:Xpub|Xpriv|ExtendedPubKey|ExtendedPrivKey)::from_str\s*\(|\bXPrv::(?:new|derive_from_path)\s*\(|"
+    r"\bHDKeyDerivation\.(?:createMasterPrivateKey|deriveChildKey)\s*\(|\bDeterministicKey\.deserializeB58\s*\(|"
+    r"\bBip32ECKeyPair\.(?:generateKeyPair|deriveKeyPair)\s*\(|"
+    r"\bExt(?:Pub)?Key\.Parse\s*\(|\bExtKey\.CreateFromSeed\s*\(|\bnew\s+(?:Bitcoin)?Ext(?:Pub)?Key\s*\(|"
+    r"\.DeriveExtKey\s*\(|\bDerivationStrategyFactory\.Parse\s*\(")
+# File guard. HDKey, BIP32, bip32. and XPrv are names that libraries for other curves use too (SLIP-10 Ed25519
+# packages export HDKey.fromMasterSeed; the ed25519-bip32 crate exports XPrv), so those count only in a file that
+# names the secp256k1 library. The second line lists the entry points whose names are their library's own.
+_BIP32_LIBS = (r"@scure/bip32|[\"']hdkey[\"']|[\"']bip32[\"']|^[ \t]*(?:from|import)\s+bip32\b|go-bip32\"|\bbip32::|"
+               r"\bHDNode(?:Wallet)?\.from|\bBip32Slip10Secp256k1\.|\bhdkeychain\.New|\bHDKeyDerivation\.|"
+               r"\bDeterministicKey\.|\bBip32ECKeyPair\.|\bExt(?:Pub)?Key\.|\bnew\s+(?:Bitcoin)?Ext(?:Pub)?Key\b|"
+               r"\.DeriveExtKey\b|\bDerivationStrategyFactory\.|\b(?:Xpriv|Xpub|ExtendedPrivKey|ExtendedPubKey)::")
+
 CODE_RULES: List[CodeRule] = [
     # ------------------------------------------------------------------ Python
     R("PY-RSA-KEYGEN", PY, r"\brsa\.generate_private_key\s*\(", "RSA key generation (pyca/cryptography)", algorithm="RSA", **SIG),
@@ -286,6 +319,11 @@ CODE_RULES: List[CodeRule] = [
       algorithm="Schnorr", **SIG),
     R("C-SECP256K1-ECDH", C, r"\b(?P<curve>secp256k1)_(?:ecdh|ellswift_xdh)\s*\(", "libsecp256k1 ECDH",
       algorithm="ECDH", **KEX),
+    # the primitive under BIP-32 child derivation (child = parent + tweak). Not the x-only tweaks: those are Taproot
+    # (BIP-341) and MuSig2, signing-key commitments that the Schnorr rule's call sites already cover. privkey_ is the
+    # older name of seckey_, removed in libsecp256k1 0.7.0 and still found in older checkouts
+    R("C-SECP256K1-TWEAK", C, r"\b(?P<curve>secp256k1)_ec_(?:pubkey|seckey|privkey)_tweak_add\s*\(",
+      "libsecp256k1 additive key tweak (BIP-32 child derivation)", algorithm="ECDSA", remediation="hd-wallet", **SIG),
     # anonymity-network identities: Tor v3 onion services and I2P SAM destinations are Ed25519 keys
     R("TOR-ONION-V3", C + PY + GO + RS, r"(?:NEW:)?ED25519-V3\b", "Tor v3 onion service key (Ed25519)",
       algorithm="EdDSA", confidence="medium", **SIG),
@@ -430,6 +468,29 @@ CODE_RULES: List[CodeRule] = [
     R("ANY-NOISE-SECP256K1", ANY, r"(?<![A-Za-z0-9])Noise_[A-Za-z0-9]+_secp256k1_",
       "Noise protocol with classical DH only (secp256k1)", algorithm="ECDH", curve="secp256k1", remediation="kex-code",
       **KEX),
+
+    # ------------------------------------------------------- HD wallets (BIP-32)
+    # A derivation path in a string: "m/84'/0'/0'/0/0", "44'/60'/0'/0/0" (no "m/"), "m/84h/0h/0h", 'm/44\'/60\'',
+    # `m/84'/${coin}'`. A positive list keeps the curve certain: the Bitcoin purposes (BIP-45, 48, 49, 84, 86, 87), or
+    # BIP-44 with coin type 0 or 1 (Bitcoin, Bitcoin testnet) or 60 (Ether). The notation is reused with other
+    # curves, which must not be reported as secp256k1: Cardano 1852'/1815' (CIP-1852, Ed25519), Stellar 44'/148'
+    # (SEP-5, Ed25519), EIP-2334 m/12381/3600 (BLS12-381). Other SLIP-44 coin types are left out until each
+    # chain's curve is confirmed from its own specification. The match starts after the quote and runs on over the
+    # plain levels that follow, so the evidence shows the path.
+    R("ANY-BIP32-PATH", ANY,
+      r"""(?<=["'`])(?:[mM]/)?(?:(?:45|48|49|84|86|87)""" + _HARD + r"""/(?=[\d{$%])|"""
+      r"""44""" + _HARD + r"""/(?=(?:0|1|60)""" + _HARD + r"""(?![0-9A-Za-z])))(?:\d+""" + _HARD + r"""?|/)*""",
+      "BIP-32 derivation path (secp256k1 HD wallet)", algorithm="ECDSA", curve="secp256k1", remediation="hd-wallet",
+      confidence="medium", **SIG),
+    # Library entry points: a server that derives addresses from an xpub often has no path literal at all. One rule
+    # for every language, so a polyglot component gets one issue.
+    R("ANY-BIP32-LIB", JS + PY + GO + RS + JAVA + CS, _BIP32_CALLS, "BIP-32 HD key derivation (library call)",
+      guard=_BIP32_LIBS, algorithm="ECDSA", curve="secp256k1", remediation="hd-wallet", **SIG),
+    # A wallet that implements BIP-32 itself calls no library. Its master key is HMAC-SHA512 keyed with this
+    # string (BIP-32, "Master key generation"); SLIP-10 keys the other curves with other strings ("ed25519 seed").
+    # Implementations that spell it as a byte array (Bitcoin Core, ethers) are not seen.
+    R("ANY-BIP32-MASTER", ANY, r"""["']Bitcoin seed["']""", "BIP-32 master key derivation (own implementation)",
+      algorithm="ECDSA", curve="secp256k1", remediation="hd-wallet", **SIG),
 
     # --------------------------------------------------- language-agnostic
     R("ANY-JWT-ALG", ANY, r"""['"](?P<alg>(?:RS|PS|ES)(?:256|384|512)|ES256K|EdDSA)['"]""",

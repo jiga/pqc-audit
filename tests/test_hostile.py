@@ -17,6 +17,7 @@ import unittest
 from unittest import mock
 
 from helpers import AS_OF, HAS_OPENSSL, SCRIPTS, TempRepo, cli, openssl
+from test_hd_wallet import xkey
 
 from pqcaudit.model import read_json
 from pqcaudit.reports import exports, html
@@ -178,6 +179,13 @@ class NoKeyMaterialInOutputs(unittest.TestCase):
             _write(os.path.join(repo.path, "keys", "jwk.json"),
                    json.dumps({"kty": "EC", "crv": "P-256", "x": "f83O", "y": "x_FE", "d": jwk_d}))
             leaked.append(jwk_d)
+            # BIP-32 extended keys: in a text file, and on a code line that a code rule quotes as its snippet
+            xprv, xpub = xkey("xprv", tag="hostile"), xkey("xpub", tag="hostile")
+            _write(os.path.join(repo.path, "wallet", "hd.ts"),
+                   'import { HDKey } from "@scure/bip32";\n'
+                   f'export const root = HDKey.fromExtendedKey("{xprv}").derive("m/84\'/0\'/0\'");\n')
+            _write(os.path.join(repo.path, "wallet", "watch-only.txt"), f"account: {xpub}\n")
+            leaked += [xprv[8:], xprv[20:60], xpub[8:], xpub[20:60]]
             rc, out = cli("all", repo.path, "--as-of", AS_OF, "--out", repo.out())
             self.assertEqual(rc, 0, out)
             files = _outputs(repo.out())
@@ -192,6 +200,10 @@ class NoKeyMaterialInOutputs(unittest.TestCase):
                     self.assertNotIn(secret, text, f"key material in {name}")
             rules = {f["rule_id"] for f in scored["findings"]}
             self.assertIn("KEY-PRIVATE-IN-REPO", rules, "the keys are still reported, by path")
+            self.assertLessEqual({"KEY-XPRV-IN-REPO", "KEY-XPUB", "ANY-BIP32-LIB", "ANY-BIP32-PATH"}, rules)
+            quoted = [f["snippet"] for f in scored["findings"] if f["rule_id"] == "ANY-BIP32-LIB"]
+            self.assertEqual(len(quoted), 1)
+            self.assertIn(xprv[:8] + "...", quoted[0], "the line is quoted with the key cut short")
         finally:
             repo.cleanup()
 

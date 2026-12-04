@@ -294,7 +294,7 @@ def cbom(scored: Dict[str, Any], max_occurrences: int = 500) -> Dict[str, Any]:
         else:
             x = f.get("extra", {})
             kind = ("private-key" if x.get("private") or f["rule_id"] == "KEY-PRIVATE-IN-REPO" else
-                    "public-key" if f["rule_id"] in ("KEY-PUBLIC", "SSH-PUBKEY", "JWK-KEY", "CSR-KEY") else "key")
+                    "public-key" if f["rule_id"] in ("KEY-PUBLIC", "KEY-XPUB", "SSH-PUBKEY", "JWK-KEY", "CSR-KEY") else "key")
             ref = f"crypto/key/{f['id'].lower()}"
             rp: Dict[str, Any] = {"type": kind, "algorithmRef": algo_component(f) if f["algorithm"] != "unknown" else None,
                                   "format": "PEM" if "BEGIN" in f.get("snippet", "") else None,

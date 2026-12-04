@@ -7,7 +7,8 @@ Formula (documented in references/risk-model.md):
 Q status severity, F crypto function, E exposure, C criticality, H harvest-now-decrypt-later /
 forge-later pressure (Mosca), U migration difficulty (longer lead time = start sooner),
 D proximity of the profile deadline. Floors: classically broken -> P0 (P2 for unconfirmed weak hashes),
-private key in repo -> P1, primitives NSA PP-26-4956 names (curves other than P-384/P-521, X25519, EdDSA,
+private key in repo (PEM, OpenSSH, OpenPGP, or a BIP-32 extended private key: KEY-XPRV-IN-REPO) -> P1,
+primitives NSA PP-26-4956 names (curves other than P-384/P-521, X25519, EdDSA,
 pairing-based) -> P1, or P0 for their key exchange on internet/partner-facing components when that key exchange
 alone protects recorded traffic, RSA-2048 CA -> P1, hand-written ML-KEM / ML-DSA arithmetic (ANY-PQ-HANDWRITTEN:
 not HNDL-exposed, the risk is the implementation) -> P2. Storage sized for classical keys or signatures (ANY-PQ-STORAGE:
@@ -60,7 +61,9 @@ REG = {"nss": 1.0, "federal-hva": 1.0, "federal-high-impact": 1.0, "dib-contract
        "critical-infrastructure": 0.95, "fedramp": 0.95, "pci": 0.92, "hipaa": 0.92, "commercial": 0.9}
 KE_PRIMITIVES = {"kem", "key-agreement", "pke", "protocol"}
 NETWORK_REMEDIATIONS = {"tls-config", "legacy-tls", "cloud-tls-policy", "ssh-kex", "ipsec-ike", "db-tls"}
-HYGIENE_RULES = {"KEY-PRIVATE-IN-REPO"}
+# private key material in the repository: a PEM / OpenSSH / OpenPGP key, or a BIP-32 extended private key (a wallet).
+# Not KEY-XPRV-TESTNET: testnet coins have no value, so that one is scored at low confidence until triage confirms it
+HYGIENE_RULES = {"KEY-PRIVATE-IN-REPO", "KEY-XPRV-IN-REPO"}
 # a post-quantum algorithm implemented in the application: the risk is the code (side channels, no crypto agility)
 HANDWRITTEN_RULES = {HANDWRITTEN_PQ_RULE}
 # not cryptography in use (status info) but work the migration needs first: a column too small for post-quantum keys
@@ -88,7 +91,7 @@ OWNER_ROLE = {
     "asset-vendor": "Procurement + asset owner", "asset-isolate": "Security operations + asset owner",
     "firmware-signing": "Firmware / release engineering", "inventory": "Security architecture",
     "committed-ciphertext": "Security engineering + secret owners", "release-signing": "Release engineering / security",
-    "pq-storage": "Application engineering / DBA",
+    "pq-storage": "Application engineering / DBA", "hd-wallet": "Wallet / custody engineering",
 }
 
 MILESTONES = {

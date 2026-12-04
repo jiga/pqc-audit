@@ -791,3 +791,54 @@ NIST, CSA, CIRG and Cloudflare sources before use.
 - I read the rendered executive and engineering PDFs for Tailscale; the larger headline numbers fit their boxes.
 - 414 tests pass on Python 3.14.7 and 3.9.6. Also clean: pyright 1.1.389 (0 errors), pylint (only the known
   warnings), `make_assets.py --check` and the leak scan.
+
+## Iteration 16: BIP-32 HD wallet coverage (user asked "what about bip-32 wallet security", then "plan and add", 2026-12-04)
+- [x] Extended-key literals (`scanners/material.py`): Base58Check decode with structure and on-curve checks, one
+  finding per file, kind and network. `KEY-XPRV-IN-REPO` (hygiene floor, 90 days), `KEY-XPRV-TESTNET` and testnet
+  `KEY-XPUB` (low confidence until confirmed), `KEY-XPUB`.
+- [x] Redaction in `make_finding`: any extended key in a snippet or evidence is cut to its first 8 characters, for
+  every scanner.
+- [x] Published test keys (BIP-32 vectors 1-4, the BIP-39 "abandon ... about" seed's root and account keys): 52
+  digests, recognised wherever they sit and treated as test material.
+- [x] Code rules: `C-SECP256K1-TWEAK`, `ANY-BIP32-PATH`, `ANY-BIP32-LIB`, `ANY-BIP32-MASTER`.
+- [x] Dependency rows for seven BIP-32 packages (npm, PyPI, Go, Cargo).
+- [x] Playbook `hd-wallet` (32 playbooks), owner role, CBOM public-key kind; reference regenerated.
+- [x] Docs: `SKILL.md`, `nsa-cnsa2-baseline.md` §7, `risk-model.md`. Facts checked 2026-12-04 against BIP-32,
+  SLIP-132, BIP-360 and FIPS 204/205.
+- [x] Tests: `tests/test_hd_wallet.py` (32), plus cases in `test_hostile.py` and `test_manifests.py`. No key literal
+  is committed; tests build keys at run time.
+- [x] Twelve real projects scanned read-only, every hit read: the seven pinned clones plus BTCPay Server, lnd, BDK,
+  Electrum and ethers.js.
+- [x] Bitcoin Core example regenerated, annotated and reviewed page by page; example README updated.
+
+## Review (iteration 16)
+- New findings per project (default excludes): Bitcoin Core 115, BTCPay Server 83, lnd 24, BDK 11, Electrum 166,
+  ethers.js 33. OpenSSH, libsignal, Mastodon, Tailscale, Caddy and Keycloak: 0. No false positive of the path rule.
+- Bitcoin Core example (its own excludes): 28 -> 116 findings, 88 of them in test and documentation paths.
+  - The nine earlier issues keep their ids, tiers and scores.
+  - New P1 `PQC-9671DB`, score 68.6: `CKey::Derive` (`src/key.cpp:308`) and `CPubKey::Derive`
+    (`src/pubkey.cpp:355`).
+  - Eleven new test-only P3 issues; five RPC help-text examples triaged `false_positive`.
+  - Open issues 8 -> 20 (P0 1, P1 6, P3 13); effort 6.7 -> 11.2 person-weeks, 3.8 of them test fixtures.
+  - The engineering PDF grows from 19 to 50 pages, most of it test-only cards and the appendix.
+- Changes to the approved plan, each from reading real code:
+  - `ANY-BIP32-MASTER` added (seven rule ids, not six): Electrum implements BIP-32 itself and was otherwise unseen.
+  - Published-key recognition added: BDK's rustdoc examples use the BIP-86 account key and scored P1.
+  - NBitcoin and NBXplorer entry points added from BTCPay Server's call sites (live library hits 4 -> 15).
+  - The C prototype recogniser accepts leading API macros: 13 false positives gone in libsecp256k1's headers, no
+    other change in seven projects.
+  - Coin types for purpose 44 cut to 0, 1 and 60. No SLIP-132 version table: prefix, checksum, structure and curve
+    membership decide.
+  - "Wallet key storage" stays in the example's not-covered list, reworded: the scan covers the repository, not a
+    running wallet.
+- Evidence text is built to fit the reports' 200-character column, line numbers last; a test holds it.
+- 447 tests pass on Python 3.14.7 and 3.9.6. Also clean: `compileall`, pyright 1.1.389 (0 errors), both
+  `claude plugin validate --strict` runs (CLI 2.1.223; no manifest changed), pylint (only the known warnings),
+  `make_assets.py --check`, the playbook reference diff and the leak scan (0 key bodies, 0 local paths in 31 files).
+- Found, not fixed here:
+  - `Name.Tests/` (.NET) and `_tests/` directories are not test paths; BTCPay Server and ethers.js show test hits as
+    live.
+  - Committed build output (`lib.esm/`, `lib.commonjs/`) is scanned, tripling ethers.js.
+  - Function definitions in `.c` files count as uses (27 tweak hits inside vendored libsecp256k1).
+  - Two literals on one line give two findings.
+  - The cover's "findings needing action" counts test-path findings; the charts under the same label do not.

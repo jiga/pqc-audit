@@ -62,6 +62,40 @@
       "accepted": 0
     },
     {
+      "key": "hd-wallet",
+      "title": "Protect extended keys and plan HD wallet derivation for post-quantum signatures",
+      "short": "HD wallet extended keys",
+      "action": 5,
+      "issues": [
+        "PQC-9671DB",
+        "PQC-205E8A",
+        "PQC-A92474",
+        "PQC-20F839",
+        "PQC-B3ADC3",
+        "PQC-92AA82",
+        "PQC-5F81DD",
+        "PQC-CB80AA",
+        "PQC-1EBC95",
+        "PQC-88B702",
+        "PQC-A73EA2",
+        "PQC-C8F848"
+      ],
+      "effort_weeks": 4.5,
+      "owners": [
+        "Bitcoin protocol (BIP process) / libsecp256k1 maintainers",
+        "Wallet / custody engineering",
+        "Wallet maintainers"
+      ],
+      "platforms": [
+        "c",
+        "git",
+        "python",
+        "wallet"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
       "key": "sig-code",
       "title": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)",
       "short": "ML-DSA in application code",
