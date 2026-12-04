@@ -13,12 +13,14 @@ from helpers import AS_OF
 
 from pqcaudit.planner import plan_all
 from pqcaudit.reports import brand, charts, infographics, style
+from pqcaudit.reports.exports import summary_md
 from pqcaudit.reports.html import build_charts, mosca_values, render_engineering, render_executive
 from pqcaudit.risk import MIGRATION_YEARS, NSA_ACTIONS, score_all
 from pqcaudit.scanners.common import make_finding
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAMPLE = os.path.join(ROOT, "examples", "openssh")
+ACCEPTED_EXAMPLE = os.path.join(ROOT, "examples", "tailscale")   # accepted risks at P0 and P1
 
 
 def scored_for(findings, profile="nist"):
@@ -35,10 +37,10 @@ def kex(n, alg="ECDH", path="src/kex.c"):
     return f
 
 
-def example():
-    with open(os.path.join(EXAMPLE, "scored.json"), encoding="utf-8") as fh:
+def example(path=EXAMPLE):
+    with open(os.path.join(path, "scored.json"), encoding="utf-8") as fh:
         s = json.load(fh)
-    with open(os.path.join(EXAMPLE, "plan.json"), encoding="utf-8") as fh:
+    with open(os.path.join(path, "plan.json"), encoding="utf-8") as fh:
         return s, json.load(fh)
 
 
@@ -116,7 +118,7 @@ class Diagrams(unittest.TestCase):
 
     def test_migration_map_conserves_issues(self):
         s, plan = example()
-        active = [i for i in s["issues"] if i.get("triage") not in ("false_positive", "fixed")]
+        active = [i for i in s["issues"] if i.get("triage") not in ("false_positive", "fixed", "accepted_risk")]
         planned = {iid for w in plan["workstreams"] for iid in w["issues"]}
         left, right, links = infographics.migration_flows(active, plan["workstreams"])
         n = sum(1 for i in active if i["id"] in planned)
@@ -192,6 +194,58 @@ class Diagrams(unittest.TestCase):
         self.assertEqual(len(lines), 2)
         self.assertTrue(lines[-1].endswith("…"))
         self.assertTrue(all(len(x) <= 9 for x in lines))
+
+
+class AcceptedRisk(unittest.TestCase):
+    """An accepted risk is tracked in the POA&M. It is not work to do, so the executive top risks, the Mosca issue,
+    the migration map and workstream tiers leave it out, as the tier counts and summary.top_issues already do."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.s, _ = example(ACCEPTED_EXAMPLE)
+        cls.plan = plan_all(cls.s)
+        cls.accepted = {i["id"] for i in cls.s["issues"] if i.get("triage") == "accepted_risk"}
+        cls.by_id = {i["id"]: i for i in cls.s["issues"]}
+        cls.top = [cls.by_id[i] for i in cls.s["summary"]["top_issues"]]
+
+    def test_example_has_accepted_risks_that_outrank_open_issues(self):
+        self.assertTrue(any(self.by_id[i]["tier"] == "P0" for i in self.accepted))
+        self.assertTrue(self.accepted.isdisjoint(self.s["summary"]["top_issues"]))
+
+    def test_top_risks_match_the_summary(self):
+        md = summary_md(self.s, self.plan)
+        section = md.split("## Top risks", 1)[1].split("## ", 1)[0]
+        self.assertEqual(re.findall(r"^- \*\*(P\d)\*\*", section, re.M), [i["tier"] for i in self.top])
+        html = render_executive(self.s, self.plan, build_charts(self.s, self.plan))
+        table = html.split('<table class="top">', 1)[1].split("</table>", 1)[0]
+        self.assertEqual(re.findall(r'<tr class="t(P\d)">', table), [i["tier"] for i in self.top])
+        self.assertEqual(table.count("<tr class="), len(self.top))
+
+    def test_mosca_and_migration_map_skip_accepted_risks(self):
+        hit = mosca_values(self.s)["issue"]
+        self.assertIsNotNone(hit)
+        self.assertNotIn(hit["id"], self.accepted)
+        to_do = [i for i in self.s["issues"] if i.get("triage") not in ("false_positive", "fixed", "accepted_risk")]
+        planned = {iid for w in self.plan["workstreams"] for iid in w["issues"]} - self.accepted
+        _, _, links = infographics.migration_flows(to_do, self.plan["workstreams"])
+        self.assertEqual(sum(links.values()), sum(1 for i in to_do if i["id"] in planned))
+
+    def test_timeline_schedules_no_accepted_only_workstream(self):
+        only_accepted = [w for w in self.plan["workstreams"] if w["issues"] and set(w["issues"]) <= self.accepted]
+        self.assertTrue(only_accepted)
+        timeline = build_charts(self.s, self.plan)["timeline"]
+        for w in only_accepted:
+            self.assertNotIn(f">{w['short']}<", timeline, w["key"])
+
+    def test_workstream_tier_comes_from_work_still_to_do(self):
+        tiers = ("P0", "P1", "P2", "P3")
+        lowered = 0
+        for w in self.plan["workstreams"]:
+            to_do = [self.by_id[i]["tier"] for i in w["issues"] if i not in self.accepted]
+            all_tiers = [self.by_id[i]["tier"] for i in w["issues"]]
+            self.assertEqual(w["tier"], min(to_do or all_tiers, key=tiers.index), w["key"])
+            lowered += w["tier"] != min(all_tiers, key=tiers.index)
+        self.assertGreater(lowered, 0, "the example should have a workstream whose accepted risk outranks its work")
 
 
 class BrandAssets(unittest.TestCase):

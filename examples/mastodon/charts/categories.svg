@@ -1,6 +1,6 @@
 <svg class="pq-chart" viewBox="0 0 520 34" width="100%" role="img" aria-label="Findings needing action by category" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet" style="max-width:520px"><style>
-.pq-chart { font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; }
-.pq-chart text { fill: #0F172A; font-size: 12px; }
+.pq-chart { font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; font-size: 12px; }
+.pq-chart text { fill: #0F172A; }
 .pq-chart .ink2 { fill: #475569; }
 .pq-chart .title { font-size: 13px; font-weight: 600; }
 .pq-chart .strong { font-weight: 700; }

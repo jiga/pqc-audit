@@ -24,8 +24,8 @@ SEQ = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7
 TIER_CLS = {"P0": "t0", "P1": "t1", "P2": "t2", "P3": "t3"}
 
 CSS = f"""
-.pq-chart {{ font-family: {FONT}; }}
-.pq-chart text {{ fill: #0F172A; font-size: 12px; }}
+.pq-chart {{ font-family: {FONT}; font-size: 12px; }}
+.pq-chart text {{ fill: #0F172A; }}
 .pq-chart .ink2 {{ fill: #475569; }}
 .pq-chart .title {{ font-size: 13px; font-weight: 600; }}
 .pq-chart .strong {{ font-weight: 700; }}

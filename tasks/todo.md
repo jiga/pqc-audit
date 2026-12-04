@@ -766,3 +766,28 @@ NIST, CSA, CIRG and Cloudflare sources before use.
 - Found, not fixed here: the executive "Top risks" lists (`reports/html.py:353`, `reports/exports.py:360`) include
   accepted-risk issues, while the tier counts and `summary.top_issues` (`risk.py:600`) leave them out. Tailscale's
   accepted disco P0 and libsignal's accepted roots show there.
+
+## Iteration 15: accepted risks out of the work views; chart type sizes (2026-12-04)
+- [x] One definition, `risk.NO_WORK_TRIAGE` (triaged out or accepted risk), now used by:
+  - the executive "Top risks" in HTML and markdown, which now match `summary.top_issues`;
+  - the Mosca issue, the migration map and the remediation timeline;
+  - workstream tiers in `planner.build_plan`. A workstream holding only accepted risks keeps their tier for the
+    POA&M.
+- [x] The issue register and the POA&M still list accepted risks.
+- [x] Chart CSS sets 12px on the `<svg>` instead of on `text`, so `font-size` attributes win. The cover ring's score
+  had been rendered at 12px instead of about 53px; the Mosca and NSA-pipeline headline numbers too. The ring's "of 100"
+  scales with the ring.
+- [x] Tests: `AcceptedRisk` in `tests/test_report_design.py`, against the Tailscale example (accepted P0 and P1). Two
+  of them fail on the old code.
+- [x] All eight examples regenerated; Tailscale's engineering narrative lists its accepted risks in one bullet.
+
+## Review (iteration 15)
+- Example diffs:
+  - Top risks lose the accepted items in Bitcoin Core, libsignal, Mastodon and Tailscale.
+  - Tailscale's `pki-ca` workstream goes from P1 to P3.
+  - Timelines drop accepted-only workstreams.
+  - Every chart and cover renders at its intended type sizes.
+  - Readiness, issue IDs, tiers, scores and counts are unchanged in all eight.
+- I read the rendered executive and engineering PDFs for Tailscale; the larger headline numbers fit their boxes.
+- 414 tests pass on Python 3.14.7 and 3.9.6. Also clean: pyright 1.1.389 (0 errors), pylint (only the known
+  warnings), `make_assets.py --check` and the leak scan.

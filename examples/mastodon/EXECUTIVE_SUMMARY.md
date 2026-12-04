@@ -16,7 +16,6 @@ Mastodon signs its server-to-server (federation) traffic with one RSA-2048 key p
 
 - **P1** Web Push payload encryption (RFC 8291, ECDH P-256) (3 locations) (`web-push`), Mastodon notifications maintainers (depends on browsers and push services), target 2027-12-03
 - **P1** Ruby OpenSSL RSA (5 locations) (`federation-signatures`), Mastodon federation maintainers (with the wider fediverse), target 2027-12-03
-- **P1** Web Push VAPID key (RFC 8292, ES256) (2 locations) (`web-push`), Mastodon notifications maintainers (depends on browsers and push services), target 2027-12-03
 - **P1** Ruby OpenSSL PKey (generic API) (`fasp-experimental`), Mastodon maintainers (FASP, experimental), target 2027-12-03
 - **P3** Ruby OpenSSL RSA (`spec`), Application engineering, target 2027-03-03
 - **P3** Private key committed to repository (RSA) (2 locations) (`spec`), Security engineering, target 2027-03-03
@@ -24,6 +23,7 @@ Mastodon signs its server-to-server (federation) traffic with one RSA-2048 key p
 - **P3** Ruby OpenSSL PKey (generic API) (3 locations) (`spec`), Application engineering, target 2030-12-31
 - **P3** Private key committed to repository (EdDSA) (`spec`), Security engineering, target 2027-03-03
 - **P3** Ruby OpenSSL EC (2 locations) (`spec`), Application engineering, target 2030-12-31
+- **P3** Web Push VAPID key (RFC 8292, ES256) (2 locations) (`dev-and-test-tooling`), Mastodon maintainers (development and CI setup), target 2030-12-31
 
 ## Decisions needed
 

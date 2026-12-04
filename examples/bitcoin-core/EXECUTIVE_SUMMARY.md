@@ -15,7 +15,6 @@ Bitcoin Core's public-key cryptography rests on one elliptic curve, secp256k1: s
 ## Top risks
 
 - **P0** libsecp256k1 ECDH (`keys-signatures-transport`), P2P transport maintainers (BIP324), target 2027-03-03
-- **P1** CA certificate with RSA key (2 locations) (`release-signing`), Release maintainers, target 2027-12-03
 - **P1** libsecp256k1 ECDSA (7 locations) (`keys-signatures-transport`), Bitcoin protocol (BIP process) / libsecp256k1 maintainers, target 2027-12-03
 - **P1** libsecp256k1 Schnorr (BIP-340 / MuSig2) (6 locations) (`keys-signatures-transport`), Bitcoin protocol (BIP process) / libsecp256k1 maintainers, target 2027-12-03
 - **P1** Certificate with RSA key (`release-signing`), Release maintainers, target 2027-12-03

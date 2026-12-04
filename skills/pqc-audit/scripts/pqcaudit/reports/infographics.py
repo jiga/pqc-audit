@@ -98,7 +98,7 @@ def readiness_ring(value: float, *, size: int = 176, label: str = "PQC readiness
             f'<circle cx="{c:g}" cy="{c:g}" r="{r:g}" fill="none" stroke="#22406A" stroke-width="14"/>', arc,
             f'<text x="{c:g}" y="{c + size * 0.09:.1f}" text-anchor="middle" font-size="{size * 0.3:.0f}" '
             f'font-weight="700">{v:.0f}</text>',
-            f'<text class="ink2" x="{c:g}" y="{c + size * 0.22:.1f}" text-anchor="middle" font-size="13">'
+            f'<text class="ink2" x="{c:g}" y="{c + size * 0.23:.1f}" text-anchor="middle" font-size="{size * 0.085:.0f}">'
             f'of 100</text>']
     return _svg(size, size, body, f"{label} {v:.0f} of 100", "pq-dark ring")
 

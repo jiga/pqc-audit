@@ -259,3 +259,11 @@
 - Rule: when a source describes a concrete, detectable problem and this repo is a scanner, the plan includes the rule
   (detection, scoring, playbook, tests, a real-world check). Defer only what needs a decision or data we lack, and say
   why in the plan.
+
+## 2026-12-04 — Check the rendered report, not the SVG source, before calling a chart done
+- Pattern: the cover's readiness score was set to about 53px in the SVG, but the shared chart CSS
+  (`.pq-chart text { font-size: 12px }`) overrode every `font-size` attribute, so it rendered at 12px. The user had to
+  point out that it was too small to notice. Every infographic had lost its large numbers the same way.
+- Rule: CSS beats SVG presentation attributes. Give charts their default font size on the `<svg>`, where text
+  inherits it, never on `text`. After changing a report, read the rendered PDF pages and check that the headline
+  numbers really are large.

@@ -47,10 +47,10 @@
 | Tier | Workstream | NSA action | Issues | Effort (pw) | Owner(s) |
 |---|---|---|---|---|---|
 | P0 | [Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)](#ws-kex-code) | 5 | 5 | 3.5 | Tailscale maintainers (WireGuard data plane), Tailscale maintainers (control protocol), Tailscale maintainers (magicsock and disco), Tailscale maintainers (test infrastructure) |
-| P1 | [Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)](#ws-pki-ca) | 3 | 9 | 1.5 | PKI / Security engineering, Tailscale maintainers (control protocol), Tailscale maintainers (networking) / ISRG (Let's Encrypt), Tailscale maintainers (tailscale cert) / Let's Encrypt, Tailscale maintainers (test infrastructure) |
 | P1 | [Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)](#ws-sig-code) | 5 | 22 | 10.5 | Application engineering, Tailscale maintainers (DERP), Tailscale maintainers (Tailnet Lock), Tailscale maintainers (Tailscale SSH), Tailscale maintainers (tailscale cert) / Let's Encrypt, Tailscale maintainers (test infrastructure), Tailscale maintainers (tsidp), Tailscale maintainers / TPM and platform key-store vendors, Tailscale release engineering |
 | P1 | [JWT / JOSE: plan ML-DSA signing; protect JWE key agreement first](#ws-jwt-signing) | 5 | 2 | 2.2 | Tailscale maintainers (tailscale cert) / Let's Encrypt |
 | P2 | [Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses](#ws-weak-hash) | 5 | 2 | 0.0 | Tailscale release engineering |
+| P3 | [Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)](#ws-pki-ca) | 3 | 9 | 1.5 | PKI / Security engineering, Tailscale maintainers (control protocol), Tailscale maintainers (networking) / ISRG (Let's Encrypt), Tailscale maintainers (tailscale cert) / Let's Encrypt, Tailscale maintainers (test infrastructure) |
 | P3 | [Remove private keys from source control, rotate, and purge history](#ws-private-key-in-repo) | 4 | 5 | 1.1 | Security engineering, Tailscale maintainers (control protocol), Tailscale maintainers (tailscale cert) / Let's Encrypt, Tailscale maintainers (test infrastructure) |
 | P3 | [Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it](#ws-cert-reissue) | 4 | 3 | 0.7 | PKI / Security engineering, Tailscale maintainers (networking) / ISRG (Let's Encrypt), Tailscale maintainers (tailscale cert) / Let's Encrypt |
 | P3 | [SSH user keys: rotate weak keys, move to ML-DSA keys and an SSH CA](#ws-ssh-keys) | 5 | 3 | 0.5 | Infrastructure / IAM, Tailscale maintainers (Tailscale SSH), Tailscale maintainers (test infrastructure) |
@@ -76,7 +76,7 @@
 <a id="ws-pki-ca"></a>
 ### Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)
 
-`pki-ca` | highest tier **P1** | 9 issue(s) | ~1.5 person-weeks | PKI / Security engineering, Tailscale maintainers (control protocol), Tailscale maintainers (networking) / ISRG (Let's Encrypt), Tailscale maintainers (tailscale cert) / Let's Encrypt, Tailscale maintainers (test infrastructure)
+`pki-ca` | highest tier **P3** | 9 issue(s) | ~1.5 person-weeks | PKI / Security engineering, Tailscale maintainers (control protocol), Tailscale maintainers (networking) / ISRG (Let's Encrypt), Tailscale maintainers (tailscale cert) / Let's Encrypt, Tailscale maintainers (test infrastructure)
 
 Every certificate migration depends on a PQ root and issuing CA, and roots take the longest to distribute into trust stores and devices. Verifiers move first: an attacker chooses which certificate to present, so a relying party that still trusts the classical root stays exposed however many services have moved. A trust path has migrated only when its relying parties stop trusting the classical root.
 
@@ -719,12 +719,8 @@ References: OpenSSH 10.6 release notes; NSA PP-26-4956
 
 **Context and triage**
 - Components and exposure come from `.pqc/context.json` (shipped next to this report). The WireGuard data plane is mission-critical with a 10-year secrecy horizon, because it carries all tailnet traffic. The control protocol is mission-critical with 5 years, because it carries netmaps: peers, keys, addresses, packet filters, DNS settings and user profiles. Disco and DERP carry path metadata or packets WireGuard has already encrypted (1 year). Tailnet Lock and update signing are mission-critical signatures with a 10-year life; hardware attestation is hardware-fixed; HTTPS certificates and the fallback roots are vendor-dependent. Tailscale SSH and tsidp are reached over the tailnet (internal). Tests and demos are low.
-- Every P0, P1 and P2 location was read in the source. Confirmed: the control handshake, classical WireGuard, Tailnet Lock, update signing, HTTPS certificates and the ACME account key, hardware attestation and tsidp. Accepted risks, each with a note and a review step:
-  - disco keys, which protect path metadata only and are new at every start;
-  - the ISRG roots baked in as a fallback;
-  - derper's opt-in self-signed IP certificate, which clients pin by hash;
-  - Tailscale SSH's classical host keys, kept for clients beside the ML-DSA-44 key and reached only through WireGuard;
-  - MD5 and SHA-1 fields of the apt index, beside SHA-256 in a signed repository.
+- Every P0, P1 and P2 location was read in the source. Confirmed: the control handshake, classical WireGuard, Tailnet Lock, update signing, HTTPS certificates and the ACME account key, hardware attestation and tsidp. 
+- Accepted risks, each with a note and a review step: disco keys, which protect path metadata only and are new at every start; the ISRG roots baked in as a fallback; derper's opt-in self-signed IP certificate, which clients pin by hash; Tailscale SSH's classical host keys, kept for clients beside the ML-DSA-44 key and reached only through WireGuard; and the MD5 and SHA-1 fields of the apt index, beside SHA-256 in a signed repository.
 - False positives: the `tailscale debug ts2021` TLS check (`cmd/tailscale/cli/debug.go:1257`), which compares a small classical ClientHello with Go's post-quantum default to find middleboxes that break large ones, and the DERP meta certificate (`derp/derpserver/derpserver.go:885`), whose signature clients never check. Tests, test infrastructure (`tstest/`, `cmd/tta`), the SSH demo server and fixtures are test-only.
 - The three P0 issues are two problems. The control handshake is reported twice, as the X25519 call and as the Noise protocol name; one change closes both. Classical WireGuard to old peers is the third. X25519 key exchange is floored at P0 by the NSA advisory of 2026-12-02. The scanner reports ECDSA key generation and the curve choice as separate issues, which is why the certificate items come in pairs.
 

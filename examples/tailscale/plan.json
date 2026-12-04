@@ -33,37 +33,6 @@
       "accepted": 1
     },
     {
-      "key": "pki-ca",
-      "title": "Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)",
-      "short": "PQ CA / roots of trust",
-      "action": 3,
-      "issues": [
-        "PQC-187E96",
-        "PQC-B63A52",
-        "PQC-27ED23",
-        "PQC-2DF532",
-        "PQC-D1D51D",
-        "PQC-A25E5E",
-        "PQC-BC9076",
-        "PQC-F64AF8",
-        "PQC-E4CDEC"
-      ],
-      "effort_weeks": 1.5,
-      "owners": [
-        "PKI / Security engineering",
-        "Tailscale maintainers (control protocol)",
-        "Tailscale maintainers (networking) / ISRG (Let's Encrypt)",
-        "Tailscale maintainers (tailscale cert) / Let's Encrypt",
-        "Tailscale maintainers (test infrastructure)"
-      ],
-      "platforms": [
-        "go",
-        "openssl"
-      ],
-      "tier": "P1",
-      "accepted": 2
-    },
-    {
       "key": "sig-code",
       "title": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)",
       "short": "ML-DSA in application code",
@@ -144,6 +113,37 @@
         "go"
       ],
       "tier": "P2",
+      "accepted": 2
+    },
+    {
+      "key": "pki-ca",
+      "title": "Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)",
+      "short": "PQ CA / roots of trust",
+      "action": 3,
+      "issues": [
+        "PQC-187E96",
+        "PQC-B63A52",
+        "PQC-27ED23",
+        "PQC-2DF532",
+        "PQC-D1D51D",
+        "PQC-A25E5E",
+        "PQC-BC9076",
+        "PQC-F64AF8",
+        "PQC-E4CDEC"
+      ],
+      "effort_weeks": 1.5,
+      "owners": [
+        "PKI / Security engineering",
+        "Tailscale maintainers (control protocol)",
+        "Tailscale maintainers (networking) / ISRG (Let's Encrypt)",
+        "Tailscale maintainers (tailscale cert) / Let's Encrypt",
+        "Tailscale maintainers (test infrastructure)"
+      ],
+      "platforms": [
+        "go",
+        "openssl"
+      ],
+      "tier": "P3",
       "accepted": 2
     },
     {

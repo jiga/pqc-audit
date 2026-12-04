@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List
+from collections import defaultdict
+from typing import Any, Dict, List, Tuple
 
 from . import playbooks
 from .model import envelope
@@ -90,6 +91,7 @@ def _loc(f: Dict[str, Any]) -> str:
 def build_plan(scored: Dict[str, Any]) -> Dict[str, Any]:
     issues = [i for i in scored["issues"] if i.get("triage") not in INACTIVE]
     ws: Dict[str, Dict[str, Any]] = {}
+    tiers: Dict[str, Tuple[List[str], List[str]]] = defaultdict(lambda: ([], []))   # (to do, accepted)
     for i in issues:
         key = i.get("remediation") or "inventory"
         pb = playbooks.get(key)
@@ -98,19 +100,21 @@ def build_plan(scored: Dict[str, Any]) -> Dict[str, Any]:
                                 "effort_weeks": 0.0, "owners": set(), "platforms": set(), "tier": "P3",
                                 "accepted": 0})
         w["issues"].append(i["id"])
-        if i.get("triage") != "accepted_risk":     # accepted risk is tracked in the POA&M, not scheduled as work
+        accepted = i.get("triage") == "accepted_risk"   # tracked in the POA&M, not scheduled as work
+        if not accepted:
             w["effort_weeks"] += i.get("effort_weeks", 0.0)
         w["owners"].add(i.get("owner") or i.get("owner_role", ""))
         for f in i.get("findings", []):
             p = platform_of(f)
             if p:
                 w["platforms"].add(p)
-        if TIERS.index(i["tier"]) < TIERS.index(w["tier"]):
-            w["tier"] = i["tier"]
-        if i.get("triage") == "accepted_risk":
-            w["accepted"] += 1
+        tiers[key][accepted].append(i["tier"])
+        w["accepted"] += accepted
     out = []
     for w in ws.values():
+        # the work still to do sets the tier; a workstream of accepted risks only keeps theirs for the POA&M
+        to_do, acc = tiers[w["key"]]
+        w["tier"] = min(to_do or acc, key=TIERS.index)
         w["effort_weeks"] = round(w["effort_weeks"], 1)
         w["owners"] = sorted(o for o in w["owners"] if o)
         w["platforms"] = sorted(w["platforms"])

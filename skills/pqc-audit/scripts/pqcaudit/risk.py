@@ -67,6 +67,9 @@ HANDWRITTEN_RULES = {HANDWRITTEN_PQ_RULE}
 STORAGE_RULES = {STORAGE_RULE}
 STORAGE_Q = 0.7
 INACTIVE_TRIAGE = {"false_positive", "fixed"}
+# no work to schedule: triaged out, or an accepted risk (tracked in the POA&M). Counts, charts, top risks, effort,
+# decisions and workstream tiers cover the rest; the issue register and the POA&M still list accepted risks
+NO_WORK_TRIAGE = INACTIVE_TRIAGE | {"accepted_risk"}
 # an issue mixing triage states takes the most actionable one: a confirmed or open finding outweighs accepted/test-only
 TRIAGE_PRECEDENCE = ("confirmed", "open", "accepted_risk", "test_only")
 
@@ -533,7 +536,7 @@ def summarize(findings: List[Finding], issues: List[Issue], profile: str, today:
     readiness = round(100.0 * (safe / tot if tot else 1.0) * (0.85 if p0 else 1.0), 1)
     # counts, charts, effort, decisions and --fail-on cover the work still to do; accepted risk is tracked in the POA&M
     accepted = [i for i in open_issues if i.triage == "accepted_risk"]
-    open_issues = [i for i in open_issues if i.triage != "accepted_risk"]
+    open_issues = [i for i in open_issues if i.triage not in NO_WORK_TRIAGE]
 
     by_action: Dict[str, Dict[str, Any]] = {}  # string keys: identical in memory and after a JSON round-trip
     for a in NSA_ACTIONS:
@@ -605,4 +608,4 @@ def summarize(findings: List[Finding], issues: List[Issue], profile: str, today:
 __all__ = ["score_all", "score_finding", "deadline_for", "summarize", "second_secret_in", "handwritten_in", "TIERS",
            "TIER_LABEL",
            "NSA_ACTIONS", "NSA_ACTIONS_SHORT",
-           "OWNER_ROLE", "MILESTONES", "STORAGE_RULES"]
+           "OWNER_ROLE", "MILESTONES", "STORAGE_RULES", "NO_WORK_TRIAGE"]

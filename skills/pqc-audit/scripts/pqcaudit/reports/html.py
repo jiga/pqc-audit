@@ -10,7 +10,8 @@ from .. import playbooks
 from ..context import DEFAULT_CONTEXT
 from ..model import PQ_SAFE, INFO, TOOL_VERSION, target_name
 from ..planner import _snippets, platform_of
-from ..risk import MIGRATION_YEARS, NSA_ACTIONS, NSA_ACTIONS_SHORT, TIER_LABEL, TIERS, handwritten_in, second_secret_in
+from ..risk import (MIGRATION_YEARS, NO_WORK_TRIAGE, NSA_ACTIONS, NSA_ACTIONS_SHORT, TIER_LABEL, TIERS, handwritten_in,
+                    second_secret_in)
 from . import brand, charts, infographics, style
 
 PROFILE_SHORT = {"cnsa2": "CNSA 2.0", "nist": "NIST PQC", "eo14412": "EO 14412"}
@@ -151,7 +152,7 @@ def _acts(s: Dict[str, Any]) -> Dict[int, Dict[str, Any]]:
 
 def build_charts(scored: Dict[str, Any], plan: Dict[str, Any]) -> Dict[str, str]:
     s = scored["summary"]
-    by_id = {i["id"]: i for i in scored["issues"]}
+    by_id = {i["id"]: i for i in _to_do(scored)}   # remediation windows: accepted risks are not scheduled
     out: Dict[str, str] = {}
     half = 520  # viewBox width for charts in two-column cards (print stacks them full-width)
     out["tiers"] = charts.tier_bars(s["issues_by_tier"], TIER_LABEL, width=half)
@@ -207,12 +208,18 @@ def build_charts(scored: Dict[str, Any], plan: Dict[str, Any]) -> Dict[str, str]
     out["quantum"] = infographics.quantum_impact(scored["profile"])
     out["milestones"] = infographics.milestone_ribbon(s["milestones"], today=scored["as_of"],
                                                       label="Regulatory milestones for the selected profile")
-    out["migration"] = infographics.migration_map(_active(scored), plan["workstreams"])
+    out["migration"] = infographics.migration_map(_to_do(scored), plan["workstreams"])
     return out
 
 
 def _active(scored: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The issue register: everything not triaged out, accepted risks included."""
     return [i for i in scored["issues"] if i.get("triage") not in ("false_positive", "fixed")]
+
+
+def _to_do(scored: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The work still to do, as the summary counts it: no accepted risks (they are tracked in the POA&M)."""
+    return [i for i in scored["issues"] if i.get("triage") not in NO_WORK_TRIAGE]
 
 
 def mosca_values(scored: Dict[str, Any]) -> Dict[str, Any]:
@@ -223,7 +230,7 @@ def mosca_values(scored: Dict[str, Any]) -> Dict[str, Any]:
     as_of = date.fromisoformat(scored["as_of"])
     crqc = int(scored["summary"]["crqc_planning_year"])
     z = max(0.5, (date(crqc, 1, 1) - as_of).days / 365.25)
-    hit = next((i for i in _active(scored) if (i.get("context") or {}).get("hndl")), None)
+    hit = next((i for i in _to_do(scored) if (i.get("context") or {}).get("hndl")), None)
     if hit:
         x = float(hit["context"].get("data_secrecy_years") or 0)
         y = float(MIGRATION_YEARS.get(hit.get("fix_type", ""), 1.0))
@@ -350,7 +357,7 @@ def render_executive(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[str,
     prof = PROFILE_SHORT.get(scored["profile"], scored["profile"])
     narrative = (scored.get("narrative") or {}).get("executive")
     paras = [_md_inline(x) for x in narrative.split("\n\n")] if narrative else exec_narrative(scored, plan)
-    top = _active(scored)[:10]
+    top = _to_do(scored)[:10]
     acts = _acts(s)
     n_ws = len(plan["workstreams"])
     cover = _cover(
@@ -542,7 +549,7 @@ def render_engineering(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[st
          ("Coverage", str(files), cov_note)])
     B: List[str] = []
     notes = (scored.get("narrative") or {}).get("engineering")
-    left_n, right_n, _ = infographics.migration_flows(active, plan["workstreams"])
+    left_n, right_n, _ = infographics.migration_flows(_to_do(scored), plan["workstreams"])
     B.append(_sec(1, "At a glance",
                   _e(f"{_plural(s['issues_total'], 'open issue')} across "
                      f"{_plural(len(s['by_component']), 'component')}"),

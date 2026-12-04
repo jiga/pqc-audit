@@ -17,13 +17,13 @@ libsignal already protects message content against a future quantum computer. Ev
 - **P0** Rust X25519 (`messaging-protocol`), libsignal maintainers (protocol), target 2027-03-03
 - **P0** TLS groups list (rust-openssl / boring) (`network-services`), libsignal-net maintainers / Signal server team, target 2027-03-03
 - **P0** Noise protocol with classical DH only (25519) (`enclave-channels`), libsignal maintainers (enclave clients) / Signal server team, target 2027-03-03
-- **P1** CA certificate with ECDSA key (`attestation-roots`), libsignal maintainers (roots operated by AWS and Intel), target 2027-12-03
 - **P1** CA certificate with EdDSA key (`network-services`), libsignal-net maintainers / Signal server team, target 2027-12-03
 - **P1** CA certificate with RSA key (`network-services`), libsignal-net maintainers / Signal server team, target 2027-12-03
-- **P1** CA certificate with RSA key (4 locations) (`censorship-proxy-roots`), libsignal-net maintainers (roots operated by Google), target 2027-12-03
-- **P1** CA certificate with ECDSA key (3 locations) (`censorship-proxy-roots`), libsignal-net maintainers (roots operated by Google), target 2027-12-03
 - **P1** HPKE with classical DHKEM (X25519) (4 locations) (`hpke`), libsignal maintainers (crypto), target 2027-12-03
 - **P1** Rust Ed25519 (4 locations) (`key-transparency`), libsignal maintainers (key transparency), target 2027-12-03
+- **P2** Rust RSA (`device-transfer`), libsignal maintainers / app teams (device transfer), target 2030-12-31
+- **P3** Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (76 locations) (`messaging-protocol`), libsignal maintainers (protocol), target 2030-12-31
+- **P3** Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (3 locations) (`network-services`), libsignal-net maintainers, target 2030-12-31
 
 ## Decisions needed
 

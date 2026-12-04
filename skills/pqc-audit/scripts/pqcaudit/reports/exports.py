@@ -15,7 +15,7 @@ from ..asn1 import OIDS
 from ..model import BASELINE_AS_OF, INFO, TOOL_NAME, TOOL_VERSION, target_name
 from ..planner import md_block, md_code, md_text
 from ..rules.algorithms import math_family
-from ..risk import TIER_LABEL
+from ..risk import NO_WORK_TRIAGE, TIER_LABEL
 from .html import RISK_CONTEXT, decisions
 
 INACTIVE = {"false_positive", "fixed"}
@@ -357,7 +357,7 @@ def summary_md(scored: Dict[str, Any], plan: Dict[str, Any]) -> str:
     if narrative:
         L += ["## Summary", "", md_block(narrative), ""]
     L += [f"**What is at risk.** {RISK_CONTEXT}", "", "## Top risks", ""]
-    for i in [x for x in scored["issues"] if x.get("triage") not in INACTIVE][:10]:
+    for i in [x for x in scored["issues"] if x.get("triage") not in NO_WORK_TRIAGE][:10]:
         L.append(f"- **{i['tier']}** {md_text(i['title'])} ({md_code(i['component'])}), "
                  f"{md_text(i.get('owner') or i['owner_role'])}, target {i['target_date']}")
     L += ["", "## Decisions needed", ""] + [f"{n}. {d}" for n, d in enumerate(decisions(scored, plan), 1)]
