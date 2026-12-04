@@ -15,6 +15,8 @@ LibInfo = Tuple[str, str, str]
 # non-hardened child (rules/code_rules.py ANY-BIP32-*, playbook hd-wallet)
 BIP32 = "BIP-32 HD wallet keys (secp256k1 - protocol-bound)"
 WEBPUSH = "Web Push: RFC 8291 payload encryption (ECDH P-256) and RFC 8292 VAPID (ES256)"
+# RFC 9958 section 4: a quantum computer breaks BBS authenticity (forged credentials), not the privacy of its proofs
+BBS = "BBS selective-disclosure signatures (BLS12-381 pairing) - named in NSA PP-26-4956"
 
 LIBS: Dict[str, Dict[str, LibInfo]] = {
     "npm": {
@@ -22,6 +24,9 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "jsrsasign": ("RSA/ECDSA", "classical", "RSA/ECDSA/JWS toolkit"),
         "elliptic": ("ECDSA", "classical", "Elliptic-curve library"),
         "tweetnacl": ("X25519/EdDSA", "classical", "NaCl box/sign"),
+        "@mattrglobal/bbs-signatures": ("BBS", "classical", BBS),
+        "@digitalbazaar/bbs-signatures": ("BBS", "classical", BBS),
+        "@digitalbazaar/bbs-2023-cryptosuite": ("BBS", "classical", BBS + " (W3C VC bbs-2023)"),
         "libsodium-wrappers": ("X25519/EdDSA", "classical", "libsodium"),
         "sodium-native": ("X25519/EdDSA", "classical", "libsodium"),
         "@noble/curves": ("ECDSA/EdDSA", "classical", "Classical curves"),
@@ -128,6 +133,7 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "pqc_kyber": ("Kyber", "prestandard", "Pre-standard Kyber"),
         "bls12_381": ("BLS12-381", "classical", "BLS12-381 pairing (zkcrypto) - named in NSA PP-26-4956"),
         "blst": ("BLS12-381", "classical", "BLS12-381 pairing (supranational) - named in NSA PP-26-4956"),
+        "zkryptium": ("BBS", "classical", BBS + " (also blind and CL signatures)"),
         "ark-bn254": ("BN254", "classical", "BN254 pairing (arkworks) - named in NSA PP-26-4956"),
         "ark-bls12-381": ("BLS12-381", "classical", "BLS12-381 pairing (arkworks) - named in NSA PP-26-4956"),
     },

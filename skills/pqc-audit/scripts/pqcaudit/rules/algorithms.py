@@ -40,7 +40,8 @@ CURVE_BITS = {"P-192": 192, "P-224": 224, "P-256": 256, "P-384": 384, "P-521": 5
               "secp256k1": 256, "Curve25519": 255, "Curve448": 448,
               "brainpoolP256r1": 256, "brainpoolP384r1": 384}
 
-PAIRING_ALGS = {"BN254", "BN256", "BLS12-381", "BLS12-377", "BLS"}
+# BBS (selective-disclosure signatures, W3C VC bbs-2023) runs on BLS12-381 pairings
+PAIRING_ALGS = {"BN254", "BN256", "BLS12-381", "BLS12-377", "BLS", "BBS"}
 
 CLASSICAL_ASYMMETRIC = {"RSA", "DSA", "DH", "ECDH", "ECDSA", "EDDSA", "ED25519", "ED448",
                         "X25519", "X448", "ECIES", "ELGAMAL", "SM2", "GOST", "ECC", "ECMQV", "RSA-PSS",
@@ -128,7 +129,8 @@ PQ_TABLE: Dict[str, Tuple[str, bool, bool, str]] = {
 SYMMETRIC_TABLE: Dict[str, Tuple[str, bool, bool, str]] = {
     "AES-256": (PQ_SAFE, True, True, "CNSA 2.0 symmetric"),
     "AES-192": (WEAK_SYMMETRIC, True, False, "CNSA 2.0 requires AES-256"),
-    "AES-128": (WEAK_SYMMETRIC, True, False, "Grover-reduced margin; CNSA 2.0 requires AES-256"),
+    "AES-128": (WEAK_SYMMETRIC, True, False, "CNSA 2.0 requires AES-256. A compliance requirement: Grover's "
+                                           "search runs serially and does not practically threaten AES-128"),
     "AES": (WEAK_SYMMETRIC, True, False, "Key size not determined; CNSA 2.0 requires AES-256"),
     "CHACHA20-POLY1305": (WEAK_SYMMETRIC, True, False, "Not a CNSA 2.0 / FIPS approved algorithm"),
     "CAMELLIA": (WEAK_SYMMETRIC, True, False, "Not CNSA 2.0"),
@@ -179,11 +181,16 @@ _FAMILIES = (
     ("code-based", re.compile(r"HQC|MCELIECE")),
 )
 _FAMILY_ORDER = [name for name, _ in _FAMILIES] + ["pairing"]
+# the algorithm label of a TLS groups setting that offers only classical groups (classify_group_list finds no
+# post-quantum or hybrid one): elliptic-curve and finite-field Diffie-Hellman
+CLASSICAL_GROUPS = "classical (EC)DHE groups"
 
 
 def math_family(algorithm: Optional[str]) -> Optional[str]:
     """'module-lattice', 'elliptic-curve+module-lattice' (a hybrid), ... or None for symmetric primitives, hashes,
     protocols and names it does not know. A grouped label ("RSA/ECDSA", "ECDH/DH (SSH)") lists every family in it."""
+    if algorithm == CLASSICAL_GROUPS:
+        return "elliptic-curve+discrete-log"
     found = set()
     for part in re.split(r"[/,]", algorithm or ""):
         u = canonical(re.sub(r"\([^)]{0,40}\)", "", part).strip()).upper().replace("_", "-")
@@ -261,6 +268,9 @@ def classify(alg: str, key_size: Optional[int] = None, curve: Optional[str] = No
         if u in ("BN254", "BN256"):
             note = ("BN254 pairing curve - about 100-bit classical security after exTNFS (Go's x/crypto/bn256 is "
                     "deprecated as weakened); Shor-breakable; NSA PP-26-4956 names pairing-based cryptography")
+        elif u == "BBS":
+            note = ("BBS signatures (BLS12-381 pairing) - a quantum computer can forge credentials, but the privacy of "
+                    "proofs already shown holds (RFC 9958 section 4); NSA PP-26-4956 names pairing-based cryptography")
         elif u in PAIRING_ALGS:
             note = "Pairing-based curve - Shor-breakable; NSA PP-26-4956 names pairing-based cryptography"
         return {"status": status, "nist_pq_safe": False, "cnsa2_compliant": False, "note": note,

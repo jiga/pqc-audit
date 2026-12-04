@@ -33,6 +33,7 @@ class Families(unittest.TestCase):
     def test_grouped_labels(self):
         self.assertEqual(math_family("RSA/ECDSA"), "elliptic-curve+integer-factorization")
         self.assertEqual(math_family("ECDH/DH (SSH)"), "elliptic-curve+discrete-log")
+        self.assertEqual(math_family("classical (EC)DHE groups"), "elliptic-curve+discrete-log")   # CLASSICAL_GROUPS
 
     def test_not_public_key(self):
         for alg in ("AES-256-GCM", "SHA-384", "HMAC", "TLS1.2", "PBKDF2", "", None):

@@ -24,7 +24,7 @@ Components are directories, services or deployables. `init-context` lists them w
 | `criticality` | How bad is compromise or outage? | `mission-critical`, `high`, `moderate`, `low` |
 | `data_secrecy_years` | How long must the data it carries or encrypts stay secret? | e.g. 1 (sessions), 7 (financial), 25 (health, classified) |
 | `asset_lifetime_years` | How long will this version or device stay deployed? | e.g. 3 (SaaS), 10 (appliance), 20 (OT/firmware) |
-| `upgradeability` | Who can change its crypto? | `software`, `firmware-updatable`, `vendor-dependent`, `hardware-fixed` |
+| `upgradeability` | Who can change its crypto? Sets the minimum migration time: vendor 2 years, hardware 4 | `software`, `firmware-updatable`, `vendor-dependent`, `hardware-fixed` |
 | `owner` | Team or contact for the plan | free text |
 | `hosts` | Hostnames it serves. Links probe results to the component. | `api.example.com`, `*.internal.example.com` |
 | `resources` | Cloud resource ids it owns (globs) | `aws:*:elbv2:listener/shop-*`, `k8s:prod/shop/*` |
@@ -62,5 +62,8 @@ Prefer evidence over questions when the repo or infra already answers:
 - `internal` LB scheme, private endpoints, `*.svc.cluster.local` → `internal`.
 - Payment, health or identity data models in code → suggest higher `data_secrecy_years`, but confirm with the user.
 - Firmware, bootloader or HSM signing code → `asset_lifetime_years` ≥ 10 and `upgradeability: firmware-updatable`.
+- A partner or vendor that decides what can be negotiated (bank gateways, carriers' EDI software, browsers and push
+  services) → `vendor-dependent`. Algorithms fixed in a TPM, secure element, smart card or terminal ROM →
+  `hardware-fixed`. Either one raises the migration time of everything in the component, so cite the evidence.
 
 After editing context, re-run `pqc.py score` (or `all`). Scores and tiers update. IDs don't change.

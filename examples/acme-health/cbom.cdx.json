@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:57d3e376-3f28-5291-981e-56cf78db4821",
+  "serialNumber": "urn:uuid:5aa09b3e-aef2-5258-bcc9-a92458f84149",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -383,7 +383,8 @@
           ],
           "cryptoFunctions": [
             "keygen"
-          ]
+          ],
+          "nistQuantumSecurityLevel": 0
         }
       },
       "evidence": {
@@ -407,6 +408,10 @@
         {
           "name": "pqc-audit:cnsa2-compliant",
           "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "elliptic-curve+discrete-log"
         },
         {
           "name": "pqc-audit:issues",
@@ -1412,7 +1417,8 @@
           ],
           "cryptoFunctions": [
             "keygen"
-          ]
+          ],
+          "nistQuantumSecurityLevel": 0
         }
       },
       "evidence": {

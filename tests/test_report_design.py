@@ -170,6 +170,7 @@ class Diagrams(unittest.TestCase):
             "ring0": infographics.readiness_ring(0),
             "ring100": infographics.readiness_ring(100),
             "quantum": infographics.quantum_impact("cnsa2"),
+            "quantum_nist": infographics.quantum_impact("nist"),
         }.items():
             with self.subTest(name):
                 svg_box(svg)

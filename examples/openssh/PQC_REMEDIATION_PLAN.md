@@ -137,7 +137,7 @@ python3 scripts/pqc.py probe --ssh HOST:22
 
 - Remove the drop-in file and reload sshd
 
-References: OpenSSH 9.9 / 10.0 / 10.1 / 10.6 release notes; https://www.openssh.org/pq.html; RFC 10042
+References: OpenSSH 9.9 / 10.0 / 10.1 / 10.6 release notes; https://www.openssh.org/pq.html; RFC 10042; RFC 9941 (sntrup761x25519-sha512)
 
 ## NSA action 4 - Replace certificates; re-sign software and firmware
 
@@ -152,7 +152,7 @@ Signing keys authenticate everything you ship. NSA PP-26-4956 moves authenticati
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-AD0908 | P1 | 70.7 | commit-signing | RSA | `.git_allowed_signers.asc:1` | 2027-12-03 | confirmed |
+| PQC-AD0908 | P1 | 75.2 | commit-signing | RSA | `.git_allowed_signers.asc:1` | 2027-12-03 | confirmed |
 
 **Prerequisites**
 
@@ -280,14 +280,15 @@ RSA key transport and (EC)DH agreement in application code are harvest-now-decry
 
 **Steps**
 
-1. Introduce an algorithm identifier in the message/key format (crypto agility)
-2. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
-3. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-4. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-5. Receiver: decapsulate; reject unknown algorithm identifiers
-6. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
-7. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-8. Remove the classical path once all peers are upgraded
+1. First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
+2. Introduce an algorithm identifier in the message/key format (crypto agility)
+3. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
+4. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+5. Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
+6. Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
+7. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+8. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+9. Remove the classical path once all peers are upgraded
 
 *Repository-specific steps:*
 
@@ -327,7 +328,7 @@ python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM posi
 
 - Feature flag the new algorithm; keep decrypt-only support for old ciphertexts
 
-References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; NSA PP-26-4956 action 5
+References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; RFC 9958 sections 9 and 15.5; NSA PP-26-4956 action 5
 
 <a id="ws-sig-code"></a>
 ### Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)
@@ -342,15 +343,15 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 |---|---|---|---|---|---|---|---|
 | PQC-89BCE4 | P1 | 72.1 | host-and-user-keys | EdDSA | `ed25519-openssl.c:46`, `ed25519-openssl.c:99`, `ed25519-openssl.c:131`, `ed25519-openssl.c:177`, `ed25519.c:4487` (+7 more) | 2027-12-03 | confirmed |
 | PQC-ED2BB2 | P1 | 71.0 | host-and-user-keys | EdDSA | `ed25519-openssl.c:53`, `ed25519-openssl.c:106`, `ed25519-openssl.c:141`, `ed25519-openssl.c:191`, `sshkey.c:3379` (+1 more) | 2027-12-03 | confirmed |
+| PQC-D90C5F | P1 | 70.4 | fido-security-keys | ECDSA | `sk-usbhid.c:609`, `ssh-sk.c:212` | 2027-12-03 | confirmed |
 | PQC-A0E5AC | P1 | 70.1 | host-and-user-keys | RSA | `ssh-keygen.c:575`, `ssh-rsa.c:166`, `ssh-rsa.c:202`, `ssh-rsa.c:252` | 2027-12-03 | confirmed |
 | PQC-01207C | P1 | 69.5 | host-and-user-keys | RSA | `ssh-keygen.c:704`, `ssh-rsa.c:132`, `sshkey.c:3584` | 2027-12-03 | confirmed |
 | PQC-9BEAA2 | P1 | 69.5 | host-and-user-keys | ECDSA | `ssh-ecdsa.c:76`, `ssh-ecdsa.c:205`, `ssh-ecdsa.c:244` | 2027-12-03 | confirmed |
-| PQC-D90C5F | P1 | 65.9 | fido-security-keys | ECDSA | `sk-usbhid.c:609`, `ssh-sk.c:212` | 2027-12-03 | confirmed |
+| PQC-044909 | P1 | 68.9 | fido-security-keys | EdDSA | `ssh-ed25519-sk.c:213` | 2027-12-03 | confirmed |
+| PQC-28F918 | P1 | 67.1 | pkcs11-tokens | RSA | `ssh-pkcs11.c:1281` | 2027-12-03 | confirmed |
+| PQC-343C1B | P1 | 67.1 | pkcs11-tokens | EdDSA | `ssh-pkcs11.c:1357` | 2027-12-03 | confirmed |
+| PQC-ABFC79 | P1 | 67.1 | pkcs11-tokens | RSA | `ssh-pkcs11.c:1040` | 2027-12-03 | confirmed |
 | PQC-A32C59 | P1 | 65.0 | host-and-user-keys | ECDSA | `ssh-ecdsa.c:50`, `ssh-ecdsa.c:103`, `sshkey.c:573`, `sshkey.c:586`, `sshkey.c:602` (+13 more) | 2027-12-03 | confirmed |
-| PQC-044909 | P1 | 64.4 | fido-security-keys | EdDSA | `ssh-ed25519-sk.c:213` | 2027-12-03 | confirmed |
-| PQC-28F918 | P1 | 64.4 | pkcs11-tokens | RSA | `ssh-pkcs11.c:1281` | 2027-12-03 | confirmed |
-| PQC-343C1B | P1 | 64.4 | pkcs11-tokens | EdDSA | `ssh-pkcs11.c:1357` | 2027-12-03 | confirmed |
-| PQC-ABFC79 | P1 | 64.4 | pkcs11-tokens | RSA | `ssh-pkcs11.c:1040` | 2027-12-03 | confirmed |
 | PQC-5D0A8A | P1 | 62.4 | fido-security-keys | ECDSA | `sk-usbhid.c:609`, `ssh-ecdsa-sk.c:248`, `ssh-sk.c:211` | 2027-12-03 | confirmed |
 | PQC-9BB164 | P1 | 62.4 | key-exchange | ECDSA | `kex-names.c:65`, `kex-names.c:66`, `kex-names.c:68` | 2027-12-03 | confirmed |
 | PQC-41C3BB | P3 | 27.0 | regress | ECDSA | `regress/misc/sk-dummy/sk-dummy.c:106`, `regress/misc/sk-dummy/sk-dummy.c:110`, `regress/misc/sk-dummy/sk-dummy.c:367`, `regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:148`, `regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:217` (+3 more) | 2030-12-31 | test_only |
@@ -368,9 +369,13 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 *Repository-specific steps:*
 
@@ -378,21 +383,21 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 - [ ] PQC-ED2BB2: Make mldsa44-ed25519 ssh-keygen's default type (DEFAULT_KEY_TYPE_NAME, ssh-keygen.c:70) when peers can verify it. The composite needs both signatures to verify (ssh-mldsa-eddsa.c), so it is no weaker than Ed25519. Its format follows Internet-Drafts (ssh-mldsa-eddsa.c:18, :41-44) and may still change
 - [ ] PQC-ED2BB2: Host keys can roll out without user prompts: ssh-keygen -A already creates the ML-DSA host key (ssh-keygen.c:1051-1054), sshd loads it by default (servconf.c:335-336), and clients learn added host keys through UpdateHostKeys, on by default (readconf.c:3006-3013). make host-key-force (Makefile.in:498-503) does not create it yet
 - [ ] PQC-ED2BB2: The in-tree Ed25519 (ed25519.c, ssh-ed25519.c), used when OpenSSL lacks Ed25519, is not detected by this scan but is part of the same migration
+- [ ] PQC-D90C5F: sk-api.h:31-32 defines only SSH_SK_ECDSA and SSH_SK_ED25519, mapped to COSE ES256 and EdDSA in sk-usbhid.c:852-863. A post-quantum security key needs a new SSH_SK_* algorithm, a new sk-* key type in sshkey.c, and authenticators whose firmware implements a post-quantum COSE algorithm
+- [ ] PQC-D90C5F: Where forgery by a future quantum attacker matters, require a second key: AuthenticationMethods publickey,publickey makes sshd demand two different public keys (sshd_config.5:249-250), for example a FIDO key and an ssh-mldsa44-ed25519 key
+- [ ] PQC-D90C5F: A key on a token cannot be migrated, only replaced. Ask authenticator vendors about post-quantum support before the next bulk token purchase
 - [ ] PQC-A0E5AC: ssh-keygen -A still creates an RSA host key (ssh-keygen.c:1047) and sshd loads it by default (servconf.c:329-330). Drop RSA from the default host key set once ML-DSA-44+Ed25519 host keys are common
 - [ ] PQC-A0E5AC: RequiredRSASize defaults to 1024 bits (SSH_RSA_MINIMUM_MODULUS_SIZE, sshkey.h:47, used by servconf.h:238 and readconf.c:3091-3092). Raise it to at least 2048: a 1024-bit RSA key is below NIST's 112-bit minimum today, quantum computer or not
 - [ ] PQC-A0E5AC: New RSA keys default to 3072 bits (DEFAULT_BITS, ssh-keygen.c:80). That meets today's classical minimum but is not quantum-resistant: NIST IR 8547 deprecates RSA at every size after 2030, so the replacement is ML-DSA-44+Ed25519, not a longer RSA key
 - [ ] PQC-01207C: Same migration as the RSA issue (ssh-rsa.c): these paths shrink to legacy import and export once RSA leaves the default host key set (ssh-keygen.c:1047, servconf.c:329-330)
 - [ ] PQC-9BEAA2: ssh-keygen -A creates an ECDSA host key (ssh-keygen.c:1048) and new ECDSA keys default to P-256 (DEFAULT_BITS_ECDSA, ssh-keygen.c:81). A larger curve is not the fix: NIST IR 8547 deprecates ECDSA on P-384 and P-521 after 2030, the same as P-256
 - [ ] PQC-9BEAA2: Replace ECDSA host and user keys with ssh-mldsa44-ed25519 keys; the default-order change is described in the Ed25519 issue (myproposal.h:43-63)
-- [ ] PQC-D90C5F: sk-api.h:31-32 defines only SSH_SK_ECDSA and SSH_SK_ED25519, mapped to COSE ES256 and EdDSA in sk-usbhid.c:852-863. A post-quantum security key needs a new SSH_SK_* algorithm, a new sk-* key type in sshkey.c, and authenticators whose firmware implements a post-quantum COSE algorithm
-- [ ] PQC-D90C5F: Where forgery by a future quantum attacker matters, require a second key: AuthenticationMethods publickey,publickey makes sshd demand two different public keys (sshd_config.5:249-250), for example a FIDO key and an ssh-mldsa44-ed25519 key
-- [ ] PQC-D90C5F: A key on a token cannot be migrated, only replaced. Ask authenticator vendors about post-quantum support before the next bulk token purchase
-- [ ] PQC-A32C59: Move certificate authorities first: one CA key signs many certificates, and SSH_ALLOWED_CA_SIGALGS already accepts ssh-mldsa44-ed25519 (myproposal.h:87-97). Any plain key type can be a CA (sshkey.c:399-407), so ssh-keygen -s works with an ML-DSA-44+Ed25519 CA key
-- [ ] PQC-A32C59: P-384 and P-521 are not a post-quantum bridge: NIST IR 8547 deprecates every ECDSA curve after 2030 and disallows them after 2035, so P-256 (sshkey.c:573, :586, :602, :616) and the larger curves move to ML-DSA-44+Ed25519 on the same schedule
 - [ ] PQC-28F918: ssh-pkcs11.c recognises RSA, ECDSA and Ed25519 token keys only (ssh-pkcs11.c:1040, :1281, :1357). ML-DSA needs PKCS#11 mechanisms for it in the token or HSM, plus a matching key type here
 - [ ] PQC-343C1B: ssh-pkcs11.c recognises RSA, ECDSA and Ed25519 token keys only (ssh-pkcs11.c:1040, :1281, :1357). ML-DSA needs PKCS#11 mechanisms for it in the token or HSM, plus a matching key type here
 - [ ] PQC-ABFC79: ssh-pkcs11.c recognises RSA, ECDSA and Ed25519 token keys only (ssh-pkcs11.c:1040, :1281, :1357). ML-DSA needs PKCS#11 mechanisms for it in the token or HSM, plus a matching key type here
 - [ ] PQC-ABFC79: Ask token and HSM vendors for ML-DSA support dates; until then these keys follow the same migration as software host and user keys
+- [ ] PQC-A32C59: Move certificate authorities first: one CA key signs many certificates, and SSH_ALLOWED_CA_SIGALGS already accepts ssh-mldsa44-ed25519 (myproposal.h:87-97). Any plain key type can be a CA (sshkey.c:399-407), so ssh-keygen -s works with an ML-DSA-44+Ed25519 CA key
+- [ ] PQC-A32C59: P-384 and P-521 are not a post-quantum bridge: NIST IR 8547 deprecates every ECDSA curve after 2030 and disallows them after 2035, so P-256 (sshkey.c:573, :586, :602, :616) and the larger curves move to ML-DSA-44+Ed25519 on the same schedule
 - [ ] PQC-5D0A8A: Same constraint as the FIDO EC issue: the curve is set by the FIDO standard and the authenticator (sk-api.h:31-32, sk-usbhid.c:852-863), not by OpenSSH. Plan the second-key policy (AuthenticationMethods publickey,publickey) rather than a code change
 - [ ] PQC-9BB164: Same root cause as the ECDH issue (kexecdh.c:173): these table entries keep classical ECDH in the default key-exchange lists (myproposal.h:33-35). Remove them from the defaults together; the table entries can stay for explicit configuration
 
@@ -423,7 +428,7 @@ Verifier rejects classical-only signatures after cut-over date
 
 - Dual-sign period allows reverting verifiers without re-signing
 
-References: FIPS 204; NSA PP-26-4956 action 5; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+References: FIPS 204; NSA PP-26-4956 action 5; RFC 9958 sections 10 and 13; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
 
 <a id="ws-ssh-keys"></a>
 ### SSH user keys: rotate weak keys, move to ML-DSA keys and an SSH CA
@@ -436,8 +441,8 @@ User-key signatures are forgery exposure; DSA and small RSA keys are weak today 
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-265926 | P1 | 65.1 | commit-signing | ECDSA | `.git_allowed_signers:2`, `.git_allowed_signers:5`, `.git_allowed_signers:6`, `.git_allowed_signers:7`, `.git_allowed_signers:8` | 2027-12-03 | confirmed |
-| PQC-15F7B4 | P1 | 64.0 | commit-signing | EdDSA | `.git_allowed_signers:1`, `.git_allowed_signers:3`, `.git_allowed_signers:10` | 2027-12-03 | confirmed |
+| PQC-265926 | P1 | 70.6 | commit-signing | ECDSA | `.git_allowed_signers:2`, `.git_allowed_signers:5`, `.git_allowed_signers:6`, `.git_allowed_signers:7`, `.git_allowed_signers:8` | 2027-12-03 | confirmed |
+| PQC-15F7B4 | P1 | 69.5 | commit-signing | EdDSA | `.git_allowed_signers:1`, `.git_allowed_signers:3`, `.git_allowed_signers:10` | 2027-12-03 | confirmed |
 | PQC-D0AEF7 | P3 | 33.7 | regress | RSA | `regress/brokenkeys.sh:13`, `regress/rsa_openssh.pub:1`, `regress/unittests/hostkeys/testdata/known_hosts:4`, `regress/unittests/hostkeys/testdata/known_hosts:9`, `regress/unittests/hostkeys/testdata/known_hosts:14` (+14 more) | 2027-03-03 | test_only |
 | PQC-884758 | P3 | 28.7 | regress | DSA | `regress/misc/fuzz-harness/testdata/id_dsa.pub:1` | 2027-03-03 | test_only |
 | PQC-4C2A44 | P3 | 26.6 | regress | EdDSA | `regress/ed25519_openssh.pub:1`, `regress/misc/fuzz-harness/authkeys_fuzz.cc:17`, `regress/misc/fuzz-harness/fixed-keys.h:59`, `regress/misc/fuzz-harness/fixed-keys.h:91`, `regress/misc/fuzz-harness/testdata/id_ed25519.pub:1` (+22 more) | 2030-12-31 | test_only |
@@ -616,21 +621,21 @@ References: FIPS 203; FIPS 204
 | PQC-75AD27 | P0 | 84.0 | OpenSSL EC key for ECDH (4 locations) | key-exchange | ECDH | quantum-vulnerable | OpenSSH developers (key exchange) | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-8FC5F2 | P0 | 84.0 | OpenSSL finite-field DH (4 locations) | key-exchange | DH | quantum-vulnerable | OpenSSH developers (key exchange) | 1.1 (M) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-A627BE | P0 | 81.0 | OpenSSL ECDH | key-exchange | ECDH | quantum-vulnerable | OpenSSH developers (key exchange) | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
+| PQC-AD0908 | P1 | 75.2 | OpenPGP signature (RSA, SHA-512) | commit-signing | RSA | quantum-vulnerable | OpenSSH developers (commit signing) | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-65724A | P1 | 73.4 | SSH key exchange (classical) named in code (8 locations) | key-exchange | DH | quantum-vulnerable | OpenSSH developers (key exchange) | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-89BCE4 | P1 | 72.1 | libsodium Ed25519 signature (12 locations) | host-and-user-keys | EdDSA | quantum-vulnerable | OpenSSH developers (keys and authentication) | 1.2 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-ED2BB2 | P1 | 71.0 | OpenSSL Curve25519/448 key (6 locations) | host-and-user-keys | EdDSA | quantum-vulnerable | OpenSSH developers (keys and authentication) | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-AD0908 | P1 | 70.7 | OpenPGP signature (RSA, SHA-512) | commit-signing | RSA | quantum-vulnerable | OpenSSH developers (commit signing) | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-265926 | P1 | 70.6 | SSH public key (sk-ecdsa-sha2-nistp256@openssh.com) (5 locations) | commit-signing | ECDSA | quantum-vulnerable | OpenSSH developers (commit signing) | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-D90C5F | P1 | 70.4 | OpenSSL EC / ECDSA (2 locations) | fido-security-keys | ECDSA | quantum-vulnerable | OpenSSH developers (FIDO support) / authenticator vendors | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-A0E5AC | P1 | 70.1 | OpenSSL RSA (4 locations) | host-and-user-keys | RSA | quantum-vulnerable | OpenSSH developers (keys and authentication) | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-01207C | P1 | 69.5 | OpenSSL EVP RSA key type (3 locations) | host-and-user-keys | RSA | quantum-vulnerable | OpenSSH developers (keys and authentication) | 1.2 (M) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-15F7B4 | P1 | 69.5 | SSH public key (ssh-ed25519) (3 locations) | commit-signing | EdDSA | quantum-vulnerable | OpenSSH developers (commit signing) | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-9BEAA2 | P1 | 69.5 | OpenSSL EC / ECDSA (3 locations) | host-and-user-keys | ECDSA | quantum-vulnerable | OpenSSH developers (keys and authentication) | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-D90C5F | P1 | 65.9 | OpenSSL EC / ECDSA (2 locations) | fido-security-keys | ECDSA | quantum-vulnerable | OpenSSH developers (FIDO support) / authenticator vendors | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-265926 | P1 | 65.1 | SSH public key (sk-ecdsa-sha2-nistp256@openssh.com) (5 locations) | commit-signing | ECDSA | quantum-vulnerable | OpenSSH developers (commit signing) | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-044909 | P1 | 68.9 | libsodium Ed25519 signature | fido-security-keys | EdDSA | quantum-vulnerable | OpenSSH developers (FIDO support) / authenticator vendors | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-28F918 | P1 | 67.1 | OpenSSL EVP RSA key type | pkcs11-tokens | RSA | quantum-vulnerable | OpenSSH developers (PKCS#11) / token and HSM vendors | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-343C1B | P1 | 67.1 | OpenSSL Curve25519/448 key | pkcs11-tokens | EdDSA | quantum-vulnerable | OpenSSH developers (PKCS#11) / token and HSM vendors | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-ABFC79 | P1 | 67.1 | OpenSSL RSA | pkcs11-tokens | RSA | quantum-vulnerable | OpenSSH developers (PKCS#11) / token and HSM vendors | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-A32C59 | P1 | 65.0 | OpenSSL named curve (18 locations) | host-and-user-keys | ECDSA | quantum-vulnerable | OpenSSH developers (keys and authentication) | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-044909 | P1 | 64.4 | libsodium Ed25519 signature | fido-security-keys | EdDSA | quantum-vulnerable | OpenSSH developers (FIDO support) / authenticator vendors | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-28F918 | P1 | 64.4 | OpenSSL EVP RSA key type | pkcs11-tokens | RSA | quantum-vulnerable | OpenSSH developers (PKCS#11) / token and HSM vendors | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-343C1B | P1 | 64.4 | OpenSSL Curve25519/448 key | pkcs11-tokens | EdDSA | quantum-vulnerable | OpenSSH developers (PKCS#11) / token and HSM vendors | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-ABFC79 | P1 | 64.4 | OpenSSL RSA | pkcs11-tokens | RSA | quantum-vulnerable | OpenSSH developers (PKCS#11) / token and HSM vendors | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-15F7B4 | P1 | 64.0 | SSH public key (ssh-ed25519) (3 locations) | commit-signing | EdDSA | quantum-vulnerable | OpenSSH developers (commit signing) | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-5D0A8A | P1 | 62.4 | OpenSSL named curve (3 locations) | fido-security-keys | ECDSA | quantum-vulnerable | OpenSSH developers (FIDO support) / authenticator vendors | 1.2 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-9BB164 | P1 | 62.4 | OpenSSL named curve (3 locations) | key-exchange | ECDSA | quantum-vulnerable | OpenSSH developers (key exchange) | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-89C614 | P2 | 84.4 | SSH key exchange (classical) named in code (3 locations) | key-exchange | DH | classically-broken | OpenSSH developers (key exchange) | 1.0 (S) | 2027-03-03 | 2027-03-03 | confirmed |

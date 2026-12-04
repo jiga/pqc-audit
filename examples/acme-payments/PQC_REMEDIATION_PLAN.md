@@ -8,9 +8,9 @@
 ## Summary
 
 - **PQC readiness:** 6/100 under NIST PQC
-- **Open issues:** 35 (P0 4 / P1 22 / P2 8 / P3 1); 13 exposed to harvest-now-decrypt-later
+- **Open issues:** 35 (P0 9 / P1 17 / P2 8 / P3 1); 13 exposed to harvest-now-decrypt-later
 - **Findings:** 47 total, 44 need action, 3 already PQ-safe, 0 informational
-- **Estimated effort:** 24.2 person-weeks (P0 2.5 / P1 17.0 / P2 4.5 / P3 0.2)
+- **Estimated effort:** 24.2 person-weeks (P0 6.5 / P1 13.0 / P2 4.5 / P3 0.2)
 - **Deployment-context coverage:** 100% of risk findings have known exposure and criticality
 
 ### Key dates
@@ -26,8 +26,8 @@
 
 | Tier | Window | Open issues | Effort (pw) |
 |---|---|---|---|
-| P0 | Act now (0-90 days) | 4 | 2.5 |
-| P1 | Next 12 months | 22 | 17.0 |
+| P0 | Act now (0-90 days) | 9 | 6.5 |
+| P1 | Next 12 months | 17 | 13.0 |
 | P2 | Plan before the deadline | 8 | 4.5 |
 | P3 | Backlog, before the deadline | 1 | 0.2 |
 
@@ -47,14 +47,14 @@
 | Tier | Workstream | NSA action | Issues | Effort (pw) | Owner(s) |
 |---|---|---|---|---|---|
 | P0 | [Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints](#ws-tls-config) | 2 | 6 | 3.0 | Checkout platform team, Developer platform team, Merchant experience team, Settlement engineering, Terminal security team |
+| P0 | [Move managed load balancers / CDNs / gateways to PQ TLS policies](#ws-cloud-tls-policy) | 2 | 4 | 2.0 | Developer platform team, Ledger team, Merchant experience team, Settlement engineering |
 | P0 | [Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3](#ws-legacy-tls) | 2 | 2 | 1.0 | Merchant experience team, Settlement engineering |
 | P0 | [Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)](#ws-pki-ca) | 3 | 6 | 6.0 | Checkout platform team, Developer platform team, Merchant experience team, Platform engineering, Settlement engineering, Terminal security team |
-| P1 | [Move managed load balancers / CDNs / gateways to PQ TLS policies](#ws-cloud-tls-policy) | 2 | 4 | 2.0 | Developer platform team, Ledger team, Merchant experience team, Settlement engineering |
+| P0 | [Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)](#ws-kex-code) | 5 | 1 | 1.0 | Settlement engineering |
 | P1 | [Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it](#ws-cert-reissue) | 4 | 4 | 4.0 | Checkout platform team, Developer platform team, Merchant experience team, Settlement engineering |
 | P1 | [Cloud KMS / HSM keys: move asymmetric keys to PQ key specs](#ws-kms) | 5 | 4 | 2.0 | Checkout platform team, Developer platform team, Platform engineering, Settlement engineering |
 | P1 | [Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)](#ws-sig-code) | 5 | 2 | 1.2 | Developer platform team, Terminal security team |
 | P1 | [SSH user keys: rotate weak keys, move to ML-DSA keys and an SSH CA](#ws-ssh-keys) | 5 | 2 | 1.0 | Platform engineering |
-| P1 | [Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)](#ws-kex-code) | 5 | 1 | 1.0 | Settlement engineering |
 | P1 | [JWT / JOSE: plan ML-DSA signing; protect JWE key agreement first](#ws-jwt-signing) | 5 | 1 | 1.0 | Checkout platform team |
 | P2 | [Database TLS: TLS 1.3, PQ groups, CNSA-strength server certificates](#ws-db-tls) | 2 | 2 | 1.0 | Ledger team |
 | P2 | [Widen storage sized for classical keys and signatures](#ws-pq-storage) | 5 | 1 | 1.0 | Terminal security team |
@@ -89,11 +89,11 @@ TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
 | PQC-5E8750 | P0 | 82.0 | terminal-pki | classical (EC)DHE groups | `deploy/nginx/terminal-gateway.conf:12` | 2027-03-03 | confirmed |
-| PQC-E964B4 | P1 | 76.4 | settlement | TLS1.2 | `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443` | 2027-12-03 | confirmed |
+| PQC-E964B4 | P0 | 81.9 | settlement | TLS1.2 | `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443` | 2027-03-03 | confirmed |
+| PQC-5ED73E | P2 | 49.1 | terminal-pki | TLS1.2 | `deploy/nginx/terminal-gateway.conf:11` | 2030-12-31 | confirmed |
 | PQC-F1CDCA | P2 | 48.0 | checkout | TLS1.2 | `endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443` | 2030-12-31 | confirmed |
 | PQC-9A5332 | P2 | 46.4 | merchant-api | TLS1.2 | `endpoint:api.payments.example.com:443` | 2030-12-31 | confirmed |
 | PQC-DDEA62 | P2 | 46.4 | merchant-portal | TLS1.2 | `endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443` | 2030-12-31 | confirmed |
-| PQC-5ED73E | P2 | 45.8 | terminal-pki | TLS1.2 | `deploy/nginx/terminal-gateway.conf:11` | 2030-12-31 | confirmed |
 
 **Prerequisites**
 
@@ -157,76 +157,10 @@ python3 scripts/pqc.py probe --targets HOST:443   # records negotiated groups pe
 
 References: NSA PP-26-4956 action 2; RFC 10024 hybrid ML-KEM TLS groups (X25519MLKEM768 0x11EC, SecP256r1MLKEM768 0x11EB, SecP384r1MLKEM1024 0x11ED); OpenSSL 3.5 release notes
 
-<a id="ws-legacy-tls"></a>
-### Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3
-
-`legacy-tls` | highest tier **P0** | 2 issue(s) | ~1.0 person-weeks | Merchant experience team, Settlement engineering
-
-Legacy protocol versions are exploitable today and cannot negotiate post-quantum key exchange. TLS 1.3 is the prerequisite for ML-KEM hybrid groups.
-
-**Issues closed by this workstream**
-
-| ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
-|---|---|---|---|---|---|---|---|
-| PQC-DEBB4C | P0 | 82.0 | merchant-portal | TLS1.0 | `aws:111122223333:us-east-1:elbv2:listener/merchant-portal:443`, `endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443` | 2027-03-03 | confirmed |
-| PQC-FC575A | P0 | 82.0 | settlement | TLS1.0 | `aws:111122223333:us-east-1:elbv2:listener/partner-settlement:443`, `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443` | 2027-03-03 | confirmed |
-
-**Prerequisites**
-
-- [ ] Identify clients that still negotiate TLS < 1.2 (access logs / LB metrics) and notify owners
-- [ ] Confirm the TLS library is OpenSSL >= 3.5, BoringSSL/AWS-LC current, Go >= 1.24 or JDK >= 21
-
-**Steps**
-
-1. Set the minimum protocol to TLS 1.2 (TLS 1.3 only where every client supports it)
-2. Enable TLS 1.3 explicitly where it is opt-in
-3. DTLS endpoints: move to DTLS 1.3 before adding post-quantum key shares or certificates. Under packet loss, DTLS 1.2 handshakes with large post-quantum flights stall far more often (simulation presented at the IAB workshop, 2026)
-4. Remove CBC/RC4/3DES cipher suites from TLS 1.2 lists (keep ECDHE+AES-256-GCM)
-5. Reload the service; watch handshake failure metrics for 24-48 h
-6. Then apply the tls-config workstream to add PQ hybrid groups
-
-*Repository-specific steps:*
-
-- [ ] PQC-DEBB4C: Move the listener to ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09, the policy checkout-public already uses in this account. One change drops TLS 1.0 and 1.1 and adds the X25519MLKEM768 hybrid, closing this issue and PQC-A66750
-- [ ] PQC-DEBB4C: Before switching, check the load balancer's access logs for TLS 1.0 and 1.1 clients and tell the merchants still using them, with a cut-off date
-- [ ] PQC-DEBB4C: Re-run "pqc.py probe" against the portal after the change to confirm the old versions are refused
-- [ ] PQC-FC575A: Ask each acquiring bank which TLS versions and key-exchange groups its client supports, and record the answers as "_evidence" for the settlement component in .pqc/context.json
-- [ ] PQC-FC575A: Move the listener to a TLS 1.2-minimum policy that includes TLS 1.3 now, then to the post-quantum policy checkout-public uses once the banks' clients negotiate it. This also closes PQC-69E9C1 and PQC-E964B4
-- [ ] PQC-FC575A: Until the transport is post-quantum, the file-level RSA-OAEP key wrap (PQC-9B8345) is the only other layer protecting recorded files: schedule both
-
-*aws*
-
-```
-# Terraform: pick a TLS 1.3 policy that includes ML-KEM (names contain 'PQ')
-# aws elbv2 describe-ssl-policies --query "SslPolicies[?contains(Name,'PQ')].Name"
-resource "aws_lb_listener" "https" {
-  ssl_policy = "<TLS13 PQ policy from the query>"
-}
-```
-
-**Verification**
-
-```bash
-openssl s_client -connect HOST:443 -tls1_1 </dev/null  # must fail
-openssl s_client -connect HOST:443 -tls1_3 </dev/null 2>&1 | grep -E 'Protocol|Cipher'
-python3 scripts/pqc.py probe --targets HOST:443
-```
-
-**Acceptance criteria**
-
-- [ ] No endpoint accepts SSLv3/TLS1.0/TLS1.1 (probe evidence attached)
-- [ ] TLS 1.3 negotiated by default with current clients
-
-**Rollback**
-
-- Revert the protocol directive; legacy clients get a documented exception with an owner and end date
-
-References: NIST SP 800-52r2; NSA PP-26-4956 action 2
-
 <a id="ws-cloud-tls-policy"></a>
 ### Move managed load balancers / CDNs / gateways to PQ TLS policies
 
-`cloud-tls-policy` | highest tier **P1** | 4 issue(s) | ~2.0 person-weeks | Developer platform team, Ledger team, Merchant experience team, Settlement engineering
+`cloud-tls-policy` | highest tier **P0** | 4 issue(s) | ~2.0 person-weeks | Developer platform team, Ledger team, Merchant experience team, Settlement engineering
 
 Managed TLS terminators negotiate key exchange on your behalf. Providers now publish TLS 1.3 policies with ML-KEM hybrids; the default policy usually is not one of them.
 
@@ -234,9 +168,9 @@ Managed TLS terminators negotiate key exchange on your behalf. Providers now pub
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
+| PQC-69E9C1 | P0 | 81.9 | settlement | ECDH | `aws:111122223333:us-east-1:elbv2:listener/partner-settlement:443`, `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443` | 2027-03-03 | confirmed |
 | PQC-A66750 | P1 | 77.3 | merchant-portal | ECDH | `aws:111122223333:us-east-1:elbv2:listener/merchant-portal:443`, `endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443` | 2027-12-03 | confirmed |
 | PQC-EA33AD | P1 | 77.3 | merchant-api | ECDH | `aws:111122223333:us-east-1:apigateway:domain/api.payments.example.com`, `endpoint:api.payments.example.com:443` | 2027-12-03 | confirmed |
-| PQC-69E9C1 | P1 | 76.4 | settlement | ECDH | `aws:111122223333:us-east-1:elbv2:listener/partner-settlement:443`, `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443` | 2027-12-03 | confirmed |
 | PQC-BC2EB9 | P1 | 70.8 | ledger | ECDH | `aws:111122223333:us-east-1:elbv2:listener/ledger-internal:443` | 2027-12-03 | confirmed |
 
 **Prerequisites**
@@ -289,6 +223,72 @@ aws elbv2 describe-listeners --load-balancer-arn ARN --query 'Listeners[].SslPol
 - Switch the listener back to the previous policy (no downtime)
 
 References: Provider TLS policy documentation; NSA PP-26-4956 action 2
+
+<a id="ws-legacy-tls"></a>
+### Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3
+
+`legacy-tls` | highest tier **P0** | 2 issue(s) | ~1.0 person-weeks | Merchant experience team, Settlement engineering
+
+Legacy protocol versions are exploitable today and cannot negotiate post-quantum key exchange. TLS 1.3 is the prerequisite for ML-KEM hybrid groups.
+
+**Issues closed by this workstream**
+
+| ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
+|---|---|---|---|---|---|---|---|
+| PQC-FC575A | P0 | 86.5 | settlement | TLS1.0 | `aws:111122223333:us-east-1:elbv2:listener/partner-settlement:443`, `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443` | 2027-03-03 | confirmed |
+| PQC-DEBB4C | P0 | 82.0 | merchant-portal | TLS1.0 | `aws:111122223333:us-east-1:elbv2:listener/merchant-portal:443`, `endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443` | 2027-03-03 | confirmed |
+
+**Prerequisites**
+
+- [ ] Identify clients that still negotiate TLS < 1.2 (access logs / LB metrics) and notify owners
+- [ ] Confirm the TLS library is OpenSSL >= 3.5, BoringSSL/AWS-LC current, Go >= 1.24 or JDK >= 21
+
+**Steps**
+
+1. Set the minimum protocol to TLS 1.2 (TLS 1.3 only where every client supports it)
+2. Enable TLS 1.3 explicitly where it is opt-in
+3. DTLS endpoints: move to DTLS 1.3 before adding post-quantum key shares or certificates. Under packet loss, DTLS 1.2 handshakes with large post-quantum flights stall far more often (simulation presented at the IAB workshop, 2026)
+4. Remove CBC/RC4/3DES cipher suites from TLS 1.2 lists (keep ECDHE+AES-256-GCM)
+5. Reload the service; watch handshake failure metrics for 24-48 h
+6. Then apply the tls-config workstream to add PQ hybrid groups
+
+*Repository-specific steps:*
+
+- [ ] PQC-FC575A: Ask each acquiring bank which TLS versions and key-exchange groups its client supports, and record the answers as "_evidence" for the settlement component in .pqc/context.json
+- [ ] PQC-FC575A: Move the listener to a TLS 1.2-minimum policy that includes TLS 1.3 now, then to the post-quantum policy checkout-public uses once the banks' clients negotiate it. This also closes PQC-69E9C1 and PQC-E964B4
+- [ ] PQC-FC575A: Until the transport is post-quantum, the file-level RSA-OAEP key wrap (PQC-9B8345) is the only other layer protecting recorded files: schedule both
+- [ ] PQC-DEBB4C: Move the listener to ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09, the policy checkout-public already uses in this account. One change drops TLS 1.0 and 1.1 and adds the X25519MLKEM768 hybrid, closing this issue and PQC-A66750
+- [ ] PQC-DEBB4C: Before switching, check the load balancer's access logs for TLS 1.0 and 1.1 clients and tell the merchants still using them, with a cut-off date
+- [ ] PQC-DEBB4C: Re-run "pqc.py probe" against the portal after the change to confirm the old versions are refused
+
+*aws*
+
+```
+# Terraform: pick a TLS 1.3 policy that includes ML-KEM (names contain 'PQ')
+# aws elbv2 describe-ssl-policies --query "SslPolicies[?contains(Name,'PQ')].Name"
+resource "aws_lb_listener" "https" {
+  ssl_policy = "<TLS13 PQ policy from the query>"
+}
+```
+
+**Verification**
+
+```bash
+openssl s_client -connect HOST:443 -tls1_1 </dev/null  # must fail
+openssl s_client -connect HOST:443 -tls1_3 </dev/null 2>&1 | grep -E 'Protocol|Cipher'
+python3 scripts/pqc.py probe --targets HOST:443
+```
+
+**Acceptance criteria**
+
+- [ ] No endpoint accepts SSLv3/TLS1.0/TLS1.1 (probe evidence attached)
+- [ ] TLS 1.3 negotiated by default with current clients
+
+**Rollback**
+
+- Revert the protocol directive; legacy clients get a documented exception with an owner and end date
+
+References: NIST SP 800-52r2; NSA PP-26-4956 action 2
 
 <a id="ws-db-tls"></a>
 ### Database TLS: TLS 1.3, PQ groups, CNSA-strength server certificates
@@ -353,10 +353,10 @@ Every certificate migration depends on a PQ root and issuing CA, and roots take 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
 | PQC-B52841 | P0 | 81.7 | checkout | ECDSA | `endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443` | 2027-03-03 | confirmed |
+| PQC-02DD97 | P0 | 80.7 | settlement | RSA | `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443` | 2027-03-03 | confirmed |
+| PQC-EBE3B5 | P0 | 80.7 | terminal-pki | ECDSA | `aws:111122223333:us-east-1:acm-pca:ca/Acme Payments Terminal Root CA` | 2027-03-03 | confirmed |
 | PQC-15F985 | P1 | 78.9 | merchant-portal | RSA | `endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443` | 2027-12-03 | confirmed |
 | PQC-4DD15E | P1 | 78.9 | merchant-api | RSA | `endpoint:api.payments.example.com:443` | 2027-12-03 | confirmed |
-| PQC-02DD97 | P1 | 78.0 | settlement | RSA | `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443` | 2027-12-03 | confirmed |
-| PQC-EBE3B5 | P1 | 78.0 | terminal-pki | ECDSA | `aws:111122223333:us-east-1:acm-pca:ca/Acme Payments Terminal Root CA` | 2027-12-03 | confirmed |
 | PQC-20558F | P1 | 69.7 | platform | RSA | `aws:111122223333:us-east-1:acm-pca:ca/Acme Payments Service Mesh CA` | 2027-12-03 | confirmed |
 
 **Prerequisites**
@@ -368,7 +368,7 @@ Every certificate migration depends on a PQ root and issuing CA, and roots take 
 
 **Steps**
 
-1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration. Use explicitly defined composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing classical key; two related certificates (RFC 9763) work only where relying parties enforce that both are used together (RFC 9958 section 13.3)
 2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
 3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
 4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
@@ -421,7 +421,7 @@ openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
 
 - Classical hierarchy remains authoritative until cut-over; PQ chain is additive
 
-References: NSA PP-26-4956 action 3; IETF LAMPS ML-DSA certificate profile; FIPS 204; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+References: NSA PP-26-4956 action 3; RFC 9881 (ML-DSA in X.509); FIPS 204; RFC 9958 section 13; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
 
 ## NSA action 4 - Replace certificates; re-sign software and firmware
 
@@ -437,9 +437,9 @@ Certificate keys are quantum-vulnerable at every classical size: NIST IR 8547 (f
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
 | PQC-76F055 | P1 | 70.8 | checkout | ECDSA | `aws:111122223333:us-east-1:acm:certificate/00000001-000`, `endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443` | 2027-12-03 | confirmed |
+| PQC-566957 | P1 | 69.9 | settlement | RSA | `aws:111122223333:us-east-1:acm:certificate/00000003-000`, `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443` | 2027-12-03 | confirmed |
 | PQC-126EA6 | P1 | 68.1 | merchant-portal | RSA | `aws:111122223333:us-east-1:acm:certificate/00000002-000`, `endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443` | 2027-12-03 | confirmed |
 | PQC-72F8A7 | P1 | 68.1 | merchant-api | RSA | `aws:111122223333:us-east-1:acm:certificate/00000004-000`, `endpoint:api.payments.example.com:443` | 2027-12-03 | confirmed |
-| PQC-566957 | P1 | 67.2 | settlement | RSA | `aws:111122223333:us-east-1:acm:certificate/00000003-000`, `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443` | 2027-12-03 | confirmed |
 
 **Prerequisites**
 
@@ -495,6 +495,76 @@ References: NSA PP-26-4956 action 4; NIST IR 8547 (final, 2026-10-27); CNSA 1.0 
 
 ## NSA action 5 - Update products: enable PQ, remove non-PQ defaults
 
+<a id="ws-kex-code"></a>
+### Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)
+
+`kex-code` | highest tier **P0** | 1 issue(s) | ~1.0 person-weeks | Settlement engineering
+
+RSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use.
+
+**Issues closed by this workstream**
+
+| ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
+|---|---|---|---|---|---|---|---|
+| PQC-9B8345 | P0 | 81.9 | settlement | RSA | `services/settlement/files.py:13` | 2027-03-03 | confirmed |
+
+**Prerequisites**
+
+- [ ] Identify the protocol: is this TLS-like transport (use TLS), message encryption (HPKE / CMS KEMRecipientInfo), or key wrapping (KMS)?
+- [ ] PQ-capable library (versions below)
+- [ ] A versioned wire format or algorithm identifier
+
+**Steps**
+
+1. First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
+2. Introduce an algorithm identifier in the message/key format (crypto agility)
+3. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
+4. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+5. Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
+6. Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
+7. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
+8. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+9. Remove the classical path once all peers are upgraded
+
+*Repository-specific steps:*
+
+- [ ] PQC-9B8345: Agree a hybrid key wrap with the banks: ML-KEM-768 next to the existing RSA-OAEP, with the file key derived from both shared secrets so either one alone still protects it
+- [ ] PQC-9B8345: Add a version byte to the file header. open_from_bank assumes a 512-byte RSA-4096 wrap (:23), so banks could not move one at a time without it
+- [ ] PQC-9B8345: Inbound: give the banks an ML-KEM-768 public key next to the chargeback-files RSA key, and keep both until every bank has moved
+
+*python*
+
+```
+# pyca/cryptography >= 47 (needs an AWS-LC / BoringSSL backend build):
+#   sk = MLKEM1024PrivateKey.generate(); ss, ct = sk.public_key().encapsulate(); sk.decapsulate(ct)
+# or liboqs-python; use a FIPS 140-3 validated module where required
+import oqs
+with oqs.KeyEncapsulation('ML-KEM-1024') as rx:
+    pk = rx.generate_keypair()
+    with oqs.KeyEncapsulation('ML-KEM-1024') as tx:
+        ct, ss = tx.encap_secret(pk)
+    ss2 = rx.decap_secret(ct)
+```
+
+**Verification**
+
+```bash
+Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library
+Interop test against a second implementation (e.g. OpenSSL 3.5 CLI)
+python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+```
+
+**Acceptance criteria**
+
+- [ ] All key establishment in this component uses ML-KEM-1024 (CNSA) / ML-KEM-768+ (NIST)
+- [ ] Algorithm identifier in wire format; classical path removed or scheduled
+
+**Rollback**
+
+- Feature flag the new algorithm; keep decrypt-only support for old ciphertexts
+
+References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; RFC 9958 sections 9 and 15.5; NSA PP-26-4956 action 5
+
 <a id="ws-kms"></a>
 ### Cloud KMS / HSM keys: move asymmetric keys to PQ key specs
 
@@ -506,9 +576,9 @@ Data encrypted with AES-256 is not at risk; what matters is how its data keys ar
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
+| PQC-E91C18 | P1 | 67.6 | settlement | RSA | `aws:111122223333:us-east-1:kms:key/00000033-0000-4000-8000-000000000033` | 2027-12-03 | confirmed |
 | PQC-59DB1D | P1 | 65.8 | checkout | ECDSA | `aws:111122223333:us-east-1:kms:key/00000032-0000-4000-8000-000000000032` | 2027-12-03 | confirmed |
 | PQC-634FE8 | P1 | 63.0 | merchant-api | RSA | `aws:111122223333:us-east-1:kms:key/00000031-0000-4000-8000-000000000031` | 2027-12-03 | confirmed |
-| PQC-E91C18 | P1 | 62.1 | settlement | RSA | `aws:111122223333:us-east-1:kms:key/00000033-0000-4000-8000-000000000033` | 2027-12-03 | confirmed |
 | PQC-CFF63D | P1 | 60.0 | platform | EdDSA | `aws:111122223333:us-east-1:kms:key/00000034-0000-4000-8000-000000000034` | 2027-12-03 | confirmed |
 
 **Prerequisites**
@@ -568,7 +638,7 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-36DC96 | P1 | 64.9 | terminal-pki | ECDSA | `services/terminals/attestation.py:11` | 2027-12-03 | confirmed |
+| PQC-36DC96 | P1 | 67.6 | terminal-pki | ECDSA | `services/terminals/attestation.py:11` | 2027-12-03 | confirmed |
 | PQC-307C7C | P3 | 23.0 | merchant-api | RSA | `services/webhooks/signing.py:10` | 2030-12-31 | test_only |
 
 **Prerequisites**
@@ -582,9 +652,13 @@ Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived sign
 2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
 3. Add algorithm identifiers / key IDs to signed formats
 4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-6. Switch verifiers to require ML-DSA; then stop classical signing
-7. Re-sign long-lived artefacts
+5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
+6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
+8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
+10. Switch verifiers to require ML-DSA; then stop classical signing
+11. Re-sign long-lived artefacts
 
 *python*
 
@@ -613,7 +687,7 @@ Verifier rejects classical-only signatures after cut-over date
 
 - Dual-sign period allows reverting verifiers without re-signing
 
-References: FIPS 204; NSA PP-26-4956 action 5; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+References: FIPS 204; NSA PP-26-4956 action 5; RFC 9958 sections 10 and 13; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
 
 <a id="ws-ssh-keys"></a>
 ### SSH user keys: rotate weak keys, move to ML-DSA keys and an SSH CA
@@ -665,75 +739,6 @@ ssh-keygen -lf ~/.ssh/authorized_keys
 - Keep the old key in authorized_keys until the new one is confirmed, then remove it
 
 References: OpenSSH 10.6 release notes; NSA PP-26-4956
-
-<a id="ws-kex-code"></a>
-### Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)
-
-`kex-code` | highest tier **P1** | 1 issue(s) | ~1.0 person-weeks | Settlement engineering
-
-RSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use.
-
-**Issues closed by this workstream**
-
-| ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
-|---|---|---|---|---|---|---|---|
-| PQC-9B8345 | P1 | 79.1 | settlement | RSA | `services/settlement/files.py:13` | 2027-12-03 | confirmed |
-
-**Prerequisites**
-
-- [ ] Identify the protocol: is this TLS-like transport (use TLS), message encryption (HPKE / CMS KEMRecipientInfo), or key wrapping (KMS)?
-- [ ] PQ-capable library (versions below)
-- [ ] A versioned wire format or algorithm identifier
-
-**Steps**
-
-1. Introduce an algorithm identifier in the message/key format (crypto agility)
-2. Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
-3. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-4. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
-5. Receiver: decapsulate; reject unknown algorithm identifiers
-6. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
-7. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-8. Remove the classical path once all peers are upgraded
-
-*Repository-specific steps:*
-
-- [ ] PQC-9B8345: Agree a hybrid key wrap with the banks: ML-KEM-768 next to the existing RSA-OAEP, with the file key derived from both shared secrets so either one alone still protects it
-- [ ] PQC-9B8345: Add a version byte to the file header. open_from_bank assumes a 512-byte RSA-4096 wrap (:23), so banks could not move one at a time without it
-- [ ] PQC-9B8345: Inbound: give the banks an ML-KEM-768 public key next to the chargeback-files RSA key, and keep both until every bank has moved
-
-*python*
-
-```
-# pyca/cryptography >= 47 (needs an AWS-LC / BoringSSL backend build):
-#   sk = MLKEM1024PrivateKey.generate(); ss, ct = sk.public_key().encapsulate(); sk.decapsulate(ct)
-# or liboqs-python; use a FIPS 140-3 validated module where required
-import oqs
-with oqs.KeyEncapsulation('ML-KEM-1024') as rx:
-    pk = rx.generate_keypair()
-    with oqs.KeyEncapsulation('ML-KEM-1024') as tx:
-        ct, ss = tx.encap_secret(pk)
-    ss2 = rx.decap_secret(ct)
-```
-
-**Verification**
-
-```bash
-Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library
-Interop test against a second implementation (e.g. OpenSSL 3.5 CLI)
-python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
-```
-
-**Acceptance criteria**
-
-- [ ] All key establishment in this component uses ML-KEM-1024 (CNSA) / ML-KEM-768+ (NIST)
-- [ ] Algorithm identifier in wire format; classical path removed or scheduled
-
-**Rollback**
-
-- Feature flag the new algorithm; keep decrypt-only support for old ciphertexts
-
-References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; NSA PP-26-4956 action 5
 
 <a id="ws-jwt-signing"></a>
 ### JWT / JOSE: plan ML-DSA signing; protect JWE key agreement first
@@ -799,7 +804,7 @@ Post-quantum public keys and signatures are tens of times larger than classical 
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-AD4815 | P2 | 41.5 | terminal-pki | key/signature storage | `services/terminals/schema.sql:6` | 2030-12-31 | confirmed |
+| PQC-AD4815 | P2 | 43.5 | terminal-pki | key/signature storage | `services/terminals/schema.sql:6` | 2030-12-31 | confirmed |
 
 **Prerequisites**
 
@@ -857,40 +862,40 @@ None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...
 
 | ID | Tier | Score | Title | Component | Algorithm | Status | Owner | Effort | Target | Deadline | Triage |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| PQC-FC575A | P0 | 86.5 | ELB policy allows legacy TLS | settlement | TLS1.0 | classically-broken | Settlement engineering | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
 | PQC-5E8750 | P0 | 82.0 | TLS key-exchange groups | terminal-pki | classical (EC)DHE groups | quantum-vulnerable | Terminal security team | 0.5 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-DEBB4C | P0 | 82.0 | ELB policy allows legacy TLS | merchant-portal | TLS1.0 | classically-broken | Merchant experience team | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
-| PQC-FC575A | P0 | 82.0 | ELB policy allows legacy TLS | settlement | TLS1.0 | classically-broken | Settlement engineering | 0.5 (S) | 2027-03-03 | 2027-03-03 | confirmed |
+| PQC-69E9C1 | P0 | 81.9 | ELB TLS policy without post-quantum key exchange | settlement | ECDH | quantum-vulnerable | Settlement engineering | 0.5 (S) | 2027-03-03 | 2030-12-31 | confirmed |
+| PQC-9B8345 | P0 | 81.9 | RSA encryption / key transport | settlement | RSA | quantum-vulnerable | Settlement engineering | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
+| PQC-E964B4 | P0 | 81.9 | TLS 1.3 not accepted (TLS 1.2 or lower only) | settlement | TLS1.2 | quantum-vulnerable | Settlement engineering | 0.5 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-B52841 | P0 | 81.7 | CA certificate with ECDSA key | checkout | ECDSA | quantum-vulnerable | Checkout platform team | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
-| PQC-9B8345 | P1 | 79.1 | RSA encryption / key transport | settlement | RSA | quantum-vulnerable | Settlement engineering | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-02DD97 | P0 | 80.7 | CA certificate with RSA key | settlement | RSA | quantum-vulnerable | Settlement engineering | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
+| PQC-EBE3B5 | P0 | 80.7 | Private CA Acme Payments Terminal Root CA key (ECDSA) | terminal-pki | ECDSA | quantum-vulnerable | Terminal security team | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-15F985 | P1 | 78.9 | CA certificate with RSA key | merchant-portal | RSA | quantum-vulnerable | Merchant experience team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-4DD15E | P1 | 78.9 | CA certificate with RSA key | merchant-api | RSA | quantum-vulnerable | Developer platform team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-02DD97 | P1 | 78.0 | CA certificate with RSA key | settlement | RSA | quantum-vulnerable | Settlement engineering | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-EBE3B5 | P1 | 78.0 | Private CA Acme Payments Terminal Root CA key (ECDSA) | terminal-pki | ECDSA | quantum-vulnerable | Terminal security team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-A66750 | P1 | 77.3 | ELB TLS policy without post-quantum key exchange | merchant-portal | ECDH | quantum-vulnerable | Merchant experience team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-EA33AD | P1 | 77.3 | API Gateway TLS policy without post-quantum key exchange | merchant-api | ECDH | quantum-vulnerable | Developer platform team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-69E9C1 | P1 | 76.4 | ELB TLS policy without post-quantum key exchange | settlement | ECDH | quantum-vulnerable | Settlement engineering | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-E964B4 | P1 | 76.4 | TLS 1.3 not accepted (TLS 1.2 or lower only) | settlement | TLS1.2 | quantum-vulnerable | Settlement engineering | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-76F055 | P1 | 70.8 | Certificate key (ECDSA) | checkout | ECDSA | quantum-vulnerable | Checkout platform team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-BC2EB9 | P1 | 70.8 | ELB TLS policy without post-quantum key exchange | ledger | ECDH | quantum-vulnerable | Ledger team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-566957 | P1 | 69.9 | Certificate key (RSA) | settlement | RSA | quantum-vulnerable | Settlement engineering | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-20558F | P1 | 69.7 | Private CA Acme Payments Service Mesh CA key (RSA) | platform | RSA | quantum-vulnerable | Platform engineering | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-126EA6 | P1 | 68.1 | Certificate key (RSA) | merchant-portal | RSA | quantum-vulnerable | Merchant experience team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-72F8A7 | P1 | 68.1 | Certificate key (RSA) | merchant-api | RSA | quantum-vulnerable | Developer platform team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-566957 | P1 | 67.2 | Certificate key (RSA) | settlement | RSA | quantum-vulnerable | Settlement engineering | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-36DC96 | P1 | 67.6 | ECDSA signature (pyca/cryptography) | terminal-pki | ECDSA | quantum-vulnerable | Terminal security team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-E91C18 | P1 | 67.6 | AWS KMS RSA key | settlement | RSA | quantum-vulnerable | Settlement engineering | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-59DB1D | P1 | 65.8 | AWS KMS EC key | checkout | ECDSA | quantum-vulnerable | Checkout platform team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-36DC96 | P1 | 64.9 | ECDSA signature (pyca/cryptography) | terminal-pki | ECDSA | quantum-vulnerable | Terminal security team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-634FE8 | P1 | 63.0 | AWS KMS RSA key | merchant-api | RSA | quantum-vulnerable | Developer platform team | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-E91C18 | P1 | 62.1 | AWS KMS RSA key | settlement | RSA | quantum-vulnerable | Settlement engineering | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-07BC54 | P1 | 60.0 | EC2 SSH key pair (ed25519) | platform | EdDSA | quantum-vulnerable | Platform engineering | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-CFF63D | P1 | 60.0 | AWS KMS EdDSA key | platform | EdDSA | quantum-vulnerable | Platform engineering | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-D58C2C | P1 | 60.0 | JWT/JWS/COSE classical signature algorithm | checkout | ECDSA | quantum-vulnerable | Checkout platform team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-6BC23B | P2 | 58.9 | Database server CA (RSA) | ledger | RSA | quantum-vulnerable | Ledger team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-E0635C | P2 | 58.9 | Database server CA (ECDSA P-384) | ledger | ECDSA | quantum-vulnerable | Ledger team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-BFB7A9 | P2 | 53.8 | EC2 SSH key pair (rsa) | platform | RSA | quantum-vulnerable | Platform engineering | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
+| PQC-5ED73E | P2 | 49.1 | TLS 1.2 still enabled (classical-only fallback) | terminal-pki | TLS1.2 | quantum-vulnerable | Terminal security team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-F1CDCA | P2 | 48.0 | TLS 1.2 still accepted (classical-only fallback) | checkout | TLS1.2 | quantum-vulnerable | Checkout platform team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-9A5332 | P2 | 46.4 | TLS 1.2 still accepted (classical-only fallback) | merchant-api | TLS1.2 | quantum-vulnerable | Developer platform team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-DDEA62 | P2 | 46.4 | TLS 1.2 still accepted (classical-only fallback) | merchant-portal | TLS1.2 | quantum-vulnerable | Merchant experience team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
-| PQC-5ED73E | P2 | 45.8 | TLS 1.2 still enabled (classical-only fallback) | terminal-pki | TLS1.2 | quantum-vulnerable | Terminal security team | 0.5 (S) | 2030-12-31 | 2030-12-31 | confirmed |
-| PQC-AD4815 | P2 | 41.5 | Storage sized for classical keys or signatures | terminal-pki | key/signature storage | info | Terminal security team | 1.0 (S) | 2030-12-31 | 2030-12-31 | confirmed |
+| PQC-AD4815 | P2 | 43.5 | Storage sized for classical keys or signatures | terminal-pki | key/signature storage | info | Terminal security team | 1.0 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 | PQC-307C7C | P3 | 23.0 | RSA key generation (pyca/cryptography) | merchant-api | RSA | quantum-vulnerable | Developer platform team | 0.2 (S) | 2030-12-31 | 2030-12-31 | test_only |
 
 ## Appendix B - Scoring model and assumptions
@@ -911,7 +916,7 @@ None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...
 - Code: `inputs/repo`, seven files, scanned with the `nist` profile as of 2026-12-03.
 
 **Context and triage**
-- Components and exposure come from `.pqc/context.json`. Checkout and settlement carry card data with seven years of secrecy. The terminal PKI has a ten-year asset life and firmware-updatable devices. Settlement depends on the acquiring banks.
+- Components and exposure come from `.pqc/context.json`. Checkout and settlement carry card data with seven years of secrecy. The terminal PKI has a ten-year asset life and firmware-updatable devices. Settlement depends on the acquiring banks. Because others control those two components' crypto, their issues count at least two years of migration (RFC 9958 section 7), which puts settlement and the Terminal Root CA at P0.
 - When the cloud inventory and the live probe report the same resource with the same problem, the audit makes them one issue, which lists every source's location. Different problems on one resource, such as legacy TLS versions and classical key exchange on the same listener, stay separate issues; each note says which one carries the fix, and the others close with it.
 - The webhook key generated in `services/webhooks/signing.py:10` is a local simulator key and is marked test-only. Production signs through KMS (PQC-634FE8).
 - Ask who verifies before choosing an algorithm. Checkout both issues and verifies its session tokens, so PQC-59DB1D replaces the ES256 signature with an HMAC or an opaque reference instead of ML-DSA, whose signature would not fit in a cookie. Merchant webhooks and terminal certificates are verified by others, so they need post-quantum signatures, and verifiers move first.

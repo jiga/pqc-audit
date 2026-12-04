@@ -27,7 +27,8 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from .context import CRITICALITY, EXPOSURE, asset_findings, load_annotations, load_assets, load_context, resolve
+from .context import (CRITICALITY, EXPOSURE, UPGRADE_FIX, asset_findings, load_annotations, load_assets, load_context,
+                      resolve)
 from .links import clusters, source_label, source_of, source_rank
 from .model import (CLASSICALLY_BROKEN, INFO, PQ_NONCOMPLIANT, PQ_PRESTANDARD, PQ_SAFE, QUANTUM_VULNERABLE, UNKNOWN,
                     WEAK_SYMMETRIC, Finding, Issue, envelope, issue_id, portable_path, target_label)
@@ -191,9 +192,21 @@ def _proximity(deadline: str, as_of: date) -> float:
     return 1.0 if months <= 12 else 0.7 if months <= 36 else 0.5 if months <= 60 else 0.3
 
 
+def lead_fix(fix_type: str, upgradeability: Optional[str]) -> str:
+    """The fix type that sets the migration time: the finding's own, or the slower one its component's
+    upgradeability implies. Replacing hardware, waiting on a vendor and recertifying are part of the migration
+    (RFC 9958 section 7), so a code change in a hardware-fixed component takes the hardware's lead time."""
+    upg = UPGRADE_FIX.get((upgradeability or "").lower())
+    if upg and MIGRATION_YEARS[upg] > MIGRATION_YEARS.get(fix_type, 1.0):
+        return upg
+    return fix_type
+
+
 def _harvest(f: Finding, attrs: Dict[str, Any], as_of: date, crqc_year: int) -> Tuple[float, bool, str]:
     ytc = max(0.5, (date(crqc_year, 1, 1) - as_of).days / 365.25)
-    mig = MIGRATION_YEARS.get(f.fix_type, 1.0)
+    lead = lead_fix(f.fix_type, attrs.get("upgradeability"))
+    mig = MIGRATION_YEARS.get(lead, 1.0)
+    migw = f"{mig:g}y" + (f" ({attrs['upgradeability']} component)" if lead != f.fix_type else "")
     if f.primitive in ("hash", "symmetric", "mac"):
         return 0.2, False, ""
     if f.status == PQ_PRESTANDARD:
@@ -211,16 +224,16 @@ def _harvest(f: Finding, attrs: Dict[str, Any], as_of: date, crqc_year: int) -> 
             return (min(1.0, (x + mig) / ytc) * SECOND_SECRET_W, False,
                     f"Not harvest-now-decrypt-later exposed on its own: the key also depends on {needs}. Breaking the "
                     f"key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy {x:g}y + "
-                    f"migration {mig:g}y vs {ytc:.1f}y to {crqc_year}) is halved")
+                    f"migration {migw} vs {ytc:.1f}y to {crqc_year}) is halved")
         hndl = x + mig > ytc
-        why = (f"Mosca: data secrecy {x:g}y + migration {mig:g}y {'>' if hndl else '<='} "
+        why = (f"Mosca: data secrecy {x:g}y + migration {migw} {'>' if hndl else '<='} "
                f"{ytc:.1f}y to CRQC planning year {crqc_year} - "
                + ("traffic recorded today is at risk (harvest-now-decrypt-later)" if hndl else "within margin"))
         return min(1.0, (x + mig) / ytc), hndl, why
     y = attrs["asset_lifetime_years"]
     weight = 1.0 if f.function in ("firmware-signing", "pki-ca") else 0.8 if f.function == "code-signing" else 0.6
     late = y + mig > ytc
-    why = (f"Signatures/trust must outlive {y:g}y asset life + {mig:g}y migration vs {ytc:.1f}y to {crqc_year}"
+    why = (f"Signatures/trust must outlive {y:g}y asset life + {migw} migration vs {ytc:.1f}y to {crqc_year}"
            + (" - forgery window opens before replacement" if late else ""))
     return min(1.0, (y + mig) / ytc) * weight, False, why
 
@@ -257,7 +270,7 @@ def score_finding(f: Finding, attrs: Dict[str, Any], profile: str, as_of: date, 
     E = EXPOSURE.get(attrs["exposure"], 0.6)
     C = CRITICALITY.get(attrs["criticality"], 0.55)
     H, hndl, hwhy = _harvest(f, attrs, as_of, crqc_year)
-    U = DIFFICULTY.get(f.fix_type, 0.5)
+    U = DIFFICULTY.get(lead_fix(f.fix_type, attrs.get("upgradeability")), 0.5)
     D = _proximity(deadline, as_of)
     conf = CONF.get(f.confidence, 0.85)
     reg = max([REG.get(r, 0.9) for r in attrs.get("regulatory") or ["commercial"]] or [0.9])
@@ -611,4 +624,4 @@ def summarize(findings: List[Finding], issues: List[Issue], profile: str, today:
 __all__ = ["score_all", "score_finding", "deadline_for", "summarize", "second_secret_in", "handwritten_in", "TIERS",
            "TIER_LABEL",
            "NSA_ACTIONS", "NSA_ACTIONS_SHORT",
-           "OWNER_ROLE", "MILESTONES", "STORAGE_RULES", "NO_WORK_TRIAGE"]
+           "OWNER_ROLE", "MILESTONES", "STORAGE_RULES", "NO_WORK_TRIAGE", "lead_fix"]

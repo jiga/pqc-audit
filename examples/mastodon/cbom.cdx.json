@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:0b67a393-aaf8-5525-8f93-ef930de2cda9",
+  "serialNumber": "urn:uuid:13bf349c-5f07-5a8e-a9dc-6fd142defa3f",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -1063,7 +1063,8 @@
           ],
           "cryptoFunctions": [
             "digest"
-          ]
+          ],
+          "nistQuantumSecurityLevel": 0
         }
       },
       "evidence": {

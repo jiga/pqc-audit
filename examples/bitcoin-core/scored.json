@@ -264,11 +264,11 @@
         "internet": {
           "mission-critical": {
             "issues": 7,
-            "max": 82.0
+            "max": 83.7
           },
           "high": {
             "issues": 1,
-            "max": 66.6
+            "max": 69.3
           },
           "moderate": {
             "issues": 2,
@@ -442,8 +442,8 @@
       "PQC-533FBA",
       "PQC-CC58DE",
       "PQC-205E8A",
-      "PQC-A92474",
-      "PQC-8B5A69"
+      "PQC-20F839",
+      "PQC-A92474"
     ],
     "tier_labels": {
       "P0": "Act now (0-90 days)",
@@ -498,7 +498,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 82.0,
+              "score": 83.7,
               "tier": "P0",
               "factors": {
                 "Q": 1.0,
@@ -506,7 +506,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 1.0,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -514,7 +514,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDH (key-agreement, key-establishment)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P0",
-                "Mosca: data secrecy 5y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later)",
+                "Mosca: data secrecy 5y + migration 2y (vendor-dependent component) > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later)",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -533,7 +533,7 @@
           "id": "F-7843df95df"
         }
       ],
-      "score": 82.0,
+      "score": 83.7,
       "tier": "P0",
       "deadline": "2030-12-31",
       "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -545,7 +545,7 @@
       "rationale": [
         "Quantum-vulnerable ECDH (key-agreement, key-establishment)",
         "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P0",
-        "Mosca: data secrecy 5y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later)",
+        "Mosca: data secrecy 5y + migration 2y (vendor-dependent component) > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later)",
         "Exposure: internet",
         "Criticality: mission-critical",
         "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -556,7 +556,7 @@
         "E": 1.0,
         "C": 1.0,
         "H": 1.0,
-        "U": 0.5,
+        "U": 0.8,
         "D": 0.5,
         "conf": 1.0,
         "reg": 0.9
@@ -638,7 +638,7 @@
               "triage": "accepted_risk",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 77.2,
+              "score": 79.9,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -646,14 +646,14 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 1.0,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
               },
               "rationale": [
                 "Quantum-vulnerable RSA (signature, pki-ca)",
-                "Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -713,7 +713,7 @@
               "triage": "accepted_risk",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 77.2,
+              "score": 79.9,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -721,14 +721,14 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 1.0,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
               },
               "rationale": [
                 "Quantum-vulnerable RSA (signature, pki-ca)",
-                "Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -748,18 +748,18 @@
           "id": "F-18874b8e48"
         }
       ],
-      "score": 78.7,
-      "tier": "P1",
+      "score": 81.4,
+      "tier": "P0",
       "deadline": "2030-12-31",
       "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-      "target_date": "2027-12-03",
+      "target_date": "2027-03-03",
       "owner_role": "PKI / Security engineering",
       "owner": "Release maintainers",
       "effort_weeks": 1.0,
       "effort_size": "S",
       "rationale": [
         "Quantum-vulnerable RSA (signature, pki-ca)",
-        "Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+        "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
         "Exposure: internet",
         "Criticality: high",
         "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -771,7 +771,7 @@
         "E": 1.0,
         "C": 0.8,
         "H": 1.0,
-        "U": 0.5,
+        "U": 0.8,
         "D": 0.5,
         "conf": 1.0,
         "reg": 0.9
@@ -842,7 +842,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -850,7 +850,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -858,7 +858,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDSA (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -907,7 +907,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -915,7 +915,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -923,7 +923,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDSA (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -972,7 +972,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -980,7 +980,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -988,7 +988,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDSA (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1037,7 +1037,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1045,7 +1045,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1053,7 +1053,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDSA (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1102,7 +1102,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1110,7 +1110,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1118,7 +1118,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDSA (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1167,7 +1167,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1175,7 +1175,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1183,7 +1183,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDSA (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1232,7 +1232,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1240,7 +1240,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1248,7 +1248,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDSA (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1267,7 +1267,7 @@
           "id": "F-0d0138ad39"
         }
       ],
-      "score": 71.3,
+      "score": 74.0,
       "tier": "P1",
       "deadline": "2030-12-31",
       "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -1279,7 +1279,7 @@
       "rationale": [
         "Quantum-vulnerable ECDSA (signature, authentication)",
         "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-        "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+        "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
         "Exposure: internet",
         "Criticality: mission-critical",
         "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1290,7 +1290,7 @@
         "E": 1.0,
         "C": 1.0,
         "H": 0.6,
-        "U": 0.5,
+        "U": 0.8,
         "D": 0.5,
         "conf": 1.0,
         "reg": 0.9
@@ -1362,7 +1362,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1370,7 +1370,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1378,7 +1378,7 @@
               "rationale": [
                 "Quantum-vulnerable Schnorr (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1427,7 +1427,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1435,7 +1435,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1443,7 +1443,7 @@
               "rationale": [
                 "Quantum-vulnerable Schnorr (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1492,7 +1492,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1500,7 +1500,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1508,7 +1508,7 @@
               "rationale": [
                 "Quantum-vulnerable Schnorr (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1557,7 +1557,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1565,7 +1565,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1573,7 +1573,7 @@
               "rationale": [
                 "Quantum-vulnerable Schnorr (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1622,7 +1622,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1630,7 +1630,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1638,7 +1638,7 @@
               "rationale": [
                 "Quantum-vulnerable Schnorr (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1687,7 +1687,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1695,7 +1695,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1703,7 +1703,7 @@
               "rationale": [
                 "Quantum-vulnerable Schnorr (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1722,7 +1722,7 @@
           "id": "F-fff2c9bd00"
         }
       ],
-      "score": 71.0,
+      "score": 73.7,
       "tier": "P1",
       "deadline": "2030-12-31",
       "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -1734,7 +1734,7 @@
       "rationale": [
         "Quantum-vulnerable Schnorr (signature, authentication)",
         "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-        "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+        "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
         "Exposure: internet",
         "Criticality: mission-critical",
         "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1745,7 +1745,7 @@
         "E": 1.0,
         "C": 1.0,
         "H": 0.6,
-        "U": 0.5,
+        "U": 0.8,
         "D": 0.5,
         "conf": 1.0,
         "reg": 0.9
@@ -1818,7 +1818,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1826,7 +1826,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1834,7 +1834,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDSA (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1883,7 +1883,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 67.1,
+              "score": 69.8,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -1891,7 +1891,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
@@ -1899,7 +1899,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDSA (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1918,7 +1918,7 @@
           "id": "F-94c3282268"
         }
       ],
-      "score": 68.6,
+      "score": 71.3,
       "tier": "P1",
       "deadline": "2030-12-31",
       "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -1930,7 +1930,7 @@
       "rationale": [
         "Quantum-vulnerable ECDSA (signature, authentication)",
         "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-        "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+        "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
         "Exposure: internet",
         "Criticality: mission-critical",
         "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -1941,7 +1941,7 @@
         "E": 1.0,
         "C": 1.0,
         "H": 0.6,
-        "U": 0.5,
+        "U": 0.8,
         "D": 0.5,
         "conf": 1.0,
         "reg": 0.9
@@ -2023,7 +2023,7 @@
               "triage": "open",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 66.6,
+              "score": 69.3,
               "tier": "P1",
               "factors": {
                 "Q": 1.0,
@@ -2031,14 +2031,14 @@
                 "E": 1.0,
                 "C": 0.8,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 1.0,
                 "reg": 0.9
               },
               "rationale": [
                 "Quantum-vulnerable RSA (signature, certificate)",
-                "Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: high",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -2057,7 +2057,7 @@
           "id": "F-bb4a883240"
         }
       ],
-      "score": 66.6,
+      "score": 69.3,
       "tier": "P1",
       "deadline": "2030-12-31",
       "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -2068,7 +2068,7 @@
       "effort_size": "S",
       "rationale": [
         "Quantum-vulnerable RSA (signature, certificate)",
-        "Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+        "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
         "Exposure: internet",
         "Criticality: high",
         "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -2079,7 +2079,7 @@
         "E": 1.0,
         "C": 0.8,
         "H": 0.6,
-        "U": 0.5,
+        "U": 0.8,
         "D": 0.5,
         "conf": 1.0,
         "reg": 0.9
@@ -2158,7 +2158,7 @@
                 "E": 1.0,
                 "C": 0.55,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 0.85,
                 "reg": 0.9
@@ -2166,7 +2166,7 @@
               "rationale": [
                 "Quantum-vulnerable EdDSA (signature, authentication)",
                 "NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 5y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: moderate",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -2224,7 +2224,7 @@
                 "E": 1.0,
                 "C": 0.55,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 0.85,
                 "reg": 0.9
@@ -2232,7 +2232,7 @@
               "rationale": [
                 "Quantum-vulnerable EdDSA (signature, authentication)",
                 "NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 5y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: moderate",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -2264,7 +2264,7 @@
       "rationale": [
         "Quantum-vulnerable EdDSA (signature, authentication)",
         "NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1",
-        "Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+        "Signatures/trust must outlive 5y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
         "Exposure: internet",
         "Criticality: moderate",
         "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -2276,7 +2276,7 @@
         "E": 1.0,
         "C": 0.55,
         "H": 0.6,
-        "U": 0.5,
+        "U": 0.8,
         "D": 0.5,
         "conf": 0.85,
         "reg": 0.9
@@ -2353,7 +2353,7 @@
                 "E": 1.0,
                 "C": 0.55,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 0.85,
                 "reg": 0.9
@@ -2361,7 +2361,7 @@
               "rationale": [
                 "Quantum-vulnerable EdDSA (signature, authentication)",
                 "NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 5y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: moderate",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -2419,7 +2419,7 @@
                 "E": 1.0,
                 "C": 0.55,
                 "H": 0.6,
-                "U": 0.5,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 0.85,
                 "reg": 0.9
@@ -2427,7 +2427,7 @@
               "rationale": [
                 "Quantum-vulnerable EdDSA (signature, authentication)",
                 "NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 5y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: moderate",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -2459,7 +2459,7 @@
       "rationale": [
         "Quantum-vulnerable EdDSA (signature, authentication)",
         "NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1",
-        "Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+        "Signatures/trust must outlive 5y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
         "Exposure: internet",
         "Criticality: moderate",
         "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -2471,7 +2471,7 @@
         "E": 1.0,
         "C": 0.55,
         "H": 0.6,
-        "U": 0.5,
+        "U": 0.8,
         "D": 0.5,
         "conf": 0.85,
         "reg": 0.9
@@ -3769,6 +3769,142 @@
         "asset_lifetime_years": 5.0,
         "upgradeability": "software",
         "owner": "",
+        "hndl": false
+      },
+      "triage": "test_only",
+      "note": "",
+      "extra_steps": [],
+      "nist_pq_safe": false,
+      "cnsa2_compliant": false,
+      "in_test": true,
+      "merged_ids": []
+    },
+    {
+      "id": "PQC-20F839",
+      "rule_id": "KEY-XPRV-IN-REPO",
+      "title": "Extended private key committed to repository (BIP-32)",
+      "category": "key",
+      "algorithm": "ECDSA",
+      "primitive": "signature",
+      "function": "authentication",
+      "status": "quantum-vulnerable",
+      "component": "keys-signatures-transport",
+      "remediation": "hd-wallet",
+      "fix_type": "process",
+      "nsa_action": 5,
+      "findings": [
+        {
+          "rule_id": "KEY-XPRV-IN-REPO",
+          "category": "key",
+          "title": "Extended private key committed to repository (BIP-32)",
+          "algorithm": "ECDSA",
+          "primitive": "signature",
+          "function": "authentication",
+          "path": "src/wallet/test/psbt_wallet_tests.cpp",
+          "line": 53,
+          "snippet": "xprv9s21...",
+          "evidence": "5 extended private keys (1 distinct), mainnet, depth 0 (master). Lines 53, 53, 54 ...",
+          "key_size": null,
+          "curve": "secp256k1",
+          "status": "quantum-vulnerable",
+          "nist_pq_safe": false,
+          "cnsa2_compliant": false,
+          "fix_type": "process",
+          "remediation": "hd-wallet",
+          "confidence": "high",
+          "language": "",
+          "component": "keys-signatures-transport",
+          "in_test": true,
+          "nsa_action": 5,
+          "extra": {
+            "private": true,
+            "key_type": "bip32-extended-key",
+            "network": "mainnet",
+            "count": 5,
+            "distinct": 1,
+            "depths": [
+              0
+            ],
+            "platform": "git",
+            "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
+            "classification_note": "Shor-breakable public-key algorithm",
+            "risk": {
+              "active": true,
+              "triage": "test_only",
+              "deadline": "2027-03-03",
+              "deadline_label": "Immediately - key material exposed in source control",
+              "score": 26.0,
+              "tier": "P3",
+              "factors": {
+                "Q": 1.0,
+                "F": 0.7,
+                "E": 1.0,
+                "C": 1.0,
+                "H": 0.6,
+                "U": 0.8,
+                "D": 1.0,
+                "conf": 1.0,
+                "reg": 0.9
+              },
+              "rationale": [
+                "Quantum-vulnerable ECDSA (signature, authentication)",
+                "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Exposure: internet",
+                "Criticality: mission-critical",
+                "Deadline 2027-03-03: Immediately - key material exposed in source control",
+                "Test, fixture or documentation path - capped at P3"
+              ],
+              "hndl": false,
+              "context": {
+                "exposure": "internet",
+                "criticality": "mission-critical",
+                "data_secrecy_years": 5.0,
+                "asset_lifetime_years": 20.0,
+                "upgradeability": "vendor-dependent",
+                "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers"
+              }
+            }
+          },
+          "id": "F-38acc09500"
+        }
+      ],
+      "score": 26.0,
+      "tier": "P3",
+      "deadline": "2027-03-03",
+      "deadline_label": "Immediately - key material exposed in source control",
+      "target_date": "2027-03-03",
+      "owner_role": "Wallet / custody engineering",
+      "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers",
+      "effort_weeks": 0.2,
+      "effort_size": "S",
+      "rationale": [
+        "Quantum-vulnerable ECDSA (signature, authentication)",
+        "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
+        "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
+        "Exposure: internet",
+        "Criticality: mission-critical",
+        "Deadline 2027-03-03: Immediately - key material exposed in source control",
+        "Test, fixture or documentation path - capped at P3"
+      ],
+      "factors": {
+        "Q": 1.0,
+        "F": 0.7,
+        "E": 1.0,
+        "C": 1.0,
+        "H": 0.6,
+        "U": 0.8,
+        "D": 1.0,
+        "conf": 1.0,
+        "reg": 0.9
+      },
+      "context": {
+        "exposure": "internet",
+        "criticality": "mission-critical",
+        "data_secrecy_years": 5.0,
+        "asset_lifetime_years": 20.0,
+        "upgradeability": "vendor-dependent",
+        "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers",
         "hndl": false
       },
       "triage": "test_only",
@@ -6589,6 +6725,218 @@
       "merged_ids": []
     },
     {
+      "id": "PQC-B3ADC3",
+      "rule_id": "KEY-XPUB",
+      "title": "Extended public key (BIP-32 xpub) (2 locations)",
+      "category": "key",
+      "algorithm": "ECDSA",
+      "primitive": "signature",
+      "function": "authentication",
+      "status": "quantum-vulnerable",
+      "component": "keys-signatures-transport",
+      "remediation": "hd-wallet",
+      "fix_type": "process",
+      "nsa_action": 5,
+      "findings": [
+        {
+          "rule_id": "KEY-XPUB",
+          "category": "key",
+          "title": "Extended public key (BIP-32 xpub)",
+          "algorithm": "ECDSA",
+          "primitive": "signature",
+          "function": "authentication",
+          "path": "src/wallet/test/walletload_tests.cpp",
+          "line": 77,
+          "snippet": "xpub6DJ2...",
+          "evidence": "2 extended public keys (1 distinct), mainnet, depth 3, 2 under a hardened step. Lines 77, 96",
+          "key_size": null,
+          "curve": "secp256k1",
+          "status": "quantum-vulnerable",
+          "nist_pq_safe": false,
+          "cnsa2_compliant": false,
+          "fix_type": "process",
+          "remediation": "hd-wallet",
+          "confidence": "high",
+          "language": "",
+          "component": "keys-signatures-transport",
+          "in_test": true,
+          "nsa_action": 5,
+          "extra": {
+            "private": false,
+            "key_type": "bip32-extended-key",
+            "network": "mainnet",
+            "count": 2,
+            "distinct": 1,
+            "depths": [
+              3
+            ],
+            "platform": "wallet",
+            "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
+            "classification_note": "Shor-breakable public-key algorithm",
+            "risk": {
+              "active": true,
+              "triage": "test_only",
+              "deadline": "2030-12-31",
+              "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
+              "score": 24.4,
+              "tier": "P3",
+              "factors": {
+                "Q": 1.0,
+                "F": 0.7,
+                "E": 1.0,
+                "C": 1.0,
+                "H": 0.6,
+                "U": 0.8,
+                "D": 0.5,
+                "conf": 1.0,
+                "reg": 0.9
+              },
+              "rationale": [
+                "Quantum-vulnerable ECDSA (signature, authentication)",
+                "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Exposure: internet",
+                "Criticality: mission-critical",
+                "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
+                "Test, fixture or documentation path - capped at P3"
+              ],
+              "hndl": false,
+              "context": {
+                "exposure": "internet",
+                "criticality": "mission-critical",
+                "data_secrecy_years": 5.0,
+                "asset_lifetime_years": 20.0,
+                "upgradeability": "vendor-dependent",
+                "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers"
+              }
+            }
+          },
+          "id": "F-da8c94a1ef"
+        },
+        {
+          "rule_id": "KEY-XPUB",
+          "category": "key",
+          "title": "Extended public key (BIP-32 xpub)",
+          "algorithm": "ECDSA",
+          "primitive": "signature",
+          "function": "authentication",
+          "path": "src/wallet/test/walletload_tests.cpp",
+          "line": 58,
+          "snippet": "tpubD6Nz...",
+          "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Line 58",
+          "key_size": null,
+          "curve": "secp256k1",
+          "status": "quantum-vulnerable",
+          "nist_pq_safe": false,
+          "cnsa2_compliant": false,
+          "fix_type": "process",
+          "remediation": "hd-wallet",
+          "confidence": "low",
+          "language": "",
+          "component": "keys-signatures-transport",
+          "in_test": true,
+          "nsa_action": 5,
+          "extra": {
+            "private": false,
+            "key_type": "bip32-extended-key",
+            "network": "testnet",
+            "count": 1,
+            "distinct": 1,
+            "depths": [
+              0
+            ],
+            "platform": "wallet",
+            "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
+            "classification_note": "Shor-breakable public-key algorithm",
+            "risk": {
+              "active": true,
+              "triage": "test_only",
+              "deadline": "2030-12-31",
+              "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
+              "score": 14.6,
+              "tier": "P3",
+              "factors": {
+                "Q": 1.0,
+                "F": 0.7,
+                "E": 1.0,
+                "C": 1.0,
+                "H": 0.6,
+                "U": 0.8,
+                "D": 0.5,
+                "conf": 0.6,
+                "reg": 0.9
+              },
+              "rationale": [
+                "Quantum-vulnerable ECDSA (signature, authentication)",
+                "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P2",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Exposure: internet",
+                "Criticality: mission-critical",
+                "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
+                "Detection confidence low - verify",
+                "Test, fixture or documentation path - capped at P3"
+              ],
+              "hndl": false,
+              "context": {
+                "exposure": "internet",
+                "criticality": "mission-critical",
+                "data_secrecy_years": 5.0,
+                "asset_lifetime_years": 20.0,
+                "upgradeability": "vendor-dependent",
+                "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers"
+              }
+            }
+          },
+          "id": "F-c786f2ead2"
+        }
+      ],
+      "score": 25.9,
+      "tier": "P3",
+      "deadline": "2030-12-31",
+      "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
+      "target_date": "2030-12-31",
+      "owner_role": "Wallet / custody engineering",
+      "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers",
+      "effort_weeks": 0.2,
+      "effort_size": "S",
+      "rationale": [
+        "Quantum-vulnerable ECDSA (signature, authentication)",
+        "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
+        "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
+        "Exposure: internet",
+        "Criticality: mission-critical",
+        "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
+        "Test, fixture or documentation path - capped at P3"
+      ],
+      "factors": {
+        "Q": 1.0,
+        "F": 0.7,
+        "E": 1.0,
+        "C": 1.0,
+        "H": 0.6,
+        "U": 0.8,
+        "D": 0.5,
+        "conf": 1.0,
+        "reg": 0.9
+      },
+      "context": {
+        "exposure": "internet",
+        "criticality": "mission-critical",
+        "data_secrecy_years": 5.0,
+        "asset_lifetime_years": 20.0,
+        "upgradeability": "vendor-dependent",
+        "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers",
+        "hndl": false
+      },
+      "triage": "test_only",
+      "note": "",
+      "extra_steps": [],
+      "nist_pq_safe": false,
+      "cnsa2_compliant": false,
+      "in_test": true,
+      "merged_ids": []
+    },
+    {
       "id": "PQC-8B5A69",
       "rule_id": "TOR-ONION-V3",
       "title": "Tor v3 onion service key (Ed25519) (6 locations)",
@@ -7046,354 +7394,6 @@
       },
       "triage": "test_only",
       "note": "Functional test of the Tor control port",
-      "extra_steps": [],
-      "nist_pq_safe": false,
-      "cnsa2_compliant": false,
-      "in_test": true,
-      "merged_ids": []
-    },
-    {
-      "id": "PQC-20F839",
-      "rule_id": "KEY-XPRV-IN-REPO",
-      "title": "Extended private key committed to repository (BIP-32)",
-      "category": "key",
-      "algorithm": "ECDSA",
-      "primitive": "signature",
-      "function": "authentication",
-      "status": "quantum-vulnerable",
-      "component": "keys-signatures-transport",
-      "remediation": "hd-wallet",
-      "fix_type": "process",
-      "nsa_action": 5,
-      "findings": [
-        {
-          "rule_id": "KEY-XPRV-IN-REPO",
-          "category": "key",
-          "title": "Extended private key committed to repository (BIP-32)",
-          "algorithm": "ECDSA",
-          "primitive": "signature",
-          "function": "authentication",
-          "path": "src/wallet/test/psbt_wallet_tests.cpp",
-          "line": 53,
-          "snippet": "xprv9s21...",
-          "evidence": "5 extended private keys (1 distinct), mainnet, depth 0 (master). Lines 53, 53, 54 ...",
-          "key_size": null,
-          "curve": "secp256k1",
-          "status": "quantum-vulnerable",
-          "nist_pq_safe": false,
-          "cnsa2_compliant": false,
-          "fix_type": "process",
-          "remediation": "hd-wallet",
-          "confidence": "high",
-          "language": "",
-          "component": "keys-signatures-transport",
-          "in_test": true,
-          "nsa_action": 5,
-          "extra": {
-            "private": true,
-            "key_type": "bip32-extended-key",
-            "network": "mainnet",
-            "count": 5,
-            "distinct": 1,
-            "depths": [
-              0
-            ],
-            "platform": "git",
-            "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-            "classification_note": "Shor-breakable public-key algorithm",
-            "risk": {
-              "active": true,
-              "triage": "test_only",
-              "deadline": "2027-03-03",
-              "deadline_label": "Immediately - key material exposed in source control",
-              "score": 24.4,
-              "tier": "P3",
-              "factors": {
-                "Q": 1.0,
-                "F": 0.7,
-                "E": 1.0,
-                "C": 1.0,
-                "H": 0.6,
-                "U": 0.3,
-                "D": 1.0,
-                "conf": 1.0,
-                "reg": 0.9
-              },
-              "rationale": [
-                "Quantum-vulnerable ECDSA (signature, authentication)",
-                "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
-                "Exposure: internet",
-                "Criticality: mission-critical",
-                "Deadline 2027-03-03: Immediately - key material exposed in source control",
-                "Test, fixture or documentation path - capped at P3"
-              ],
-              "hndl": false,
-              "context": {
-                "exposure": "internet",
-                "criticality": "mission-critical",
-                "data_secrecy_years": 5.0,
-                "asset_lifetime_years": 20.0,
-                "upgradeability": "vendor-dependent",
-                "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers"
-              }
-            }
-          },
-          "id": "F-38acc09500"
-        }
-      ],
-      "score": 24.4,
-      "tier": "P3",
-      "deadline": "2027-03-03",
-      "deadline_label": "Immediately - key material exposed in source control",
-      "target_date": "2027-03-03",
-      "owner_role": "Wallet / custody engineering",
-      "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers",
-      "effort_weeks": 0.2,
-      "effort_size": "S",
-      "rationale": [
-        "Quantum-vulnerable ECDSA (signature, authentication)",
-        "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-        "Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
-        "Exposure: internet",
-        "Criticality: mission-critical",
-        "Deadline 2027-03-03: Immediately - key material exposed in source control",
-        "Test, fixture or documentation path - capped at P3"
-      ],
-      "factors": {
-        "Q": 1.0,
-        "F": 0.7,
-        "E": 1.0,
-        "C": 1.0,
-        "H": 0.6,
-        "U": 0.3,
-        "D": 1.0,
-        "conf": 1.0,
-        "reg": 0.9
-      },
-      "context": {
-        "exposure": "internet",
-        "criticality": "mission-critical",
-        "data_secrecy_years": 5.0,
-        "asset_lifetime_years": 20.0,
-        "upgradeability": "vendor-dependent",
-        "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers",
-        "hndl": false
-      },
-      "triage": "test_only",
-      "note": "",
-      "extra_steps": [],
-      "nist_pq_safe": false,
-      "cnsa2_compliant": false,
-      "in_test": true,
-      "merged_ids": []
-    },
-    {
-      "id": "PQC-B3ADC3",
-      "rule_id": "KEY-XPUB",
-      "title": "Extended public key (BIP-32 xpub) (2 locations)",
-      "category": "key",
-      "algorithm": "ECDSA",
-      "primitive": "signature",
-      "function": "authentication",
-      "status": "quantum-vulnerable",
-      "component": "keys-signatures-transport",
-      "remediation": "hd-wallet",
-      "fix_type": "process",
-      "nsa_action": 5,
-      "findings": [
-        {
-          "rule_id": "KEY-XPUB",
-          "category": "key",
-          "title": "Extended public key (BIP-32 xpub)",
-          "algorithm": "ECDSA",
-          "primitive": "signature",
-          "function": "authentication",
-          "path": "src/wallet/test/walletload_tests.cpp",
-          "line": 77,
-          "snippet": "xpub6DJ2...",
-          "evidence": "2 extended public keys (1 distinct), mainnet, depth 3, 2 under a hardened step. Lines 77, 96",
-          "key_size": null,
-          "curve": "secp256k1",
-          "status": "quantum-vulnerable",
-          "nist_pq_safe": false,
-          "cnsa2_compliant": false,
-          "fix_type": "process",
-          "remediation": "hd-wallet",
-          "confidence": "high",
-          "language": "",
-          "component": "keys-signatures-transport",
-          "in_test": true,
-          "nsa_action": 5,
-          "extra": {
-            "private": false,
-            "key_type": "bip32-extended-key",
-            "network": "mainnet",
-            "count": 2,
-            "distinct": 1,
-            "depths": [
-              3
-            ],
-            "platform": "wallet",
-            "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-            "classification_note": "Shor-breakable public-key algorithm",
-            "risk": {
-              "active": true,
-              "triage": "test_only",
-              "deadline": "2030-12-31",
-              "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 22.8,
-              "tier": "P3",
-              "factors": {
-                "Q": 1.0,
-                "F": 0.7,
-                "E": 1.0,
-                "C": 1.0,
-                "H": 0.6,
-                "U": 0.3,
-                "D": 0.5,
-                "conf": 1.0,
-                "reg": 0.9
-              },
-              "rationale": [
-                "Quantum-vulnerable ECDSA (signature, authentication)",
-                "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-                "Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
-                "Exposure: internet",
-                "Criticality: mission-critical",
-                "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-                "Test, fixture or documentation path - capped at P3"
-              ],
-              "hndl": false,
-              "context": {
-                "exposure": "internet",
-                "criticality": "mission-critical",
-                "data_secrecy_years": 5.0,
-                "asset_lifetime_years": 20.0,
-                "upgradeability": "vendor-dependent",
-                "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers"
-              }
-            }
-          },
-          "id": "F-da8c94a1ef"
-        },
-        {
-          "rule_id": "KEY-XPUB",
-          "category": "key",
-          "title": "Extended public key (BIP-32 xpub)",
-          "algorithm": "ECDSA",
-          "primitive": "signature",
-          "function": "authentication",
-          "path": "src/wallet/test/walletload_tests.cpp",
-          "line": 58,
-          "snippet": "tpubD6Nz...",
-          "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Line 58",
-          "key_size": null,
-          "curve": "secp256k1",
-          "status": "quantum-vulnerable",
-          "nist_pq_safe": false,
-          "cnsa2_compliant": false,
-          "fix_type": "process",
-          "remediation": "hd-wallet",
-          "confidence": "low",
-          "language": "",
-          "component": "keys-signatures-transport",
-          "in_test": true,
-          "nsa_action": 5,
-          "extra": {
-            "private": false,
-            "key_type": "bip32-extended-key",
-            "network": "testnet",
-            "count": 1,
-            "distinct": 1,
-            "depths": [
-              0
-            ],
-            "platform": "wallet",
-            "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-            "classification_note": "Shor-breakable public-key algorithm",
-            "risk": {
-              "active": true,
-              "triage": "test_only",
-              "deadline": "2030-12-31",
-              "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 14.0,
-              "tier": "P3",
-              "factors": {
-                "Q": 1.0,
-                "F": 0.7,
-                "E": 1.0,
-                "C": 1.0,
-                "H": 0.6,
-                "U": 0.3,
-                "D": 0.5,
-                "conf": 0.6,
-                "reg": 0.9
-              },
-              "rationale": [
-                "Quantum-vulnerable ECDSA (signature, authentication)",
-                "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P2",
-                "Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
-                "Exposure: internet",
-                "Criticality: mission-critical",
-                "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-                "Detection confidence low - verify",
-                "Test, fixture or documentation path - capped at P3"
-              ],
-              "hndl": false,
-              "context": {
-                "exposure": "internet",
-                "criticality": "mission-critical",
-                "data_secrecy_years": 5.0,
-                "asset_lifetime_years": 20.0,
-                "upgradeability": "vendor-dependent",
-                "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers"
-              }
-            }
-          },
-          "id": "F-c786f2ead2"
-        }
-      ],
-      "score": 24.3,
-      "tier": "P3",
-      "deadline": "2030-12-31",
-      "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-      "target_date": "2030-12-31",
-      "owner_role": "Wallet / custody engineering",
-      "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers",
-      "effort_weeks": 0.2,
-      "effort_size": "S",
-      "rationale": [
-        "Quantum-vulnerable ECDSA (signature, authentication)",
-        "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-        "Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
-        "Exposure: internet",
-        "Criticality: mission-critical",
-        "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-        "Test, fixture or documentation path - capped at P3"
-      ],
-      "factors": {
-        "Q": 1.0,
-        "F": 0.7,
-        "E": 1.0,
-        "C": 1.0,
-        "H": 0.6,
-        "U": 0.3,
-        "D": 0.5,
-        "conf": 1.0,
-        "reg": 0.9
-      },
-      "context": {
-        "exposure": "internet",
-        "criticality": "mission-critical",
-        "data_secrecy_years": 5.0,
-        "asset_lifetime_years": 20.0,
-        "upgradeability": "vendor-dependent",
-        "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers",
-        "hndl": false
-      },
-      "triage": "test_only",
-      "note": "",
       "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
@@ -9358,7 +9358,7 @@
               "triage": "test_only",
               "deadline": "2030-12-31",
               "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-              "score": 14.0,
+              "score": 14.6,
               "tier": "P3",
               "factors": {
                 "Q": 1.0,
@@ -9366,7 +9366,7 @@
                 "E": 1.0,
                 "C": 1.0,
                 "H": 0.6,
-                "U": 0.3,
+                "U": 0.8,
                 "D": 0.5,
                 "conf": 0.6,
                 "reg": 0.9
@@ -9374,7 +9374,7 @@
               "rationale": [
                 "Quantum-vulnerable ECDSA (signature, authentication)",
                 "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P2",
-                "Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+                "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
                 "Exposure: internet",
                 "Criticality: mission-critical",
                 "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -9395,7 +9395,7 @@
           "id": "F-a98ebd7c14"
         }
       ],
-      "score": 14.0,
+      "score": 14.6,
       "tier": "P3",
       "deadline": "2030-12-31",
       "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -9407,7 +9407,7 @@
       "rationale": [
         "Quantum-vulnerable ECDSA (signature, authentication)",
         "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P2",
-        "Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+        "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
         "Exposure: internet",
         "Criticality: mission-critical",
         "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -9420,7 +9420,7 @@
         "E": 1.0,
         "C": 1.0,
         "H": 0.6,
-        "U": 0.3,
+        "U": 0.8,
         "D": 0.5,
         "conf": 0.6,
         "reg": 0.9
@@ -9611,7 +9611,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 66.6,
+          "score": 69.3,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -9619,14 +9619,14 @@
             "E": 1.0,
             "C": 0.8,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
           },
           "rationale": [
             "Quantum-vulnerable RSA (signature, certificate)",
-            "Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -9685,7 +9685,7 @@
           "triage": "accepted_risk",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 77.2,
+          "score": 79.9,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -9693,14 +9693,14 @@
             "E": 1.0,
             "C": 0.8,
             "H": 1.0,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
           },
           "rationale": [
             "Quantum-vulnerable RSA (signature, pki-ca)",
-            "Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -9760,7 +9760,7 @@
           "triage": "accepted_risk",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 77.2,
+          "score": 79.9,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -9768,14 +9768,14 @@
             "E": 1.0,
             "C": 0.8,
             "H": 1.0,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
           },
           "rationale": [
             "Quantum-vulnerable RSA (signature, pki-ca)",
-            "Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 10y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: high",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -10063,7 +10063,7 @@
             "E": 1.0,
             "C": 0.55,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 0.85,
             "reg": 0.9
@@ -10071,7 +10071,7 @@
           "rationale": [
             "Quantum-vulnerable EdDSA (signature, authentication)",
             "NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 5y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: moderate",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -10129,7 +10129,7 @@
             "E": 1.0,
             "C": 0.55,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 0.85,
             "reg": 0.9
@@ -10137,7 +10137,7 @@
           "rationale": [
             "Quantum-vulnerable EdDSA (signature, authentication)",
             "NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 5y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: moderate",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -10187,7 +10187,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -10195,7 +10195,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10203,7 +10203,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -10252,7 +10252,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -10260,7 +10260,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10268,7 +10268,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -10317,7 +10317,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -10325,7 +10325,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10333,7 +10333,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -10382,7 +10382,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -10390,7 +10390,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10398,7 +10398,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -10447,7 +10447,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -10455,7 +10455,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10463,7 +10463,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -10512,7 +10512,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -10520,7 +10520,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10528,7 +10528,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -10577,7 +10577,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 82.0,
+          "score": 83.7,
           "tier": "P0",
           "factors": {
             "Q": 1.0,
@@ -10585,7 +10585,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 1.0,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10593,7 +10593,7 @@
           "rationale": [
             "Quantum-vulnerable ECDH (key-agreement, key-establishment)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P0",
-            "Mosca: data secrecy 5y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later)",
+            "Mosca: data secrecy 5y + migration 2y (vendor-dependent component) > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later)",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -10642,7 +10642,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -10650,7 +10650,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10658,7 +10658,7 @@
           "rationale": [
             "Quantum-vulnerable Schnorr (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -10707,7 +10707,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -10715,7 +10715,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10723,7 +10723,7 @@
           "rationale": [
             "Quantum-vulnerable Schnorr (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -10772,7 +10772,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -10780,7 +10780,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10788,7 +10788,7 @@
           "rationale": [
             "Quantum-vulnerable Schnorr (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -10837,7 +10837,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -10845,7 +10845,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10853,7 +10853,7 @@
           "rationale": [
             "Quantum-vulnerable Schnorr (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -10902,7 +10902,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -10910,7 +10910,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10918,7 +10918,7 @@
           "rationale": [
             "Quantum-vulnerable Schnorr (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -10967,7 +10967,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -10975,7 +10975,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -10983,7 +10983,7 @@
           "rationale": [
             "Quantum-vulnerable Schnorr (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -11032,7 +11032,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -11040,7 +11040,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -11048,7 +11048,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -11097,7 +11097,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -11105,7 +11105,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -11113,7 +11113,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -11162,7 +11162,7 @@
           "triage": "open",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 67.1,
+          "score": 69.8,
           "tier": "P1",
           "factors": {
             "Q": 1.0,
@@ -11170,7 +11170,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -11178,7 +11178,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
@@ -11235,7 +11235,7 @@
             "E": 1.0,
             "C": 0.55,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 0.85,
             "reg": 0.9
@@ -11243,7 +11243,7 @@
           "rationale": [
             "Quantum-vulnerable EdDSA (signature, authentication)",
             "NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 5y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: moderate",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -11301,7 +11301,7 @@
             "E": 1.0,
             "C": 0.55,
             "H": 0.6,
-            "U": 0.5,
+            "U": 0.8,
             "D": 0.5,
             "conf": 0.85,
             "reg": 0.9
@@ -11309,7 +11309,7 @@
           "rationale": [
             "Quantum-vulnerable EdDSA (signature, authentication)",
             "NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 5y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: moderate",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -12173,7 +12173,7 @@
           "triage": "test_only",
           "deadline": "2027-03-03",
           "deadline_label": "Immediately - key material exposed in source control",
-          "score": 24.4,
+          "score": 26.0,
           "tier": "P3",
           "factors": {
             "Q": 1.0,
@@ -12181,7 +12181,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.3,
+            "U": 0.8,
             "D": 1.0,
             "conf": 1.0,
             "reg": 0.9
@@ -12189,7 +12189,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2027-03-03: Immediately - key material exposed in source control",
@@ -12248,7 +12248,7 @@
           "triage": "test_only",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 14.0,
+          "score": 14.6,
           "tier": "P3",
           "factors": {
             "Q": 1.0,
@@ -12256,7 +12256,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.3,
+            "U": 0.8,
             "D": 0.5,
             "conf": 0.6,
             "reg": 0.9
@@ -12264,7 +12264,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P2",
-            "Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -12324,7 +12324,7 @@
           "triage": "test_only",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 22.8,
+          "score": 24.4,
           "tier": "P3",
           "factors": {
             "Q": 1.0,
@@ -12332,7 +12332,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.3,
+            "U": 0.8,
             "D": 0.5,
             "conf": 1.0,
             "reg": 0.9
@@ -12340,7 +12340,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1",
-            "Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
@@ -12399,7 +12399,7 @@
           "triage": "test_only",
           "deadline": "2030-12-31",
           "deadline_label": "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",
-          "score": 14.0,
+          "score": 14.6,
           "tier": "P3",
           "factors": {
             "Q": 1.0,
@@ -12407,7 +12407,7 @@
             "E": 1.0,
             "C": 1.0,
             "H": 0.6,
-            "U": 0.3,
+            "U": 0.8,
             "D": 0.5,
             "conf": 0.6,
             "reg": 0.9
@@ -12415,7 +12415,7 @@
           "rationale": [
             "Quantum-vulnerable ECDSA (signature, authentication)",
             "NSA PP-26-4956 names secp256k1 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P2",
-            "Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement",
+            "Signatures/trust must outlive 20y asset life + 2y (vendor-dependent component) migration vs 3.1y to 2030 - forgery window opens before replacement",
             "Exposure: internet",
             "Criticality: mission-critical",
             "Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)",

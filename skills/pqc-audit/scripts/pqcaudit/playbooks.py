@@ -231,7 +231,8 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
         "acceptance": ["All servers negotiate an ML-KEM (or sntrup761) hybrid KEX with current clients",
                        "No SHA-1 / group1 KEX offered"],
         "rollback": ["Remove the drop-in file and reload sshd"],
-        "refs": ["OpenSSH 9.9 / 10.0 / 10.1 / 10.6 release notes", "https://www.openssh.org/pq.html", "RFC 10042"],
+        "refs": ["OpenSSH 9.9 / 10.0 / 10.1 / 10.6 release notes", "https://www.openssh.org/pq.html", "RFC 10042",
+                 "RFC 9941 (sntrup761x25519-sha512)"],
     },
     "ipsec-ike": {
         "title": "IPsec/IKEv2: add ML-KEM as an additional key exchange (RFC 9370; ML-KEM-1024 for CNSA 2.0)",
@@ -239,7 +240,10 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
         "why": "VPN tunnels carry bulk traffic and are a prime HNDL target; NSA lists IPsec explicitly.",
         "prereqs": ["strongSwan >= 6.0 or vendor firmware with RFC 9370 + ML-KEM", "Peer support confirmed"],
         "steps": ["Upgrade the IKE daemon / appliance firmware",
-                  "Add ke1_mlkem1024 (strongSwan) to IKE and ESP proposals, keeping ecp384 as the initial KE",
+                  "Add ke1_mlkem1024 (strongSwan) to IKE and ESP proposals, keeping ecp384 as the initial KE. "
+                  "IKE_SA_INIT cannot be fragmented, so the ML-KEM exchange runs in IKE_INTERMEDIATE (RFC 9242), "
+                  "which can: keep IKE fragmentation (RFC 7383; strongSwan fragmentation = yes, the default) on at "
+                  "both peers, and expect slower setup on lossy links, where larger messages span more packets",
                   "Use aes256gcm16 + prfsha384 (CNSA)",
                   "Rekey and confirm the additional KE in SA listings"],
         "snippets": {
@@ -251,7 +255,7 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
         "verify": ["swanctl --list-sas | grep -i mlkem"],
         "acceptance": ["All tunnels show an ML-KEM additional key exchange"],
         "rollback": ["Remove the ke1_ suffix and reload"],
-        "refs": ["RFC 9370", "RFC 9242", "NSA PP-26-4956"],
+        "refs": ["RFC 9370", "RFC 9242", "RFC 7383", "RFC 9958 section 12", "NSA PP-26-4956"],
     },
 
     # ------------------------------------------------------------------ action 3 (PKI)
@@ -269,7 +273,10 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
                     "keeps its trust anchors: they decide how long the classical root stays trusted"],
         "steps": ["Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide "
                   "whether composite or dual certificates are needed for mixed relying parties. Composites hedge "
-                  "against a flaw in either algorithm; they do not finish the migration",
+                  "against a flaw in either algorithm; they do not finish the migration. Use explicitly defined "
+                  "composite pairs (draft-ietf-lamps-pq-composite-sigs) with fresh component keys, never an existing "
+                  "classical key; two related certificates (RFC 9763) work only where relying parties enforce that "
+                  "both are used together (RFC 9958 section 13.3)",
                   "Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP",
                   "Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles",
                   "Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root "
@@ -302,7 +309,7 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
                        "Done: relying parties no longer trust the classical root, or each exception has an owner and "
                        "an end date"],
         "rollback": ["Classical hierarchy remains authoritative until cut-over; PQ chain is additive"],
-        "refs": ["NSA PP-26-4956 action 3", "IETF LAMPS ML-DSA certificate profile", "FIPS 204",
+        "refs": ["NSA PP-26-4956 action 3", "RFC 9881 (ML-DSA in X.509)", "FIPS 204", "RFC 9958 section 13",
                  "IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)"],
     },
 
@@ -485,6 +492,12 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
                     "HSM with stateful hash-based signature support and state management"],
         "steps": ["Choose LMS (or XMSS) single-tree parameters with SHA-256/192 or SHAKE per SP 800-208 / CNSA 2.0",
                   "Generate keys in the HSM; enforce state backup rules (one-time keys must never be reused)",
+                  "Run stateful signing on one signer per key: no load-balanced or replicated signers, and never "
+                  "restore key state from a backup, VM snapshot or HSM clone, since a reused state allows forgery. "
+                  "A key that must outlive its HSM needs a planned state handover; short-lived keys that sign a batch "
+                  "of images and are then retired avoid it (RFC 9958 section 8.2)",
+                  "Size the tree for the key's lifetime signature count (a tree of height H signs 2^H times); "
+                  "signatures grow with H (LMS with 32-byte hashes and W=8: 1,452 bytes at H=10, 1,772 at H=20)",
                   "Dual-sign (classical + LMS) during transition where bootloaders verify both",
                   "Update the secure-boot root key / key manifest in the next firmware release",
                   "Release-engineering runbook: signing ceremony, state accounting, monitoring of remaining signatures"],
@@ -493,7 +506,8 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
                    "Signature counter / state records reconciled after each signing"],
         "acceptance": ["All new firmware releases LMS/XMSS-signed", "Root of trust updated on fielded devices"],
         "rollback": ["Classical signature retained during dual-sign period"],
-        "refs": ["NIST SP 800-208", "CNSA 2.0", "NSA PP-26-4956 action 4"],
+        "refs": ["NIST SP 800-208", "CNSA 2.0", "NSA PP-26-4956 action 4", "RFC 8554 (LMS)",
+                 "RFC 9958 sections 8.2 and 10.3"],
     },
 
     # ------------------------------------------------------------------ action 5 (products / code)
@@ -505,16 +519,32 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
         "prereqs": ["Identify the protocol: is this TLS-like transport (use TLS), message encryption (HPKE / CMS "
                     "KEMRecipientInfo), or key wrapping (KMS)?",
                     "PQ-capable library (versions below)", "A versioned wire format or algorithm identifier"],
-        "steps": ["Introduce an algorithm identifier in the message/key format (crypto agility)",
+        "steps": ["First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange "
+                  "is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 "
+                  "section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, "
+                  "Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a "
+                  "protocol change: add a round trip in which each side encapsulates to the other's key, sign an "
+                  "ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs "
+                  "patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has "
+                  "no Auth mode: use Base mode and sign the message",
+                  "Introduce an algorithm identifier in the message/key format (crypto agility)",
                   "Check sizes against every limit on the path (stored-key columns, length fields, packets, device "
                   "memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, "
                   "against 32 for an X25519 public key. Widen database columns first (pq-storage)",
                   "Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published",
-                  "Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key",
-                  "Receiver: decapsulate; reject unknown algorithm identifiers",
-                  "Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition. It "
-                  "guards against a flaw in either half, not against a quantum break of lattices; the algorithm "
-                  "identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later",
+                  "Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and "
+                  "everything the exchange should bind: the ciphertext, the recipient's public key and the protocol "
+                  "context (session ID or transcript). A KEM alone gives no sender authentication, replay protection "
+                  "or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an "
+                  "identifier (RFC 9958 sections 9.2.2 and 15.5)",
+                  "Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad "
+                  "ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived "
+                  "key fails to authenticate: treat it as a transport error and start a fresh encapsulation",
+                  "Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid "
+                  "groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc "
+                  "concatenation. It guards against a flaw in either half, not against a quantum break of lattices; "
+                  "the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added "
+                  "later",
                   "Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)",
                   "Remove the classical path once all peers are upgraded"],
         "snippets": {
@@ -559,7 +589,8 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
         "acceptance": ["All key establishment in this component uses ML-KEM-1024 (CNSA) / ML-KEM-768+ (NIST)",
                        "Algorithm identifier in wire format; classical path removed or scheduled"],
         "rollback": ["Feature flag the new algorithm; keep decrypt-only support for old ciphertexts"],
-        "refs": ["FIPS 203", "RFC 9180 HPKE + ML-KEM drafts", "NSA PP-26-4956 action 5"],
+        "refs": ["FIPS 203", "RFC 9180 HPKE + ML-KEM drafts", "RFC 9958 sections 9 and 15.5",
+                 "NSA PP-26-4956 action 5"],
     },
     "web-push": {
         "title": "Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it",
@@ -616,7 +647,20 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
                   "2,592 bytes, against 64 and 32 for Ed25519",
                   "Add algorithm identifiers / key IDs to signed formats",
                   "Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)",
+                  "Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before "
+                  "calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an "
+                  "HSM link or a message size that forces it",
                   "Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA",
+                  "Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and "
+                  "use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker "
+                  "strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section "
+                  "13.3.3)",
+                  "FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time "
+                  "64-bit floating point; prefer ML-DSA on devices exposed to physical measurement",
+                  "BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. "
+                  "A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 "
+                  "section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, "
+                  "and track the W3C and IETF CFRG work",
                   "Switch verifiers to require ML-DSA; then stop classical signing",
                   "Re-sign long-lived artefacts"],
         "snippets": {
@@ -653,7 +697,7 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
         "acceptance": ["Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies",
                        "All verifiers upgraded, and none accepts classical-only signatures after the cut-over date"],
         "rollback": ["Dual-sign period allows reverting verifiers without re-signing"],
-        "refs": ["FIPS 204", "NSA PP-26-4956 action 5",
+        "refs": ["FIPS 204", "NSA PP-26-4956 action 5", "RFC 9958 sections 10 and 13",
                  "IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)"],
     },
     "jwt-signing": {
@@ -1044,6 +1088,10 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
                   "module; and a CBOM",
                   "Treat 'quantum-proof' or 'quantum-safe' without a named algorithm and parameter set as no answer, "
                   "and QKD as no substitute for PQC (NSA does not recommend it for NSS)",
+                  "Ask for the full lead time, not only the patch date: replacement hardware (PQC-capable TPMs, secure "
+                  "elements, smart cards and their readers, CPUs with PQC acceleration), integration, testing and "
+                  "recertification (FIPS 140-3). Migration time is usually years (RFC 9958 section 7); record it as "
+                  "upgradeability (assets.csv, or the component in context.json) so the score counts it",
                   "Add the contract clause to renewals and new procurement (CNSA 2.0 / FIPS 203-205)",
                   "Schedule firmware upgrades into maintenance windows as releases land",
                   "If no roadmap before the deadline: plan replacement or move to asset-isolate"],
@@ -1057,7 +1105,7 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
                    "Probe / config evidence after firmware upgrade: the algorithm is enabled, not only supported"],
         "acceptance": ["Every vendor asset has a dated PQ roadmap or a replacement decision"],
         "rollback": ["n/a"],
-        "refs": ["NSA PP-26-4956 actions 5-6", "CNSA 2.0 acquisition timeline"],
+        "refs": ["NSA PP-26-4956 actions 5-6", "CNSA 2.0 acquisition timeline", "RFC 9958 section 7"],
     },
     "asset-isolate": {
         "title": "Isolate and monitor systems that cannot be upgraded (POA&M)",

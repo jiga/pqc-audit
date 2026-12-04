@@ -60,6 +60,9 @@ verification command and a rollback. Flag classically broken settings you see ne
   open questions. Put the **few** that matter to the user in one batch: exposure and criticality of the main
   components, data-secrecy years, owners, and whether an asset/CMDB export exists. Don't block on answers: continue
   with defaults and re-score later. See `references/context-questionnaire.md`.
+- Set a component's `upgradeability` from evidence: a partner's gateway, a TPM, a terminal fleet. `vendor-dependent`,
+  `firmware-updatable` and `hardware-fixed` give every finding in it the vendor or hardware lead time as its minimum
+  migration time, and that raises its Mosca pressure.
 - If the user has an asset inventory (VPNs, HSMs, appliances, Wi-Fi, IdP, OT/firmware), map it to
   `assets/assets.example.csv` columns and save it as `<repo>/.pqc/assets.csv`.
 
@@ -109,8 +112,9 @@ Hygiene rules:
 - Release-signing keys (OpenPGP, cosign, minisign/signify) go into hardware custody before any algorithm change.
 - Never print or copy key material. Refer to it by path and fingerprint only.
 
-Where the exposure really is (details and sources: `references/nsa-cnsa2-baseline.md` sections 7 to 10):
-- AES-256 data and SHA-2/SHA-3 are not at risk. For data at rest, ask how the data keys are wrapped (RSA-OAEP,
+Where the exposure really is (details and sources: `references/nsa-cnsa2-baseline.md` sections 7 to 11):
+- AES data (AES-128 included: Grover's search runs serially) and SHA-2/SHA-3 are not at risk; AES-256 is a CNSA 2.0
+  compliance rule. For data at rest, ask how the data keys are wrapped (RSA-OAEP,
   ECIES or asymmetric KMS wrapping is harvestable; symmetric KMS envelopes are not).
 - Behind a CDN the client-to-edge leg is usually hybrid ML-KEM already; the origin leg usually is not. Probe the
   public host, then focus the plan on the origin.
@@ -184,7 +188,10 @@ config key, library version, cert profile), and record it with `annotate --issue
 version-sensitive claims against current vendor docs. `references/remediation-playbooks.md` has the generic steps,
 snippets, verification and rollback per remediation type. Your steps make them repo-specific. Steps call vetted
 libraries and KMS/HSM APIs; never write ML-KEM, ML-DSA or any other primitive yourself, and flag hand-written
-cryptography you find in the code. `ANY-PQ-HANDWRITTEN` marks ML-KEM / ML-DSA arithmetic. If the file is an unmodified
+cryptography you find in the code. Before writing key-exchange or signature steps, check baseline section 11 (RFC
+9958). A KEM cannot replace static Diffie-Hellman without a protocol change, and its output goes through a KDF with
+the ciphertext and keys. Hybrid keys get fresh components, signers sign the full message, and a stateful hash-based
+key has exactly one signer. `ANY-PQ-HANDWRITTEN` marks ML-KEM / ML-DSA arithmetic. If the file is an unmodified
 copy of a vetted library under a path the rule did not recognise, triage it `false_positive` naming the library and
 version. `ANY-PQ-STORAGE` marks a column or wire field too small for a post-quantum key or signature: confirm it holds
 an asymmetric key or signature (not a fingerprint, key ID, HMAC or user text) and that no later migration widened it;

@@ -6,7 +6,7 @@ import re
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from ..model import CLASSICALLY_BROKEN, PQ_SAFE, UNKNOWN, Finding
-from ..rules.algorithms import classify_group_list, norm_curve
+from ..rules.algorithms import CLASSICAL_GROUPS, classify_group_list, norm_curve
 from ..rules.code_rules import (HANDWRITTEN_PQ, HANDWRITTEN_PQ_BIGRAMS, HANDWRITTEN_PQ_KINDS, HANDWRITTEN_PQ_MIN_KINDS,
                                 HANDWRITTEN_PQ_PREFIXES, HANDWRITTEN_PQ_RULE, HANDWRITTEN_PQ_VECTORS,
                                 HANDWRITTEN_PQ_VENDORED, HANDWRITTEN_PQ_WORDS, HASH_COMMENT, SLASH_COMMENT, CodeRule,
@@ -128,7 +128,7 @@ def _build(rule: CodeRule, m, rel: str, lineno: int, line: str, lang: str) -> Op
     if rule.kind == "groups":
         groups = gd.get("groups") or ""
         cls = classify_group_list(groups)
-        label = ", ".join(cls["groups"]) if cls["groups"] else "classical (EC)DHE groups"  # type: ignore[arg-type]
+        label = ", ".join(cls["groups"]) if cls["groups"] else CLASSICAL_GROUPS  # type: ignore[arg-type]
         f = make_finding(algorithm=label, primitive="key-agreement", function="key-establishment",
                          evidence=f"groups: {' '.join(groups.split())[:160]}", status_override=cls, **common)
         f.extra["groups"] = cls["groups"]

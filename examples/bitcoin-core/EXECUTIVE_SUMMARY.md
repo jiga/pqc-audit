@@ -22,8 +22,8 @@ Bitcoin Core's public-key cryptography rests on one elliptic curve, secp256k1: s
 - **P1** Tor v3 onion service key (Ed25519) (2 locations) (`anonymity-networks`), P2P maintainers (depends on Tor), target 2027-12-03
 - **P1** I2P destination key (Ed25519) (2 locations) (`anonymity-networks`), P2P maintainers (depends on I2P), target 2027-12-03
 - **P3** Extended public key (BIP-32 xpub) (16 locations) (`test`), Wallet / custody engineering, target 2030-12-31
+- **P3** Extended private key committed to repository (BIP-32) (`keys-signatures-transport`), Bitcoin protocol (BIP process) / libsecp256k1 maintainers, target 2027-03-03
 - **P3** BIP-32 derivation path (secp256k1 HD wallet) (41 locations) (`test`), Wallet / custody engineering, target 2030-12-31
-- **P3** Tor v3 onion service key (Ed25519) (6 locations) (`test`), Application engineering, target 2030-12-31
 
 ## Decisions needed
 
