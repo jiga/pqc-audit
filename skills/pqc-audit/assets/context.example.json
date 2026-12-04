@@ -1,0 +1,77 @@
+{
+  "organization": {
+    "name": "Example Corp - Payments Platform",
+    "sector": "financial services",
+    "regulatory": [
+      "dib-contractor",
+      "pci"
+    ]
+  },
+  "profile": "cnsa2",
+  "assumptions": {
+    "crqc_planning_year": 2030
+  },
+  "defaults": {
+    "exposure": "internal",
+    "criticality": "moderate",
+    "data_secrecy_years": 5,
+    "asset_lifetime_years": 5,
+    "upgradeability": "software"
+  },
+  "components": [
+    {
+      "name": "payments-api",
+      "paths": [
+        "services/payments"
+      ],
+      "hosts": [
+        "pay.example.com"
+      ],
+      "resources": [
+        "aws:*:elbv2:listener/payments-*"
+      ],
+      "exposure": "internet",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 10,
+      "asset_lifetime_years": 5,
+      "upgradeability": "software",
+      "owner": "Payments SRE"
+    },
+    {
+      "name": "batch-reporting",
+      "paths": [
+        "jobs/reporting"
+      ],
+      "exposure": "internal",
+      "criticality": "moderate",
+      "data_secrecy_years": 7,
+      "owner": "Data Engineering"
+    },
+    {
+      "name": "firmware-signing",
+      "paths": [
+        "tools/signing",
+        "firmware/**"
+      ],
+      "exposure": "internal",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 1,
+      "asset_lifetime_years": 15,
+      "upgradeability": "firmware-updatable",
+      "owner": "Release Engineering"
+    },
+    {
+      "name": "prod-cluster",
+      "resources": [
+        "k8s:prod/*"
+      ],
+      "hosts": [
+        "*.example.com"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "owner": "Platform team"
+    }
+  ],
+  "assets_csv": ".pqc/assets.csv"
+}

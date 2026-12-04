@@ -1,0 +1,496 @@
+{
+ "collector": "azure",
+ "recorded_on": "2026-12-01",
+ "note": "Synthetic CLI answers for a fictional company (examples/synthetic/build.py)",
+ "commands": [
+  {
+   "argv": [
+    "az",
+    "account",
+    "show",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "name": "Acme Logistics Production (example)",
+    "tenantId": "00000000-0000-0000-0000-0000000000aa",
+    "state": "Enabled",
+    "isDefault": true,
+    "environmentName": "AzureCloud",
+    "user": {
+     "name": "00000000-0000-0000-0000-0000000000b1",
+     "type": "servicePrincipal"
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "network",
+    "application-gateway",
+    "list",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "agw-tracking",
+     "resourceGroup": "rg-edge",
+     "location": "eastus2",
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Network/applicationGateways/agw-tracking",
+     "sku": {
+      "name": "WAF_v2",
+      "tier": "WAF_v2"
+     },
+     "frontendIPConfigurations": [
+      {
+       "name": "frontend",
+       "publicIPAddress": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Network/publicIPAddresses/pip-agw-tracking"
+       }
+      }
+     ],
+     "httpListeners": [
+      {
+       "name": "https",
+       "protocol": "Https",
+       "hostNames": [
+        "track.logistics.example.net"
+       ]
+      }
+     ],
+     "sslPolicy": {
+      "policyType": "Predefined",
+      "policyName": "AppGwSslPolicy20220101S"
+     }
+    },
+    {
+     "name": "agw-carrier-edi",
+     "resourceGroup": "rg-partners",
+     "location": "eastus2",
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-partners/providers/Microsoft.Network/applicationGateways/agw-carrier-edi",
+     "sku": {
+      "name": "WAF_v2",
+      "tier": "WAF_v2"
+     },
+     "frontendIPConfigurations": [
+      {
+       "name": "frontend",
+       "publicIPAddress": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-partners/providers/Microsoft.Network/publicIPAddresses/pip-agw-carrier-edi"
+       }
+      }
+     ],
+     "httpListeners": [
+      {
+       "name": "https",
+       "protocol": "Https",
+       "hostNames": [
+        "edi.logistics.example.net"
+       ]
+      }
+     ],
+     "sslPolicy": {
+      "policyType": "Predefined",
+      "policyName": "AppGwSslPolicy20150501"
+     }
+    },
+    {
+     "name": "agw-ops-internal",
+     "resourceGroup": "rg-ops",
+     "location": "eastus2",
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-ops/providers/Microsoft.Network/applicationGateways/agw-ops-internal",
+     "sku": {
+      "name": "WAF_v2",
+      "tier": "WAF_v2"
+     },
+     "frontendIPConfigurations": [
+      {
+       "name": "frontend",
+       "privateIPAddress": "10.30.0.10"
+      }
+     ],
+     "httpListeners": [
+      {
+       "name": "https",
+       "protocol": "Https",
+       "hostNames": [
+        "ops.internal.logistics.example.net"
+       ]
+      }
+     ],
+     "sslPolicy": {
+      "policyType": "CustomV2",
+      "minProtocolVersion": "TLSv1_2",
+      "cipherSuites": [
+       "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+       "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+      ]
+     }
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "afd",
+    "profile",
+    "list",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "afd-logistics",
+     "resourceGroup": "rg-edge",
+     "location": "Global",
+     "sku": {
+      "name": "Premium_AzureFrontDoor"
+     }
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "afd",
+    "custom-domain",
+    "list",
+    "--profile-name",
+    "afd-logistics",
+    "--resource-group",
+    "rg-edge",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "www-logistics",
+     "hostName": "www.logistics.example.net",
+     "domainValidationState": "Approved",
+     "tlsSettings": {
+      "certificateType": "ManagedCertificate",
+      "minimumTlsVersion": "TLS12",
+      "serverTlsGroupPolicy": "Standard"
+     }
+    },
+    {
+     "name": "shipper-portal",
+     "hostName": "shipper.logistics.example.net",
+     "domainValidationState": "Approved",
+     "tlsSettings": {
+      "certificateType": "CustomerCertificate",
+      "minimumTlsVersion": "TLS12"
+     }
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "list",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "kv-logistics-prod",
+     "resourceGroup": "rg-security",
+     "location": "eastus2",
+     "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-security/providers/Microsoft.KeyVault/vaults/kv-logistics-prod"
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "key",
+    "list",
+    "--vault-name",
+    "kv-logistics-prod",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "kid": "https://kv-logistics-prod.vault.example.net/keys/receipt-signing",
+     "name": "receipt-signing",
+     "attributes": {
+      "enabled": true
+     }
+    },
+    {
+     "kid": "https://kv-logistics-prod.vault.example.net/keys/manifest-encryption",
+     "name": "manifest-encryption",
+     "attributes": {
+      "enabled": true
+     }
+    },
+    {
+     "kid": "https://kv-logistics-prod.vault.example.net/keys/customs-filing-signing",
+     "name": "customs-filing-signing",
+     "attributes": {
+      "enabled": true
+     }
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "key",
+    "show",
+    "--id",
+    "https://kv-logistics-prod.vault.example.net/keys/receipt-signing",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "key": {
+     "kid": "https://kv-logistics-prod.vault.example.net/keys/receipt-signing/00000000000000000000000000000001",
+     "kty": "EC-HSM",
+     "crv": "P-256",
+     "x": "0BvcT4yy3tQPSovdTEUmAjIse65dtIEx2-FxJMW_dpw",
+     "y": "0e4LRdo_508-vmKNwS-9OZ7aXzdL0YQQRSipXgq1p1c",
+     "key_ops": [
+      "sign",
+      "verify"
+     ]
+    },
+    "attributes": {
+     "enabled": true,
+     "created": "2024-05-02T10:00:00+00:00",
+     "recoveryLevel": "Recoverable"
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "key",
+    "show",
+    "--id",
+    "https://kv-logistics-prod.vault.example.net/keys/manifest-encryption",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "key": {
+     "kid": "https://kv-logistics-prod.vault.example.net/keys/manifest-encryption/00000000000000000000000000000001",
+     "kty": "RSA-HSM",
+     "n": "hbOr8leaXrZkA814vlV_2GBjOh_iEDx2QgMN7-MsZX9UhyVS73B9gI56PotXlNHbFbAv0yT-UusRJkQBM19wojIaVk0F69QoZKsWDjlP2ux-MfvgQSQWRoWEr5HV25J-RLrX7F79sXUwYVX668ntAA29wnU5lG3RN7kOnWTsQ9zebRvM5UvYrL7vZ-oqWGkFnzCKZp5ztQxqNNqCuNXRdaLt5mXM64iOeF6KCDTdp5kIHbfeQ6OdkVjaKBt1k9kpDdbN1TL_KZGQQlqQ3Mh7ASKRh5QPY3VIHgo9KGp12XUPZcYEOhbumCYBQ4yj_J2OPVuEYzpeQixq16D-dyIxkA",
+     "e": "AQAB",
+     "key_ops": [
+      "encrypt",
+      "decrypt",
+      "wrapKey",
+      "unwrapKey"
+     ]
+    },
+    "attributes": {
+     "enabled": true,
+     "created": "2024-05-02T10:00:00+00:00",
+     "recoveryLevel": "Recoverable"
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "key",
+    "show",
+    "--id",
+    "https://kv-logistics-prod.vault.example.net/keys/customs-filing-signing",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "key": {
+     "kid": "https://kv-logistics-prod.vault.example.net/keys/customs-filing-signing/00000000000000000000000000000001",
+     "kty": "RSA",
+     "n": "xeKFEzuJG8O8Ai_dXtoHJrFbYJOW5bjnNAeKufXM3WthCDf7iBD7bLVlRfkZ2wsllSOp7w_2SGiGn58GS5ntnzJrOfjD3gRYNH2o4rrpmlqNuif8w9gbsJgPKeYKD4hjFcQTQjPXNsQI6Y-QVxbo3_sM6d_AWmJ6WtF-G7V-BVcvvN3RVbcKUS1VqVZBTwLeCSFXP9ufOiVRsPMYnPL3EeImGqnyUNxaQtCdkJU6SB1rzkWP2CgXMDWTvFv4vpzDGsmK6o5R_oY0V-dJxz2vyBO-ljtRLcLSmkMVLNoerleZvyj-CvowNEUDIzIGm-3RbxSEAqc4jh08DtyADs86gY2uTvZKPBgvgNhGFIhIO3pvkEMXCItWsnAEHns7UETlRHClNW3OHr-bZoch1MOfrzKp1VDlk6eQUzVH5RQj6xJGNBmFsH_lE477wZPNldZGq9BfSJQ6e6cyHzLUwP57w_T_Q6MpUD5KPt_bW_9TFeI7ml-j91Ohj6r1nDiB2TU1",
+     "e": "AQAB",
+     "key_ops": [
+      "sign",
+      "verify"
+     ]
+    },
+    "attributes": {
+     "enabled": true,
+     "created": "2024-05-02T10:00:00+00:00",
+     "recoveryLevel": "Recoverable"
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "certificate",
+    "list",
+    "--vault-name",
+    "kv-logistics-prod",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "id": "https://kv-logistics-prod.vault.example.net/certificates/edi-partner-mtls",
+     "name": "edi-partner-mtls",
+     "attributes": {
+      "enabled": true
+     }
+    },
+    {
+     "id": "https://kv-logistics-prod.vault.example.net/certificates/shipper-portal-tls",
+     "name": "shipper-portal-tls",
+     "attributes": {
+      "enabled": true
+     }
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "certificate",
+    "show",
+    "--id",
+    "https://kv-logistics-prod.vault.example.net/certificates/edi-partner-mtls",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "id": "https://kv-logistics-prod.vault.example.net/certificates/edi-partner-mtls",
+    "name": "edi-partner-mtls",
+    "cer": "MIIDXDCCAkSgAwIBAgICEA8wDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAwMDAwWjAkMSIwIAYDVQQDDBllZGkubG9naXN0aWNzLmV4YW1wbGUubmV0MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2WIRBTFN6PB3FqFzdbb1akllKXx1Rv52utOYA20n6utMdQwdgYu/Zchuf49i9bQsAdsOG4bk64QrqeFgCN264wJOrDy5QL0+M6pOa0Bh6wmHGluWEse06RN2DLzfrAQt6d7f6I5pPp9okSbArujbO4VUJN738bLKJqGBJ+rlWs2I3rZoKbmyEgzcvv3lgREYOp3G3j1ijVH+Xh9VuQxzqMkXVtdUh9ngp29rP77EuRGVc1psMzV05xIknplYp2mcg6FUNmk+dza90uZAaXTbvV2ZLDwghmiyHZ5GrnZvvygGsAA5P9kq7Uob82NlGQe4g5llPLnkm/zTBtGXXih0jwIDAQABo4GZMIGWMAkGA1UdEwQCMAAwDgYDVR0PAQH/BAQDAgWgMBMGA1UdJQQMMAoGCCsGAQUFBwMBMCQGA1UdEQQdMBuCGWVkaS5sb2dpc3RpY3MuZXhhbXBsZS5uZXQwHQYDVR0OBBYEFFh9VNbmySMgVMQlymume+pGqjcJMB8GA1UdIwQYMBaAFAEdoXBSQcooMHoqzYReI8eVLgMAMA0GCSqGSIb3DQEBCwUAA4IBAQA+5Wc+np46G7fv4N+RqB+IkjZ7n49tykXeTU2p9T9acliB58GRRpxXY0EN6LdnNXDYR6mXTUU0anbTP6VGBeLqE0xtU2XzQvVb8QyfJOGs88ahw68NSd+H+o6i07aRjRMTv54g/2UbppxZA7z6HPJWIVP7eHMK9/oGQs6VZftUnh5byPGKUTJnUM+1NMG/nKxwQz/JpdzXIGgsLUIPc15TUgWpd/vsnOLvOebyqzvawS/vweufrVfVR22BhE+Ol0IsH7qIzFzVYTod7zfUknSoYpCe5Z7xvSo/pJ7Ipkxmcebq99syyrGd3yXXMvdn5pLEn1EzhCwYkRQrPThbLTSM",
+    "policy": {
+     "keyProperties": {
+      "keyType": "RSA",
+      "keySize": 2048,
+      "exportable": false
+     }
+    },
+    "attributes": {
+     "enabled": true,
+     "expires": "2027-04-03T00:00:00+00:00"
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "certificate",
+    "show",
+    "--id",
+    "https://kv-logistics-prod.vault.example.net/certificates/shipper-portal-tls",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "id": "https://kv-logistics-prod.vault.example.net/certificates/shipper-portal-tls",
+    "name": "shipper-portal-tls",
+    "cer": "MIIDZDCCAkygAwIBAgICEBEwDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAwMDAwWjAoMSYwJAYDVQQDDB1zaGlwcGVyLmxvZ2lzdGljcy5leGFtcGxlLm5ldDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKFx2pzOMyQhLjhtjg30nAc4HsxkUCU0sQO4HWlISRKlpQewMQJsWfPF6d5wEN+tXllJYHTPOhG2mCCeXck4qiTfGa0aBii0jM7sWLjeAJEG+/ZT2dbt/YseFfdiaNDhfTcEVM3BOo1z2fclY+gLTCKqum0VsQOk1M4WvQ1UkPdcnNEdzFWawITJxSInfiMcZP5r27/xcivkOmAfPm3DpEQWuL61Y2T8OVdLqAfXvU7pz3nAj0ZksbPYIa5HJVudxqbs/a+aRpliW4O6+N7pb+/hMNxz4XSLYc/ufPcXxmpnwnjTd6CKy32uVcfyqNzDUCK8kW0IcgXo420odqFCuccCAwEAAaOBnTCBmjAJBgNVHRMEAjAAMA4GA1UdDwEB/wQEAwIFoDATBgNVHSUEDDAKBggrBgEFBQcDATAoBgNVHREEITAfgh1zaGlwcGVyLmxvZ2lzdGljcy5leGFtcGxlLm5ldDAdBgNVHQ4EFgQUaz47lcL/K9ktmeTVPIQ1LWbtTs0wHwYDVR0jBBgwFoAUAR2hcFJByigweirNhF4jx5UuAwAwDQYJKoZIhvcNAQELBQADggEBAFjSbiR3HqwJ8nh+H+FU5JbE+DlcA5VP/bkeSnRu3Cmjk/NoYDyacJfggOWn9NfdJIiw4ig4z5uPAFyQAIp+kVjMckbiJJfcgjvj+lu1tPkGZcXn6Cd0DGFVm7+1z2/NmtXgbpyzpMT+Atz9TGS519bI6MUIHaIjbEgBeAtuqDQ7IGJVpnxjI+uBjjR29FnWH8Gjyj8mdCmf/LDNqt5HjL6WifcG+BkU5ZPzN7rTzfT9Bd/u0qd3OpELOKnk5llrPQq5sclFxXeLZBx9NM8/hdU3XuraCpET9M3oyPFidfVadSy67gKynFlrdGVh3l4fKQscrU51ZeUZ3Uvvj0+HHOk=",
+    "policy": {
+     "keyProperties": {
+      "keyType": "RSA",
+      "keySize": 2048,
+      "exportable": false
+     }
+    },
+    "attributes": {
+     "enabled": true,
+     "expires": "2027-04-03T00:00:00+00:00"
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "storage",
+    "account",
+    "list",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "stlogisticsdocs",
+     "resourceGroup": "rg-data",
+     "kind": "StorageV2",
+     "minimumTlsVersion": "TLS1_0",
+     "publicNetworkAccess": "Enabled"
+    },
+    {
+     "name": "stlogisticsarchive",
+     "resourceGroup": "rg-data",
+     "kind": "StorageV2",
+     "minimumTlsVersion": "TLS1_2",
+     "publicNetworkAccess": "Disabled"
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "az",
+    "sql",
+    "server",
+    "list",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "sql-shipments",
+     "resourceGroup": "rg-data",
+     "minimalTlsVersion": "1.2",
+     "publicNetworkAccess": "Disabled",
+     "fullyQualifiedDomainName": "sql-shipments.database.example.net"
+    },
+    {
+     "name": "sql-legacy-billing",
+     "resourceGroup": "rg-data",
+     "minimalTlsVersion": "None",
+     "publicNetworkAccess": "Enabled",
+     "fullyQualifiedDomainName": "sql-legacy-billing.database.example.net"
+    }
+   ],
+   "stderr": ""
+  }
+ ]
+}

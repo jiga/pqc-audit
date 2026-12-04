@@ -1,0 +1,15 @@
+{
+  "extraPaths": [
+    "skills/pqc-audit/scripts",
+    "tests",
+    "evals"
+  ],
+  "pythonVersion": "3.9",
+  "exclude": [
+    "tests/fixtures",
+    "evals/fixtures",
+    "evals/workspace",
+    "examples",
+    "**/__pycache__"
+  ]
+}

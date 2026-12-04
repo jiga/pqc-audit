@@ -1,0 +1,213 @@
+{
+  "tool": "pqc-audit",
+  "version": "1.1.0",
+  "baseline_as_of": "2026-12-03",
+  "kind": "plan",
+  "generated": "2026-12-03",
+  "target": "github.com/openssh/openssh-portable @ 7eb0ba1cbe23",
+  "profile": "nist",
+  "workstreams": [
+    {
+      "key": "ssh-kex",
+      "title": "SSH: post-quantum key exchange first, remove SHA-1 / small-DH KEX",
+      "short": "SSH PQ key exchange",
+      "action": 2,
+      "issues": [
+        "PQC-79961D",
+        "PQC-8D9AB0",
+        "PQC-65724A",
+        "PQC-89C614",
+        "PQC-9B3551",
+        "PQC-9EC3B5",
+        "PQC-9B0C9A",
+        "PQC-508095"
+      ],
+      "effort_weeks": 5.6,
+      "owners": [
+        "Infrastructure / SRE",
+        "OpenSSH developers (key exchange)"
+      ],
+      "platforms": [
+        "c"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "kex-code",
+      "title": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)",
+      "short": "ML-KEM in application code",
+      "action": 5,
+      "issues": [
+        "PQC-66392E",
+        "PQC-75AD27",
+        "PQC-8FC5F2",
+        "PQC-A627BE"
+      ],
+      "effort_weeks": 4.2,
+      "owners": [
+        "OpenSSH developers (key exchange)"
+      ],
+      "platforms": [
+        "c"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "release-signing",
+      "title": "Release, artifact and OpenPGP keys: hardware custody now, ML-DSA / LMS signatures next",
+      "short": "Release & OpenPGP signing keys",
+      "action": 4,
+      "issues": [
+        "PQC-AD0908"
+      ],
+      "effort_weeks": 0.5,
+      "owners": [
+        "OpenSSH developers (commit signing)"
+      ],
+      "platforms": [
+        "openpgp"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "sig-code",
+      "title": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)",
+      "short": "ML-DSA in application code",
+      "action": 5,
+      "issues": [
+        "PQC-89BCE4",
+        "PQC-ED2BB2",
+        "PQC-A0E5AC",
+        "PQC-01207C",
+        "PQC-9BEAA2",
+        "PQC-D90C5F",
+        "PQC-A32C59",
+        "PQC-044909",
+        "PQC-28F918",
+        "PQC-343C1B",
+        "PQC-ABFC79",
+        "PQC-5D0A8A",
+        "PQC-9BB164",
+        "PQC-41C3BB",
+        "PQC-9E7BC4",
+        "PQC-66E31D"
+      ],
+      "effort_weeks": 14.9,
+      "owners": [
+        "Application engineering",
+        "OpenSSH developers (FIDO support) / authenticator vendors",
+        "OpenSSH developers (PKCS#11) / token and HSM vendors",
+        "OpenSSH developers (key exchange)",
+        "OpenSSH developers (keys and authentication)"
+      ],
+      "platforms": [
+        "c"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "ssh-keys",
+      "title": "SSH user keys: rotate weak keys, move to ML-DSA keys and an SSH CA",
+      "short": "SSH user keys",
+      "action": 5,
+      "issues": [
+        "PQC-265926",
+        "PQC-15F7B4",
+        "PQC-D0AEF7",
+        "PQC-884758",
+        "PQC-4C2A44",
+        "PQC-771311",
+        "PQC-D9E1E9"
+      ],
+      "effort_weeks": 3.4,
+      "owners": [
+        "Infrastructure / IAM",
+        "OpenSSH developers (commit signing)"
+      ],
+      "platforms": [
+        "ssh"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "weak-hash",
+      "title": "Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses",
+      "short": "Replace weak hashes",
+      "action": 5,
+      "issues": [
+        "PQC-4ECEF0"
+      ],
+      "effort_weeks": 0.0,
+      "owners": [
+        "OpenSSH developers (keys and authentication)"
+      ],
+      "platforms": [
+        "c"
+      ],
+      "tier": "P2",
+      "accepted": 1
+    },
+    {
+      "key": "private-key-in-repo",
+      "title": "Remove private keys from source control, rotate, and purge history",
+      "short": "Private keys out of git",
+      "action": 4,
+      "issues": [
+        "PQC-DDEA44",
+        "PQC-79A788",
+        "PQC-E843EC",
+        "PQC-58042B",
+        "PQC-5748B3"
+      ],
+      "effort_weeks": 2.0,
+      "owners": [
+        "OpenSSH developers (regression tests)"
+      ],
+      "platforms": [
+        "git"
+      ],
+      "tier": "P3",
+      "accepted": 0
+    },
+    {
+      "key": "pre-standard-pq",
+      "title": "Replace pre-standard PQ (Kyber / Dilithium / draft hybrids) with FIPS 203/204",
+      "short": "Replace draft PQ (Kyber...)",
+      "action": 5,
+      "issues": [
+        "PQC-FDA9C5",
+        "PQC-A34E31"
+      ],
+      "effort_weeks": 0.3,
+      "owners": [
+        "Application engineering",
+        "OpenSSH developers (key exchange)"
+      ],
+      "platforms": [
+        "c"
+      ],
+      "tier": "P3",
+      "accepted": 1
+    }
+  ],
+  "phase0": [
+    "Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates",
+    "Confirm the compliance profile and regulatory scope in .pqc/context.json",
+    "Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component",
+    "Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score",
+    "Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)",
+    "Publish the CBOM (cbom.cdx.json) and regenerate it in CI",
+    "Run pqc-audit in CI with SARIF upload to block new classical-only crypto",
+    "Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)",
+    "Open a POA&M register for anything that cannot meet its deadline (NSA action 6)",
+    "Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and signing keys, and turn off classical-only key exchange? Measure it once",
+    "Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent 'rotate now' requests as possible phishing that uses the PQC headlines as a pretext",
+    "Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys",
+    "Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it"
+  ]
+}

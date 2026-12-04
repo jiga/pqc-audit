@@ -1,0 +1,451 @@
+{
+ "collector": "probe",
+ "commands": [
+  {
+   "argv": [
+    "openssl",
+    "version"
+   ],
+   "rc": 0,
+   "stdout": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18443",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=pq.localhost\n   i:CN=pq.localhost\n   a:PKEY: ML-DSA-87, 20736 (bit); sigalg: ML-DSA-87\n   v:NotBefore: Dec  3 19:02:17 2026 GMT; NotAfter: Jan  2 19:02:17 2027 GMT\n-----BEGIN CERTIFICATE-----\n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\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=pq.localhost\nissuer=CN=pq.localhost\n---\nNo client certificate CA names sent\nPeer signature type: mldsa87\nNegotiated TLS1.3 group: SecP384r1MLKEM1024\n---\nSSL handshake has read 14034 bytes and written 2021 bytes\nVerification error: self-signed certificate\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 20736 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nEarly data was not sent\nVerify return code: 18 (self-signed certificate)\n---\n",
+   "stderr": "Connecting to 127.0.0.1\nCan't use SSL_get_servername\ndepth=0 CN=pq.localhost\nverify error:num=18:self-signed certificate\nverify return:1\ndepth=0 CN=pq.localhost\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18445",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=classic.localhost\n   i:CN=classic.localhost\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Dec  3 19:02:18 2026 GMT; NotAfter: Jan  2 19:02:18 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDGTCCAgGgAwIBAgIUef3Hy3l2LsvxiRblqg/yh26wCzowDQYJKoZIhvcNAQEL\nBQAwHDEaMBgGA1UEAwwRY2xhc3NpYy5sb2NhbGhvc3QwHhcNMjYxMjAzMTkwMjE4\nWhcNMjcwMTAyMTkwMjE4WjAcMRowGAYDVQQDDBFjbGFzc2ljLmxvY2FsaG9zdDCC\nASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAL4A9+6lk8cChlNSG+5NopXa\nXbzesg9sKMDkNq10LW3bXNW6B5C7oFuza1sB8/rIcc2uThCdE4P1RMy/FN6AHYa8\nwEntM3/WDLB6hdXkv2ewbWYJj08VrQaskZfQOBuvcDbuOUgEJK+GrX8FGvtyCS5I\n99193yJvHag52nsXnwrHGRhfzxfBjmhtjQh9mO8IL5aTFicaORlvCYWb/zSxlGnH\nOR7lKmEUS8T5aRgnQ+mdUOGX0T/4CQD3YI1yA4/XbCjpaNm23V/1OCDm6mdeHsN6\nBOf89Y95dI5M6hDfZTf9wvvh/EGFJdqg/9y9l+xvdERnzbctvvdV+0RAB9ca708C\nAwEAAaNTMFEwHQYDVR0OBBYEFPKNgfq0O4UatIWUi/BINk4Jog9SMB8GA1UdIwQY\nMBaAFPKNgfq0O4UatIWUi/BINk4Jog9SMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZI\nhvcNAQELBQADggEBALKdg6StBti2qax1HKnCtNJMBPYekYlqmv/k2d728R2VUNNf\n42jv6hqB9nzphuXHzIiUrIBNsf9YirMjpf+J25XAkvipNon7e+HpDF7dJAy8rnB9\nNSNlKsOIkjecV/HDSnlmNBieev1wMck8jDhQ4C6znUrNjbdrNHuovQrZLG7rR5mM\nC6lIIOhPl5iRhFuZNhr80HcXFr1Pk5OZIMm5BoeYc3q3U3UpHtRKOMHk8POiv5bz\ndt6qjEmPr0oOiqMWT8wW/8Yb2NRbxrySop9dDRtggssZ5LxL7WHPJKUg6mmnvPhh\noHLuQq/mT8TeovGNWKZxnR0RC8Li3CmjLF92fm0=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=classic.localhost\nissuer=CN=classic.localhost\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519MLKEM768\n---\nSSL handshake has read 2534 bytes and written 3513 bytes\nVerification error: self-signed certificate\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nEarly data was not sent\nVerify return code: 18 (self-signed certificate)\n---\n",
+   "stderr": "Connecting to 127.0.0.1\nCan't use SSL_get_servername\ndepth=0 CN=classic.localhost\nverify error:num=18:self-signed certificate\nverify return:1\ndepth=0 CN=classic.localhost\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18444",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=classic.localhost\n   i:CN=classic.localhost\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Dec  3 19:02:18 2026 GMT; NotAfter: Jan  2 19:02:18 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDGTCCAgGgAwIBAgIUef3Hy3l2LsvxiRblqg/yh26wCzowDQYJKoZIhvcNAQEL\nBQAwHDEaMBgGA1UEAwwRY2xhc3NpYy5sb2NhbGhvc3QwHhcNMjYxMjAzMTkwMjE4\nWhcNMjcwMTAyMTkwMjE4WjAcMRowGAYDVQQDDBFjbGFzc2ljLmxvY2FsaG9zdDCC\nASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAL4A9+6lk8cChlNSG+5NopXa\nXbzesg9sKMDkNq10LW3bXNW6B5C7oFuza1sB8/rIcc2uThCdE4P1RMy/FN6AHYa8\nwEntM3/WDLB6hdXkv2ewbWYJj08VrQaskZfQOBuvcDbuOUgEJK+GrX8FGvtyCS5I\n99193yJvHag52nsXnwrHGRhfzxfBjmhtjQh9mO8IL5aTFicaORlvCYWb/zSxlGnH\nOR7lKmEUS8T5aRgnQ+mdUOGX0T/4CQD3YI1yA4/XbCjpaNm23V/1OCDm6mdeHsN6\nBOf89Y95dI5M6hDfZTf9wvvh/EGFJdqg/9y9l+xvdERnzbctvvdV+0RAB9ca708C\nAwEAAaNTMFEwHQYDVR0OBBYEFPKNgfq0O4UatIWUi/BINk4Jog9SMB8GA1UdIwQY\nMBaAFPKNgfq0O4UatIWUi/BINk4Jog9SMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZI\nhvcNAQELBQADggEBALKdg6StBti2qax1HKnCtNJMBPYekYlqmv/k2d728R2VUNNf\n42jv6hqB9nzphuXHzIiUrIBNsf9YirMjpf+J25XAkvipNon7e+HpDF7dJAy8rnB9\nNSNlKsOIkjecV/HDSnlmNBieev1wMck8jDhQ4C6znUrNjbdrNHuovQrZLG7rR5mM\nC6lIIOhPl5iRhFuZNhr80HcXFr1Pk5OZIMm5BoeYc3q3U3UpHtRKOMHk8POiv5bz\ndt6qjEmPr0oOiqMWT8wW/8Yb2NRbxrySop9dDRtggssZ5LxL7WHPJKUg6mmnvPhh\noHLuQq/mT8TeovGNWKZxnR0RC8Li3CmjLF92fm0=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=classic.localhost\nissuer=CN=classic.localhost\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nPeer Temp Key: X25519, 253 bits\n---\nSSL handshake has read 1436 bytes and written 2034 bytes\nVerification error: self-signed certificate\n---\nNew, TLSv1.2, Cipher is ECDHE-RSA-AES256-GCM-SHA384\nProtocol: TLSv1.2\nServer public key is 2048 bit\nSecure Renegotiation IS supported\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nSSL-Session:\n    Protocol  : TLSv1.2\n    Cipher    : ECDHE-RSA-AES256-GCM-SHA384\n    Session-ID: 8B6BAF18C68C68EDC174492B0B3B1034E29ED2D5EDDDAC6ED9F6C52F5B081FE7\n    Session-ID-ctx: \n    Master-Key: 4CEED85C0BDBD667C300C5C550D33EF29B700F2BBB362DE8371A4004DDF9ECC32E6A2B4629E28B8471A9B0E89F2B980C\n    PSK identity: None\n    PSK identity hint: None\n    SRP username: None\n    TLS session ticket lifetime hint: 7200 (seconds)\n    TLS session ticket:\n    0000 - 4f 79 2e 94 5b 49 bb 00-56 8d 1f ff 9a 9a 0c fc   Oy..[I..V.......\n    0010 - 1d 18 9e 89 b8 3c a4 b7-d1 8b 38 b6 1d 4a 78 cd   .....<....8..Jx.\n    0020 - b9 c9 5e 4b fd 10 13 27-8f 89 90 e8 26 69 b2 26   ..^K...'....&i.&\n    0030 - 02 0e ec 4f 54 eb 4d 35-04 bc f7 ee f2 ff 85 26   ...OT.M5.......&\n    0040 - 20 f0 dd d9 0d a1 e7 28-e4 96 b9 de b8 02 a1 b6    ......(........\n    0050 - 1c 97 88 85 fc 24 79 a2-25 25 ea 67 32 0b 59 14   .....$y.%%.g2.Y.\n    0060 - 9a 43 94 39 25 80 4d 16-bd 6b 8c 4a d1 69 54 27   .C.9%.M..k.J.iT'\n    0070 - ce b1 a1 60 91 39 3c 34-8a ba 6d d5 d3 99 fa 41   ...`.9<4..m....A\n    0080 - a4 d1 ba 86 39 a0 67 c3-cc 02 11 f5 cc c0 c9 da   ....9.g.........\n    0090 - b8 67 2c 59 6a 77 37 15-74 f2 65 63 4b ac a2 48   .g,Yjw7.t.ecK..H\n    00a0 - ac 0f 4d 2e 0f ea 34 91-b1 7b b5 e5 64 dd 30 ff   ..M...4..{..d.0.\n\n    Start Time: 1796325401\n    Timeout   : 7200 (sec)\n    Verify return code: 18 (self-signed certificate)\n    Extended master secret: yes\n---\n",
+   "stderr": "Connecting to 127.0.0.1\nCan't use SSL_get_servername\ndepth=0 CN=classic.localhost\nverify error:num=18:self-signed certificate\nverify return:1\ndepth=0 CN=classic.localhost\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18443",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\nCan't use SSL_get_servername\ndepth=0 CN=pq.localhost\nverify error:num=18:self-signed certificate\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=pq.localhost\nHash used: UNDEF\nSignature type: mldsa87\nVerification error: self-signed certificate\nNegotiated TLS1.3 group: SecP384r1MLKEM1024\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18445",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18444",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18445",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18444",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18443",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\nCan't use SSL_get_servername\ndepth=0 CN=pq.localhost\nverify error:num=18:self-signed certificate\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=pq.localhost\nHash used: UNDEF\nSignature type: mldsa87\nVerification error: self-signed certificate\nNegotiated TLS1.3 group: MLKEM1024\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18444",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18445",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\nCan't use SSL_get_servername\ndepth=0 CN=classic.localhost\nverify error:num=18:self-signed certificate\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=classic.localhost\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification error: self-signed certificate\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18443",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18444",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18445",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18443",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18444",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18443",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18445",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\nCan't use SSL_get_servername\ndepth=0 CN=classic.localhost\nverify error:num=18:self-signed certificate\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=classic.localhost\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification error: self-signed certificate\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18444",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\nCan't use SSL_get_servername\ndepth=0 CN=classic.localhost\nverify error:num=18:self-signed certificate\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES256-GCM-SHA384\nPeer certificate: CN=classic.localhost\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification error: self-signed certificate\nSupported Elliptic Curve Point Formats: uncompressed\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18443",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18445",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\nCan't use SSL_get_servername\ndepth=0 CN=classic.localhost\nverify error:num=18:self-signed certificate\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES256-GCM-SHA384\nPeer certificate: CN=classic.localhost\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification error: self-signed certificate\nSupported Elliptic Curve Point Formats: uncompressed\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18444",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18443",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18445",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18444",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18443",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "127.0.0.1:18445",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 127.0.0.1\n001318FC01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n001318FC01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "ssh",
+    "-vv",
+    "-F",
+    "/dev/null",
+    "-p",
+    "12222",
+    "-l",
+    "pqc-audit-probe",
+    "-N",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=no",
+    "-o",
+    "UserKnownHostsFile=/dev/null",
+    "-o",
+    "ConnectTimeout=5",
+    "-o",
+    "PubkeyAuthentication=no",
+    "-o",
+    "PasswordAuthentication=no",
+    "-o",
+    "KbdInteractiveAuthentication=no",
+    "-o",
+    "GSSAPIAuthentication=no",
+    "-o",
+    "HostbasedAuthentication=no",
+    "-o",
+    "IdentitiesOnly=yes",
+    "-o",
+    "IdentityFile=/dev/null",
+    "-o",
+    "IdentityAgent=none",
+    "127.0.0.1"
+   ],
+   "rc": 255,
+   "stdout": "",
+   "stderr": "debug1: OpenSSH_10.5p1, LibreSSL 3.3.6\ndebug1: Reading configuration data /dev/null\ndebug2: resolve_canonicalize: hostname 127.0.0.1 is address\ndebug1: Authenticator provider $SSH_SK_PROVIDER did not resolve; disabling\ndebug1: identity file /dev/null type -1\ndebug1: no identity pubkey loaded from /dev/null\ndebug1: Connecting to 127.0.0.1 [127.0.0.1] port 12222.\ndebug2: fd 3 setting O_NONBLOCK\ndebug1: fd 3 clearing O_NONBLOCK\ndebug1: Connection established.\ndebug1: Local version string SSH-2.0-OpenSSH_10.5\ndebug1: Remote protocol version 2.0, remote software version OpenSSH_10.5\ndebug1: compat_banner: match: OpenSSH_10.5 pat OpenSSH* compat 0x04000000\ndebug2: fd 3 setting O_NONBLOCK\ndebug1: Authenticating to 127.0.0.1:12222 as 'pqc-audit-probe'\ndebug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts: No such file or directory\ndebug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts2: No such file or directory\ndebug1: SSH2_MSG_KEXINIT sent\ndebug1: SSH2_MSG_KEXINIT received\ndebug2: local client KEXINIT proposal\ndebug2: KEX algorithms: mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,ext-info-c,kex-strict-c-v00@openssh.com\ndebug2: host key algorithms: ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,webauthn-sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256\ndebug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr\ndebug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr\ndebug2: MACs ctos: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1\ndebug2: MACs stoc: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1\ndebug2: compression ctos: none,zlib@openssh.com\ndebug2: compression stoc: none,zlib@openssh.com\ndebug2: languages ctos: \ndebug2: languages stoc: \ndebug2: first_kex_follows 0 \ndebug2: reserved 0 \ndebug2: peer server KEXINIT proposal\ndebug2: KEX algorithms: mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1,ext-info-s,kex-strict-s-v00@openssh.com\ndebug2: host key algorithms: ssh-ed25519,rsa-sha2-512,ssh-rsa\ndebug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr\ndebug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr\ndebug2: MACs ctos: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1\ndebug2: MACs stoc: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1\ndebug2: compression ctos: none,zlib@openssh.com\ndebug2: compression stoc: none,zlib@openssh.com\ndebug2: languages ctos: \ndebug2: languages stoc: \ndebug2: first_kex_follows 0 \ndebug2: reserved 0 \ndebug1: kex: algorithm: mlkem768x25519-sha256\ndebug1: kex: host key algorithm: ssh-ed25519\ndebug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none\ndebug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none\ndebug1: expecting SSH2_MSG_KEX_ECDH_REPLY\ndebug1: SSH2_MSG_KEX_ECDH_REPLY received\ndebug1: Server host key: ssh-ed25519 SHA256:CyT37X0Avwsw8i0HkPaoFaXgU9xzB0wiClcAMk0PwRE\ndebug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts: No such file or directory\ndebug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts2: No such file or directory\ndebug1: checking without port identifier\ndebug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts: No such file or directory\ndebug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts2: No such file or directory\nWarning: Permanently added '[127.0.0.1]:12222' (ED25519) to the list of known hosts.\ndebug1: ssh_packet_send2_wrapped: resetting send seqnr 3\ndebug2: ssh_set_newkeys: mode 1\ndebug1: rekey out after 134217728 blocks\ndebug1: SSH2_MSG_NEWKEYS sent\ndebug1: Sending SSH2_MSG_EXT_INFO\ndebug1: expecting SSH2_MSG_NEWKEYS\ndebug1: ssh_packet_read_poll2: resetting read seqnr 3\ndebug1: SSH2_MSG_NEWKEYS received\ndebug2: ssh_set_newkeys: mode 0\ndebug1: rekey in after 134217728 blocks\ndebug2: KEX algorithms: mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,ext-info-c,kex-strict-c-v00@openssh.com\ndebug2: host key algorithms: ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,webauthn-sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256\ndebug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr\ndebug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr\ndebug2: MACs ctos: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1\ndebug2: MACs stoc: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1\ndebug2: compression ctos: none,zlib@openssh.com\ndebug2: compression stoc: none,zlib@openssh.com\ndebug2: languages ctos: \ndebug2: languages stoc: \ndebug2: first_kex_follows 0 \ndebug2: reserved 0 \ndebug1: SSH2_MSG_EXT_INFO received\ndebug1: kex_ext_info_client_parse: server-sig-algs=<ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256,webauthn-sk-ecdsa-sha2-nistp256@openssh.com>\ndebug1: kex_ext_info_check_ver: publickey-hostbound@openssh.com=<0>\ndebug1: kex_ext_info_check_ver: ping@openssh.com=<0>\ndebug1: kex_ext_info_check_ver: agent-forward=<0>\ndebug2: service_accept: ssh-userauth\ndebug1: SSH2_MSG_SERVICE_ACCEPT received\ndebug1: SSH2_MSG_EXT_INFO received\ndebug1: kex_ext_info_client_parse: server-sig-algs=<ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256,webauthn-sk-ecdsa-sha2-nistp256@openssh.com>\ndebug1: Authentications that can continue: publickey,password,keyboard-interactive\ndebug1: No more authentication methods to try.\npqc-audit-probe@127.0.0.1: Permission denied (publickey,password,keyboard-interactive).\n"
+  }
+ ]
+}

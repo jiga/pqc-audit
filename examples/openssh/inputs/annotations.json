@@ -1,0 +1,304 @@
+{
+  "findings": {
+    "F-8171cb5afc": {
+      "triage": "false_positive",
+      "note": "kexmlkem768ecdh.c:69: P-256 half of the mlkem768nistp256-sha256 hybrid; the hybrid is post-quantum and is inventoried at kex.h:61"
+    },
+    "F-719f320b37": {
+      "triage": "false_positive",
+      "note": "kexmlkem768ecdh.c:73: P-256 half of the mlkem768nistp256-sha256 hybrid; the hybrid is post-quantum and is inventoried at kex.h:61"
+    },
+    "F-e052b70c06": {
+      "triage": "false_positive",
+      "note": "kexmlkem768ecdh.c:168: P-256 half of the mlkem768nistp256-sha256 hybrid; the hybrid is post-quantum and is inventoried at kex.h:61"
+    },
+    "F-adf6274819": {
+      "triage": "false_positive",
+      "note": "kexmlkem768ecdh.c:172: P-256 half of the mlkem768nistp256-sha256 hybrid; the hybrid is post-quantum and is inventoried at kex.h:61"
+    },
+    "F-2f4320ae4a": {
+      "triage": "false_positive",
+      "note": "kex-names.c:71: curve for the mlkem768nistp256-sha256 hybrid (KEX_IS_PQ), not for classical ECDH"
+    },
+    "F-7bc9356a4c": {
+      "triage": "false_positive",
+      "note": "In this repository the defaults are the code itself: myproposal.h:27-35 puts mlkem768x25519-sha256 first and version.h declares OpenSSH_10.6p2. sshd_config is the commented sample shipped with the source (sshd_config:8-11), not a deployed configuration. The classical fallback is tracked in the DH and ECDH issues"
+    },
+    "F-0702e95424": {
+      "triage": "false_positive",
+      "note": "ssh-mldsa-eddsa.c:78: Ed25519 half of the ssh-mldsa44-ed25519 composite signature, which is post-quantum as a whole"
+    },
+    "F-6dd56db6b8": {
+      "triage": "false_positive",
+      "note": "ssh-mldsa-eddsa.c:171: Ed25519 half of the ssh-mldsa44-ed25519 composite signature, which is post-quantum as a whole"
+    },
+    "F-64f4e93db0": {
+      "triage": "false_positive",
+      "note": "ssh-mldsa-eddsa.c:176: Ed25519 half of the ssh-mldsa44-ed25519 composite signature, which is post-quantum as a whole"
+    },
+    "F-386bdf118a": {
+      "triage": "false_positive",
+      "note": "ssh-mldsa-eddsa.c:211: Ed25519 half of the ssh-mldsa44-ed25519 composite signature, which is post-quantum as a whole"
+    }
+  },
+  "issues": {
+    "PQC-8FC5F2": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (key exchange)",
+      "note": "Read dh.c:283-309 (dh_gen_key), dh.c:312-349 (dh_new_group_asc, dh_new_group) and kexdh.c:97 (DH_compute_key): finite-field DH for the diffie-hellman-group14/16/18 and group-exchange methods. Four of them are in the client's default list (myproposal.h:37-41); the server's default list has none (myproposal.h:27-35)",
+      "extra_steps": [
+        "myproposal.h:37-41: drop diffie-hellman-group-exchange-sha256, group16-sha512, group18-sha512 and group14-sha256 from KEX_CLIENT_KEX, and leave them reachable with KexAlgorithms +... for old servers. A client uses them only with a server that offers no post-quantum hybrid, no curve25519 and no ECDH",
+        "Until then the weakest default is group14-sha256, the 2048-bit RFC 3526 group (dh.c:366-383), which NIST IR 8547 deprecates after 2030. Group exchange can fall back to it too (dh_new_group_fallback, dh.c:471-482; DH_GRP_MIN 2048, dh.h:56)",
+        "Deployers whose peers all support it can set KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512 in ssh_config and sshd_config. The non-post-quantum warning (kex.c:320, sshconnect.c:1742) names the peers that would break"
+      ]
+    },
+    "PQC-A627BE": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (key exchange)",
+      "note": "Read kexecdh.c:133-180 (kex_ecdh_dec_key_group): ECDH_compute_key for ecdh-sha2-nistp256/384/521, which are in both default lists (myproposal.h:33-35). The curve is a run-time parameter from kex-names.c:64-69, so the scanner cannot see that one of them is P-256. The same function computes the classical half of the opt-in mlkem768nistp256-sha256 hybrid (kexmlkem768ecdh.c:193, :275)",
+      "extra_steps": [
+        "Classical key exchange stays in KEX_SERVER_KEX after the two post-quantum hybrids: curve25519-sha256 (kexc25519.c, not detected by this scan) and ecdh-sha2-nistp256/384/521 (myproposal.h:31-35). A session with a peer that lacks ML-KEM and sntrup761 falls back to them, and its recorded traffic is open to harvest-now-decrypt-later",
+        "Use the existing warning as the metric: sshd logs each connection that is not using a post-quantum key exchange (kex.c:300-325). Decide the fallback rate at which ecdh-sha2-nistp* and then curve25519 leave the default lists",
+        "Under CNSA 2.0 no default method qualifies: every ML-KEM method in kexalgs[] (kex-names.c:53-88) is ML-KEM-768, and mlkem_mldsa.sh extracts only libcrux_mlkem768_portable.h. A CNSA method needs ML-KEM-1024 with a P-384 hybrid, which could follow kexmlkem768ecdh.c"
+      ]
+    },
+    "PQC-9BB164": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (key exchange)",
+      "note": "Read kex-names.c:64-71: curve NIDs for ecdh-sha2-nistp256/384/521 key exchange (the scanner labels them ECDSA). kex-names.c:71 belongs to the mlkem768nistp256-sha256 hybrid and is triaged false_positive on its own",
+      "extra_steps": [
+        "Same root cause as the ECDH issue (kexecdh.c:173): these table entries keep classical ECDH in the default key-exchange lists (myproposal.h:33-35). Remove them from the defaults together; the table entries can stay for explicit configuration"
+      ]
+    },
+    "PQC-FDA9C5": {
+      "triage": "accepted_risk",
+      "owner": "OpenSSH developers (key exchange)",
+      "note": "Read myproposal.h:29-30, kex-names.c:76-81 and kexsntrup761x25519.c:59-197: sntrup761x25519-sha512 hashes an NTRU Prime and an X25519 shared secret together, so it is no weaker than curve25519 alone. It is second in both default lists, after mlkem768x25519-sha256, and it is not a NIST standard",
+      "extra_steps": [
+        "Keep it as the fallback for peers without ML-KEM. Plan its removal from KEX_SERVER_KEX (myproposal.h:29-30) once the non-post-quantum warning (kex.c:320) shows ML-KEM support is near-universal",
+        "Deployments that must use NIST algorithms only can remove it with KexAlgorithms -sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com (the '-' prefix is documented in sshd_config.5:1075-1078)",
+        "defines.h:993-1002 compiles sntrup761, ML-KEM and ML-DSA only when the compiler supports variable-length arrays. A build without them has no post-quantum algorithm at all; make that a loud configure-time warning"
+      ]
+    },
+    "PQC-ED2BB2": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (keys and authentication)",
+      "note": "Read ed25519-openssl.c:45-195 (Ed25519 key generation, signing and verification through OpenSSL) and sshkey.c:3379, :3647 (Ed25519 private key export and import). Ed25519 is ssh-keygen's default key type (ssh-keygen.c:70) and the first plain host key algorithm clients ask for (myproposal.h:54)",
+      "extra_steps": [
+        "myproposal.h:43-63 lists ssh-mldsa44-ed25519 and its certificate last. A client that knows both an Ed25519 and an ML-DSA-44+Ed25519 host key still uses Ed25519 (sshconnect2.c:151-157). Move the ML-DSA entries ahead of ssh-ed25519 once enough servers have the key",
+        "Make mldsa44-ed25519 ssh-keygen's default type (DEFAULT_KEY_TYPE_NAME, ssh-keygen.c:70) when peers can verify it. The composite needs both signatures to verify (ssh-mldsa-eddsa.c), so it is no weaker than Ed25519. Its format follows Internet-Drafts (ssh-mldsa-eddsa.c:18, :41-44) and may still change",
+        "Host keys can roll out without user prompts: ssh-keygen -A already creates the ML-DSA host key (ssh-keygen.c:1051-1054), sshd loads it by default (servconf.c:335-336), and clients learn added host keys through UpdateHostKeys, on by default (readconf.c:3006-3013). make host-key-force (Makefile.in:498-503) does not create it yet",
+        "The in-tree Ed25519 (ed25519.c, ssh-ed25519.c), used when OpenSSL lacks Ed25519, is not detected by this scan but is part of the same migration"
+      ]
+    },
+    "PQC-9BEAA2": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (keys and authentication)",
+      "note": "Read ssh-ecdsa.c:46-97 (sshkey_ecdsa_fixup_group) and :195-250 (copy and parse ECDSA public keys): ECDSA host and user keys on P-256, P-384 and P-521, all in KEX_DEFAULT_PK_ALG (myproposal.h:45-47, :55-57)",
+      "extra_steps": [
+        "ssh-keygen -A creates an ECDSA host key (ssh-keygen.c:1048) and new ECDSA keys default to P-256 (DEFAULT_BITS_ECDSA, ssh-keygen.c:81). A larger curve is not the fix: NIST IR 8547 deprecates ECDSA on P-384 and P-521 after 2030, the same as P-256",
+        "Replace ECDSA host and user keys with ssh-mldsa44-ed25519 keys; the default-order change is described in the Ed25519 issue (myproposal.h:43-63)"
+      ]
+    },
+    "PQC-A32C59": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (keys and authentication)",
+      "note": "Read ssh-ecdsa.c:46-110 and sshkey.c:565-625: curve-name and NID tables for ECDSA keys on P-256, P-384 and P-521",
+      "extra_steps": [
+        "Move certificate authorities first: one CA key signs many certificates, and SSH_ALLOWED_CA_SIGALGS already accepts ssh-mldsa44-ed25519 (myproposal.h:87-97). Any plain key type can be a CA (sshkey.c:399-407), so ssh-keygen -s works with an ML-DSA-44+Ed25519 CA key",
+        "P-384 and P-521 are not a post-quantum bridge: NIST IR 8547 deprecates every ECDSA curve after 2030 and disallows them after 2035, so P-256 (sshkey.c:573, :586, :602, :616) and the larger curves move to ML-DSA-44+Ed25519 on the same schedule"
+      ]
+    },
+    "PQC-A0E5AC": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (keys and authentication)",
+      "note": "Read ssh-rsa.c:120-260 (RSA key generation, public-key copy and parsing) and ssh-keygen.c:575 (import of SSH.com-format RSA private keys, do_convert_private_ssh2). RSA host and user keys stay enabled as rsa-sha2-512 and rsa-sha2-256 (myproposal.h:51-52, :61-62)",
+      "extra_steps": [
+        "ssh-keygen -A still creates an RSA host key (ssh-keygen.c:1047) and sshd loads it by default (servconf.c:329-330). Drop RSA from the default host key set once ML-DSA-44+Ed25519 host keys are common",
+        "RequiredRSASize defaults to 1024 bits (SSH_RSA_MINIMUM_MODULUS_SIZE, sshkey.h:47, used by servconf.h:238 and readconf.c:3091-3092). Raise it to at least 2048: a 1024-bit RSA key is below NIST's 112-bit minimum today, quantum computer or not",
+        "New RSA keys default to 3072 bits (DEFAULT_BITS, ssh-keygen.c:80). That meets today's classical minimum but is not quantum-resistant: NIST IR 8547 deprecates RSA at every size after 2030, so the replacement is ML-DSA-44+Ed25519, not a longer RSA key"
+      ]
+    },
+    "PQC-01207C": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (keys and authentication)",
+      "note": "Read ssh-rsa.c:120-140 (RSA key generation through EVP), ssh-keygen.c:690-712 (PKCS#8 public key import) and sshkey.c:3580-3600 (PEM private key load)",
+      "extra_steps": [
+        "Same migration as the RSA issue (ssh-rsa.c): these paths shrink to legacy import and export once RSA leaves the default host key set (ssh-keygen.c:1047, servconf.c:329-330)"
+      ]
+    },
+    "PQC-4ECEF0": {
+      "triage": "accepted_risk",
+      "owner": "OpenSSH developers (keys and authentication)",
+      "note": "Read sshkey.c:476-490 (ssh_digest_to_md) and ssh-rsa.c:341-385, :446-449. EVP_sha1() is reached only for legacy ssh-rsa (RSA with SHA-1) signatures. ssh-rsa is in neither KEX_DEFAULT_PK_ALG nor SSH_ALLOWED_CA_SIGALGS (myproposal.h:43-63, :87-97), RSA certificates default to rsa-sha2-512 (ssh-keygen.c:1872-1875) and sshsig refuses SHA-1 (sshsig.c:45-46). It is used only when an administrator re-enables ssh-rsa or an old client asks ssh-agent for a signature without SHA-2 flags (ssh-agent.c:712-726)",
+      "extra_steps": [
+        "Check deployed configurations for HostKeyAlgorithms or PubkeyAcceptedAlgorithms entries that add ssh-rsa; sshd -T prints the effective lists (servconf.c:4419-4421)",
+        "When support for SHA-1-only peers ends, remove the ssh-rsa names (ssh-rsa.c:345-346, :362-363, :383-384) and make ssh_rsa_sign refuse a missing algorithm instead of defaulting to SHA-1 (ssh-rsa.c:448-449)"
+      ]
+    },
+    "PQC-D90C5F": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (FIDO support) / authenticator vendors",
+      "note": "Read sk-usbhid.c:595-640 (pack_public_key_ecdsa: the authenticator's P-256 public key) and ssh-sk.c:200-216 (sk-ecdsa key built on NID_X9_62_prime256v1)",
+      "extra_steps": [
+        "sk-api.h:31-32 defines only SSH_SK_ECDSA and SSH_SK_ED25519, mapped to COSE ES256 and EdDSA in sk-usbhid.c:852-863. A post-quantum security key needs a new SSH_SK_* algorithm, a new sk-* key type in sshkey.c, and authenticators whose firmware implements a post-quantum COSE algorithm",
+        "Where forgery by a future quantum attacker matters, require a second key: AuthenticationMethods publickey,publickey makes sshd demand two different public keys (sshd_config.5:249-250), for example a FIDO key and an ssh-mldsa44-ed25519 key",
+        "A key on a token cannot be migrated, only replaced. Ask authenticator vendors about post-quantum support before the next bulk token purchase"
+      ]
+    },
+    "PQC-5D0A8A": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (FIDO support) / authenticator vendors",
+      "note": "Read sk-usbhid.c:609, ssh-sk.c:211 and ssh-ecdsa-sk.c:248: sk-ecdsa keys are fixed to NIST P-256, and ssh-ecdsa-sk.c:248 rejects any other curve",
+      "extra_steps": [
+        "Same constraint as the FIDO EC issue: the curve is set by the FIDO standard and the authenticator (sk-api.h:31-32, sk-usbhid.c:852-863), not by OpenSSH. Plan the second-key policy (AuthenticationMethods publickey,publickey) rather than a code change"
+      ]
+    },
+    "PQC-ABFC79": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (PKCS#11) / token and HSM vendors",
+      "note": "Read ssh-pkcs11.c:1028-1060: builds an RSA public key from a token object's modulus and exponent",
+      "extra_steps": [
+        "ssh-pkcs11.c recognises RSA, ECDSA and Ed25519 token keys only (ssh-pkcs11.c:1040, :1281, :1357). ML-DSA needs PKCS#11 mechanisms for it in the token or HSM, plus a matching key type here",
+        "Ask token and HSM vendors for ML-DSA support dates; until then these keys follow the same migration as software host and user keys"
+      ]
+    },
+    "PQC-28F918": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (PKCS#11) / token and HSM vendors",
+      "note": "Read ssh-pkcs11.c:1268-1290: takes an RSA public key from a token's X.509 certificate",
+      "extra_steps": [
+        "ssh-pkcs11.c recognises RSA, ECDSA and Ed25519 token keys only (ssh-pkcs11.c:1040, :1281, :1357). ML-DSA needs PKCS#11 mechanisms for it in the token or HSM, plus a matching key type here"
+      ]
+    },
+    "PQC-343C1B": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (PKCS#11) / token and HSM vendors",
+      "note": "Read ssh-pkcs11.c:1350-1365: takes an Ed25519 public key from a token's X.509 certificate",
+      "extra_steps": [
+        "ssh-pkcs11.c recognises RSA, ECDSA and Ed25519 token keys only (ssh-pkcs11.c:1040, :1281, :1357). ML-DSA needs PKCS#11 mechanisms for it in the token or HSM, plus a matching key type here"
+      ]
+    },
+    "PQC-AD0908": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (commit signing)",
+      "note": "Read .git_allowed_signers.asc: a detached v4 OpenPGP signature over .git_allowed_signers, RSA (4096-bit signature value) with SHA-512, created 2026-04-14. It vouches for the list of developers' commit-signing keys",
+      "extra_steps": [
+        "Nothing in the tree checks this signature (no reference in .github/ or Makefile.in). Write down which key fingerprint and command verify it, so the check can be repeated after a key change",
+        "When the signing key is renewed, add a second detached signature from a post-quantum OpenPGP key once the tools verifiers use accept one. Keep the RSA signature alongside it until then",
+        "Re-sign after any change to .git_allowed_signers, for example when a key is added or its valid-before date passes (line 1)"
+      ]
+    },
+    "PQC-265926": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (commit signing)",
+      "note": "Read .git_allowed_signers:2 and :5-8: five FIDO commit-signing keys (sk-ecdsa-sha2-nistp256@openssh.com) for two developers",
+      "extra_steps": [
+        "The SSH signature format limits only RSA signature algorithms (sshsig.c:372-384), so an ssh-mldsa44-ed25519 key can sign commits today (ssh-keygen -Y sign). Add one per developer to .git_allowed_signers",
+        "A FIDO authenticator cannot hold an ML-DSA key (sk-api.h:31-32), so the new key gives up hardware custody. Decide per developer between hardware custody (FIDO, classical) and quantum resistance (ML-DSA, software key), or wait for post-quantum authenticators",
+        "Re-sign .git_allowed_signers.asc after editing the list"
+      ]
+    },
+    "PQC-15F7B4": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (commit signing)",
+      "note": "Read .git_allowed_signers:1, :3 and :10: two ssh-ed25519 keys and one sk-ssh-ed25519@openssh.com FIDO key. Line 1 carries valid-before=\"20241206\", so it only verifies signatures made before that date",
+      "extra_steps": [
+        "Same plan as the sk-ecdsa commit keys: add an ssh-mldsa44-ed25519 signing key per developer (sshsig.c:372-384 allows it) and re-sign .git_allowed_signers.asc",
+        "Keep line 1 for verifying old history; its valid-before option already stops it from vouching for new commits"
+      ]
+    },
+    "PQC-DDEA44": {
+      "triage": "test_only",
+      "owner": "OpenSSH developers (regression tests)",
+      "note": "Private keys generated for the regression and unit tests (regress/, e.g. regress/unittests/sshkey/mktestdata.sh); they authenticate nothing outside the test suite"
+    },
+    "PQC-79A788": {
+      "triage": "test_only",
+      "owner": "OpenSSH developers (regression tests)",
+      "note": "Private keys generated for the regression and unit tests (regress/, e.g. regress/unittests/sshkey/mktestdata.sh); they authenticate nothing outside the test suite"
+    },
+    "PQC-E843EC": {
+      "triage": "test_only",
+      "owner": "OpenSSH developers (regression tests)",
+      "note": "Private keys generated for the regression and unit tests (regress/, e.g. regress/unittests/sshkey/mktestdata.sh); they authenticate nothing outside the test suite"
+    },
+    "PQC-58042B": {
+      "triage": "test_only",
+      "owner": "OpenSSH developers (regression tests)",
+      "note": "DSA test key for the fuzzing harness (regress/misc/fuzz-harness/testdata); sshkey.c no longer registers a DSA key type"
+    },
+    "PQC-5748B3": {
+      "triage": "test_only",
+      "owner": "OpenSSH developers (regression tests)",
+      "note": "Private keys generated for the regression and unit tests (regress/, e.g. regress/unittests/sshkey/mktestdata.sh); they authenticate nothing outside the test suite"
+    },
+    "PQC-75AD27": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (key exchange)",
+      "note": "kexecdh.c:46-60 and :92-106 generate the ephemeral EC key and :173 derives the secret for the ecdh-sha2-nistp* methods, offered by default by both sides (myproposal.h:33-35). The four kexmlkem768ecdh.c locations, the P-256 half of the opt-in mlkem768nistp256-sha256 hybrid, are triaged false_positive on their own",
+      "extra_steps": [
+        "Same root cause as the ECDH issue (kexecdh.c:173): fixed by taking ecdh-sha2-nistp* out of the default lists (myproposal.h:33-35), not by changing this code"
+      ]
+    },
+    "PQC-79961D": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (key exchange)",
+      "note": "myproposal.h:33-35 puts ecdh-sha2-nistp256/384/521 in the default proposal of both client and server, after mlkem768x25519-sha256, sntrup761x25519 and curve25519-sha256; kex.h:53-55 defines the names. Same fallback as PQC-75AD27 (kexecdh.c): one change to the defaults closes both"
+    },
+    "PQC-8D9AB0": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (key exchange)",
+      "note": "myproposal.h:31-32 puts curve25519-sha256 (and its @libssh.org alias) in the default proposal of both sides, third after the two hybrids; kex.h:56-57 defines the names. Same fallback as PQC-66392E (kexc25519.c)"
+    },
+    "PQC-66392E": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (key exchange)",
+      "note": "kexc25519.c:55 and :66 compute the X25519 key pair and shared secret for curve25519-sha256 with the bundled reference code (smult_curve25519_ref.c). The hybrids reuse it for their X25519 half, so the code stays; what changes is whether curve25519-sha256 alone stays in the defaults"
+    },
+    "PQC-65724A": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (key exchange)",
+      "note": "myproposal.h:37-41 adds diffie-hellman-group-exchange-sha256 and group16, group18 and group14-sha256 to the client's default proposal only (KEX_CLIENT_KEX). The SHA-1 methods kex.h also defines are tracked as PQC-89C614. Same root cause as PQC-8FC5F2 (dh.c)"
+    },
+    "PQC-2F5018": {
+      "triage": "false_positive",
+      "owner": "OpenSSH developers (key exchange)",
+      "note": "compat.c:140-160 (compat_kex_proposal) removes these names from the proposal for peers with known bugs, using match_filter_denylist. It never adds or offers a method"
+    },
+    "PQC-6DA55D": {
+      "triage": "false_positive",
+      "owner": "OpenSSH developers (key exchange)",
+      "note": "compat.c:140-160 (compat_kex_proposal) removes these names from the proposal for peers with known bugs, using match_filter_denylist. It never adds or offers a method"
+    },
+    "PQC-89BCE4": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (keys and authentication)",
+      "note": "Ed25519 host, user and certificate keys: ssh-ed25519.c:88, :167 and :259 call the bundled reference implementation (ed25519.c) or its libcrypto wrapper (ed25519-openssl.c). Same root cause as PQC-ED2BB2. The four ssh-mldsa-eddsa.c locations are the Ed25519 half of the ssh-mldsa44-ed25519 composite key (draft-miller-sshm-mldsa44-ed25519-composite-sigs-00) and are triaged false_positive on their own"
+    },
+    "PQC-044909": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (FIDO support) / authenticator vendors",
+      "note": "ssh-ed25519-sk.c:213 verifies Ed25519 signatures made inside a FIDO authenticator. The key lives in the authenticator, so a post-quantum replacement needs authenticators that support one"
+    },
+    "PQC-89C614": {
+      "triage": "confirmed",
+      "owner": "OpenSSH developers (key exchange)",
+      "tier": "P2",
+      "note": "Read kex.h:46-51, kex-names.c:55-60 and myproposal.h:27-41: diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1 are compiled in (SSH_DIGEST_SHA1) but are in neither KEX_SERVER_KEX nor KEX_CLIENT_KEX. They run only where an administrator adds them with KexAlgorithms +..., so the exposure is deployments that opted in, not the defaults. Set to P2 for that reason",
+      "extra_steps": [
+        "Remove diffie-hellman-group1-sha1 (1024-bit group) from kexalgs[] (kex-names.c:55), or put it behind a build option off by default; a config that still names it then fails loudly instead of negotiating a broken group",
+        "Log a deprecation warning when group14-sha1 or group-exchange-sha1 is negotiated, as kex.c already does for non-post-quantum methods, and plan their removal"
+      ]
+    },
+    "PQC-BEAE62": {
+      "triage": "false_positive",
+      "owner": "OpenSSH developers (key exchange)",
+      "note": "compat.c:140-160 (compat_kex_proposal) removes diffie-hellman-group-exchange-sha1 from the proposal for peers with the SSH_OLD_DHGEX bug, using match_filter_denylist. It never adds or offers a method"
+    }
+  },
+  "narrative": {
+    "executive": "OpenSSH already uses post-quantum key exchange by default: mlkem768x25519-sha256 (ML-KEM-768, the NIST FIPS 203 standard, combined with classical X25519) comes first in both the client and the server lists, and sntrup761x25519 second. Readiness under the NIST profile is still 14/100, because most of OpenSSH's public-key code is authentication, and that is still classical: host, user and certificate keys, FIDO security keys, PKCS#11 tokens and the developers' commit-signing keys all use Ed25519, ECDSA or RSA. The one act-now item is the classical fallback: a peer that supports neither post-quantum method gets curve25519, ECDH or, on the client side, finite-field Diffie-Hellman, and traffic recorded from those sessions could be decrypted by a future quantum computer. Post-quantum authentication is available but not yet preferred: ssh-keygen -A and sshd already create and load an ML-DSA-44 + Ed25519 host key, yet it comes last in the default order and its format follows an Internet-Draft. Security keys cannot follow in software: FIDO authenticators offer only P-256 and Ed25519, so moving them needs new hardware. Under CNSA 2.0, which applies to US national security systems, none of the defaults qualify: OpenSSH has no ML-KEM-1024 key exchange, and its ML-DSA key is ML-DSA-44 rather than ML-DSA-87. Decisions to take: the fallback rate, measured with the existing non-post-quantum warning, at which classical key exchange leaves the defaults; when ML-DSA-44 + Ed25519 moves ahead of Ed25519 and becomes ssh-keygen's default; and whether to add CNSA-grade methods for national-security users. This is a migration plan, not a vulnerability report: the effort figures cover this repository only, and the deployed base of older clients and servers is the long pole.",
+    "engineering": "**Example audit.** This report was produced by pqc-audit to show its output on a large, well-known codebase. It is not a security review by, or endorsed by, the OpenSSH project.\n\n**Scope**\n- Repository: github.com/openssh/openssh-portable at commit `7eb0ba1cbe23` (2026-11-30; `version.h` says OpenSSH_10.6p2), report date 2026-12-03. Shallow clone, read-only. Nothing from the repository was built or run, and no hosts were contacted.\n- Excluded: `libcrux_*`, the ML-KEM and ML-DSA code extracted from the separate libcrux project (`libcrux_internal.h`, produced by `mlkem_mldsa.sh`). It is vendored, as Bitcoin Core's secp256k1 is; the scan covers OpenSSH's calls into it (`libcrux-mlkem-mldsa.c`, `kexmlkem768x25519.c`, `kexmlkem768ecdh.c`, `ssh-mldsa-eddsa.c`).\n- Profile: `nist` (an open-source project; the strict `cnsa2` profile applies to US National Security Systems). Under `nist`, mlkem768x25519-sha256 and ML-DSA-44 count as post-quantum. Under `cnsa2` both would be gaps: there is no ML-KEM-1024 method in `kex-names.c`, and ML-DSA-44 is below ML-DSA-87.\n\n**Context and triage**\n- Components and exposure come from `.pqc/context.json` (shipped next to this report). Key exchange is internet-facing and mission-critical, with a 10-year secrecy horizon because sessions carry passwords, files and forwarded ports. Host and user keys are internet-facing and mission-critical, with a 10-year life because `ssh-keygen -A` never replaces an existing host key. FIDO security keys are hardware-fixed, PKCS#11 tokens vendor-dependent, and commit signing covers `.git_allowed_signers` and its OpenPGP signature.\n- Every P0, P1 and P2 location and the sntrup761 issue were read in the source. Classical key exchange, host and user keys, tokens and commit signing are confirmed. Two issues are accepted risks: legacy `ssh-rsa` (SHA-1) signatures, which are off by default (`myproposal.h:43-63`), and sntrup761x25519, the second-choice hybrid. The `sshd_config` key-exchange-defaults finding is a false positive, because in this repository the defaults are `myproposal.h`. Five locations that are the P-256 half of the opt-in `mlkem768nistp256-sha256` hybrid, and four Ed25519 calls inside the `ssh-mldsa44-ed25519` composite key, are marked false positive one by one: each is half of a post-quantum hybrid. `compat.c` only removes method names for peers with known bugs, so its findings are false positives too.\n- The six P0 issues are one problem, the classical fallback key exchange: ECDH (`kexecdh.c`, reported twice: the EC key set-up and the ECDH call), X25519 (`kexc25519.c` with the bundled `smult_curve25519_ref.c`) and finite-field DH (`dh.c`), plus the ECDH and curve25519 method names in both sides' default proposals (`myproposal.h:31-35`, `kex.h`). The scanner reports code and method names as separate issues; one change to the defaults closes both. The DH method names, offered by the client only (`myproposal.h:37-41`), are P1. The SHA-1 methods (`diffie-hellman-group1-sha1`, `group14-sha1` and `group-exchange-sha1`, `kex.h:46-51`) are compiled in but in no default list, so they are set to P2. `kex-names.c` maps the ECDH method names to curve identifiers, which the scanner cannot tell from ECDSA, so that issue is scored as authentication (P1).\n\n**Not covered by this scan**\n- Symmetric ciphers and MACs (`myproposal.h:65-82`: ChaCha20-Poly1305, AES-GCM and AES-CTR, UMAC, HMAC-SHA2 and HMAC-SHA1). They are not part of the public-key migration under the `nist` profile.\n- The contents of the `moduli` file (a manual look shows groups of 2048 to 8192 bits), the libcrux code itself, downstream distribution patches and default configs, release tarball signatures, and the host and user keys on deployed systems.\n- The test keys and fixtures under `regress/`, which are test-only."
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "findings": {
+    "F-7873fdb1cb": {
+      "triage": "test_only",
+      "note": "src/Receipts/ReceiptSigner.cs:9-13: local test double that signs with a throwaway P-256 key (comment at :9); production receipts are signed by the Key Vault key receipt-signing, tracked in PQC-B00E01"
+    },
+    "F-11f58c9303": {
+      "triage": "test_only",
+      "note": "The curve of the same test double (ReceiptSigner.cs:12); see PQC-B00E01 for the production key"
+    }
+  },
+  "issues": {
+    "PQC-E1164F": {
+      "triage": "confirmed",
+      "owner": "Carrier integrations team",
+      "note": "agw-carrier-edi uses the predefined policy AppGwSslPolicy20150501, which accepts TLS 1.0 and 1.1 and no TLS 1.3. The probe confirms it at edi.logistics.example.net (PQC-893E9D, PQC-F8782D). Carriers send AS2 shipping messages through this gateway",
+      "extra_steps": [
+        "Switch to AppGwSslPolicy20220101S, the policy agw-tracking already uses: TLS 1.2 minimum with TLS 1.3. This closes PQC-893E9D and PQC-F8782D",
+        "Name the two carriers that still connect with TLS 1.1 (see PQC-BCC17E) and agree a cut-off date before the switch",
+        "Post-quantum key exchange is a separate step: the probe saw no hybrid on any App Gateway in this subscription (PQC-B50CBD)"
+      ]
+    },
+    "PQC-893E9D": {
+      "triage": "confirmed",
+      "owner": "Carrier integrations team",
+      "note": "Live confirmation of PQC-E1164F: the probe recorded on 2026-12-01 negotiated TLS 1.0 and 1.1 at edi.logistics.example.net. It closes with that policy change"
+    },
+    "PQC-BCC17E": {
+      "triage": "confirmed",
+      "owner": "Carrier integrations team",
+      "note": "src/EdiGateway/Program.cs:10 enables TLS 1.1 next to TLS 1.2 on the Kestrel listener behind the App Gateway, for two carriers (comment at :9). The same line leaves out TLS 1.3, which post-quantum key exchange needs (PQC-7EA62D)",
+      "extra_steps": [
+        "Set \"https.SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13;\", or remove the line so the operating system's defaults apply",
+        "TLS 1.3 needs host support (Windows Server 2022 or later, or a current OpenSSL on Linux). Post-quantum key exchange then depends on that TLS library, for example OpenSSL 3.5 or later on Linux",
+        "Change the gateway policy in the same release (PQC-E1164F): the carriers reach this listener through it"
+      ]
+    },
+    "PQC-E55F29": {
+      "triage": "confirmed",
+      "owner": "Data platform team",
+      "note": "sql-legacy-billing has no minimal TLS version (\"None\") and public network access enabled; the exposure comes from that collector hint, since the context leaves data-platform's exposure open. Billing data stays sensitive for three years, so this is one of the two harvest-now, decrypt-later issues",
+      "extra_steps": [
+        "Set the minimal TLS version to 1.2 after checking the billing jobs' database drivers",
+        "Disable public network access and use a private endpoint, as sql-shipments already does"
+      ]
+    },
+    "PQC-ECE784": {
+      "triage": "confirmed",
+      "owner": "Data platform team",
+      "note": "The storage account stlogisticsdocs accepts TLS 1.0 and has public network access enabled; stlogisticsarchive already requires TLS 1.2 and is private. Shipping documents stay sensitive for three years",
+      "extra_steps": [
+        "Set the minimum TLS version to TLS1_2 after checking which clients upload documents (shipper integrations, scanners)",
+        "Restrict network access to the networks that need it, as for stlogisticsarchive"
+      ]
+    },
+    "PQC-3A6292": {
+      "triage": "confirmed",
+      "owner": "Customs team",
+      "note": "src/Manifests/ManifestEnvelope.cs:9-10 wraps each manifest's AES-256 content key with RSA-OAEP-256 to the customs broker's RSA key. Under EO 14412 this is key establishment, which must be post-quantum by 2030-12-31. Manifests stay sensitive for about two years",
+      "extra_steps": [
+        "Agree a hybrid wrap with the broker: ML-KEM-768 next to RSA-OAEP, with the content key derived from both. ML-KEM is available in .NET 10 (the MLKem class) where the platform's crypto library supports it",
+        "Add a version marker to the envelope so the broker can accept both forms during the move"
+      ]
+    },
+    "PQC-0838E2": {
+      "triage": "confirmed",
+      "owner": "Tracking platform team",
+      "note": "track.logistics.example.net chains to Example Public RSA CA 2 (RSA-2048), a public CA that Acme does not run. Signatures protect only the live handshake; EO 14412 sets 2031-12-31 for post-quantum signatures. This scores P0 because the endpoint is internet-facing; the 90-day action is a request, not a migration",
+      "extra_steps": [
+        "Within 90 days: ask the certificate vendors for their ML-DSA roadmaps and the dates they expect to issue post-quantum or composite chains. One request covers PQC-2AF2ED, PQC-057605 and PQC-461305",
+        "Record the answers in the POA&M, because the 2031 signature deadline depends on them"
+      ]
+    },
+    "PQC-2AF2ED": {
+      "triage": "confirmed",
+      "owner": "Carrier integrations team",
+      "note": "edi.logistics.example.net chains to the public RSA CA; covered by the vendor request in PQC-0838E2"
+    },
+    "PQC-057605": {
+      "triage": "confirmed",
+      "owner": "Web team",
+      "note": "www.logistics.example.net (Front Door managed certificate) chains to Example Public ECC CA 1 (P-384); covered by the vendor request in PQC-0838E2"
+    },
+    "PQC-461305": {
+      "triage": "confirmed",
+      "owner": "Web team",
+      "note": "shipper.logistics.example.net uses the Key Vault certificate shipper-portal-tls, which chains to the public RSA CA; covered by the vendor request in PQC-0838E2"
+    },
+    "PQC-B50CBD": {
+      "triage": "confirmed",
+      "owner": "Carrier integrations team",
+      "note": "No App Gateway in this subscription negotiated a hybrid group in the probe: agw-tracking already runs a 2022 policy and still offered only classical groups (PQC-FB1D65). The carrier gateway needs TLS 1.3 first (PQC-E1164F)",
+      "extra_steps": [
+        "Decide in 2027 how partner and public App Gateway endpoints will reach post-quantum key exchange before 2030-12-31: a provider policy with hybrid groups when one exists, or terminating TLS on a front end that negotiates the hybrid",
+        "Ask the carriers' AS2 software vendors whether their TLS libraries offer X25519MLKEM768"
+      ]
+    },
+    "PQC-0550E8": {
+      "triage": "confirmed",
+      "owner": "Carrier integrations team",
+      "note": "Live side of PQC-B50CBD; closes with it"
+    },
+    "PQC-F8782D": {
+      "triage": "confirmed",
+      "owner": "Carrier integrations team",
+      "note": "The gateway offers TLS 1.2 at most. Closes with the first step of PQC-E1164F"
+    },
+    "PQC-7EA62D": {
+      "triage": "confirmed",
+      "owner": "Carrier integrations team",
+      "note": "The code side of the missing TLS 1.3 (Program.cs:10). Closes with the first step of PQC-BCC17E"
+    },
+    "PQC-D569F5": {
+      "triage": "confirmed",
+      "owner": "Tracking platform team",
+      "note": "agw-tracking uses AppGwSslPolicy20220101S: TLS 1.2 and 1.3, classical groups only. Tracking events lose value within a year, so there is no harvest-now risk, but EO 14412 still requires post-quantum key establishment by 2030-12-31. Follow the decision in PQC-B50CBD"
+    },
+    "PQC-FB1D65": {
+      "triage": "confirmed",
+      "owner": "Tracking platform team",
+      "note": "Live side of PQC-D569F5"
+    },
+    "PQC-6B1769": {
+      "triage": "confirmed",
+      "owner": "Tracking platform team",
+      "note": "The tracking certificate (RSA-2048) as the probe saw it; it follows the CA (PQC-0838E2)"
+    },
+    "PQC-D960B1": {
+      "triage": "confirmed",
+      "owner": "Carrier integrations team",
+      "note": "edi-partner-mtls is a Key Vault certificate with a non-exportable RSA-2048 key, expiring 2027-04-03. At that renewal, ask the CA for its post-quantum options (PQC-0838E2)"
+    },
+    "PQC-ECBAC7": {
+      "triage": "confirmed",
+      "owner": "Carrier integrations team",
+      "note": "The EDI certificate as the probe saw it; the same certificate as PQC-D960B1"
+    },
+    "PQC-66574B": {
+      "triage": "confirmed",
+      "owner": "Web team",
+      "note": "shipper.logistics.example.net, on the same Front Door profile as www, offered only classical groups. Its custom domain has no TLS key-exchange policy (PQC-5BA80C), while www-logistics uses the Standard policy and the probe negotiated X25519MLKEM768 there",
+      "extra_steps": [
+        "Give the shipper-portal custom domain the same TLS key-exchange policy as www-logistics (Standard). This is a one-setting change that also closes PQC-5BA80C",
+        "Re-probe shipper.logistics.example.net to confirm the hybrid"
+      ]
+    },
+    "PQC-0C2604": {
+      "triage": "confirmed",
+      "owner": "Web team",
+      "note": "Managed EC P-256 certificate on www; it renews automatically and moves when the CA does (PQC-0838E2)"
+    },
+    "PQC-C7A7F4": {
+      "triage": "confirmed",
+      "owner": "Web team",
+      "note": "shipper-portal-tls is a Key Vault certificate (RSA-2048, non-exportable) expiring 2027-04-03. Consider a Front Door managed certificate at that renewal, so later algorithm changes arrive automatically"
+    },
+    "PQC-E1D267": {
+      "triage": "confirmed",
+      "owner": "Web team",
+      "note": "The shipper certificate as the probe saw it; the same certificate as PQC-C7A7F4"
+    },
+    "PQC-3B5A9B": {
+      "triage": "confirmed",
+      "owner": "Customs team",
+      "note": "Two Key Vault RSA keys: manifest-encryption (RSA-HSM 2048, wrap and unwrap) and customs-filing-signing (RSA 3072, software-protected) for filings to the customs authority. The wrap key moves with PQC-3A6292. The signing key moves when the authority accepts ML-DSA signatures; ask it for a date, because EO 14412 sets 2031-12-31 for signatures"
+    },
+    "PQC-B00E01": {
+      "triage": "confirmed",
+      "owner": "Proof-of-delivery team",
+      "note": "The EC-HSM P-256 Key Vault key receipt-signing signs proof-of-delivery receipts, which shippers and auditors must be able to verify for seven years",
+      "extra_steps": [
+        "Shippers and auditors verify these receipts, so a signature is needed (an HMAC would not do). Plan dual signatures, ECDSA plus ML-DSA-65, so verifiers can check either during the move. Create the ML-DSA key in the key service once it offers one",
+        "Before 2031, countersign or timestamp stored receipts with ML-DSA so the seven-year record stays verifiable"
+      ]
+    },
+    "PQC-1F9CD0": {
+      "owner": "Proof-of-delivery team",
+      "note": "Test-only: the local test double in ReceiptSigner.cs:9-13. The production key is PQC-B00E01"
+    },
+    "PQC-0BF31E": {
+      "owner": "Proof-of-delivery team",
+      "note": "Test-only: the curve of the same test double. The production key is PQC-B00E01"
+    },
+    "PQC-B12B3E": {
+      "triage": "confirmed",
+      "owner": "Operations tooling team",
+      "note": "agw-ops-internal uses a CustomV2 policy with TLS 1.2 minimum and two ECDHE-RSA suites. The probe could not reach its private address (10.30.0.10) from outside, so this rests on the configuration. Re-probe it from inside the network, and follow the App Gateway decision in PQC-B50CBD"
+    },
+    "PQC-58B6BF": {
+      "triage": "confirmed",
+      "owner": "Tracking platform team",
+      "note": "TLS 1.2 fallback on tracking; review it with PQC-D569F5"
+    },
+    "PQC-9FF000": {
+      "triage": "confirmed",
+      "owner": "Web team",
+      "note": "Both Front Door domains accept TLS 1.2 (PQC-B465D7). Hybrid groups apply to TLS 1.3 connections only, so TLS 1.2 visitors get classical key exchange"
+    },
+    "PQC-B465D7": {
+      "triage": "confirmed",
+      "owner": "Web team",
+      "note": "minimumTlsVersion TLS12 on both custom domains. Raise it when visitor telemetry shows no TLS 1.2 clients"
+    },
+    "PQC-C9EE46": {
+      "triage": "confirmed",
+      "owner": "Operations tooling team",
+      "note": "TLS 1.2 minimum on the internal ops gateway; see PQC-B12B3E"
+    },
+    "PQC-5BA80C": {
+      "triage": "confirmed",
+      "owner": "Web team",
+      "note": "The shipper-portal domain has no TLS key-exchange policy, and the probe confirmed classical groups only (PQC-66574B). Fixed by that issue's first step"
+    }
+  },
+  "narrative": {
+    "executive": "**Fictional example.** Acme Logistics is an invented freight company and federal contractor. Every subscription, host, key and certificate in this report is synthetic, and the example is not affiliated with Microsoft. The audit read one Azure subscription through read-only collectors, probed the TLS endpoints it exposes and scanned a small application repository, against the EO 14412 profile. Readiness is 5/100.\n\nMost of the company's data is short-lived, so only two issues carry harvest-now, decrypt-later risk: a billing database and a document storage account, both with three years of secrecy. The larger problems are weak settings that matter today, and a federal deadline. Under EO 14412, high-impact systems need post-quantum key establishment by 2030-12-31, and CISA's CBOM guidance is due 2027-03-19; this audit's `cbom.cdx.json` is a first inventory for it. Of the ten P0 issues, five are legacy TLS. The carrier EDI gateway accepts TLS 1.0 and 1.1, in its App Gateway and in its own code, and the billing database and the document storage account, both open to public networks, still allow TLS 1.0. One more P0 is the customs manifests, whose keys are wrapped with RSA for the customs broker. The remaining four are certificate chains from public CAs, which need one request to the CA vendors.\n\nAlready post-quantum: the public website on Front Door negotiates the X25519MLKEM768 hybrid. The shipper portal on the same Front Door does not, because its domain has no TLS key-exchange policy: a one-setting fix.\n\nDecisions to take by 2027-03-03: set TLS 1.2 minimums on the database and the storage account and close their public access where possible; give the two carriers still on TLS 1.1 a cut-off date; agree a hybrid ML-KEM key wrap with the customs broker. During 2027: decide how App Gateway endpoints will reach post-quantum key exchange before 2030, since none in this subscription negotiates it today. Effort is about 19 person-weeks for P0 and P1. These are planning estimates.",
+    "engineering": "**Fictional example.** Acme Logistics is an invented company, and every subscription, tenant, host, IP address, key and certificate here is synthetic: all-zero GUIDs, example.net hosts and RFC 5737 addresses. The cloud answers were generated by `examples/synthetic/build.py` and do not describe how real Azure services behave. The example is not affiliated with Microsoft.\n\n**Scope**\n- Cloud: subscription `00000000-0000-0000-0000-000000000001`, read with `pqc.py infra --azure` (list, show and get calls only), replayed from `inputs/replay/azure.json` and recorded on 2026-12-01. It covers Application Gateways, Front Door custom domains, Key Vault keys and certificates, storage accounts and SQL servers.\n- Endpoints: the endpoints the collectors found, probed with `pqc.py probe --from-infra` and replayed from `inputs/replay/probe.json`. The internal ops gateway did not answer from outside, as expected.\n- Code: `inputs/repo`, three C# files, scanned with the `eo14412` profile as of 2026-12-03.\n\n**Context and triage**\n- Components and exposure come from `.pqc/context.json`. Tracking and web data lose value within a year, customs manifests within two, and the data platform holds three years of billing data and documents. data-platform leaves exposure open, so the collector's hint (public network access enabled) decides it.\n- One root cause often appears as two or three issues: the code, the cloud inventory and the live probe. Each note says which issue carries the fix; the others close with it.\n- The ECDSA signer in `src/Receipts/ReceiptSigner.cs` is a local test double and is marked test-only. Production receipts are signed in Key Vault (PQC-B00E01).\n- Already post-quantum: the www-logistics Front Door domain uses the Standard TLS key-exchange policy, and the probe negotiated X25519MLKEM768 there.\n\n**Not covered by this scan**\n- Symmetric encryption at rest (storage and SQL service-side encryption), outside the public-key migration.\n- The carriers', the customs broker's and the customs authority's systems, and the CA vendors' plans. Each needs a question to the third party, as the notes say.\n- Other subscriptions, and the separate platform repository that defines this infrastructure."
+  }
+}

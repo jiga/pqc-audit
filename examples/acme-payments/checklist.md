@@ -1,0 +1,531 @@
+# PQC Remediation Checklist
+
+`acme-payments` | NIST FIPS 203/204/205 + NIST IR 8547 transition (commercial / general) | as of 2026-12-03
+
+## Phase 0 - Program setup
+
+- [ ] Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates
+- [ ] Confirm the compliance profile and regulatory scope in .pqc/context.json
+- [ ] Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component
+- [ ] Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score
+- [ ] Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)
+- [ ] Publish the CBOM (cbom.cdx.json) and regenerate it in CI
+- [ ] Run pqc-audit in CI with SARIF upload to block new classical-only crypto
+- [ ] Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)
+- [ ] Open a POA&M register for anything that cannot meet its deadline (NSA action 6)
+- [ ] Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and signing keys, and turn off classical-only key exchange? Measure it once
+- [ ] Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent 'rotate now' requests as possible phishing that uses the PQC headlines as a pretext
+- [ ] Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys
+- [ ] Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it
+
+## P0 - Act now (0-90 days) (6 issues, ~3.5 person-weeks)
+
+- [ ] **PQC-0DA382** Legacy SSL/TLS versions accepted - `settlement` | Settlement engineering | target 2027-03-03 | playbook `legacy-tls`
+  - Locations: `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443`
+  - [ ] Set the minimum protocol to TLS 1.2 (TLS 1.3 only where every client supports it)
+  - [ ] Enable TLS 1.3 explicitly where it is opt-in
+  - [ ] DTLS endpoints: move to DTLS 1.3 before adding post-quantum key shares or certificates. Under packet loss, DTLS 1.2 handshakes with large post-quantum flights stall far more often (simulation presented at the IAB workshop, 2026)
+  - [ ] Remove CBC/RC4/3DES cipher suites from TLS 1.2 lists (keep ECDHE+AES-256-GCM)
+  - [ ] Reload the service; watch handshake failure metrics for 24-48 h
+  - [ ] Then apply the tls-config workstream to add PQ hybrid groups
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_1 </dev/null  # must fail`
+  - [ ] Accept: No endpoint accepts SSLv3/TLS1.0/TLS1.1 (probe evidence attached)
+  - [ ] Accept: TLS 1.3 negotiated by default with current clients
+- [ ] **PQC-5E8750** TLS key-exchange groups - `terminal-pki` | Terminal security team | target 2027-03-03 | playbook `tls-config`
+  - Locations: `deploy/nginx/terminal-gateway.conf:12`
+  - [ ] Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
+  - [ ] Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
+  - [ ] Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
+  - [ ] For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
+  - [ ] Roll out to canary, check handshake errors and p99 latency, then fleet
+  - [ ] Re-run the probe and record the negotiated group as evidence
+  - [ ] Put the hybrid first: "ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;". It needs nginx linked against OpenSSL 3.5 or later; check "nginx -V" on the gateway image
+  - [ ] Terminals that cannot do the hybrid keep working on X25519. Ask the terminal vendor for the firmware release that adds X25519MLKEM768 and schedule the fleet update
+  - [ ] Keep the TLS 1.2 fallback (PQC-5ED73E) until the fleet runs that firmware
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'`
+  - [ ] Accept: Probe shows SecP384r1MLKEM1024 negotiated (CNSA) or X25519MLKEM768 (NIST profile)
+  - [ ] Accept: No increase in handshake failures after 7 days in production
+- [ ] **PQC-898B1B** Legacy SSL/TLS versions accepted - `merchant-portal` | Merchant experience team | target 2027-03-03 | playbook `legacy-tls`
+  - Locations: `endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443`
+  - [ ] Set the minimum protocol to TLS 1.2 (TLS 1.3 only where every client supports it)
+  - [ ] Enable TLS 1.3 explicitly where it is opt-in
+  - [ ] DTLS endpoints: move to DTLS 1.3 before adding post-quantum key shares or certificates. Under packet loss, DTLS 1.2 handshakes with large post-quantum flights stall far more often (simulation presented at the IAB workshop, 2026)
+  - [ ] Remove CBC/RC4/3DES cipher suites from TLS 1.2 lists (keep ECDHE+AES-256-GCM)
+  - [ ] Reload the service; watch handshake failure metrics for 24-48 h
+  - [ ] Then apply the tls-config workstream to add PQ hybrid groups
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_1 </dev/null  # must fail`
+  - [ ] Accept: No endpoint accepts SSLv3/TLS1.0/TLS1.1 (probe evidence attached)
+  - [ ] Accept: TLS 1.3 negotiated by default with current clients
+- [ ] **PQC-DEBB4C** ELB policy allows legacy TLS - `merchant-portal` | Merchant experience team | target 2027-03-03 | playbook `legacy-tls`
+  - Locations: `aws:111122223333:us-east-1:elbv2:listener/merchant-portal:443`
+  - [ ] Set the minimum protocol to TLS 1.2 (TLS 1.3 only where every client supports it)
+  - [ ] Enable TLS 1.3 explicitly where it is opt-in
+  - [ ] DTLS endpoints: move to DTLS 1.3 before adding post-quantum key shares or certificates. Under packet loss, DTLS 1.2 handshakes with large post-quantum flights stall far more often (simulation presented at the IAB workshop, 2026)
+  - [ ] Remove CBC/RC4/3DES cipher suites from TLS 1.2 lists (keep ECDHE+AES-256-GCM)
+  - [ ] Reload the service; watch handshake failure metrics for 24-48 h
+  - [ ] Then apply the tls-config workstream to add PQ hybrid groups
+  - [ ] Move the listener to ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09, the policy checkout-public already uses in this account. One change drops TLS 1.0 and 1.1 and adds the X25519MLKEM768 hybrid, closing PQC-898B1B, PQC-A66750 and PQC-1CE5BA
+  - [ ] Before switching, check the load balancer's access logs for TLS 1.0 and 1.1 clients and tell the merchants still using them, with a cut-off date
+  - [ ] Re-run "pqc.py probe" against the portal after the change to confirm the old versions are refused
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_1 </dev/null  # must fail`
+  - [ ] Accept: No endpoint accepts SSLv3/TLS1.0/TLS1.1 (probe evidence attached)
+  - [ ] Accept: TLS 1.3 negotiated by default with current clients
+- [ ] **PQC-FC575A** ELB policy allows legacy TLS - `settlement` | Settlement engineering | target 2027-03-03 | playbook `legacy-tls`
+  - Locations: `aws:111122223333:us-east-1:elbv2:listener/partner-settlement:443`
+  - [ ] Set the minimum protocol to TLS 1.2 (TLS 1.3 only where every client supports it)
+  - [ ] Enable TLS 1.3 explicitly where it is opt-in
+  - [ ] DTLS endpoints: move to DTLS 1.3 before adding post-quantum key shares or certificates. Under packet loss, DTLS 1.2 handshakes with large post-quantum flights stall far more often (simulation presented at the IAB workshop, 2026)
+  - [ ] Remove CBC/RC4/3DES cipher suites from TLS 1.2 lists (keep ECDHE+AES-256-GCM)
+  - [ ] Reload the service; watch handshake failure metrics for 24-48 h
+  - [ ] Then apply the tls-config workstream to add PQ hybrid groups
+  - [ ] Ask each acquiring bank which TLS versions and key-exchange groups its client supports, and record the answers as "_evidence" for the settlement component in .pqc/context.json
+  - [ ] Move the listener to a TLS 1.2-minimum policy that includes TLS 1.3 now, then to the post-quantum policy checkout-public uses once the banks' clients negotiate it. This closes PQC-0DA382, PQC-69E9C1, PQC-E21BC7 and PQC-E964B4
+  - [ ] Until the transport is post-quantum, the file-level RSA-OAEP key wrap (PQC-9B8345) is the only other layer protecting recorded files: schedule both
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_1 </dev/null  # must fail`
+  - [ ] Accept: No endpoint accepts SSLv3/TLS1.0/TLS1.1 (probe evidence attached)
+  - [ ] Accept: TLS 1.3 negotiated by default with current clients
+- [ ] **PQC-B52841** CA certificate with ECDSA key - `checkout` | Checkout platform team | target 2027-03-03 | playbook `pki-ca`
+  - Locations: `endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443`
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+  - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+  - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+  - [ ] Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+  - [ ] Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+  - [ ] Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+  - [ ] Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+  - [ ] Within 90 days: ask the certificate provider for the CA's ML-DSA roadmap and the date it expects to issue post-quantum or composite chains. One request also covers the RSA chain behind PQC-15F985, PQC-02DD97 and PQC-4DD15E
+  - [ ] Keep managed renewal on for the checkout certificate so the switch is a reissue. Browsers must trust the new roots before it can happen
+  - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
+  - [ ] Accept: PQ root and issuing CA operational in HSM
+  - [ ] Accept: Root distributed to all managed trust stores
+
+## P1 - Next 12 months (29 issues, ~22.5 person-weeks)
+
+- [ ] **PQC-9B8345** RSA encryption / key transport - `settlement` | Settlement engineering | target 2027-12-03 | playbook `kex-code`
+  - Locations: `services/settlement/files.py:13`
+  - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
+  - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+  - [ ] Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers
+  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+  - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+  - [ ] Remove the classical path once all peers are upgraded
+  - [ ] Agree a hybrid key wrap with the banks: ML-KEM-768 next to the existing RSA-OAEP, with the file key derived from both shared secrets so either one alone still protects it
+  - [ ] Add a version byte to the file header. open_from_bank assumes a 512-byte RSA-4096 wrap (:23), so banks could not move one at a time without it
+  - [ ] Inbound: give the banks an ML-KEM-768 public key next to the chargeback-files RSA key, and keep both until every bank has moved
+  - [ ] Verify: `Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library`
+  - [ ] Accept: All key establishment in this component uses ML-KEM-1024 (CNSA) / ML-KEM-768+ (NIST)
+  - [ ] Accept: Algorithm identifier in wire format; classical path removed or scheduled
+- [ ] **PQC-15F985** CA certificate with RSA key - `merchant-portal` | Merchant experience team | target 2027-12-03 | playbook `pki-ca`
+  - Locations: `endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443`
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+  - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+  - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+  - [ ] Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+  - [ ] Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+  - [ ] Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+  - [ ] Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+  - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
+  - [ ] Accept: PQ root and issuing CA operational in HSM
+  - [ ] Accept: Root distributed to all managed trust stores
+- [ ] **PQC-4DD15E** CA certificate with RSA key - `merchant-api` | Developer platform team | target 2027-12-03 | playbook `pki-ca`
+  - Locations: `endpoint:api.payments.example.com:443`
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+  - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+  - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+  - [ ] Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+  - [ ] Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+  - [ ] Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+  - [ ] Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+  - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
+  - [ ] Accept: PQ root and issuing CA operational in HSM
+  - [ ] Accept: Root distributed to all managed trust stores
+- [ ] **PQC-02DD97** CA certificate with RSA key - `settlement` | Settlement engineering | target 2027-12-03 | playbook `pki-ca`
+  - Locations: `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443`
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+  - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+  - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+  - [ ] Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+  - [ ] Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+  - [ ] Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+  - [ ] Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+  - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
+  - [ ] Accept: PQ root and issuing CA operational in HSM
+  - [ ] Accept: Root distributed to all managed trust stores
+- [ ] **PQC-EBE3B5** Private CA Acme Payments Terminal Root CA key (ECDSA) - `terminal-pki` | Terminal security team | target 2027-12-03 | playbook `pki-ca`
+  - Locations: `aws:111122223333:us-east-1:acm-pca:ca/Acme Payments Terminal Root CA`
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+  - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+  - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+  - [ ] Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+  - [ ] Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+  - [ ] Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+  - [ ] Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+  - [ ] Stand up an ML-DSA-65 root (or a composite ML-DSA plus ECDSA one) next to this root: in the private CA service if it offers ML-DSA keys, as an offline root if not. Terminals stay in shops for a decade, so the new anchor must ship in firmware, not arrive later by cross-certificate
+  - [ ] Ask the terminal vendor to accept two trust anchors in firmware, and to confirm the terminals' memory and handshake buffers fit an ML-DSA chain (about 5 KB per certificate), then issue new device certificates under the new root at the next fleet update
+  - [ ] Done means the gateway stops trusting the ECDSA root: remove it from the client CA file (terminal-gateway.conf:8) once the fleet has moved, with an owner and a date for any terminal that cannot. The attestation check (PQC-36DC96) changes in the same release
+  - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
+  - [ ] Accept: PQ root and issuing CA operational in HSM
+  - [ ] Accept: Root distributed to all managed trust stores
+- [ ] **PQC-1CE5BA** Endpoint offers only classical key exchange - `merchant-portal` | Merchant experience team | target 2027-12-03 | playbook `tls-config`
+  - Locations: `endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443`
+  - [ ] Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
+  - [ ] Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
+  - [ ] Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
+  - [ ] For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
+  - [ ] Roll out to canary, check handshake errors and p99 latency, then fleet
+  - [ ] Re-run the probe and record the negotiated group as evidence
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'`
+  - [ ] Accept: Probe shows SecP384r1MLKEM1024 negotiated (CNSA) or X25519MLKEM768 (NIST profile)
+  - [ ] Accept: No increase in handshake failures after 7 days in production
+- [ ] **PQC-370240** Endpoint offers only classical key exchange - `merchant-api` | Developer platform team | target 2027-12-03 | playbook `tls-config`
+  - Locations: `endpoint:api.payments.example.com:443`
+  - [ ] Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
+  - [ ] Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
+  - [ ] Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
+  - [ ] For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
+  - [ ] Roll out to canary, check handshake errors and p99 latency, then fleet
+  - [ ] Re-run the probe and record the negotiated group as evidence
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'`
+  - [ ] Accept: Probe shows SecP384r1MLKEM1024 negotiated (CNSA) or X25519MLKEM768 (NIST profile)
+  - [ ] Accept: No increase in handshake failures after 7 days in production
+- [ ] **PQC-A66750** ELB TLS policy without post-quantum key exchange - `merchant-portal` | Merchant experience team | target 2027-12-03 | playbook `cloud-tls-policy`
+  - Locations: `aws:111122223333:us-east-1:elbv2:listener/merchant-portal:443`
+  - [ ] Behind a CDN, split the connection in two. Client-to-edge hybrid ML-KEM is on by default at the major CDNs (Vercel, Cloudflare, Fastly, CloudFront, Akamai, Google Cloud Load Balancing, Azure Front Door, as of 2026-12). Edge-to-origin mostly is not: Cloudflare uses it only when the origin supports it, and the others vary. Probe the public hostname to confirm the edge, then probe the origin directly and fix that leg
+  - [ ] List available policies and pick the TLS 1.3 policy that includes ML-KEM
+  - [ ] Set it explicitly on every HTTPS/TLS listener, API gateway domain and CDN distribution (IaC)
+  - [ ] Apply to staging; probe; then production
+  - [ ] Add a policy-as-code guard (OPA/Conftest/tfsec custom rule) rejecting non-PQ policies
+  - [ ] Verify: `python3 scripts/pqc.py probe --targets LB_DNS:443`
+  - [ ] Accept: Every internet-facing listener uses a PQ policy (IaC + probe evidence)
+  - [ ] Accept: Behind a CDN: the origin leg negotiates ML-KEM too (probe the origin directly)
+- [ ] **PQC-EA33AD** API Gateway TLS policy without post-quantum key exchange - `merchant-api` | Developer platform team | target 2027-12-03 | playbook `cloud-tls-policy`
+  - Locations: `aws:111122223333:us-east-1:apigateway:domain/api.payments.example.com`
+  - [ ] Behind a CDN, split the connection in two. Client-to-edge hybrid ML-KEM is on by default at the major CDNs (Vercel, Cloudflare, Fastly, CloudFront, Akamai, Google Cloud Load Balancing, Azure Front Door, as of 2026-12). Edge-to-origin mostly is not: Cloudflare uses it only when the origin supports it, and the others vary. Probe the public hostname to confirm the edge, then probe the origin directly and fix that leg
+  - [ ] List available policies and pick the TLS 1.3 policy that includes ML-KEM
+  - [ ] Set it explicitly on every HTTPS/TLS listener, API gateway domain and CDN distribution (IaC)
+  - [ ] Apply to staging; probe; then production
+  - [ ] Add a policy-as-code guard (OPA/Conftest/tfsec custom rule) rejecting non-PQ policies
+  - [ ] Check the provider's current security policies for a post-quantum option on custom domains. If none exists yet, consider serving the API behind a load balancer with the post-quantum policy checkout-public uses
+  - [ ] Re-probe api.payments.example.com after the change; PQC-370240 should close
+  - [ ] Verify: `python3 scripts/pqc.py probe --targets LB_DNS:443`
+  - [ ] Accept: Every internet-facing listener uses a PQ policy (IaC + probe evidence)
+  - [ ] Accept: Behind a CDN: the origin leg negotiates ML-KEM too (probe the origin directly)
+- [ ] **PQC-69E9C1** ELB TLS policy without post-quantum key exchange - `settlement` | Settlement engineering | target 2027-12-03 | playbook `cloud-tls-policy`
+  - Locations: `aws:111122223333:us-east-1:elbv2:listener/partner-settlement:443`
+  - [ ] Behind a CDN, split the connection in two. Client-to-edge hybrid ML-KEM is on by default at the major CDNs (Vercel, Cloudflare, Fastly, CloudFront, Akamai, Google Cloud Load Balancing, Azure Front Door, as of 2026-12). Edge-to-origin mostly is not: Cloudflare uses it only when the origin supports it, and the others vary. Probe the public hostname to confirm the edge, then probe the origin directly and fix that leg
+  - [ ] List available policies and pick the TLS 1.3 policy that includes ML-KEM
+  - [ ] Set it explicitly on every HTTPS/TLS listener, API gateway domain and CDN distribution (IaC)
+  - [ ] Apply to staging; probe; then production
+  - [ ] Add a policy-as-code guard (OPA/Conftest/tfsec custom rule) rejecting non-PQ policies
+  - [ ] Verify: `python3 scripts/pqc.py probe --targets LB_DNS:443`
+  - [ ] Accept: Every internet-facing listener uses a PQ policy (IaC + probe evidence)
+  - [ ] Accept: Behind a CDN: the origin leg negotiates ML-KEM too (probe the origin directly)
+- [ ] **PQC-E21BC7** Endpoint offers only classical key exchange - `settlement` | Settlement engineering | target 2027-12-03 | playbook `tls-config`
+  - Locations: `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443`
+  - [ ] Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
+  - [ ] Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
+  - [ ] Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
+  - [ ] For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
+  - [ ] Roll out to canary, check handshake errors and p99 latency, then fleet
+  - [ ] Re-run the probe and record the negotiated group as evidence
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'`
+  - [ ] Accept: Probe shows SecP384r1MLKEM1024 negotiated (CNSA) or X25519MLKEM768 (NIST profile)
+  - [ ] Accept: No increase in handshake failures after 7 days in production
+- [ ] **PQC-E964B4** TLS 1.3 not accepted (TLS 1.2 or lower only) - `settlement` | Settlement engineering | target 2027-12-03 | playbook `tls-config`
+  - Locations: `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443`
+  - [ ] Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
+  - [ ] Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
+  - [ ] Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
+  - [ ] For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
+  - [ ] Roll out to canary, check handshake errors and p99 latency, then fleet
+  - [ ] Re-run the probe and record the negotiated group as evidence
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'`
+  - [ ] Accept: Probe shows SecP384r1MLKEM1024 negotiated (CNSA) or X25519MLKEM768 (NIST profile)
+  - [ ] Accept: No increase in handshake failures after 7 days in production
+- [ ] **PQC-30680B** Certificate with ECDSA key - `checkout` | Checkout platform team | target 2027-12-03 | playbook `cert-reissue`
+  - Locations: `endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443`
+  - [ ] Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
+  - [ ] Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal
+  - [ ] Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates
+  - [ ] Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)
+  - [ ] NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)
+  - [ ] Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)
+  - [ ] Remove expired / unused certificates from the repository
+  - [ ] Verify: `openssl x509 -in cert.pem -noout -text | grep -E 'Public Key Algorithm|NIST CURVE|Signature Algorithm|Not After'`
+  - [ ] Accept: Every listed certificate renews automatically, with a lifetime of 90 days or less
+  - [ ] Accept: ML-DSA leaves issued where relying parties validate them
+- [ ] **PQC-76F055** Certificate key (ECDSA) - `checkout` | Checkout platform team | target 2027-12-03 | playbook `cert-reissue`
+  - Locations: `aws:111122223333:us-east-1:acm:certificate/00000001-000`
+  - [ ] Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
+  - [ ] Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal
+  - [ ] Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates
+  - [ ] Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)
+  - [ ] NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)
+  - [ ] Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)
+  - [ ] Remove expired / unused certificates from the repository
+  - [ ] Verify: `openssl x509 -in cert.pem -noout -text | grep -E 'Public Key Algorithm|NIST CURVE|Signature Algorithm|Not After'`
+  - [ ] Accept: Every listed certificate renews automatically, with a lifetime of 90 days or less
+  - [ ] Accept: ML-DSA leaves issued where relying parties validate them
+- [ ] **PQC-BC2EB9** ELB TLS policy without post-quantum key exchange - `ledger` | Ledger team | target 2027-12-03 | playbook `cloud-tls-policy`
+  - Locations: `aws:111122223333:us-east-1:elbv2:listener/ledger-internal:443`
+  - [ ] Behind a CDN, split the connection in two. Client-to-edge hybrid ML-KEM is on by default at the major CDNs (Vercel, Cloudflare, Fastly, CloudFront, Akamai, Google Cloud Load Balancing, Azure Front Door, as of 2026-12). Edge-to-origin mostly is not: Cloudflare uses it only when the origin supports it, and the others vary. Probe the public hostname to confirm the edge, then probe the origin directly and fix that leg
+  - [ ] List available policies and pick the TLS 1.3 policy that includes ML-KEM
+  - [ ] Set it explicitly on every HTTPS/TLS listener, API gateway domain and CDN distribution (IaC)
+  - [ ] Apply to staging; probe; then production
+  - [ ] Add a policy-as-code guard (OPA/Conftest/tfsec custom rule) rejecting non-PQ policies
+  - [ ] Move the listener to the post-quantum policy checkout-public uses
+  - [ ] Internal clients need a TLS library that offers X25519MLKEM768, for example OpenSSL 3.5 or later or Go 1.24 or later; list the ledger's clients and their runtimes first
+  - [ ] Verify: `python3 scripts/pqc.py probe --targets LB_DNS:443`
+  - [ ] Accept: Every internet-facing listener uses a PQ policy (IaC + probe evidence)
+  - [ ] Accept: Behind a CDN: the origin leg negotiates ML-KEM too (probe the origin directly)
+- [ ] **PQC-20558F** Private CA Acme Payments Service Mesh CA key (RSA) - `platform` | Platform engineering | target 2027-12-03 | playbook `pki-ca`
+  - Locations: `aws:111122223333:us-east-1:acm-pca:ca/Acme Payments Service Mesh CA`
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+  - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+  - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+  - [ ] Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+  - [ ] Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+  - [ ] Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+  - [ ] Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+  - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
+  - [ ] Accept: PQ root and issuing CA operational in HSM
+  - [ ] Accept: Root distributed to all managed trust stores
+- [ ] **PQC-126EA6** Certificate key (RSA) - `merchant-portal` | Merchant experience team | target 2027-12-03 | playbook `cert-reissue`
+  - Locations: `aws:111122223333:us-east-1:acm:certificate/00000002-000`
+  - [ ] Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
+  - [ ] Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal
+  - [ ] Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates
+  - [ ] Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)
+  - [ ] NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)
+  - [ ] Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)
+  - [ ] Remove expired / unused certificates from the repository
+  - [ ] Verify: `openssl x509 -in cert.pem -noout -text | grep -E 'Public Key Algorithm|NIST CURVE|Signature Algorithm|Not After'`
+  - [ ] Accept: Every listed certificate renews automatically, with a lifetime of 90 days or less
+  - [ ] Accept: ML-DSA leaves issued where relying parties validate them
+- [ ] **PQC-72F8A7** Certificate key (RSA) - `merchant-api` | Developer platform team | target 2027-12-03 | playbook `cert-reissue`
+  - Locations: `aws:111122223333:us-east-1:acm:certificate/00000004-000`
+  - [ ] Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
+  - [ ] Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal
+  - [ ] Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates
+  - [ ] Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)
+  - [ ] NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)
+  - [ ] Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)
+  - [ ] Remove expired / unused certificates from the repository
+  - [ ] Verify: `openssl x509 -in cert.pem -noout -text | grep -E 'Public Key Algorithm|NIST CURVE|Signature Algorithm|Not After'`
+  - [ ] Accept: Every listed certificate renews automatically, with a lifetime of 90 days or less
+  - [ ] Accept: ML-DSA leaves issued where relying parties validate them
+- [ ] **PQC-A99A8C** Certificate with RSA key - `merchant-api` | Developer platform team | target 2027-12-03 | playbook `cert-reissue`
+  - Locations: `endpoint:api.payments.example.com:443`
+  - [ ] Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
+  - [ ] Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal
+  - [ ] Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates
+  - [ ] Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)
+  - [ ] NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)
+  - [ ] Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)
+  - [ ] Remove expired / unused certificates from the repository
+  - [ ] Verify: `openssl x509 -in cert.pem -noout -text | grep -E 'Public Key Algorithm|NIST CURVE|Signature Algorithm|Not After'`
+  - [ ] Accept: Every listed certificate renews automatically, with a lifetime of 90 days or less
+  - [ ] Accept: ML-DSA leaves issued where relying parties validate them
+- [ ] **PQC-A9FC48** Certificate with RSA key - `merchant-portal` | Merchant experience team | target 2027-12-03 | playbook `cert-reissue`
+  - Locations: `endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443`
+  - [ ] Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
+  - [ ] Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal
+  - [ ] Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates
+  - [ ] Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)
+  - [ ] NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)
+  - [ ] Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)
+  - [ ] Remove expired / unused certificates from the repository
+  - [ ] Verify: `openssl x509 -in cert.pem -noout -text | grep -E 'Public Key Algorithm|NIST CURVE|Signature Algorithm|Not After'`
+  - [ ] Accept: Every listed certificate renews automatically, with a lifetime of 90 days or less
+  - [ ] Accept: ML-DSA leaves issued where relying parties validate them
+- [ ] **PQC-1A5080** Certificate with RSA key - `settlement` | Settlement engineering | target 2027-12-03 | playbook `cert-reissue`
+  - Locations: `endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443`
+  - [ ] Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
+  - [ ] Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal
+  - [ ] Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates
+  - [ ] Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)
+  - [ ] NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)
+  - [ ] Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)
+  - [ ] Remove expired / unused certificates from the repository
+  - [ ] Verify: `openssl x509 -in cert.pem -noout -text | grep -E 'Public Key Algorithm|NIST CURVE|Signature Algorithm|Not After'`
+  - [ ] Accept: Every listed certificate renews automatically, with a lifetime of 90 days or less
+  - [ ] Accept: ML-DSA leaves issued where relying parties validate them
+- [ ] **PQC-566957** Certificate key (RSA) - `settlement` | Settlement engineering | target 2027-12-03 | playbook `cert-reissue`
+  - Locations: `aws:111122223333:us-east-1:acm:certificate/00000003-000`
+  - [ ] Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
+  - [ ] Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal
+  - [ ] Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates
+  - [ ] Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)
+  - [ ] NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)
+  - [ ] Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)
+  - [ ] Remove expired / unused certificates from the repository
+  - [ ] Verify: `openssl x509 -in cert.pem -noout -text | grep -E 'Public Key Algorithm|NIST CURVE|Signature Algorithm|Not After'`
+  - [ ] Accept: Every listed certificate renews automatically, with a lifetime of 90 days or less
+  - [ ] Accept: ML-DSA leaves issued where relying parties validate them
+- [ ] **PQC-59DB1D** AWS KMS EC key - `checkout` | Checkout platform team | target 2027-12-03 | playbook `kms`
+  - Locations: `aws:111122223333:us-east-1:kms:key/00000032-0000-4000-8000-000000000032`
+  - [ ] Create a PQ key (e.g. AWS KMS ML_DSA_87) alongside the classical key
+  - [ ] Update signers to use the new key; verifiers to accept both during transition
+  - [ ] For RSA decrypt/wrap keys: move to symmetric AES-256 envelope encryption, or ML-KEM key specs (AWS KMS ML_KEM_1024 with ENCAPSULATE_DECAPSULATE; GCP ml-kem-1024)
+  - [ ] Schedule deletion of the classical key after the transition window
+  - [ ] Checkout both issues and verifies these tokens (session_tokens.py issue and verify), so no third party needs a signature. Switch to HS256 with a KMS HMAC key, or to an opaque session reference looked up server-side; either removes the quantum-vulnerable key with no post-quantum algorithm
+  - [ ] Do not swap in ML-DSA-65: its 3,309-byte signature makes each token about 4.4 KB once encoded, more than a cookie holds
+  - [ ] Keep verification pinned to an explicit algorithm list (session_tokens.py:19) during the switch, and accept both formats only until the last 15-minute ES256 token has expired
+  - [ ] Verify: `aws kms describe-key --key-id KEY --query KeyMetadata.KeySpec`
+  - [ ] Accept: No asymmetric classical KMS key used for new signatures/wrapping
+- [ ] **PQC-36DC96** ECDSA signature (pyca/cryptography) - `terminal-pki` | Terminal security team | target 2027-12-03 | playbook `sig-code`
+  - Locations: `services/terminals/attestation.py:11`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-634FE8** AWS KMS RSA key - `merchant-api` | Developer platform team | target 2027-12-03 | playbook `kms`
+  - Locations: `aws:111122223333:us-east-1:kms:key/00000031-0000-4000-8000-000000000031`
+  - [ ] Create a PQ key (e.g. AWS KMS ML_DSA_87) alongside the classical key
+  - [ ] Update signers to use the new key; verifiers to accept both during transition
+  - [ ] For RSA decrypt/wrap keys: move to symmetric AES-256 envelope encryption, or ML-KEM key specs (AWS KMS ML_KEM_1024 with ENCAPSULATE_DECAPSULATE; GCP ml-kem-1024)
+  - [ ] Schedule deletion of the classical key after the transition window
+  - [ ] Ask whether merchants need a public-key signature at all. A per-merchant HMAC-SHA-256 secret proves the webhook came from Acme with no post-quantum change, and it is what most webhook senders use
+  - [ ] If public-key verification stays, publish an ML-DSA-65 verification key and send both signatures, in separate headers, during the transition. Check merchant frameworks accept a 3,309-byte signature header
+  - [ ] Announce it in the developer changelog with a cut-off date for RSA-only verification
+  - [ ] Verify: `aws kms describe-key --key-id KEY --query KeyMetadata.KeySpec`
+  - [ ] Accept: No asymmetric classical KMS key used for new signatures/wrapping
+- [ ] **PQC-E91C18** AWS KMS RSA key - `settlement` | Settlement engineering | target 2027-12-03 | playbook `kms`
+  - Locations: `aws:111122223333:us-east-1:kms:key/00000033-0000-4000-8000-000000000033`
+  - [ ] Create a PQ key (e.g. AWS KMS ML_DSA_87) alongside the classical key
+  - [ ] Update signers to use the new key; verifiers to accept both during transition
+  - [ ] For RSA decrypt/wrap keys: move to symmetric AES-256 envelope encryption, or ML-KEM key specs (AWS KMS ML_KEM_1024 with ENCAPSULATE_DECAPSULATE; GCP ml-kem-1024)
+  - [ ] Schedule deletion of the classical key after the transition window
+  - [ ] Verify: `aws kms describe-key --key-id KEY --query KeyMetadata.KeySpec`
+  - [ ] Accept: No asymmetric classical KMS key used for new signatures/wrapping
+- [ ] **PQC-07BC54** EC2 SSH key pair (ed25519) - `platform` | Platform engineering | target 2027-12-03 | playbook `ssh-keys`
+  - Locations: `aws:111122223333:us-east-1:ec2:key-pair/ops-break-glass`
+  - [ ] Revoke ssh-dss and RSA < 3072 keys
+  - [ ] Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
+  - [ ] Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
+  - [ ] Move to short-lived SSH certificates from a central SSH CA
+  - [ ] Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+  - [ ] Verify: `ssh-keygen -lf ~/.ssh/authorized_keys`
+  - [ ] Accept: No DSA / RSA < 3072 user keys
+  - [ ] Accept: ML-DSA keys used wherever servers support them
+- [ ] **PQC-CFF63D** AWS KMS EdDSA key - `platform` | Platform engineering | target 2027-12-03 | playbook `kms`
+  - Locations: `aws:111122223333:us-east-1:kms:key/00000034-0000-4000-8000-000000000034`
+  - [ ] Create a PQ key (e.g. AWS KMS ML_DSA_87) alongside the classical key
+  - [ ] Update signers to use the new key; verifiers to accept both during transition
+  - [ ] For RSA decrypt/wrap keys: move to symmetric AES-256 envelope encryption, or ML-KEM key specs (AWS KMS ML_KEM_1024 with ENCAPSULATE_DECAPSULATE; GCP ml-kem-1024)
+  - [ ] Schedule deletion of the classical key after the transition window
+  - [ ] Verify: `aws kms describe-key --key-id KEY --query KeyMetadata.KeySpec`
+  - [ ] Accept: No asymmetric classical KMS key used for new signatures/wrapping
+- [ ] **PQC-D58C2C** JWT/JWS/COSE classical signature algorithm - `checkout` | Checkout platform team | target 2027-12-03 | playbook `jwt-signing`
+  - Locations: `services/checkout/session_tokens.py:9`
+  - [ ] If the issuer is also the only verifier (session tokens, service-internal state), switch to HS256 (HS384 for CNSA 2.0) with a managed secret such as a KMS HMAC key, or to an opaque reference: quantum-safe today, with no change in token size
+  - [ ] Shorten token lifetimes and automate JWKS key rotation (cheap agility win now)
+  - [ ] Make verifiers select keys by kid/alg from JWKS (no hard-coded algorithms)
+  - [ ] Before piloting ML-DSA, measure token size: an ML-DSA-65 signature alone is 3,309 bytes (about 4.4 KB base64url), more than a browser cookie holds (about 4 KB), so tokens in cookies or URLs may have to move to headers or server-side references
+  - [ ] JWE: replace RSA-OAEP / ECDH-ES with an ML-KEM based scheme when your library supports it, or move confidentiality to TLS with PQ groups
+  - [ ] Pilot ML-DSA-signed tokens for internal service-to-service auth
+  - [ ] Switch IdP signing once relying parties verify ML-DSA
+  - [ ] Verify: `Token from the IdP validates via JWKS with the new alg in staging`
+  - [ ] Accept: JWE uses no classical-only key agreement
+  - [ ] Accept: Verifiers algorithm-agile via JWKS
+
+## P2 - Plan before the deadline (7 issues, ~3.5 person-weeks)
+
+- [ ] **PQC-6BC23B** Database server CA (RSA) - `ledger` | Ledger team | target 2030-12-31 | playbook `db-tls`
+  - Locations: `aws:111122223333:us-east-1:rds:db/ledger-db`
+  - [ ] Require TLS for all client connections
+  - [ ] Set minimum TLS 1.2 (1.3 where clients allow) and PQ groups where the engine exposes them
+  - [ ] Rotate managed-DB CA to an RSA-4096 / ECC-384 CA bundle now; plan ML-DSA when offered
+  - [ ] Update client trust bundles before rotating
+  - [ ] Verify: `openssl s_client -starttls postgres -connect DB:5432 -groups X25519MLKEM768 </dev/null`
+  - [ ] Accept: All DB connections TLS 1.2+; PQ group negotiated where supported
+- [ ] **PQC-E0635C** Database server CA (ECDSA P-384) - `ledger` | Ledger team | target 2030-12-31 | playbook `db-tls`
+  - Locations: `aws:111122223333:us-east-1:rds:db/reporting-db`
+  - [ ] Require TLS for all client connections
+  - [ ] Set minimum TLS 1.2 (1.3 where clients allow) and PQ groups where the engine exposes them
+  - [ ] Rotate managed-DB CA to an RSA-4096 / ECC-384 CA bundle now; plan ML-DSA when offered
+  - [ ] Update client trust bundles before rotating
+  - [ ] Verify: `openssl s_client -starttls postgres -connect DB:5432 -groups X25519MLKEM768 </dev/null`
+  - [ ] Accept: All DB connections TLS 1.2+; PQ group negotiated where supported
+- [ ] **PQC-BFB7A9** EC2 SSH key pair (rsa) - `platform` | Platform engineering | target 2030-12-31 | playbook `ssh-keys`
+  - Locations: `aws:111122223333:us-east-1:ec2:key-pair/bastion-2019`
+  - [ ] Revoke ssh-dss and RSA < 3072 keys
+  - [ ] Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
+  - [ ] Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
+  - [ ] Move to short-lived SSH certificates from a central SSH CA
+  - [ ] Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+  - [ ] Verify: `ssh-keygen -lf ~/.ssh/authorized_keys`
+  - [ ] Accept: No DSA / RSA < 3072 user keys
+  - [ ] Accept: ML-DSA keys used wherever servers support them
+- [ ] **PQC-F1CDCA** TLS 1.2 still accepted (classical-only fallback) - `checkout` | Checkout platform team | target 2030-12-31 | playbook `tls-config`
+  - Locations: `endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443`
+  - [ ] Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
+  - [ ] Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
+  - [ ] Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
+  - [ ] For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
+  - [ ] Roll out to canary, check handshake errors and p99 latency, then fleet
+  - [ ] Re-run the probe and record the negotiated group as evidence
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'`
+  - [ ] Accept: Probe shows SecP384r1MLKEM1024 negotiated (CNSA) or X25519MLKEM768 (NIST profile)
+  - [ ] Accept: No increase in handshake failures after 7 days in production
+- [ ] **PQC-9A5332** TLS 1.2 still accepted (classical-only fallback) - `merchant-api` | Developer platform team | target 2030-12-31 | playbook `tls-config`
+  - Locations: `endpoint:api.payments.example.com:443`
+  - [ ] Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
+  - [ ] Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
+  - [ ] Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
+  - [ ] For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
+  - [ ] Roll out to canary, check handshake errors and p99 latency, then fleet
+  - [ ] Re-run the probe and record the negotiated group as evidence
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'`
+  - [ ] Accept: Probe shows SecP384r1MLKEM1024 negotiated (CNSA) or X25519MLKEM768 (NIST profile)
+  - [ ] Accept: No increase in handshake failures after 7 days in production
+- [ ] **PQC-DDEA62** TLS 1.2 still accepted (classical-only fallback) - `merchant-portal` | Merchant experience team | target 2030-12-31 | playbook `tls-config`
+  - Locations: `endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443`
+  - [ ] Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
+  - [ ] Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
+  - [ ] Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
+  - [ ] For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
+  - [ ] Roll out to canary, check handshake errors and p99 latency, then fleet
+  - [ ] Re-run the probe and record the negotiated group as evidence
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'`
+  - [ ] Accept: Probe shows SecP384r1MLKEM1024 negotiated (CNSA) or X25519MLKEM768 (NIST profile)
+  - [ ] Accept: No increase in handshake failures after 7 days in production
+- [ ] **PQC-5ED73E** TLS 1.2 still enabled (classical-only fallback) - `terminal-pki` | Terminal security team | target 2030-12-31 | playbook `tls-config`
+  - Locations: `deploy/nginx/terminal-gateway.conf:11`
+  - [ ] Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
+  - [ ] Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
+  - [ ] Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
+  - [ ] For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
+  - [ ] Roll out to canary, check handshake errors and p99 latency, then fleet
+  - [ ] Re-run the probe and record the negotiated group as evidence
+  - [ ] Verify: `openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'`
+  - [ ] Accept: Probe shows SecP384r1MLKEM1024 negotiated (CNSA) or X25519MLKEM768 (NIST profile)
+  - [ ] Accept: No increase in handshake failures after 7 days in production
+
+## P3 - Backlog, before the deadline (1 issues, ~0.2 person-weeks)
+
+- [ ] **PQC-307C7C** RSA key generation (pyca/cryptography) - `merchant-api` | Developer platform team | target 2030-12-31 | playbook `sig-code`
+  - Locations: `services/webhooks/signing.py:10`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date

@@ -1,0 +1,588 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:a9b2bfdf-f8f9-57b2-be6a-be005941c0e5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-03T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqc-audit",
+          "version": "1.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "bitcoin",
+      "version": "2f3f6397bb92"
+    },
+    "properties": [
+      {
+        "name": "pqc-audit:profile",
+        "value": "nist"
+      },
+      {
+        "name": "pqc-audit:readiness",
+        "value": "0.0"
+      },
+      {
+        "name": "pqc-audit:baseline",
+        "value": "2026-12-03"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-4096",
+      "name": "RSA-4096",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "4096",
+          "classicalSecurityLevel": 152,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/c001085271d4e55d5a837a03a42b5cbdab2628628722b4eafe174b8facd50c35",
+      "name": "certificate Bitcoin Core Code Signing LLC",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "Bitcoin Core Code Signing LLC",
+          "issuerName": "DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1",
+          "notValidBefore": "2024-05-22T00:00:00Z",
+          "notValidAfter": "2027-05-31T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "contrib/windeploy/win-codesign.cert",
+            "line": 1,
+            "additionalContext": "CERT-KEY: CN=Bitcoin Core Code Signing LLC; issuer=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1; key=RSA-4096; sig=sha"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "False"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "c001085271d4e55d5a837a03a42b5cbdab2628628722b4eafe174b8facd50c35"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-0556EC"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/46011ede1c147eb2bc731a539b7c047b7ee93e48b9d3c3ba710ce132bbdfac6b",
+      "name": "certificate DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1",
+          "issuerName": "DigiCert Trusted Root G4",
+          "notValidBefore": "2021-04-29T00:00:00Z",
+          "notValidAfter": "2036-04-28T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "contrib/windeploy/win-codesign.cert",
+            "line": 43,
+            "additionalContext": "CERT-CA-KEY: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1; issuer=DigiCert Trusted Root G4; key=RSA-4096; sig=sha384Wi"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha384WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "46011ede1c147eb2bc731a539b7c047b7ee93e48b9d3c3ba710ce132bbdfac6b"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-26533C"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988",
+      "name": "certificate DigiCert Trusted Root G4",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "DigiCert Trusted Root G4",
+          "issuerName": "DigiCert Trusted Root G4",
+          "notValidBefore": "2013-08-01T00:00:00Z",
+          "notValidAfter": "2038-01-15T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "contrib/windeploy/win-codesign.cert",
+            "line": 81,
+            "additionalContext": "CERT-CA-KEY: CN=DigiCert Trusted Root G4; issuer=DigiCert Trusted Root G4; key=RSA-4096; sig=sha384WithRSA; expires=2038-01-15; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha384WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-26533C"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/eddsa",
+      "name": "EdDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/i2p.cpp",
+            "line": 359,
+            "additionalContext": "I2P-SAM-ED25519: SIGNATURE_TYPE=7"
+          },
+          {
+            "location": "src/i2p.cpp",
+            "line": 427,
+            "additionalContext": "I2P-SAM-ED25519: SIGNATURE_TYPE=7"
+          },
+          {
+            "location": "src/torcontrol.cpp",
+            "line": 72,
+            "additionalContext": "TOR-ONION-V3: NEW:ED25519-V3"
+          },
+          {
+            "location": "src/torcontrol.cpp",
+            "line": 73,
+            "additionalContext": "TOR-ONION-V3: ED25519-V3"
+          },
+          {
+            "location": "test/functional/feature_torcontrol.py",
+            "line": 17,
+            "additionalContext": "TOR-ONION-V3: ED25519-V3"
+          },
+          {
+            "location": "test/functional/feature_torcontrol.py",
+            "line": 187,
+            "additionalContext": "TOR-ONION-V3: NEW:ED25519-V3"
+          },
+          {
+            "location": "test/functional/feature_torcontrol.py",
+            "line": 367,
+            "additionalContext": "TOR-ONION-V3: NEW:ED25519-V3"
+          },
+          {
+            "location": "test/functional/feature_torcontrol.py",
+            "line": 411,
+            "additionalContext": "TOR-ONION-V3: ED25519-V3"
+          },
+          {
+            "location": "test/functional/feature_torcontrol.py",
+            "line": 412,
+            "additionalContext": "TOR-ONION-V3: ED25519-V3"
+          },
+          {
+            "location": "test/functional/feature_torcontrol.py",
+            "line": 413,
+            "additionalContext": "TOR-ONION-V3: ED25519-V3"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-533FBA,PQC-8B5A69,PQC-CC58DE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-secp256k1",
+      "name": "ECDSA-secp256k1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "secp256k1",
+          "curve": "secp256k1",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/key.cpp",
+            "line": 219,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_sign("
+          },
+          {
+            "location": "src/key.cpp",
+            "line": 224,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_sign("
+          },
+          {
+            "location": "src/key.cpp",
+            "line": 233,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_verify("
+          },
+          {
+            "location": "src/key.cpp",
+            "line": 257,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_sign_recoverable("
+          },
+          {
+            "location": "src/key.cpp",
+            "line": 267,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_recover("
+          },
+          {
+            "location": "src/pubkey.cpp",
+            "line": 297,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_verify("
+          },
+          {
+            "location": "src/pubkey.cpp",
+            "line": 310,
+            "additionalContext": "C-SECP256K1-ECDSA: secp256k1_ecdsa_recover("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-0C2C98"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdh-secp256k1",
+      "name": "ECDH-secp256k1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "parameterSetIdentifier": "secp256k1",
+          "curve": "secp256k1",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/key.cpp",
+            "line": 336,
+            "additionalContext": "C-SECP256K1-ECDH: secp256k1_ellswift_xdh("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-2511F8"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/schnorr-secp256k1",
+      "name": "Schnorr-secp256k1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "secp256k1",
+          "curve": "secp256k1",
+          "classicalSecurityLevel": 128
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/key.cpp",
+            "line": 426,
+            "additionalContext": "C-SECP256K1-SCHNORR: secp256k1_schnorrsig_sign32("
+          },
+          {
+            "location": "src/key.cpp",
+            "line": 431,
+            "additionalContext": "C-SECP256K1-SCHNORR: secp256k1_schnorrsig_verify("
+          },
+          {
+            "location": "src/musig.cpp",
+            "line": 234,
+            "additionalContext": "C-SECP256K1-SCHNORR: secp256k1_musig_partial_sign("
+          },
+          {
+            "location": "src/musig.cpp",
+            "line": 241,
+            "additionalContext": "C-SECP256K1-SCHNORR: secp256k1_musig_partial_sig_verify("
+          },
+          {
+            "location": "src/musig.cpp",
+            "line": 325,
+            "additionalContext": "C-SECP256K1-SCHNORR: secp256k1_musig_partial_sig_verify("
+          },
+          {
+            "location": "src/pubkey.cpp",
+            "line": 241,
+            "additionalContext": "C-SECP256K1-SCHNORR: secp256k1_schnorrsig_verify("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-F5F2F5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/sha-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/functional/feature_taproot.py",
+            "line": 1409,
+            "additionalContext": "PY-WEAK-HASH: hashlib.sha1"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "classically-broken"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-D02448"
+        }
+      ]
+    }
+  ]
+}

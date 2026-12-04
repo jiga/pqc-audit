@@ -1,0 +1,30 @@
+<svg class="pq-chart" viewBox="0 0 520 216" width="100%" role="img" aria-label="Findings needing action by algorithm" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet" style="max-width:520px"><style>
+.pq-chart { font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; }
+.pq-chart text { fill: #0F172A; font-size: 12px; }
+.pq-chart .ink2 { fill: #475569; }
+.pq-chart .title { font-size: 13px; font-weight: 600; }
+.pq-chart .strong { font-weight: 700; }
+.pq-chart .inv { fill: #ffffff; }
+.pq-chart .grid { stroke: #E2E8F0; stroke-width: 1; }
+.pq-chart .axis { stroke: #CBD5E1; stroke-width: 1; }
+.pq-chart .today { stroke: #0F172A; stroke-width: 1.5; }
+.pq-chart .ms { stroke: #64748B; stroke-width: 1; }
+.pq-chart .s1 { fill: #257de0; }
+.pq-chart .t0 { fill: #7a1718; } .pq-chart .t1 { fill: #b52a2b; }
+.pq-chart .t2 { fill: #e05253; } .pq-chart .t3 { fill: #f0999a; }
+.pq-chart .empty { fill: #F1F5F9; }
+.pq-chart .track { fill: #E2E8F0; }
+.pq-chart .ribbon { fill: #257de0; opacity: .26; }
+.pq-chart g:hover > .ribbon { opacity: .5; }
+.pq-chart .node { fill: #0F172A; }
+.pq-dark text { fill: #E2E8F0; }
+.pq-dark .ink2 { fill: #94A3B8; }
+.pq-dark .ink-on { fill: #0B1426; font-weight: 700; }
+.pq-dark .grid { stroke: #22406A; }
+.pq-dark .axis { stroke: #3B5B8A; }
+.pq-dark .bg { fill: #0B1426; }
+.pq-dark .panel { fill: #13233D; stroke: #22406A; }
+.pq-chart .d1 { fill: #338ced; } .pq-chart .d2 { fill: #d28e05; } .pq-chart .d3 { fill: #00a888; }
+.pq-chart .crit { fill: #eb6263; } .pq-chart .good { fill: #0aac23; }
+.pq-chart .hatch { fill: url(#pq-hatch); }
+</style><rect width="100%" height="100%" fill="#ffffff"/><line class="axis" x1="170" y1="2" x2="170" y2="212"/><g><title>ECDSA: 34</title><text x="162" y="16" text-anchor="end">ECDSA</text><path class="s1" d="M170.0,4.0h290.0a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-290.0z"/><text x="470.0" y="16">34</text></g><g><title>EdDSA: 23</title><text x="162" y="42" text-anchor="end">EdDSA</text><path class="s1" d="M170.0,30.0h194.9a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-194.9z"/><text x="374.9" y="42">23</text></g><g><title>DH: 15</title><text x="162" y="68" text-anchor="end">DH</text><path class="s1" d="M170.0,56.0h125.7a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-125.7z"/><text x="305.7" y="68">15</text></g><g><title>ECDH: 11</title><text x="162" y="94" text-anchor="end">ECDH</text><path class="s1" d="M170.0,82.0h91.1a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-91.1z"/><text x="271.1" y="94">11</text></g><g><title>RSA: 10</title><text x="162" y="120" text-anchor="end">RSA</text><path class="s1" d="M170.0,108.0h82.5a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-82.5z"/><text x="262.5" y="120">10</text></g><g><title>SNTRUP761X25519-SHA512: 10</title><text x="162" y="146" text-anchor="end">SNTRUP761X25519-SHA512</text><path class="s1" d="M170.0,134.0h82.5a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-82.5z"/><text x="262.5" y="146">10</text></g><g><title>X25519: 8</title><text x="162" y="172" text-anchor="end">X25519</text><path class="s1" d="M170.0,160.0h65.2a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-65.2z"/><text x="245.2" y="172">8</text></g><g><title>SHA-1: 1</title><text x="162" y="198" text-anchor="end">SHA-1</text><path class="s1" d="M170.0,186.0h4.6a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-4.6z"/><text x="184.6" y="198">1</text></g></svg>

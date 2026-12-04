@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "pqc-audit",
+          "version": "1.1.0",
+          "rules": [
+            {
+              "id": "CFG-NGINX-PROTOCOLS-TLS12",
+              "name": "CfgNginxProtocolsTls12",
+              "shortDescription": {
+                "text": "TLS 1.2 still enabled (classical-only fallback)"
+              },
+              "fullDescription": {
+                "text": "TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other."
+              },
+              "help": {
+                "text": "Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints: Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade); Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid); Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow; For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it; Roll out to canary, check handshake errors and p99 latency, then fleet; Re-run the probe and record the negotiated group as evidence",
+                "markdown": "**Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints**\n\nTLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other.\n\n1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)\n2. Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)\n3. Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow\n4. For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it\n5. Roll out to canary, check handshake errors and p99 latency, then fleet\n6. Re-run the probe and record the negotiated group as evidence"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-2"
+                ],
+                "precision": "low",
+                "security-severity": "4.6"
+              }
+            },
+            {
+              "id": "CFG-NGINX-GROUPS",
+              "name": "CfgNginxGroups",
+              "shortDescription": {
+                "text": "TLS key-exchange groups"
+              },
+              "fullDescription": {
+                "text": "TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other."
+              },
+              "help": {
+                "text": "Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints: Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade); Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid); Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow; For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it; Roll out to canary, check handshake errors and p99 latency, then fleet; Re-run the probe and record the negotiated group as evidence",
+                "markdown": "**Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints**\n\nTLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other.\n\n1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)\n2. Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)\n3. Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow\n4. For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it\n5. Roll out to canary, check handshake errors and p99 latency, then fleet\n6. Re-run the probe and record the negotiated group as evidence"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-2"
+                ],
+                "precision": "high",
+                "security-severity": "8.2"
+              }
+            },
+            {
+              "id": "ANY-JWT-ALG",
+              "name": "AnyJwtAlg",
+              "shortDescription": {
+                "text": "JWT/JWS/COSE classical signature algorithm"
+              },
+              "fullDescription": {
+                "text": "RS*/ES*/PS*/EdDSA tokens become forgeable with a CRQC; JWE using RSA-OAEP or ECDH-ES is harvest-now-decrypt-later exposed and should move first."
+              },
+              "help": {
+                "text": "JWT / JOSE: plan ML-DSA signing; protect JWE key agreement first: If the issuer is also the only verifier (session tokens, service-internal state), switch to HS256 (HS384 for CNSA 2.0) with a managed secret such as a KMS HMAC key, or to an opaque reference: quantum-safe today, with no change in token size; Shorten token lifetimes and automate JWKS key rotation (cheap agility win now); Make verifiers select keys by kid/alg from JWKS (no hard-coded algorithms); Before piloting ML-DSA, measure token size: an ML-DSA-65 signature alone is 3,309 bytes (about 4.4 KB base64url), more than a browser cookie holds (about 4 KB), so tokens in cookies or URLs may have to move to headers or server-side references; JWE: replace RSA-OAEP / ECDH-ES with an ML-KEM based scheme when your library supports it, or move confidentiality to TLS with PQ groups; Pilot ML-DSA-signed tokens for internal service-to-service auth; Switch IdP signing once relying parties verify ML-DSA",
+                "markdown": "**JWT / JOSE: plan ML-DSA signing; protect JWE key agreement first**\n\nRS*/ES*/PS*/EdDSA tokens become forgeable with a CRQC; JWE using RSA-OAEP or ECDH-ES is harvest-now-decrypt-later exposed and should move first.\n\n1. If the issuer is also the only verifier (session tokens, service-internal state), switch to HS256 (HS384 for CNSA 2.0) with a managed secret such as a KMS HMAC key, or to an opaque reference: quantum-safe today, with no change in token size\n2. Shorten token lifetimes and automate JWKS key rotation (cheap agility win now)\n3. Make verifiers select keys by kid/alg from JWKS (no hard-coded algorithms)\n4. Before piloting ML-DSA, measure token size: an ML-DSA-65 signature alone is 3,309 bytes (about 4.4 KB base64url), more than a browser cookie holds (about 4 KB), so tokens in cookies or URLs may have to move to headers or server-side references\n5. JWE: replace RSA-OAEP / ECDH-ES with an ML-KEM based scheme when your library supports it, or move confidentiality to TLS with PQ groups\n6. Pilot ML-DSA-signed tokens for internal service-to-service auth\n7. Switch IdP signing once relying parties verify ML-DSA"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "medium",
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "PY-RSA-ENCRYPT",
+              "name": "PyRsaEncrypt",
+              "shortDescription": {
+                "text": "RSA encryption / key transport"
+              },
+              "fullDescription": {
+                "text": "RSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use."
+              },
+              "help": {
+                "text": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0): Introduce an algorithm identifier in the message/key format (crypto agility); Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published; Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key; Receiver: decapsulate; reject unknown algorithm identifiers; Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition; Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap); Remove the classical path once all peers are upgraded",
+                "markdown": "**Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)**\n\nRSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use.\n\n1. Introduce an algorithm identifier in the message/key format (crypto agility)\n2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published\n3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key\n4. Receiver: decapsulate; reject unknown algorithm identifiers\n5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition\n6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)\n7. Remove the classical path once all peers are upgraded"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "7.9"
+              }
+            },
+            {
+              "id": "PY-ECDSA-SIGN",
+              "name": "PyEcdsaSign",
+              "shortDescription": {
+                "text": "ECDSA signature (pyca/cryptography)"
+              },
+              "fullDescription": {
+                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "6.5"
+              }
+            },
+            {
+              "id": "PY-RSA-KEYGEN",
+              "name": "PyRsaKeygen",
+              "shortDescription": {
+                "text": "RSA key generation (pyca/cryptography)"
+              },
+              "fullDescription": {
+                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "2.3"
+              }
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "%SRCROOT%": {
+          "description": {
+            "text": "Root of acme-payments"
+          }
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CFG-NGINX-PROTOCOLS-TLS12",
+          "level": "warning",
+          "message": {
+            "text": "TLS 1.2 still enabled (classical-only fallback) [TLS1.2] - P2 (Plan before the deadline); Quantum-vulnerable TLS1.2 (protocol, transport). Playbook: tls-config"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "deploy/nginx/terminal-gateway.conf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-24a4568036"
+          },
+          "properties": {
+            "security-severity": "4.6",
+            "tier": "P2",
+            "score": 45.8,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-5ED73E",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "CFG-NGINX-GROUPS",
+          "level": "error",
+          "message": {
+            "text": "TLS key-exchange groups [classical (EC)DHE groups] - P0 (Act now (0-90 days)); Quantum-vulnerable classical (EC)DHE groups (key-agreement, key-establishment). Playbook: tls-config"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "deploy/nginx/terminal-gateway.conf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-2bf99f66af"
+          },
+          "properties": {
+            "security-severity": "8.2",
+            "tier": "P0",
+            "score": 82.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-5E8750",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-JWT-ALG",
+          "level": "error",
+          "message": {
+            "text": "JWT/JWS/COSE classical signature algorithm [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: jwt-signing"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "services/checkout/session_tokens.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-1e021c492d"
+          },
+          "properties": {
+            "security-severity": "6.0",
+            "tier": "P1",
+            "score": 60.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-D58C2C",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "PY-RSA-ENCRYPT",
+          "level": "error",
+          "message": {
+            "text": "RSA encryption / key transport [RSA] - P1 (Next 12 months); Quantum-vulnerable RSA (pke, key-establishment). Playbook: kex-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "services/settlement/files.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-ff5ec4335c"
+          },
+          "properties": {
+            "security-severity": "7.9",
+            "tier": "P1",
+            "score": 79.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-9B8345",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "PY-ECDSA-SIGN",
+          "level": "error",
+          "message": {
+            "text": "ECDSA signature (pyca/cryptography) [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "services/terminals/attestation.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-e6f89b6a5c"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "tier": "P1",
+            "score": 64.9,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-36DC96",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "PY-RSA-KEYGEN",
+          "level": "note",
+          "message": {
+            "text": "RSA key generation (pyca/cryptography) [RSA-3072] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "services/webhooks/signing.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-934ea4ac87"
+          },
+          "properties": {
+            "security-severity": "2.3",
+            "tier": "P3",
+            "score": 23.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-307C7C",
+            "deadline": "2030-12-31"
+          }
+        }
+      ],
+      "properties": {
+        "profile": "nist",
+        "baseline": "2026-12-03"
+      }
+    }
+  ]
+}

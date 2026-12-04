@@ -1,0 +1,1320 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "pqc-audit",
+          "version": "1.1.0",
+          "rules": [
+            {
+              "id": "RB-RSA",
+              "name": "RbRsa",
+              "shortDescription": {
+                "text": "Ruby OpenSSL RSA"
+              },
+              "fullDescription": {
+                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "6.4"
+              }
+            },
+            {
+              "id": "WEBPUSH-ECDH",
+              "name": "WebpushEcdh",
+              "shortDescription": {
+                "text": "Web Push payload encryption (RFC 8291, ECDH P-256)"
+              },
+              "fullDescription": {
+                "text": "RFC 8291 encrypts every push payload with ECDH on P-256, a classical key exchange on a curve NSA PP-26-4956 names, and the ciphertext passes through the browser vendor's push service (for example FCM, Mozilla autopush, Apple). The content key also depends on the subscription's 16-byte auth secret (RFC 8291 section 3.3), which the browser gives only to the application server. The push service, or anyone who records push traffic, cannot decrypt a payload by breaking ECDH alone, so Web Push is not a harvest-now-decrypt-later exposure on its own. What else protects a payload is that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone: browsers and push services must support a post-quantum scheme first, so the work within reach is defence in depth: put less in the payload."
+              },
+              "help": {
+                "text": "Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it: Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds; Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control; Keep any text that must stay in the payload short and non-sensitive (no private message bodies); Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties; Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions; VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads",
+                "markdown": "**Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it**\n\nRFC 8291 encrypts every push payload with ECDH on P-256, a classical key exchange on a curve NSA PP-26-4956 names, and the ciphertext passes through the browser vendor's push service (for example FCM, Mozilla autopush, Apple). The content key also depends on the subscription's 16-byte auth secret (RFC 8291 section 3.3), which the browser gives only to the application server. The push service, or anyone who records push traffic, cannot decrypt a payload by breaking ECDH alone, so Web Push is not a harvest-now-decrypt-later exposure on its own. What else protects a payload is that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone: browsers and push services must support a post-quantum scheme first, so the work within reach is defence in depth: put less in the payload.\n\n1. Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds\n2. Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control\n3. Keep any text that must stay in the payload short and non-sensitive (no private message bodies)\n4. Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties\n5. Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions\n6. VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "6.9"
+              }
+            },
+            {
+              "id": "RB-PKEY-GENERIC",
+              "name": "RbPkeyGeneric",
+              "shortDescription": {
+                "text": "Ruby OpenSSL PKey (generic API)"
+              },
+              "fullDescription": {
+                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "WEBPUSH-VAPID",
+              "name": "WebpushVapid",
+              "shortDescription": {
+                "text": "Web Push VAPID key (RFC 8292, ES256)"
+              },
+              "fullDescription": {
+                "text": "RFC 8291 encrypts every push payload with ECDH on P-256, a classical key exchange on a curve NSA PP-26-4956 names, and the ciphertext passes through the browser vendor's push service (for example FCM, Mozilla autopush, Apple). The content key also depends on the subscription's 16-byte auth secret (RFC 8291 section 3.3), which the browser gives only to the application server. The push service, or anyone who records push traffic, cannot decrypt a payload by breaking ECDH alone, so Web Push is not a harvest-now-decrypt-later exposure on its own. What else protects a payload is that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone: browsers and push services must support a post-quantum scheme first, so the work within reach is defence in depth: put less in the payload."
+              },
+              "help": {
+                "text": "Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it: Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds; Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control; Keep any text that must stay in the payload short and non-sensitive (no private message bodies); Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties; Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions; VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads",
+                "markdown": "**Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it**\n\nRFC 8291 encrypts every push payload with ECDH on P-256, a classical key exchange on a curve NSA PP-26-4956 names, and the ciphertext passes through the browser vendor's push service (for example FCM, Mozilla autopush, Apple). The content key also depends on the subscription's 16-byte auth secret (RFC 8291 section 3.3), which the browser gives only to the application server. The push service, or anyone who records push traffic, cannot decrypt a payload by breaking ECDH alone, so Web Push is not a harvest-now-decrypt-later exposure on its own. What else protects a payload is that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone: browsers and push services must support a post-quantum scheme first, so the work within reach is defence in depth: put less in the payload.\n\n1. Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds\n2. Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control\n3. Keep any text that must stay in the payload short and non-sensitive (no private message bodies)\n4. Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties\n5. Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions\n6. VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "6.4"
+              }
+            },
+            {
+              "id": "RB-EC",
+              "name": "RbEc",
+              "shortDescription": {
+                "text": "Ruby OpenSSL EC"
+              },
+              "fullDescription": {
+                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "2.1"
+              }
+            },
+            {
+              "id": "KEY-PRIVATE-IN-REPO",
+              "name": "KeyPrivateInRepo",
+              "shortDescription": {
+                "text": "Private key committed to repository (RSA)"
+              },
+              "fullDescription": {
+                "text": "Anyone with repository access (or a leaked clone) holds the key. This is a present-day compromise regardless of algorithm; rotation is also the moment to move to CNSA-strength keys."
+              },
+              "help": {
+                "text": "Remove private keys from source control, rotate, and purge history: Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported); Re-issue the certificate / rotate the SSH key and deploy; Revoke the old certificate / remove the old public key from authorized_keys; Delete the file and purge it from git history (coordinate a force-push); Add secret scanning (pre-commit + CI) to block re-introduction; Test fixtures: generate keys at test time instead of committing them",
+                "markdown": "**Remove private keys from source control, rotate, and purge history**\n\nAnyone with repository access (or a leaked clone) holds the key. This is a present-day compromise regardless of algorithm; rotation is also the moment to move to CNSA-strength keys.\n\n1. Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)\n2. Re-issue the certificate / rotate the SSH key and deploy\n3. Revoke the old certificate / remove the old public key from authorized_keys\n4. Delete the file and purge it from git history (coordinate a force-push)\n5. Add secret scanning (pre-commit + CI) to block re-introduction\n6. Test fixtures: generate keys at test time instead of committing them"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "2.3"
+              }
+            },
+            {
+              "id": "KEY-PUBLIC",
+              "name": "KeyPublic",
+              "shortDescription": {
+                "text": "Public key (RSA)"
+              },
+              "fullDescription": {
+                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "2.1"
+              }
+            },
+            {
+              "id": "RB-WEAK-HASH",
+              "name": "RbWeakHash",
+              "shortDescription": {
+                "text": "Weak hash (MD5/SHA-1)"
+              },
+              "fullDescription": {
+                "text": "MD5 and SHA-1 are collision-broken today. CNSA 2.0 requires SHA-384 or SHA-512."
+              },
+              "help": {
+                "text": "Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses: Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384; Passwords: use a password hash (Argon2id / scrypt / PBKDF2-SHA-512), not a bare digest; Store algorithm identifiers alongside stored digests for migration; Non-security uses: annotate as accepted (pqc.py annotate ... --triage accepted_risk)",
+                "markdown": "**Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses**\n\nMD5 and SHA-1 are collision-broken today. CNSA 2.0 requires SHA-384 or SHA-512.\n\n1. Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384\n2. Passwords: use a password hash (Argon2id / scrypt / PBKDF2-SHA-512), not a bare digest\n3. Store algorithm identifiers alongside stored digests for migration\n4. Non-security uses: annotate as accepted (pqc.py annotate ... --triage accepted_risk)"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "medium",
+                "security-severity": "1.5"
+              }
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "%SRCROOT%": {
+          "description": {
+            "text": "Root of github.com/mastodon/mastodon @ b9f92659ee91"
+          }
+        }
+      },
+      "results": [
+        {
+          "ruleId": "RB-RSA",
+          "level": "error",
+          "message": {
+            "text": "Ruby OpenSSL RSA [RSA] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/lib/multibase.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 56
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-4b89842149"
+          },
+          "properties": {
+            "security-severity": "6.4",
+            "tier": "P1",
+            "score": 64.4,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-589913",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "WEBPUSH-ECDH",
+          "level": "error",
+          "message": {
+            "text": "Web Push payload encryption (RFC 8291, ECDH P-256) [ECDH] - P1 (Next 12 months); Quantum-vulnerable ECDH (key-agreement, key-establishment). Playbook: web-push"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/lib/web_push_request.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 38
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-ff3a11ef96"
+          },
+          "properties": {
+            "security-severity": "6.9",
+            "tier": "P1",
+            "score": 69.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-7C0049",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "WEBPUSH-ECDH",
+          "level": "error",
+          "message": {
+            "text": "Web Push payload encryption (RFC 8291, ECDH P-256) [ECDH] - P1 (Next 12 months); Quantum-vulnerable ECDH (key-agreement, key-establishment). Playbook: web-push"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/lib/web_push_request.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 46
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-75a7bf45cb"
+          },
+          "properties": {
+            "security-severity": "6.9",
+            "tier": "P1",
+            "score": 69.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-7C0049",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-RSA",
+          "level": "error",
+          "message": {
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/models/account.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 565
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-36a4e9ef88"
+          },
+          "properties": {
+            "security-severity": "6.4",
+            "tier": "P1",
+            "score": 64.4,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-589913",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-RSA",
+          "level": "error",
+          "message": {
+            "text": "Ruby OpenSSL RSA [RSA] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/models/keypair.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-bad0eac164"
+          },
+          "properties": {
+            "security-severity": "6.4",
+            "tier": "P1",
+            "score": 64.4,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-589913",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-PKEY-GENERIC",
+          "level": "error",
+          "message": {
+            "text": "Ruby OpenSSL PKey (generic API) [EdDSA] - P1 (Next 12 months); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/models/fasp/provider.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 129
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a170a314c5"
+          },
+          "properties": {
+            "security-severity": "6.0",
+            "tier": "P1",
+            "score": 60.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-65B7AE",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "WEBPUSH-ECDH",
+          "level": "error",
+          "message": {
+            "text": "Web Push payload encryption (RFC 8291, ECDH P-256) [ECDH] - P1 (Next 12 months); Quantum-vulnerable ECDH (key-agreement, key-establishment). Playbook: web-push"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/validators/web_push_key_validator.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-7d033d6525"
+          },
+          "properties": {
+            "security-severity": "6.9",
+            "tier": "P1",
+            "score": 69.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-7C0049",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "WEBPUSH-VAPID",
+          "level": "note",
+          "message": {
+            "text": "Web Push VAPID key (RFC 8292, ES256) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: web-push"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/environments/development.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 44
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-7aa318d071"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-76F236",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "WEBPUSH-VAPID",
+          "level": "note",
+          "message": {
+            "text": "Web Push VAPID key (RFC 8292, ES256) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: web-push"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/environments/test.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-6808bd7f53"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-76F236",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-RSA",
+          "level": "error",
+          "message": {
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "db/migrate/20190715164535_add_instance_actor.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-c0cf72d292"
+          },
+          "properties": {
+            "security-severity": "6.4",
+            "tier": "P1",
+            "score": 64.4,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-589913",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-RSA",
+          "level": "error",
+          "message": {
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lib/mastodon/cli/accounts.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 575
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-8a74cc4e4e"
+          },
+          "properties": {
+            "security-severity": "6.4",
+            "tier": "P1",
+            "score": 64.4,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-589913",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "WEBPUSH-VAPID",
+          "level": "error",
+          "message": {
+            "text": "Web Push VAPID key (RFC 8292, ES256) [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: web-push"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lib/tasks/mastodon.rake",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 60
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-99382f70e4"
+          },
+          "properties": {
+            "security-severity": "6.4",
+            "tier": "P1",
+            "score": 64.4,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-81E39F",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "WEBPUSH-VAPID",
+          "level": "error",
+          "message": {
+            "text": "Web Push VAPID key (RFC 8292, ES256) [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: web-push"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lib/tasks/mastodon.rake",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 593
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-5aeeddf758"
+          },
+          "properties": {
+            "security-severity": "6.4",
+            "tier": "P1",
+            "score": 64.4,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-81E39F",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "RB-RSA",
+          "level": "note",
+          "message": {
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lib/tasks/tests.rake",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 192
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-2b1276ae34"
+          },
+          "properties": {
+            "security-severity": "1.6",
+            "tier": "P3",
+            "score": 15.7,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-ED4DE7",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-RSA",
+          "level": "note",
+          "message": {
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lib/tasks/tests.rake",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 249
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-bccebd21ee"
+          },
+          "properties": {
+            "security-severity": "1.6",
+            "tier": "P3",
+            "score": 15.7,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-ED4DE7",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-RSA",
+          "level": "note",
+          "message": {
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lib/tasks/tests.rake",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 350
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-9a9b3587f2"
+          },
+          "properties": {
+            "security-severity": "1.6",
+            "tier": "P3",
+            "score": 15.7,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-ED4DE7",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-RSA",
+          "level": "note",
+          "message": {
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lib/tasks/tests.rake",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 352
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-3fe7cdcb14"
+          },
+          "properties": {
+            "security-severity": "1.6",
+            "tier": "P3",
+            "score": 15.7,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-ED4DE7",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-RSA",
+          "level": "note",
+          "message": {
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lib/tasks/tests.rake",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 353
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-5f8d6deef2"
+          },
+          "properties": {
+            "security-severity": "1.6",
+            "tier": "P3",
+            "score": 15.7,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-ED4DE7",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-RSA",
+          "level": "note",
+          "message": {
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "lib/tasks/tests.rake",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 354
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-82beafed4b"
+          },
+          "properties": {
+            "security-severity": "1.6",
+            "tier": "P3",
+            "score": 15.7,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-ED4DE7",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-EC",
+          "level": "note",
+          "message": {
+            "text": "Ruby OpenSSL EC [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/fabricators/web_push_subscription_fabricator.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-4f393af307"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-36EDF5",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-EC",
+          "level": "note",
+          "message": {
+            "text": "Ruby OpenSSL EC [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/fabricators/webauthn_credential_fabricator.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-3fc114ec9f"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-36EDF5",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-PKEY-GENERIC",
+          "level": "note",
+          "message": {
+            "text": "Ruby OpenSSL PKey (generic API) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/lib/activitypub/object_integrity_proof_spec.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-25b65ef9f6"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-5C383D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-PKEY-GENERIC",
+          "level": "note",
+          "message": {
+            "text": "Ruby OpenSSL PKey (generic API) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/lib/activitypub/object_integrity_proof_spec.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 213
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-669bb22649"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-5C383D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-RSA",
+          "level": "note",
+          "message": {
+            "text": "Ruby OpenSSL RSA [RSA-1024] - P3 (Backlog, before the deadline); Classically broken today - exploitable without a quantum computer. Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/models/account_spec.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 782
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-b4c270b458"
+          },
+          "properties": {
+            "security-severity": "2.9",
+            "tier": "P3",
+            "score": 28.7,
+            "status": "classically-broken",
+            "issue": "PQC-AB56F5",
+            "deadline": "2027-03-03"
+          }
+        },
+        {
+          "ruleId": "KEY-PRIVATE-IN-REPO",
+          "level": "note",
+          "message": {
+            "text": "Private key committed to repository (RSA) [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: private-key-in-repo"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/requests/signature_verification_spec.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-90ee6ddf7f"
+          },
+          "properties": {
+            "security-severity": "2.3",
+            "tier": "P3",
+            "score": 22.9,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A47ACF",
+            "deadline": "2027-03-03"
+          }
+        },
+        {
+          "ruleId": "KEY-PRIVATE-IN-REPO",
+          "level": "note",
+          "message": {
+            "text": "Private key committed to repository (EdDSA) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: private-key-in-repo"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/requests/signature_verification_spec.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 700
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f3e52fd6c6"
+          },
+          "properties": {
+            "security-severity": "2.3",
+            "tier": "P3",
+            "score": 22.9,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-7265BA",
+            "deadline": "2027-03-03"
+          }
+        },
+        {
+          "ruleId": "KEY-PUBLIC",
+          "level": "note",
+          "message": {
+            "text": "Public key (RSA) [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/services/activitypub/fetch_remote_key_service_spec.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-d6fe0b7a9a"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-04E996",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-PUBLIC",
+          "level": "note",
+          "message": {
+            "text": "Public key (EdDSA) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/services/activitypub/fetch_remote_key_service_spec.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 132
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-fe8d81308d"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A7B9B8",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-PUBLIC",
+          "level": "note",
+          "message": {
+            "text": "Public key (RSA) [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/services/activitypub/fetch_remote_key_service_spec.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 150
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-6a2a60c9b4"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-04E996",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-PUBLIC",
+          "level": "note",
+          "message": {
+            "text": "Public key (RSA) [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/services/activitypub/process_activity_service_spec.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 288
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-801095190e"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-04E996",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-PUBLIC",
+          "level": "note",
+          "message": {
+            "text": "Public key (RSA) [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/support/signing_keys_helpers.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-9d5ad406d1"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-04E996",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "KEY-PRIVATE-IN-REPO",
+          "level": "note",
+          "message": {
+            "text": "Private key committed to repository (RSA) [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: private-key-in-repo"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/support/signing_keys_helpers.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f0fe7dc14a"
+          },
+          "properties": {
+            "security-severity": "2.3",
+            "tier": "P3",
+            "score": 22.9,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-A47ACF",
+            "deadline": "2027-03-03"
+          }
+        },
+        {
+          "ruleId": "RB-PKEY-GENERIC",
+          "level": "note",
+          "message": {
+            "text": "Ruby OpenSSL PKey (generic API) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/support/fasp/provider_request_helper.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-85310227f3"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-5C383D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RB-WEAK-HASH",
+          "level": "note",
+          "message": {
+            "text": "Weak hash (MD5/SHA-1) [MD5] - P3 (Backlog, before the deadline); Classically broken today - exploitable without a quantum computer. Playbook: weak-hash"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/workers/fasp/account_search_worker_spec.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 38
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-6b49cde38d"
+          },
+          "properties": {
+            "security-severity": "1.5",
+            "tier": "P3",
+            "score": 14.7,
+            "status": "classically-broken",
+            "issue": "PQC-FBB76C",
+            "deadline": "2027-03-03"
+          }
+        },
+        {
+          "ruleId": "RB-WEAK-HASH",
+          "level": "note",
+          "message": {
+            "text": "Weak hash (MD5/SHA-1) [MD5] - P3 (Backlog, before the deadline); Classically broken today - exploitable without a quantum computer. Playbook: weak-hash"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "spec/workers/fasp/account_search_worker_spec.rb",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 46
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-2990b75f2c"
+          },
+          "properties": {
+            "security-severity": "1.5",
+            "tier": "P3",
+            "score": 14.7,
+            "status": "classically-broken",
+            "issue": "PQC-FBB76C",
+            "deadline": "2027-03-03"
+          }
+        }
+      ],
+      "properties": {
+        "profile": "nist",
+        "baseline": "2026-12-03"
+      }
+    }
+  ]
+}

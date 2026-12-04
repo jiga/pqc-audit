@@ -1,0 +1,79 @@
+{
+  "findings": {},
+  "issues": {
+    "PQC-D02448": {
+      "triage": "test_only",
+      "note": "Hashes a dumped test-vector string to name it; not a security use"
+    },
+    "PQC-8B5A69": {
+      "triage": "test_only",
+      "note": "Functional test of the Tor control port"
+    },
+    "PQC-533FBA": {
+      "triage": "confirmed",
+      "note": "Read src/torcontrol.cpp:72-73: real key-type request to the Tor daemon",
+      "owner": "P2P maintainers (depends on Tor)",
+      "extra_steps": [
+        "src/torcontrol.cpp:72 requests NEW:ED25519-V3, the only onion-service key type Tor offers. Keep it in this one constant so a future post-quantum type is a one-line change, and track Tor's onion-service plans. Tor circuit key exchange happens inside Tor, outside this repository"
+      ]
+    },
+    "PQC-CC58DE": {
+      "triage": "confirmed",
+      "note": "Read src/i2p.cpp:359 and :427: real SAM destination type",
+      "owner": "P2P maintainers (depends on I2P)",
+      "extra_steps": [
+        "src/i2p.cpp:359 and :427 request SIGNATURE_TYPE=7 (Ed25519). Track the I2P router project's post-quantum roadmap; the exposure is forgery of the node's I2P identity, not of funds"
+      ]
+    },
+    "PQC-2511F8": {
+      "owner": "P2P transport maintainers (BIP324)",
+      "extra_steps": [
+        "src/key.cpp:336 CKey::ComputeBIP324ECDHSecret is the node's only key exchange. src/bip324.cpp derives every v2 session key from it, so recorded v2 P2P traffic is the harvest-now-decrypt-later exposure. It reveals transaction-relay metadata (which peer sent what), not keys or funds",
+        "Draft a BIP for a hybrid v2 handshake: keep the ElligatorSwift ECDH and add ML-KEM-768 (FIPS 203), feeding both shared secrets into the HKDF in src/bip324.cpp",
+        "Preserve BIP324's property that the handshake looks like random bytes: plain ML-KEM public keys and ciphertexts are distinguishable from random, so evaluate an obfuscated encoding (for example Kemeleon) before fixing the wire format",
+        "Negotiate the hybrid version next to v2 and fall back for old peers; measure the handshake growth (ML-KEM-768 adds a 1184-byte key and a 1088-byte ciphertext) on low-bandwidth and Tor links"
+      ]
+    },
+    "PQC-0C2C98": {
+      "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers",
+      "extra_steps": [
+        "Consensus-bound: ECDSA (legacy and SegWit v0) and BIP-340 Schnorr (Taproot) are verified in src/pubkey.cpp and produced in src/key.cpp. They cannot change without a soft fork, and no post-quantum signature is specified for Bitcoin yet",
+        "Track BIP-360 Pay-to-Merkle-Root (Draft): a Taproot-like output type without the key-path spend. It resists long-exposure attacks only; post-quantum signatures would need a separate, later BIP",
+        "Measure the long-exposure population: P2PK and P2TR key-path outputs and reused addresses publish the public key on-chain for as long as coins sit there, while P2PKH/P2WPKH reveal it only when spent. Report exposure per wallet output type (src/wallet/)",
+        "Keep CKey/CPubKey (src/key.h, src/pubkey.h) the single place where the signature scheme is chosen, so a future post-quantum scheme does not touch callers"
+      ]
+    },
+    "PQC-F5F2F5": {
+      "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers",
+      "extra_steps": [
+        "Consensus-bound: ECDSA (legacy and SegWit v0) and BIP-340 Schnorr (Taproot) are verified in src/pubkey.cpp and produced in src/key.cpp. They cannot change without a soft fork, and no post-quantum signature is specified for Bitcoin yet",
+        "Track BIP-360 Pay-to-Merkle-Root (Draft): a Taproot-like output type without the key-path spend. It resists long-exposure attacks only; post-quantum signatures would need a separate, later BIP",
+        "Measure the long-exposure population: P2PK and P2TR key-path outputs and reused addresses publish the public key on-chain for as long as coins sit there, while P2PKH/P2WPKH reveal it only when spent. Report exposure per wallet output type (src/wallet/)",
+        "Keep CKey/CPubKey (src/key.h, src/pubkey.h) the single place where the signature scheme is chosen, so a future post-quantum scheme does not touch callers",
+        "MuSig2 (src/musig.cpp) has no standardised post-quantum equivalent; list the wallet features that depend on it before any migration design"
+      ]
+    },
+    "PQC-26533C": {
+      "owner": "Release maintainers",
+      "extra_steps": [
+        "contrib/windeploy/win-codesign.cert: the Authenticode leaf (CN=Bitcoin Core Code Signing LLC) is RSA-4096 and expires 2027-05-31. At renewal the CA/Browser Forum code-signing rules require RSA-3072 or stronger, a classical minimum rather than a quantum fix; keep the key in an HSM or cloud KMS",
+        "Post-quantum Authenticode depends on Microsoft and the CA; track it, no repository change is possible yet",
+        "Release integrity also rests on Guix reproducible builds and PGP-signed SHA256SUMS attestations kept in the separate guix.sigs repository. Audit those builder keys separately; they are outside this scan"
+      ],
+      "triage": "accepted_risk",
+      "note": "Third-party public CA chain (DigiCert Trusted Root G4 and its RSA-4096 code-signing intermediate) bundled for Authenticode. Post-quantum Authenticode depends on Microsoft and the CA; review at the 2027-05-31 leaf renewal"
+    },
+    "PQC-0556EC": {
+      "owner": "Release maintainers",
+      "extra_steps": [
+        "contrib/windeploy/win-codesign.cert: the Authenticode leaf (CN=Bitcoin Core Code Signing LLC) is RSA-4096 and expires 2027-05-31. At renewal the CA/Browser Forum code-signing rules require RSA-3072 or stronger, a classical minimum rather than a quantum fix; keep the key in an HSM or cloud KMS",
+        "Post-quantum Authenticode depends on Microsoft and the CA; track it, no repository change is possible yet",
+        "Release integrity also rests on Guix reproducible builds and PGP-signed SHA256SUMS attestations kept in the separate guix.sigs repository. Audit those builder keys separately; they are outside this scan"
+      ]
+    }
+  },
+  "narrative": {
+    "executive": "Bitcoin Core's public-key cryptography rests on one elliptic curve, secp256k1: signatures (ECDSA, BIP-340 Schnorr, MuSig2) and the BIP324 encrypted peer-to-peer transport. Tor and I2P identities add Ed25519. None of it is post-quantum yet, so readiness under the NIST profile is 0/100. The one act-now item is the BIP324 key exchange: transport traffic recorded today could be decrypted by a future quantum computer, which would expose transaction-relay privacy (which node sent what), not keys or funds. The larger long-term risk is forged signatures on coins whose public keys are already on-chain. That cannot be fixed in this repository alone: it needs a consensus change. BIP-360 (Pay-to-Merkle-Root) is a draft that removes Taproot's key-path spend, and post-quantum signatures would need a later BIP. Decisions to take: start a BIP for a hybrid ML-KEM + ECDH transport handshake, publish how many coins sit in key-exposed outputs, and keep the May 2027 code-signing renewal on RSA-3072 or stronger in an HSM. The effort figures cover code in this repository only; ecosystem coordination is the long pole.",
+    "engineering": "**Example audit.** This report was produced by pqc-audit to show its output on a large, well-known codebase. It is not a security review by, or endorsed by, the Bitcoin Core project.\n\n**Scope**\n- Repository: github.com/bitcoin/bitcoin at commit `2f3f6397bb92` (2026-12-03), shallow clone, read-only. No code from the repository was built or run.\n- Excluded: the vendored subtrees `src/secp256k1`, `src/leveldb`, `src/crc32c`, `src/minisketch`, `src/crypto/ctaes` and `src/ipc/libmultiprocess`. They are separate projects; the scan covers Bitcoin Core's calls into them (for example every `secp256k1_*` signing, verification and ECDH call).\n- Profile: `nist` (an open-source project; the strict `cnsa2` profile applies to US National Security Systems). No infrastructure collectors or live probes were run, and no Bitcoin nodes were contacted.\n\n**Context and triage**\n- Components and exposure come from `.pqc/context.json` (shipped next to this report): the consensus signing, verification and BIP324 transport code is internet-facing and mission-critical. Keys are given a 20-year lifetime because coins can stay under one key for decades.\n- Every P0/P1 location was read in the source. The Tor and I2P detections are confirmed; two test-only findings are marked as such.\n\n**Not covered by this scan**\n- Symmetric primitives that are already post-quantum adequate: ChaCha20-Poly1305 and HKDF-SHA256 (BIP324), AES-256-CBC wallet encryption, and SHA-256, RIPEMD-160 and SHA-1 as script opcodes. They are implemented in-house in `src/crypto/` and are not part of the public-key migration.\n- The pure-Python secp256k1, ECDSA, Schnorr and ElligatorSwift implementations in `test/functional/test_framework/`, which are test-only.\n- Release attestations and builder PGP keys (guix.sigs repository), Tor's and I2P's internal handshakes, and wallet key storage on users' machines."
+  }
+}

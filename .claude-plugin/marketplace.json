@@ -1,0 +1,15 @@
+{
+  "name": "pqc-audit-marketplace",
+  "description": "Post-quantum cryptography (PQC) readiness audit plugin for codebases and infrastructure.",
+  "owner": {
+    "name": "j2p2",
+    "url": "https://github.com/jiga"
+  },
+  "plugins": [
+    {
+      "name": "pqc-audit",
+      "source": "./",
+      "description": "Post-quantum cryptography readiness audit for codebases and infrastructure, with risk-ranked remediation plan and shareable reports."
+    }
+  ]
+}

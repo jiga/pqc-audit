@@ -1,0 +1,193 @@
+# PQC Remediation Checklist
+
+`github.com/mastodon/mastodon @ b9f92659ee91` | NIST FIPS 203/204/205 + NIST IR 8547 transition (commercial / general) | as of 2026-12-03
+
+## Phase 0 - Program setup
+
+- [ ] Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates
+- [ ] Confirm the compliance profile and regulatory scope in .pqc/context.json
+- [ ] Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component
+- [ ] Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score
+- [ ] Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)
+- [ ] Publish the CBOM (cbom.cdx.json) and regenerate it in CI
+- [ ] Run pqc-audit in CI with SARIF upload to block new classical-only crypto
+- [ ] Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)
+- [ ] Open a POA&M register for anything that cannot meet its deadline (NSA action 6)
+- [ ] Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and signing keys, and turn off classical-only key exchange? Measure it once
+- [ ] Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent 'rotate now' requests as possible phishing that uses the PQC headlines as a pretext
+- [ ] Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys
+- [ ] Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it
+
+## P1 - Next 12 months (4 issues, ~3.5 person-weeks)
+
+- [ ] **PQC-7C0049** Web Push payload encryption (RFC 8291, ECDH P-256) (3 locations) - `web-push` | Mastodon notifications maintainers (depends on browsers and push services) | target 2027-12-03 | playbook `web-push`
+  - Locations: `app/lib/web_push_request.rb:38`, `app/lib/web_push_request.rb:46`, `app/validators/web_push_key_validator.rb:6`
+  - [ ] Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds
+  - [ ] Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control
+  - [ ] Keep any text that must stay in the payload short and non-sensitive (no private message bodies)
+  - [ ] Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties
+  - [ ] Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions
+  - [ ] VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads
+  - [ ] Send less: Web::NotificationSerializer (app/serializers/web/notification_serializer.rb:8-40) puts access_token, title, icon and a 140-character body in every payload. The web service worker already loads the notification over TLS from /api/v1/notifications/:id and uses the payload's title and body only if that call fails (app/javascript/mastodon/service_worker/web_push_notifications.js:81-130). Start with a payload of notification_id and notification_type for the web client
+  - [ ] Take the OAuth token out of the payload (serializer :11-13). Tokens do not expire (config/initializers/doorkeeper.rb:32), so whoever reads one payload with that subscription's key_auth, now or years later, gets lasting account access. The service worker needs a token to call the API (web_push_notifications.js:42-48 and :194-197); evaluate keeping it on the client from subscription time instead
+  - [ ] Third-party apps subscribe through POST /api/v1/push/subscription (app/controllers/api/v1/push/subscriptions_controller.rb:49-63) and may show title and body directly. Add an opt-in subscription flag for the minimal payload next to \`standard\`, document it, and keep the full payload for apps that have not opted in
+  - [ ] RFC 8291 fixes ECDH to P-256 in both the aes128gcm and the legacy aesgcm path (app/lib/web_push_request.rb:37-47), and app/validators/web_push_key_validator.rb:6 assumes P-256 keys. Post-quantum payload encryption needs browsers and push services first; track that work and keep WebPushRequest the only place that encrypts
+  - [ ] Verify: `In a test environment, decrypt one captured push payload: it carries no token and no message text`
+  - [ ] Accept: No credentials in push payloads
+  - [ ] Accept: Payloads carry identifiers only, or text the product owner accepts as public within its secrecy period
+- [ ] **PQC-589913** Ruby OpenSSL RSA (5 locations) - `federation-signatures` | Mastodon federation maintainers (with the wider fediverse) | target 2027-12-03 | playbook `sig-code`
+  - Locations: `app/lib/multibase.rb:56`, `app/models/account.rb:565`, `app/models/keypair.rb:62`, `db/migrate/20190715164535_add_instance_actor.rb:13`, `lib/mastodon/cli/accounts.rb:575`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Generate a post-quantum key for local accounts: Account#generate_keys (app/models/account.rb:562-566) creates only RSA-2048. Add an ml-dsa-44 Keypair next to it (the type exists, app/models/keypair.rb:33) where OpenSSL 3.5 or later is linked (CHANGELOG.md:260), and publish it as a FEP-521a Multikey in assertionMethod beside publicKey (app/serializers/activitypub/actor_serializer.rb:26). app/lib/multibase.rb only decodes 'mldsa-44-pub' today and needs an encoder
+  - [ ] Sign with it where peers can verify: Keypair#linzer_private_key (app/models/keypair.rb:82-91) has no ml-dsa-44 branch, and Request#on_behalf_of (app/lib/request.rb:122) and LinkedDataSignature#sign! (app/lib/activitypub/linked_data_signature.rb:40) always pick the RSA key. Add RFC 9421 signing with ML-DSA-44 and mldsa44-jcs-2024 proofs (verification exists in app/lib/activitypub/object_integrity_proof.rb:67-81), and keep draft-cavage rsa-sha256 (app/lib/http_signature_draft.rb:25) as the fallback until peers verify ML-DSA
+  - [ ] Make rotation routine: bin/tootctl accounts rotate (lib/mastodon/cli/accounts.rb:571-590) replaces each key with a new RSA-2048 '#main-key' and passes the old private key to UpdateDistributionWorker as a Sidekiq job argument (:583-587), so it is stored in Redis until the job runs. Rework it into the stand-by rotation Account#keypair already expects (app/models/account.rb:348-350): add the new key, publish both, prune the old one later, and pass key IDs rather than private keys to jobs. Cover the instance actor (Account::INSTANCE_ACTOR_ID, first keyed by db/migrate/20190715164535_add_instance_actor.rb:12-16)
+  - [ ] This report's deadline for these keys is NIST IR 8547's 2030 deprecation of quantum-vulnerable signatures. A longer RSA key does not move it: IR 8547 deprecates RSA at every size, so the work is the ML-DSA-44 key and signing path above, not RSA-3072 (app/models/account.rb:565, lib/mastodon/cli/accounts.rb:575)
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-81E39F** Web Push VAPID key (RFC 8292, ES256) (2 locations) - `web-push` | Mastodon notifications maintainers (depends on browsers and push services) | target 2027-12-03 | playbook `web-push`
+  - Locations: `lib/tasks/mastodon.rake:60`, `lib/tasks/mastodon.rake:593`
+  - [ ] Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds
+  - [ ] Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control
+  - [ ] Keep any text that must stay in the payload short and non-sensitive (no private message bodies)
+  - [ ] Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties
+  - [ ] Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions
+  - [ ] VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads
+  - [ ] config/vapid.yml:1-4 warns that a new VAPID key invalidates every push subscription. The web client re-subscribes when the key changes (app/javascript/mastodon/actions/push_notifications/registerer.js:55-67); third-party apps read the key from the instance API (app/serializers/rest/instance_serializer.rb:69-71) and must do the same. Write a rotation runbook now, so a later switch of key type is a planned event
+  - [ ] Verify: `In a test environment, decrypt one captured push payload: it carries no token and no message text`
+  - [ ] Accept: No credentials in push payloads
+  - [ ] Accept: Payloads carry identifiers only, or text the product owner accepts as public within its secrecy period
+- [ ] **PQC-65B7AE** Ruby OpenSSL PKey (generic API) - `fasp-experimental` | Mastodon maintainers (FASP, experimental) | target 2027-12-03 | playbook `sig-code`
+  - Locations: `app/models/fasp/provider.rb:129`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+
+## P3 - Backlog, before the deadline (10 issues, ~2.5 person-weeks)
+
+- [ ] **PQC-AB56F5** Ruby OpenSSL RSA - `spec` | Application engineering | target 2027-03-03 | playbook `sig-code`
+  - Locations: `spec/models/account_spec.rb:782`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-A47ACF** Private key committed to repository (RSA) (2 locations) - `spec` | Security engineering | target 2027-03-03 | playbook `private-key-in-repo`
+  - Locations: `spec/requests/signature_verification_spec.rb:18`, `spec/support/signing_keys_helpers.rb:17`
+  - [ ] Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
+  - [ ] Re-issue the certificate / rotate the SSH key and deploy
+  - [ ] Revoke the old certificate / remove the old public key from authorized_keys
+  - [ ] Delete the file and purge it from git history (coordinate a force-push)
+  - [ ] Add secret scanning (pre-commit + CI) to block re-introduction
+  - [ ] Test fixtures: generate keys at test time instead of committing them
+  - [ ] Verify: `git log --all -- path/to/key.pem  # empty after purge`
+  - [ ] Accept: No private keys in the repository or its history
+  - [ ] Accept: Old credentials revoked
+- [ ] **PQC-04E996** Public key (RSA) (4 locations) - `spec` | Application engineering | target 2030-12-31 | playbook `sig-code`
+  - Locations: `spec/services/activitypub/fetch_remote_key_service_spec.rb:12`, `spec/services/activitypub/fetch_remote_key_service_spec.rb:150`, `spec/services/activitypub/process_activity_service_spec.rb:288`, `spec/support/signing_keys_helpers.rb:5`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-5C383D** Ruby OpenSSL PKey (generic API) (3 locations) - `spec` | Application engineering | target 2030-12-31 | playbook `sig-code`
+  - Locations: `spec/lib/activitypub/object_integrity_proof_spec.rb:62`, `spec/lib/activitypub/object_integrity_proof_spec.rb:213`, `spec/support/fasp/provider_request_helper.rb:53`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-7265BA** Private key committed to repository (EdDSA) - `spec` | Security engineering | target 2027-03-03 | playbook `private-key-in-repo`
+  - Locations: `spec/requests/signature_verification_spec.rb:700`
+  - [ ] Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
+  - [ ] Re-issue the certificate / rotate the SSH key and deploy
+  - [ ] Revoke the old certificate / remove the old public key from authorized_keys
+  - [ ] Delete the file and purge it from git history (coordinate a force-push)
+  - [ ] Add secret scanning (pre-commit + CI) to block re-introduction
+  - [ ] Test fixtures: generate keys at test time instead of committing them
+  - [ ] Verify: `git log --all -- path/to/key.pem  # empty after purge`
+  - [ ] Accept: No private keys in the repository or its history
+  - [ ] Accept: Old credentials revoked
+- [ ] **PQC-36EDF5** Ruby OpenSSL EC (2 locations) - `spec` | Application engineering | target 2030-12-31 | playbook `sig-code`
+  - Locations: `spec/fabricators/web_push_subscription_fabricator.rb:6`, `spec/fabricators/webauthn_credential_fabricator.rb:6`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-76F236** Web Push VAPID key (RFC 8292, ES256) (2 locations) - `dev-and-test-tooling` | Mastodon maintainers (development and CI setup) | target 2030-12-31 | playbook `web-push`
+  - Locations: `config/environments/development.rb:44`, `config/environments/test.rb:52`
+  - [ ] Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds
+  - [ ] Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control
+  - [ ] Keep any text that must stay in the payload short and non-sensitive (no private message bodies)
+  - [ ] Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties
+  - [ ] Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions
+  - [ ] VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads
+  - [ ] Verify: `In a test environment, decrypt one captured push payload: it carries no token and no message text`
+  - [ ] Accept: No credentials in push payloads
+  - [ ] Accept: Payloads carry identifiers only, or text the product owner accepts as public within its secrecy period
+- [ ] **PQC-A7B9B8** Public key (EdDSA) - `spec` | Application engineering | target 2030-12-31 | playbook `sig-code`
+  - Locations: `spec/services/activitypub/fetch_remote_key_service_spec.rb:132`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-ED4DE7** Ruby OpenSSL RSA (6 locations) - `dev-and-test-tooling` | Mastodon maintainers (development and CI setup) | target 2030-12-31 | playbook `sig-code`
+  - Locations: `lib/tasks/tests.rake:192`, `lib/tasks/tests.rake:249`, `lib/tasks/tests.rake:350`, `lib/tasks/tests.rake:352`, `lib/tasks/tests.rake:353`, `lib/tasks/tests.rake:354`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-FBB76C** Weak hash (MD5/SHA-1) (2 locations) - `spec` | Application engineering | target 2027-03-03 | playbook `weak-hash`
+  - Locations: `spec/workers/fasp/account_search_worker_spec.rb:38`, `spec/workers/fasp/account_search_worker_spec.rb:46`
+  - [ ] Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384
+  - [ ] Passwords: use a password hash (Argon2id / scrypt / PBKDF2-SHA-512), not a bare digest
+  - [ ] Store algorithm identifiers alongside stored digests for migration
+  - [ ] Non-security uses: annotate as accepted (pqc.py annotate ... --triage accepted_risk)
+  - [ ] Verify: `Unit tests updated; scan shows no MD5/SHA-1 in security paths`
+  - [ ] Accept: No MD5/SHA-1 in security-relevant code

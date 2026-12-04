@@ -1,0 +1,6 @@
+name,type,vendor,product,version,exposure,criticality,data_secrecy_years,upgradeability,asset_lifetime_years,owner,crypto,pq_roadmap,end_of_life,hosts,regulatory,notes
+edge-vpn-01,vpn,ExampleVendor,VPN Concentrator,9.1,internet,mission-critical,10,firmware-updatable,7,Network Engineering,"IKEv2 DH group 14, RSA-2048 certificates, AES-256",2027-Q2 (RFC 9370 ML-KEM),2031-12-31,vpn.example.com,dib-contractor,remote-access VPN for engineers
+pki-hsm,hsm,ExampleVendor,Network HSM,7.4,internal,mission-critical,20,vendor-dependent,10,PKI team,"RSA-4096 root CA key, ECDSA P-384 issuing CA","ML-DSA firmware announced, no date",2032-06-30,,,holds offline root and issuing CA keys
+plant-plc-line3,ot-controller,ExampleVendor,PLC,2.8,airgapped,high,1,hardware-fixed,20,OT engineering,RSA-1024 firmware signature verification,none,2040-01-01,,critical-infrastructure,firmware signed with RSA-1024
+corp-wifi,wifi,ExampleVendor,Wireless Controller,8.10,internal,moderate,3,firmware-updatable,6,IT Network,"WPA3-Enterprise, EAP-TLS with RSA-2048 client certs",unknown,2029-12-31,,,
+workforce-idp,saas,ExampleIdP,SSO / SAML / OIDC,cloud,internet,mission-critical,5,vendor-dependent,5,IAM,"SAML RSA-SHA256 signing, OIDC RS256 tokens, TLS 1.2/1.3",ask vendor,,login.example.com,,token signing keys managed by vendor

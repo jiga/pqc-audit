@@ -1,0 +1,632 @@
+{
+ "collector": "probe",
+ "recorded_on": "2026-12-01",
+ "note": "Synthetic CLI answers for a fictional company (examples/synthetic/build.py)",
+ "commands": [
+  {
+   "argv": [
+    "openssl",
+    "version"
+   ],
+   "rc": 0,
+   "stdout": "OpenSSL 3.6.0 1 Oct 2025 (Library: OpenSSL 3.6.0 1 Oct 2025)\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "api.payments.example.com:443",
+    "-servername",
+    "api.payments.example.com",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=api.payments.example.com\n   i:CN=Example Public RSA CA 2\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDWjCCAkKgAwIBAgICEAYwDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjAjMSEwHwYDVQQDDBhhcGkucGF5bWVudHMuZXhhbXBsZS5jb20wggEiMA0G\nCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC71zSariKSW+Ix/93f+0Q0OTbqnHo3\nFfrMhvShwUwcecr9WJeza6dZNEc+NibAnWWRLlBOCWotTlconAapv58q4zHPNwq2\nsKHHtWHta1SWAoHnfOmRSvYwN98eurLOR4hsOhueZMAGYEtDFfcIG7UvmkQK8m9E\n20uax7Yw8Aan+7yWNva4MXypgZ7gyyGNapMM2pf5q3bzA9fIA4BvMcAWXV0P4j0b\nvdqw5gmwcvpGIeJNk64xQKtg/2qsfVcRUOLYs5/Rzg2j8dHjE+TEC8OxQFUik66p\ngTV9Q6qlieRnA9yg9afamINYObeupDS3P94DfEz8Y6GQRQMLxGHTUd3HAgMBAAGj\ngZgwgZUwCQYDVR0TBAIwADAOBgNVHQ8BAf8EBAMCBaAwEwYDVR0lBAwwCgYIKwYB\nBQUHAwEwIwYDVR0RBBwwGoIYYXBpLnBheW1lbnRzLmV4YW1wbGUuY29tMB0GA1Ud\nDgQWBBRH381T3lPDQa4Qt0D6vdJiseCPYjAfBgNVHSMEGDAWgBQBHaFwUkHKKDB6\nKs2EXiPHlS4DADANBgkqhkiG9w0BAQsFAAOCAQEAgs/j74WdNblnrXvxjUa7BZAU\nFBlL1rgow1rCpxCrioCBQ7SHKp3e0l3C3YGa7B4CngBgJSX3Zp6347J+g8Xu9ywj\n/o5/O1B454l5oFk3sILD2b3o93a53YMY5BjGnaFzXp777WaSndzmRdkyjqWTEZgt\nuzaXAwI1uv0RNqp97lJ8r2OyniPoMUe4ZDU4K3SgAOFart+NerYYbvJ+uauotoro\nZeo0Bnycicc4a01165U/N2xPyW8enPzBUCvn2mFm+2unSBz0/X6QjLU6ySJamOFq\nSmJQ6cyo6ISVN3PvQsHEDLm0+229+fbM+UapcEfWNZI6KK3/BOAuStZ1gD4B4Q==\n-----END CERTIFICATE-----\n 1 s:CN=Example Public RSA CA 2\n   i:CN=Example Root CA R1\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=api.payments.example.com\nissuer=CN=Example Public RSA CA 2\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 192.0.2.50\ndepth=0 CN=api.payments.example.com\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "api.payments.example.com:443",
+    "-servername",
+    "api.payments.example.com",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.50\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "api.payments.example.com:443",
+    "-servername",
+    "api.payments.example.com",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.50\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "api.payments.example.com:443",
+    "-servername",
+    "api.payments.example.com",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.50\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "api.payments.example.com:443",
+    "-servername",
+    "api.payments.example.com",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.50\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "api.payments.example.com:443",
+    "-servername",
+    "api.payments.example.com",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.50\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=api.payments.example.com\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "api.payments.example.com:443",
+    "-servername",
+    "api.payments.example.com",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.50\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=api.payments.example.com\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "api.payments.example.com:443",
+    "-servername",
+    "api.payments.example.com",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.50\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "api.payments.example.com:443",
+    "-servername",
+    "api.payments.example.com",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.50\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "checkout-public-1234567890.us-east-1.elb.example.com:443",
+    "-servername",
+    "checkout-public-1234567890.us-east-1.elb.example.com",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=checkout.payments.example.com\n   i:CN=Example Public ECC CA 1\n   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA384\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIB+TCCAX6gAwIBAgICEAMwCgYIKoZIzj0EAwMwIjEgMB4GA1UEAwwXRXhhbXBs\nZSBQdWJsaWMgRUNDIENBIDEwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAwMDAw\nWjAoMSYwJAYDVQQDDB1jaGVja291dC5wYXltZW50cy5leGFtcGxlLmNvbTBZMBMG\nByqGSM49AgEGCCqGSM49AwEHA0IABKf35biN9Ya7mc7azYncjhg0HKk1YB+KyUp6\nrmybJk27hn+f6mW/nAujnYUFIVHzIpWwfBkPpPepf7kasASAQk6jgZ0wgZowCQYD\nVR0TBAIwADAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0lBAwwCgYIKwYBBQUHAwEwKAYD\nVR0RBCEwH4IdY2hlY2tvdXQucGF5bWVudHMuZXhhbXBsZS5jb20wHQYDVR0OBBYE\nFD+HH97Ffexd6DFgAMfEZc/94sriMB8GA1UdIwQYMBaAFDphGevVYzBWLf4e6Sl0\nEhuOqunFMAoGCCqGSM49BAMDA2kAMGYCMQCUnITFTfy8VONIUKNbmxWghlsqZsPg\nsloIrgcAuCGuEYZVJ3qU7j4xH0r7jwUZAiYCMQCDm4uQanzFtFljAMhbwjQtiOab\nHMZWbKJRTd6yhQjntUE3nu0FkIGhETe6u7c+GWg=\n-----END CERTIFICATE-----\n 1 s:CN=Example Public ECC CA 1\n   i:CN=Example Root CA E1\n   a:PKEY: EC, (secp384r1); sigalg: ecdsa-with-SHA384\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIB0jCCAVigAwIBAgICEAIwCgYIKoZIzj0EAwMwHTEbMBkGA1UEAwwSRXhhbXBs\nZSBSb290IENBIEUxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFowIjEg\nMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgRUNDIENBIDEwdjAQBgcqhkjOPQIBBgUr\ngQQAIgNiAAQRJvB7/XJH25REAJUcPDSmFawkqwp8b4OnjiTanZBa95xHQSr/WoM4\nhXy3xRJ/TczddveNKL2S7frqaB5JTvqnDXU0rrGeAITwOP4G1/RLK0DFaaXGXjmP\nag8RxC4DaSujZjBkMBIGA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEG\nMB0GA1UdDgQWBBQ6YRnr1WMwVi3+HukpdBIbjqrpxTAfBgNVHSMEGDAWgBTFtm47\nnYDiF5KCY2iAKUmeawUajzAKBggqhkjOPQQDAwNoADBlAjA/vz+y7EcuFmpUczxW\nQNdodiPCFZI/YU1ETT0lpwoq+wS+aqpbfV/oWJ/AAFDIBvoCMQDYtFV4ufCArRBp\n9C5DAMfA4/ms9BdA6ofIx7+hcgX/67UUTHh5ekoWO4Et4T5wTCA=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=checkout.payments.example.com\nissuer=CN=Example Public ECC CA 1\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: ecdsa_secp256r1_sha256\nNegotiated TLS1.3 group: X25519MLKEM768\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 256 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 192.0.2.10\ndepth=0 CN=checkout.payments.example.com\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "checkout-public-1234567890.us-east-1.elb.example.com:443",
+    "-servername",
+    "checkout-public-1234567890.us-east-1.elb.example.com",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.10\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "checkout-public-1234567890.us-east-1.elb.example.com:443",
+    "-servername",
+    "checkout-public-1234567890.us-east-1.elb.example.com",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.10\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "checkout-public-1234567890.us-east-1.elb.example.com:443",
+    "-servername",
+    "checkout-public-1234567890.us-east-1.elb.example.com",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.10\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=checkout.payments.example.com\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "checkout-public-1234567890.us-east-1.elb.example.com:443",
+    "-servername",
+    "checkout-public-1234567890.us-east-1.elb.example.com",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.10\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=checkout.payments.example.com\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nNegotiated TLS1.3 group: SecP256r1MLKEM768\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "checkout-public-1234567890.us-east-1.elb.example.com:443",
+    "-servername",
+    "checkout-public-1234567890.us-east-1.elb.example.com",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.10\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=checkout.payments.example.com\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "checkout-public-1234567890.us-east-1.elb.example.com:443",
+    "-servername",
+    "checkout-public-1234567890.us-east-1.elb.example.com",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.10\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-ECDSA-AES128-GCM-SHA256\nPeer certificate: CN=checkout.payments.example.com\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "checkout-public-1234567890.us-east-1.elb.example.com:443",
+    "-servername",
+    "checkout-public-1234567890.us-east-1.elb.example.com",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.10\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "checkout-public-1234567890.us-east-1.elb.example.com:443",
+    "-servername",
+    "checkout-public-1234567890.us-east-1.elb.example.com",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.10\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "internal-ledger-internal-4567890123.us-east-1.elb.example.com:443",
+    "-servername",
+    "internal-ledger-internal-4567890123.us-east-1.elb.example.com",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.40\n40A7C2F801000000:error:8000003C:system library:BIO_connect:Operation timed out:crypto/bio/bio_sock2.c:178:calling connect()\n40A7C2F801000000:error:10000067:BIO routines:BIO_connect:connect error:crypto/bio/bio_sock2.c:180:\nconnect:errno=60\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "merchant-portal-2345678901.us-east-1.elb.example.com:443",
+    "-servername",
+    "merchant-portal-2345678901.us-east-1.elb.example.com",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=merchants.payments.example.com\n   i:CN=Example Public RSA CA 2\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDZjCCAk6gAwIBAgICEAQwDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjApMScwJQYDVQQDDB5tZXJjaGFudHMucGF5bWVudHMuZXhhbXBsZS5jb20w\nggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCuiwYpqCyQuktKoVdXtmJY\nqMn8s6U84lVVVx5hq2tp6CR1KaQShHgPM0ibyjvV9rUqCQ2lU1CIP/fEINLjY73D\nPjvhbM3EcgAfCNQyvRCHcKeYbBNemxh0RdYBalmeuwypjtmm9/eA7HxenrypyQ9L\nqZYhudatE0kghUfgE6sNHZyu7dHxMsYqMtiZkVQxf7mwVV+2QHhm/aLZeGPz+V54\n78rul7iNJEh6uBMQ4lQErC8WDWwtPtTnPeug2NtInWuPcYb/fCBlBYHmKV2TyIm6\n54dXHW5EuGglyDLQCOkmsSRiraazSWSvSjz8PtVFaWmYyK3vy27iz7VIUteleE+/\nAgMBAAGjgZ4wgZswCQYDVR0TBAIwADAOBgNVHQ8BAf8EBAMCBaAwEwYDVR0lBAww\nCgYIKwYBBQUHAwEwKQYDVR0RBCIwIIIebWVyY2hhbnRzLnBheW1lbnRzLmV4YW1w\nbGUuY29tMB0GA1UdDgQWBBTouSf7xu88AhlwoA/klOlQygO+jDAfBgNVHSMEGDAW\ngBQBHaFwUkHKKDB6Ks2EXiPHlS4DADANBgkqhkiG9w0BAQsFAAOCAQEAcRVIh8W8\niGLGBzI3EfkTZo3eU/ZDR0Y/bOFiXgWyIxwvlv8Igp9/SMfNVGA7tQ+7jSZprqlt\nW+50taCf23Ow6QdaY32uaZql+VuUIoitn/W284VMYnYZAM/FH/Cxk1QMhHT8nlhq\nukWGqKacGuqOpWqNmYrcaekr5pZjXpoyOyp7xqp3bas3cbFNcbWJAjZHtYav504n\nMLCpCnkTlg5YdlH3KvOiLpKUQWyy+gX5Igy1IvpcLy62K6EbfSZ4Ndl4ZzBb/lll\n2MvWAaywGSfwdncIN0ouWLp3Y+tSE8IhkWwozAPpdyAAp05pPvRDHA4v90cXSJCf\nkaVgeI+OXTCLCA==\n-----END CERTIFICATE-----\n 1 s:CN=Example Public RSA CA 2\n   i:CN=Example Root CA R1\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=merchants.payments.example.com\nissuer=CN=Example Public RSA CA 2\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 192.0.2.20\ndepth=0 CN=merchants.payments.example.com\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "merchant-portal-2345678901.us-east-1.elb.example.com:443",
+    "-servername",
+    "merchant-portal-2345678901.us-east-1.elb.example.com",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.20\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "merchant-portal-2345678901.us-east-1.elb.example.com:443",
+    "-servername",
+    "merchant-portal-2345678901.us-east-1.elb.example.com",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.20\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "merchant-portal-2345678901.us-east-1.elb.example.com:443",
+    "-servername",
+    "merchant-portal-2345678901.us-east-1.elb.example.com",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.20\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "merchant-portal-2345678901.us-east-1.elb.example.com:443",
+    "-servername",
+    "merchant-portal-2345678901.us-east-1.elb.example.com",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.20\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "merchant-portal-2345678901.us-east-1.elb.example.com:443",
+    "-servername",
+    "merchant-portal-2345678901.us-east-1.elb.example.com",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.20\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=merchants.payments.example.com\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "merchant-portal-2345678901.us-east-1.elb.example.com:443",
+    "-servername",
+    "merchant-portal-2345678901.us-east-1.elb.example.com",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.20\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=merchants.payments.example.com\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "merchant-portal-2345678901.us-east-1.elb.example.com:443",
+    "-servername",
+    "merchant-portal-2345678901.us-east-1.elb.example.com",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.20\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=merchants.payments.example.com\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "merchant-portal-2345678901.us-east-1.elb.example.com:443",
+    "-servername",
+    "merchant-portal-2345678901.us-east-1.elb.example.com",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.20\nCONNECTION ESTABLISHED\nProtocol version: TLSv1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=merchants.payments.example.com\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "partner-settlement-3456789012.elb.us-east-1.example.com:443",
+    "-servername",
+    "partner-settlement-3456789012.elb.us-east-1.example.com",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=settlement.payments.example.com\n   i:CN=Example Public RSA CA 2\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDaDCCAlCgAwIBAgICEAUwDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjAqMSgwJgYDVQQDDB9zZXR0bGVtZW50LnBheW1lbnRzLmV4YW1wbGUuY29t\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiIWOXWHqzrfLELeX4qtc\nJMLbb5nCOf9F/IS/3EaKUHVAqNVgnjzaHB0ymCcurnM8RyGpvsEt0ohhb/Xkb+hS\nZ4Xt1PSkrJU4/kKz7F/BDtRbJTbiMMphWBW1/J571TP9u84o8pH8jiNsKfaIenga\nqo+hU9S65VHRCZsYh9WWAlGouequRor9leosEiWrMgS1kOJqQKxIc8pyUZJ5CGbc\nJZ/5GPCNNVS2gJyBimwFWNfbDAv7oizcOZxS87vo5kWoVIQhbUOV/gF34kCHilE1\nFeXMMLt94V2+VOuGNIqdlmmhPZk6LrI8xMFukIPRoVAQroehfpqOVPCiUVuYLFsd\nZwIDAQABo4GfMIGcMAkGA1UdEwQCMAAwDgYDVR0PAQH/BAQDAgWgMBMGA1UdJQQM\nMAoGCCsGAQUFBwMBMCoGA1UdEQQjMCGCH3NldHRsZW1lbnQucGF5bWVudHMuZXhh\nbXBsZS5jb20wHQYDVR0OBBYEFJeEqfJMK2CB3H2mBkUg+nd2984jMB8GA1UdIwQY\nMBaAFAEdoXBSQcooMHoqzYReI8eVLgMAMA0GCSqGSIb3DQEBCwUAA4IBAQBuByEH\nNu1oQ3/Mpt3/zPKRsdWKL1lo2OsgCbaT3Wv/2Nv0jxbMKcGkICrLgME1JBWz62kU\n7aMd86B0RAUeG3OsqiPQbHYiZU/DnTqBiImxaE/hWgXxGmOaZwadiPCPcTotI/vf\n/uUlnl/SpaMGOfeOMK4DNDEtJyFxtQ1i591YHlVe0lO/BhpN20Bk+qUdcpOtOzFy\n7fDKbjsAyTCBU1xh3uQovErWCCngvaLjis8oSIFS5w5tnf7qGoAgq7eIblT3YgCc\n/dkbhPn71Br5mKaD28rVJGFja18jbchHn4UsbvyBUAqvA0LVCWuWuod7YgKiW1UM\nApXNcl97BAy22Pjz\n-----END CERTIFICATE-----\n 1 s:CN=Example Public RSA CA 2\n   i:CN=Example Root CA R1\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=settlement.payments.example.com\nissuer=CN=Example Public RSA CA 2\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nServer Temp Key: X25519, 253 bits\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.2, Cipher is ECDHE-RSA-AES128-GCM-SHA256\nProtocol: TLSv1.2\nServer public key is 2048 bit\nSecure Renegotiation IS supported\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 192.0.2.30\ndepth=0 CN=settlement.payments.example.com\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "partner-settlement-3456789012.elb.us-east-1.example.com:443",
+    "-servername",
+    "partner-settlement-3456789012.elb.us-east-1.example.com",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.30\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "partner-settlement-3456789012.elb.us-east-1.example.com:443",
+    "-servername",
+    "partner-settlement-3456789012.elb.us-east-1.example.com",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.30\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "partner-settlement-3456789012.elb.us-east-1.example.com:443",
+    "-servername",
+    "partner-settlement-3456789012.elb.us-east-1.example.com",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.30\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "partner-settlement-3456789012.elb.us-east-1.example.com:443",
+    "-servername",
+    "partner-settlement-3456789012.elb.us-east-1.example.com",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.30\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "partner-settlement-3456789012.elb.us-east-1.example.com:443",
+    "-servername",
+    "partner-settlement-3456789012.elb.us-east-1.example.com",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.30\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "partner-settlement-3456789012.elb.us-east-1.example.com:443",
+    "-servername",
+    "partner-settlement-3456789012.elb.us-east-1.example.com",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.30\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=settlement.payments.example.com\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "partner-settlement-3456789012.elb.us-east-1.example.com:443",
+    "-servername",
+    "partner-settlement-3456789012.elb.us-east-1.example.com",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.30\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=settlement.payments.example.com\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "partner-settlement-3456789012.elb.us-east-1.example.com:443",
+    "-servername",
+    "partner-settlement-3456789012.elb.us-east-1.example.com",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 192.0.2.30\nCONNECTION ESTABLISHED\nProtocol version: TLSv1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=settlement.payments.example.com\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  }
+ ]
+}

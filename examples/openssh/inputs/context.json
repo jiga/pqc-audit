@@ -1,0 +1,102 @@
+{
+  "organization": {
+    "name": "OpenSSH (example audit)",
+    "sector": "open-source software / remote access infrastructure",
+    "regulatory": ["commercial"]
+  },
+  "profile": "nist",
+  "assumptions": {
+    "crqc_planning_year": 2030,
+    "note": "Planning horizon for a cryptanalytically relevant quantum computer (Mosca X+Y>Z test). Kept at the tool default for comparability."
+  },
+  "defaults": {
+    "exposure": "internet",
+    "criticality": "high",
+    "data_secrecy_years": 5,
+    "asset_lifetime_years": 10,
+    "upgradeability": "software"
+  },
+  "components": [
+    {
+      "name": "key-exchange",
+      "paths": ["kex*.c", "kex*.h", "dh.c", "dh.h", "moduli", "moduli.c", "sntrup761.c", "smult_curve25519_ref.c", "myproposal.h", "sshd_config", "ssh_config"],
+      "exposure": "internet",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 10,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "OpenSSH developers (key exchange)",
+      "_evidence": [
+        "myproposal.h:27-35: the server offers mlkem768x25519-sha256 first, then sntrup761x25519-sha512, then classical curve25519-sha256 and ecdh-sha2-nistp256/384/521",
+        "myproposal.h:37-41: the client adds diffie-hellman-group-exchange-sha256 and diffie-hellman-group16/18-sha512 and group14-sha256 to that list",
+        "kex-names.c:53-88: only the ML-KEM and sntrup761 hybrids are marked KEX_IS_PQ; mlkem768nistp256-sha256 is compiled in but is not in the default lists",
+        "kex.c:300-325 and sshconnect.c:1739-1745: sshd and ssh log a warning when a connection does not use post-quantum key exchange (WarnWeakCrypto, on by default)",
+        "sshd listens on port 22 on all addresses unless configured otherwise (servconf.c:339-342)",
+        "The session keys protect everything in the connection: passwords (auth2-passwd.c:53-61), file transfers (scp.c, sftp-server.c) and forwarded ports (channels.c). Recorded traffic is the harvest-now-decrypt-later exposure"
+      ]
+    },
+    {
+      "name": "host-and-user-keys",
+      "paths": ["sshkey.c", "sshkey.h", "ssh-ecdsa.c", "ssh-ed25519.c", "ed25519.c", "ed25519-openssl.c", "ssh-rsa.c", "ssh-mldsa-eddsa.c", "ssh-keygen.c", "ssh-keysign.c", "ssh-keyscan.c", "ssh-agent.c", "ssh-add.c", "authfd.c", "authfile.c", "auth2-pubkey.c", "auth2-pubkeyfile.c", "auth2-hostbased.c", "auth-options.c", "hostfile.c", "krl.c", "sshsig.c", "sshconnect.c", "sshconnect2.c", "sshd.c", "sshd-auth.c", "sshd-session.c", "servconf.c", "readconf.c", "monitor.c"],
+      "exposure": "internet",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "OpenSSH developers (keys and authentication)",
+      "_evidence": [
+        "sshd loads RSA, ECDSA, Ed25519 and ML-DSA-44+Ed25519 host keys by default (servconf.c:327-337, sshd_config:18-21) and signs every key exchange with one of them",
+        "ssh-keygen -A only creates host keys that are missing and never replaces an existing one (ssh-keygen.c:1039-1080), so a host key usually lives as long as the machine",
+        "KEX_DEFAULT_PK_ALG (myproposal.h:43-63) lists ssh-mldsa44-ed25519 last, after Ed25519, ECDSA and RSA; ssh-keygen creates ed25519 keys unless told otherwise (ssh-keygen.c:70)",
+        "Clients pin host keys in known_hosts and prefer the algorithms of keys they already know (sshconnect2.c:120-215)",
+        "Any plain key type, ssh-mldsa44-ed25519 included, can sign user and host certificates as a CA (sshkey.c:399-407, myproposal.h:87-97)"
+      ]
+    },
+    {
+      "name": "fido-security-keys",
+      "paths": ["sk-usbhid.c", "sk-api.h", "ssh-sk.c", "ssh-sk.h", "ssh-sk-client.c", "ssh-sk-helper.c", "ssh-ecdsa-sk.c", "ssh-ed25519-sk.c"],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 10,
+      "upgradeability": "hardware-fixed",
+      "owner": "OpenSSH developers (FIDO support) / authenticator vendors",
+      "_evidence": [
+        "sk-api.h:31-32: the security-key middleware API defines only two algorithms, SSH_SK_ECDSA and SSH_SK_ED25519",
+        "sk-usbhid.c:852-863 maps them to COSE ES256 (ECDSA P-256) and EdDSA; the private key is created and kept inside the authenticator",
+        "ssh-sk.c:211 and ssh-ecdsa-sk.c:248 accept only NIST P-256 for sk-ecdsa keys",
+        "A post-quantum security key needs a new algorithm in the authenticator's firmware, which OpenSSH cannot supply"
+      ]
+    },
+    {
+      "name": "pkcs11-tokens",
+      "paths": ["ssh-pkcs11.c", "ssh-pkcs11.h", "ssh-pkcs11-client.c", "ssh-pkcs11-helper.c"],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 10,
+      "upgradeability": "vendor-dependent",
+      "owner": "OpenSSH developers (PKCS#11) / token and HSM vendors",
+      "_evidence": [
+        "ssh-pkcs11.c reads RSA, ECDSA and Ed25519 public keys and certificates from smartcards and HSMs and signs through PKCS#11 (ssh-pkcs11.c:1040, :1281, :1357)",
+        "Which key types a token can hold is decided by the token or HSM vendor, not by OpenSSH"
+      ]
+    },
+    {
+      "name": "commit-signing",
+      "paths": [".git_allowed_signers", ".git_allowed_signers.asc"],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 10,
+      "upgradeability": "vendor-dependent",
+      "owner": "OpenSSH developers (commit signing)",
+      "_evidence": [
+        ".git_allowed_signers lists the developers' commit-signing keys: five sk-ecdsa-sha2-nistp256 and one sk-ssh-ed25519 FIDO key, and two ssh-ed25519 keys, one of them marked valid-before=\"20241206\"",
+        ".git_allowed_signers.asc is a detached OpenPGP signature over that file: RSA (4096-bit signature value) over SHA-512, created 2026-04-14",
+        "Anyone who clones the repository can verify its history against these keys, so the trust they carry is public and long-lived",
+        "Six of the eight keys live on FIDO authenticators, which offer no post-quantum algorithm (sk-api.h:31-32)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+Port 22
+KexAlgorithms curve25519-sha256,diffie-hellman-group14-sha1
+HostKeyAlgorithms ssh-rsa,rsa-sha2-512
+Ciphers aes128-ctr,3des-cbc

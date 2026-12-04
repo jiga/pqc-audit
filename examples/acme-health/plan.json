@@ -1,0 +1,264 @@
+{
+  "tool": "pqc-audit",
+  "version": "1.1.0",
+  "baseline_as_of": "2026-12-03",
+  "kind": "plan",
+  "generated": "2026-12-03",
+  "target": "acme-health",
+  "profile": "nist",
+  "workstreams": [
+    {
+      "key": "legacy-tls",
+      "title": "Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3",
+      "short": "Turn off legacy TLS",
+      "action": 2,
+      "issues": [
+        "PQC-F42DEC",
+        "PQC-B976FF",
+        "PQC-D8B27A",
+        "PQC-5337D6"
+      ],
+      "effort_weeks": 2.2,
+      "owners": [
+        "Interoperability team",
+        "Lab integrations team"
+      ],
+      "platforms": [
+        "gcp",
+        "openssl"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "tls-code",
+      "title": "Make application TLS settings PQ-capable (version and groups)",
+      "short": "PQ-ready TLS settings in code",
+      "action": 2,
+      "issues": [
+        "PQC-7749E1"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Lab integrations team"
+      ],
+      "platforms": [
+        "go"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "pki-ca",
+      "title": "Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)",
+      "short": "PQ CA / roots of trust",
+      "action": 3,
+      "issues": [
+        "PQC-3ECE23",
+        "PQC-D7EA80",
+        "PQC-77170B",
+        "PQC-E3208D",
+        "PQC-0B01C9",
+        "PQC-255768",
+        "PQC-3EFB79",
+        "PQC-68316E",
+        "PQC-777B4D",
+        "PQC-3CBD95"
+      ],
+      "effort_weeks": 10.5,
+      "owners": [
+        "Data platform team",
+        "Interoperability team",
+        "Lab integrations team",
+        "Patient experience team",
+        "Platform team"
+      ],
+      "platforms": [
+        "openssl"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "kex-code",
+      "title": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)",
+      "short": "ML-KEM in application code",
+      "action": 5,
+      "issues": [
+        "PQC-8E13C8"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Records platform team"
+      ],
+      "platforms": [
+        "go"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "tls-config",
+      "title": "Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints",
+      "short": "Hybrid ML-KEM on TLS endpoints",
+      "action": 2,
+      "issues": [
+        "PQC-680654",
+        "PQC-4AFB0C",
+        "PQC-1515D5",
+        "PQC-1F9547",
+        "PQC-0B8C50",
+        "PQC-56857D",
+        "PQC-7FE662",
+        "PQC-5D6F39",
+        "PQC-AA54BD",
+        "PQC-5AFEE4",
+        "PQC-F1DCE6"
+      ],
+      "effort_weeks": 6.0,
+      "owners": [
+        "Data platform team",
+        "Interoperability team",
+        "Lab integrations team",
+        "Patient experience team",
+        "Platform team"
+      ],
+      "platforms": [
+        "gcp",
+        "k8s",
+        "openssl"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "db-tls",
+      "title": "Database TLS: TLS 1.3, PQ groups, CNSA-strength server certificates",
+      "short": "Database TLS",
+      "action": 2,
+      "issues": [
+        "PQC-5E145D",
+        "PQC-10BCC3"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Data platform team"
+      ],
+      "platforms": [
+        "gcp"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "cert-reissue",
+      "title": "Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it",
+      "short": "Certificate automation",
+      "action": 4,
+      "issues": [
+        "PQC-4BFAB1",
+        "PQC-B40CE3",
+        "PQC-29ED44",
+        "PQC-9EBEAE",
+        "PQC-01D9A9",
+        "PQC-05200A",
+        "PQC-FE99CE",
+        "PQC-54A64A",
+        "PQC-AB689C",
+        "PQC-BBBCC8",
+        "PQC-58A8F7",
+        "PQC-29129A",
+        "PQC-336039"
+      ],
+      "effort_weeks": 13.6,
+      "owners": [
+        "Data platform team",
+        "Interoperability team",
+        "Lab integrations team",
+        "Patient experience team",
+        "Platform team"
+      ],
+      "platforms": [
+        "k8s",
+        "openssl"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "kms",
+      "title": "Cloud KMS / HSM keys: move asymmetric keys to PQ key specs",
+      "short": "KMS / HSM PQ keys",
+      "action": 5,
+      "issues": [
+        "PQC-E20B19",
+        "PQC-6A1C12",
+        "PQC-A3214A"
+      ],
+      "effort_weeks": 1.5,
+      "owners": [
+        "Lab integrations team",
+        "Privacy engineering",
+        "Records platform team"
+      ],
+      "platforms": [
+        "gcp"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "sig-code",
+      "title": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)",
+      "short": "ML-DSA in application code",
+      "action": 5,
+      "issues": [
+        "PQC-17D0D9"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Privacy engineering"
+      ],
+      "platforms": [
+        "go"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "cloud-tls-policy",
+      "title": "Move managed load balancers / CDNs / gateways to PQ TLS policies",
+      "short": "Cloud PQ TLS policies",
+      "action": 2,
+      "issues": [
+        "PQC-C497EE",
+        "PQC-4C9D9F"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Data platform team",
+        "Lab integrations team"
+      ],
+      "platforms": [
+        "gcp"
+      ],
+      "tier": "P3",
+      "accepted": 0
+    }
+  ],
+  "phase0": [
+    "Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates",
+    "Confirm the compliance profile and regulatory scope in .pqc/context.json",
+    "Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component",
+    "Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score",
+    "Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)",
+    "Publish the CBOM (cbom.cdx.json) and regenerate it in CI",
+    "Run pqc-audit in CI with SARIF upload to block new classical-only crypto",
+    "Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)",
+    "Open a POA&M register for anything that cannot meet its deadline (NSA action 6)",
+    "Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and signing keys, and turn off classical-only key exchange? Measure it once",
+    "Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent 'rotate now' requests as possible phishing that uses the PQC headlines as a pretext",
+    "Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys",
+    "Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it"
+  ]
+}

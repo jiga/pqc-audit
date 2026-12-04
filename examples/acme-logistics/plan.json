@@ -1,0 +1,227 @@
+{
+  "tool": "pqc-audit",
+  "version": "1.1.0",
+  "baseline_as_of": "2026-12-03",
+  "kind": "plan",
+  "generated": "2026-12-03",
+  "target": "acme-logistics",
+  "profile": "eo14412",
+  "workstreams": [
+    {
+      "key": "legacy-tls",
+      "title": "Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3",
+      "short": "Turn off legacy TLS",
+      "action": 2,
+      "issues": [
+        "PQC-BCC17E",
+        "PQC-E55F29",
+        "PQC-ECE784",
+        "PQC-893E9D",
+        "PQC-E1164F"
+      ],
+      "effort_weeks": 3.0,
+      "owners": [
+        "Carrier integrations team",
+        "Data platform team"
+      ],
+      "platforms": [
+        "azure",
+        "csharp",
+        "openssl"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "pki-ca",
+      "title": "Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)",
+      "short": "PQ CA / roots of trust",
+      "action": 3,
+      "issues": [
+        "PQC-0838E2",
+        "PQC-2AF2ED",
+        "PQC-057605",
+        "PQC-461305"
+      ],
+      "effort_weeks": 4.0,
+      "owners": [
+        "Carrier integrations team",
+        "Tracking platform team",
+        "Web team"
+      ],
+      "platforms": [
+        "openssl"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "kex-code",
+      "title": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)",
+      "short": "ML-KEM in application code",
+      "action": 5,
+      "issues": [
+        "PQC-3A6292"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Customs team"
+      ],
+      "platforms": [
+        "csharp"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "tls-config",
+      "title": "Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints",
+      "short": "Hybrid ML-KEM on TLS endpoints",
+      "action": 2,
+      "issues": [
+        "PQC-0550E8",
+        "PQC-F8782D",
+        "PQC-FB1D65",
+        "PQC-66574B",
+        "PQC-58B6BF",
+        "PQC-9FF000",
+        "PQC-B465D7",
+        "PQC-C9EE46"
+      ],
+      "effort_weeks": 4.2,
+      "owners": [
+        "Carrier integrations team",
+        "Operations tooling team",
+        "Tracking platform team",
+        "Web team"
+      ],
+      "platforms": [
+        "azure",
+        "openssl"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "cloud-tls-policy",
+      "title": "Move managed load balancers / CDNs / gateways to PQ TLS policies",
+      "short": "Cloud PQ TLS policies",
+      "action": 2,
+      "issues": [
+        "PQC-B50CBD",
+        "PQC-D569F5",
+        "PQC-B12B3E",
+        "PQC-5BA80C"
+      ],
+      "effort_weeks": 2.0,
+      "owners": [
+        "Carrier integrations team",
+        "Operations tooling team",
+        "Tracking platform team",
+        "Web team"
+      ],
+      "platforms": [
+        "azure"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "tls-code",
+      "title": "Make application TLS settings PQ-capable (version and groups)",
+      "short": "PQ-ready TLS settings in code",
+      "action": 2,
+      "issues": [
+        "PQC-7EA62D"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Carrier integrations team"
+      ],
+      "platforms": [
+        "csharp"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "cert-reissue",
+      "title": "Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it",
+      "short": "Certificate automation",
+      "action": 4,
+      "issues": [
+        "PQC-6B1769",
+        "PQC-D960B1",
+        "PQC-ECBAC7",
+        "PQC-0C2604",
+        "PQC-C7A7F4",
+        "PQC-E1D267"
+      ],
+      "effort_weeks": 6.0,
+      "owners": [
+        "Carrier integrations team",
+        "Tracking platform team",
+        "Web team"
+      ],
+      "platforms": [
+        "openssl"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "kms",
+      "title": "Cloud KMS / HSM keys: move asymmetric keys to PQ key specs",
+      "short": "KMS / HSM PQ keys",
+      "action": 5,
+      "issues": [
+        "PQC-3B5A9B",
+        "PQC-B00E01"
+      ],
+      "effort_weeks": 1.1,
+      "owners": [
+        "Customs team",
+        "Proof-of-delivery team"
+      ],
+      "platforms": [
+        "azure"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "sig-code",
+      "title": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)",
+      "short": "ML-DSA in application code",
+      "action": 5,
+      "issues": [
+        "PQC-0BF31E",
+        "PQC-1F9CD0"
+      ],
+      "effort_weeks": 0.4,
+      "owners": [
+        "Proof-of-delivery team"
+      ],
+      "platforms": [
+        "csharp"
+      ],
+      "tier": "P3",
+      "accepted": 0
+    }
+  ],
+  "phase0": [
+    "Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates",
+    "Confirm the compliance profile and regulatory scope in .pqc/context.json",
+    "Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component",
+    "Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score",
+    "Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)",
+    "Publish the CBOM (cbom.cdx.json) and regenerate it in CI",
+    "Run pqc-audit in CI with SARIF upload to block new classical-only crypto",
+    "Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)",
+    "Open a POA&M register for anything that cannot meet its deadline (NSA action 6)",
+    "Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and signing keys, and turn off classical-only key exchange? Measure it once",
+    "Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent 'rotate now' requests as possible phishing that uses the PQC headlines as a pretext",
+    "Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys",
+    "Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it"
+  ]
+}

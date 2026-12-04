@@ -1,0 +1,65 @@
+{
+  "organization": {
+    "name": "Bitcoin Core (example audit)",
+    "sector": "open-source software / payments infrastructure",
+    "regulatory": ["commercial"]
+  },
+  "profile": "nist",
+  "assumptions": {
+    "crqc_planning_year": 2030,
+    "note": "Planning horizon for a cryptanalytically relevant quantum computer (Mosca X+Y>Z test). Kept at the tool default for comparability."
+  },
+  "defaults": {
+    "exposure": "internal",
+    "criticality": "moderate",
+    "data_secrecy_years": 2,
+    "asset_lifetime_years": 5,
+    "upgradeability": "software"
+  },
+  "components": [
+    {
+      "name": "keys-signatures-transport",
+      "paths": ["src/key.cpp", "src/key.h", "src/pubkey.cpp", "src/pubkey.h", "src/musig.cpp", "src/script", "src/wallet"],
+      "exposure": "internet",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 5,
+      "asset_lifetime_years": 20,
+      "upgradeability": "vendor-dependent",
+      "owner": "Bitcoin protocol (BIP process) / libsecp256k1 maintainers",
+      "_evidence": [
+        "CKey/CPubKey sign and verify consensus signatures (ECDSA, BIP-340 Schnorr, MuSig2) on secp256k1",
+        "CKey::ComputeBIP324ECDHSecret: ElligatorSwift ECDH for the BIP324 encrypted P2P transport, reachable by any peer",
+        "Coins can stay under one key for decades, so the forgery window is long (asset_lifetime_years 20)",
+        "Changing the signature algorithm needs a consensus soft fork, hence vendor-dependent (ecosystem) upgradeability"
+      ]
+    },
+    {
+      "name": "anonymity-networks",
+      "paths": ["src/torcontrol.cpp", "src/i2p.cpp"],
+      "exposure": "internet",
+      "criticality": "moderate",
+      "data_secrecy_years": 1,
+      "asset_lifetime_years": 5,
+      "upgradeability": "vendor-dependent",
+      "owner": "P2P maintainers (depends on Tor and I2P)",
+      "_evidence": [
+        "Tor v3 onion service and I2P SAM destination identities are Ed25519 keys created through the Tor/I2P daemons",
+        "Key types are chosen by Tor and I2P; Bitcoin Core can only request what they offer"
+      ]
+    },
+    {
+      "name": "release-signing",
+      "paths": ["contrib/windeploy", "contrib/macdeploy", "contrib/guix", "contrib/verify-binaries", "contrib/verify-commits"],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 10,
+      "upgradeability": "vendor-dependent",
+      "owner": "Release maintainers",
+      "_evidence": [
+        "Windows Authenticode certificate chain committed at contrib/windeploy/win-codesign.cert (public certificates only)",
+        "Release binaries are downloaded from the internet and stay installed for years"
+      ]
+    }
+  ]
+}

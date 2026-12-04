@@ -1,0 +1,36 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pqc-audit",
+  "version": "1.1.0",
+  "description": "Post-quantum cryptography readiness audit (NSA PP-26-4956 / CNSA 2.0 / EO 14412 / NIST) for codebases and infrastructure, with a risk-ranked remediation plan and executive/engineering reports.",
+  "author": {
+    "name": "j2p2",
+    "url": "https://github.com/jiga"
+  },
+  "license": "LicenseRef-PQC-Audit-Community-1.0",
+  "keywords": [
+    "pqc",
+    "post-quantum",
+    "cnsa-2.0",
+    "ml-kem",
+    "ml-dsa",
+    "cbom",
+    "crypto-inventory",
+    "security-audit"
+  ],
+  "homepage": "https://github.com/jiga/pqc-audit",
+  "repository": "https://github.com/jiga/pqc-audit",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "pqc-audit",
+        "shortDescription": "Post-quantum cryptography readiness audit for code and infrastructure",
+        "developerName": "j2p2",
+        "category": "Developer Tools",
+        "websiteURL": "https://github.com/jiga/pqc-audit",
+        "brandColor": "#0B1426",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

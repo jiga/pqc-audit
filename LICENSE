@@ -1,0 +1,110 @@
+PQC Audit Community License
+Version 1.0
+
+Copyright (c) 2026 j2p2 (the "Licensor").
+
+This is a source-available license, not an open-source license. It lets individuals and small organizations use,
+change and share the Software for free, and asks large organizations to buy a commercial license.
+
+1. Definitions
+
+   "Software" means the pqc-audit source code, documentation, rules, playbooks and other files distributed with
+   this license, and any modified version of them.
+
+   "You" means the individual or organization exercising rights under this license. If you act for an organization,
+   "You" includes that organization.
+
+   "Affiliate" means any entity that controls, is controlled by, or is under common control with an organization,
+   where control means ownership of more than 50% of the voting interests or the power to direct its management.
+
+   "Annual Revenue" means the gross revenue of an organization together with its Affiliates over its most recently
+   completed fiscal year. For an organization without revenue (such as a government body, charity or school), it
+   means its total annual budget or expenditure over the same period.
+
+   "Large Organization" means an organization whose Annual Revenue is US$10,000,000 or more, or the equivalent in
+   another currency.
+
+   "Small Organization" means any organization that is not a Large Organization.
+
+   "Output" means reports, plans, inventories, charts, CBOMs, SARIF and CSV files and other results that the
+   Software produces when run.
+
+2. Free use
+
+   Subject to the conditions in this license, the Licensor grants You a worldwide, royalty-free, non-exclusive
+   license to use, copy, modify and run the Software, and to distribute it under section 4, if You are:
+
+   (a) an individual, including a freelancer or sole proprietor; or
+   (b) a Small Organization, or an individual working for one.
+
+   Free use does not cover use by, for, or for the benefit of a Large Organization. This includes an employee
+   using the Software in their work for a Large Organization, and a consultant, contractor or service provider
+   running the Software on a Large Organization's code or infrastructure. Such use needs a commercial license, held
+   by either the service provider or the Large Organization. Personal, educational, research and open-source work
+   that is not done for a Large Organization is free use.
+
+3. Large Organizations
+
+   (a) Evaluation. A Large Organization may use the Software for up to 30 days to evaluate it, in non-production
+       settings, without a commercial license.
+   (b) Commercial use. Any other use by or for a Large Organization requires a separate written commercial license
+       from the Licensor.
+   (c) Growth. If an organization becomes a Large Organization while using the Software under section 2, it may
+       continue for 90 days from the end of the fiscal year in which it crossed the threshold, and must obtain a
+       commercial license or stop using the Software by the end of that period.
+
+4. Distribution
+
+   You may distribute copies of the Software, modified or not, if:
+
+   (a) You include this license and keep all copyright and license notices;
+   (b) You mark modified files as changed;
+   (c) recipients receive the Software under this license only. You may not offer it under other terms or add
+       restrictions that conflict with this license; and
+   (d) You do not charge for the Software itself. You may charge for your own services, such as support or
+       consulting, within the limits of section 2.
+
+5. Output
+
+   The Licensor claims no rights in Output. You may use, share and publish Output under any terms You choose. Output
+   produced during unlicensed use by or for a Large Organization is not a license violation in itself, but the use
+   that produced it is.
+
+6. Contributions
+
+   If You submit a contribution to the Licensor, for example a pull request, You grant the Licensor a perpetual,
+   worldwide, royalty-free, irrevocable license to use, modify, sublicense and distribute that contribution under
+   this license and under the Licensor's commercial licenses. You confirm that You have the right to grant this.
+
+7. Patents
+
+   The Licensor grants You a license under any patent claims it can license that the Software, as provided by the
+   Licensor, would otherwise infringe. This grant covers only the uses permitted to You by this license. If You
+   bring a claim alleging that the Software infringes a patent, this patent license ends immediately.
+
+8. Trademarks
+
+   This license does not grant rights to use the Licensor's names, logos or trademarks, except to identify the
+   Software truthfully.
+
+9. Termination
+
+   If You break this license, your rights under it end automatically. If You stop the violation and, where needed,
+   obtain a commercial license within 30 days of receiving written notice from the Licensor, your rights are
+   restored, unless the Licensor has already notified You of a violation of this license before. Sections 5, 9 and
+   10 survive termination.
+
+10. No warranty and limitation of liability
+
+   The Software is provided "as is", without warranty of any kind, express or implied, including warranties of
+   merchantability, fitness for a particular purpose, accuracy and non-infringement. The Software reports on
+   cryptographic posture and suggests changes. It does not guarantee that a system is secure or compliant, and You
+   are responsible for checking its results and any change You make. To the fullest extent the law allows, the
+   Licensor and contributors are not liable for any claim, damages or other liability, whether in contract, tort
+   or otherwise, arising from or in connection with the Software, its Output or its use.
+
+11. Commercial licensing
+
+   For a commercial license, open an issue titled "Commercial license" at https://github.com/jiga/pqc-audit or contact
+   j2p2 on GitHub (user jiga). The Licensor may offer the Software to anyone under other terms; this license does not
+   limit that.

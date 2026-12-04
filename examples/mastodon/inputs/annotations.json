@@ -1,0 +1,127 @@
+{
+  "findings": {
+    "F-27d426c337": {
+      "triage": "false_positive",
+      "note": "app/controllers/api/v2/search_controller.rb:49: MD5 of the search query names a Redis async-refresh key (fasp:account_search:...); not a security use"
+    },
+    "F-784c0b8c1b": {
+      "triage": "false_positive",
+      "note": "app/workers/fasp/account_search_worker.rb:9: the same async-refresh key as the search controller; not a security use"
+    },
+    "F-a942e51508": {
+      "triage": "false_positive",
+      "note": "app/models/setting.rb:67-73: MD5 of the default settings is a cache-key prefix (rails_settings_cached/<md5>/<name>); not a security use"
+    },
+    "F-7aa318d071": {
+      "triage": "test_only",
+      "note": "config/environments/development.rb:43-47: throwaway VAPID key for local development when none is set; production reads its key through config/vapid.yml"
+    },
+    "F-6808bd7f53": {
+      "triage": "test_only",
+      "note": "config/environments/test.rb:51-55: throwaway VAPID key for the test suite"
+    },
+    "F-2b1276ae34": {
+      "triage": "test_only",
+      "note": "lib/tasks/tests.rake:191-192 tests:migrations:populate_v3_3_0: fixture data for migration checks"
+    },
+    "F-bccebd21ee": {
+      "triage": "test_only",
+      "note": "lib/tasks/tests.rake:248-249 tests:migrations:populate_v2_4_3: fixture data for migration checks"
+    },
+    "F-9a9b3587f2": {
+      "triage": "test_only",
+      "note": "lib/tasks/tests.rake:349-354 tests:migrations:populate_v2: fixture data for migration checks"
+    },
+    "F-3fe7cdcb14": {
+      "triage": "test_only",
+      "note": "lib/tasks/tests.rake:349-354 tests:migrations:populate_v2: fixture data for migration checks"
+    },
+    "F-5f8d6deef2": {
+      "triage": "test_only",
+      "note": "lib/tasks/tests.rake:349-354 tests:migrations:populate_v2: fixture data for migration checks"
+    },
+    "F-82beafed4b": {
+      "triage": "test_only",
+      "note": "lib/tasks/tests.rake:349-354 tests:migrations:populate_v2: fixture data for migration checks"
+    }
+  },
+  "issues": {
+    "PQC-7C0049": {
+      "triage": "confirmed",
+      "owner": "Mastodon notifications maintainers (depends on browsers and push services)",
+      "note": "Read app/lib/web_push_request.rb:37-47, app/workers/web/push_notification_worker.rb:42-80 and app/serializers/web/notification_serializer.rb:8-38. Each push is encrypted with classical ECDH on P-256 (RFC 8291) and relayed by a third-party push service, but the content key also depends on the subscription's auth secret (key_auth, app/lib/web_push_request.rb:38 and :46), which the push service never receives. Clients send it with the subscription over the API's TLS, in a request that already carries the user's access token (app/controllers/api/v1/push/subscriptions_controller.rb:7 and :54, app/controllers/api/web/push_subscriptions_controller.rb:79, app/javascript/mastodon/api.ts:87), and Mastodon stores it with the subscription (app/models/web/push_subscription.rb:10). So neither the push service nor anyone recording push traffic can read a payload by breaking ECDH alone: not harvest-now-decrypt-later exposed on its own, hence P1, not P0. Defence in depth still applies: every payload carries the app's OAuth access token, which does not expire (serializer :11-13, config/initializers/doorkeeper.rb:32), and up to 140 characters of the post (serializer :35-38). The fix within Mastodon's reach is a minimal payload once the client keeps its own token",
+      "extra_steps": [
+        "Send less: Web::NotificationSerializer (app/serializers/web/notification_serializer.rb:8-40) puts access_token, title, icon and a 140-character body in every payload. The web service worker already loads the notification over TLS from /api/v1/notifications/:id and uses the payload's title and body only if that call fails (app/javascript/mastodon/service_worker/web_push_notifications.js:81-130). Start with a payload of notification_id and notification_type for the web client",
+        "Take the OAuth token out of the payload (serializer :11-13). Tokens do not expire (config/initializers/doorkeeper.rb:32), so whoever reads one payload with that subscription's key_auth, now or years later, gets lasting account access. The service worker needs a token to call the API (web_push_notifications.js:42-48 and :194-197); evaluate keeping it on the client from subscription time instead",
+        "Third-party apps subscribe through POST /api/v1/push/subscription (app/controllers/api/v1/push/subscriptions_controller.rb:49-63) and may show title and body directly. Add an opt-in subscription flag for the minimal payload next to `standard`, document it, and keep the full payload for apps that have not opted in",
+        "RFC 8291 fixes ECDH to P-256 in both the aes128gcm and the legacy aesgcm path (app/lib/web_push_request.rb:37-47), and app/validators/web_push_key_validator.rb:6 assumes P-256 keys. Post-quantum payload encryption needs browsers and push services first; track that work and keep WebPushRequest the only place that encrypts"
+      ]
+    },
+    "PQC-589913": {
+      "triage": "confirmed",
+      "owner": "Mastodon federation maintainers (with the wider fediverse)",
+      "note": "Read app/models/account.rb:562-566, app/models/keypair.rb:58-91, app/lib/request.rb:119-143, app/lib/http_signature_draft.rb:22-28, app/lib/activitypub/linked_data_signature.rb:39-53, app/lib/multibase.rb:51-56, lib/mastodon/cli/accounts.rb:571-590 and db/migrate/20190715164535_add_instance_actor.rb:12-16: every local signature uses the account's RSA-2048 key; ML-DSA-44 and Ed25519 are verified for remote actors but never generated or used to sign",
+      "extra_steps": [
+        "Generate a post-quantum key for local accounts: Account#generate_keys (app/models/account.rb:562-566) creates only RSA-2048. Add an ml-dsa-44 Keypair next to it (the type exists, app/models/keypair.rb:33) where OpenSSL 3.5 or later is linked (CHANGELOG.md:260), and publish it as a FEP-521a Multikey in assertionMethod beside publicKey (app/serializers/activitypub/actor_serializer.rb:26). app/lib/multibase.rb only decodes 'mldsa-44-pub' today and needs an encoder",
+        "Sign with it where peers can verify: Keypair#linzer_private_key (app/models/keypair.rb:82-91) has no ml-dsa-44 branch, and Request#on_behalf_of (app/lib/request.rb:122) and LinkedDataSignature#sign! (app/lib/activitypub/linked_data_signature.rb:40) always pick the RSA key. Add RFC 9421 signing with ML-DSA-44 and mldsa44-jcs-2024 proofs (verification exists in app/lib/activitypub/object_integrity_proof.rb:67-81), and keep draft-cavage rsa-sha256 (app/lib/http_signature_draft.rb:25) as the fallback until peers verify ML-DSA",
+        "Make rotation routine: bin/tootctl accounts rotate (lib/mastodon/cli/accounts.rb:571-590) replaces each key with a new RSA-2048 '#main-key' and passes the old private key to UpdateDistributionWorker as a Sidekiq job argument (:583-587), so it is stored in Redis until the job runs. Rework it into the stand-by rotation Account#keypair already expects (app/models/account.rb:348-350): add the new key, publish both, prune the old one later, and pass key IDs rather than private keys to jobs. Cover the instance actor (Account::INSTANCE_ACTOR_ID, first keyed by db/migrate/20190715164535_add_instance_actor.rb:12-16)",
+        "This report's deadline for these keys is NIST IR 8547's 2030 deprecation of quantum-vulnerable signatures. A longer RSA key does not move it: IR 8547 deprecates RSA at every size, so the work is the ML-DSA-44 key and signing path above, not RSA-3072 (app/models/account.rb:565, lib/mastodon/cli/accounts.rb:575)"
+      ]
+    },
+    "PQC-81E39F": {
+      "triage": "accepted_risk",
+      "owner": "Mastodon notifications maintainers (depends on browsers and push services)",
+      "note": "Read lib/tasks/mastodon.rake:60 and :590-596, config/vapid.yml:1-17 and app/lib/web_push_request.rb:59-85: one ES256 (P-256) VAPID key per instance, the only algorithm RFC 8292 defines. A forged key lets someone send pushes to endpoint URLs they already know; readable payloads also need each subscription's auth secret (key_auth, app/lib/web_push_request.rb:46). Review when browsers and push services offer a post-quantum VAPID option",
+      "extra_steps": [
+        "config/vapid.yml:1-4 warns that a new VAPID key invalidates every push subscription. The web client re-subscribes when the key changes (app/javascript/mastodon/actions/push_notifications/registerer.js:55-67); third-party apps read the key from the instance API (app/serializers/rest/instance_serializer.rb:69-71) and must do the same. Write a rotation runbook now, so a later switch of key type is a planned event"
+      ]
+    },
+    "PQC-76F236": {
+      "triage": "test_only",
+      "owner": "Mastodon maintainers (development and CI setup)",
+      "note": "Read config/environments/development.rb:43-47 and config/environments/test.rb:51-55: throwaway VAPID keys when VAPID_* is unset; production keys come from config/vapid.yml"
+    },
+    "PQC-ED4DE7": {
+      "triage": "test_only",
+      "owner": "Mastodon maintainers (development and CI setup)",
+      "note": "Read lib/tasks/tests.rake:3-6, :190-192, :247-249 and :348-354: tests:migrations tasks that fill a database with fixture accounts (RSA-2048 keys) for migration checks; not run by a production server"
+    },
+    "PQC-AB56F5": {
+      "triage": "test_only",
+      "note": "spec/models/account_spec.rb:780-784: RSA-1024 public key for a remote-account fixture in a model spec"
+    },
+    "PQC-A47ACF": {
+      "triage": "test_only",
+      "note": "RSA test keys committed on purpose for signature specs (spec/requests/signature_verification_spec.rb:14-16, spec/support/signing_keys_helpers.rb:3-4 and :16); not used by the application"
+    },
+    "PQC-7265BA": {
+      "triage": "test_only",
+      "note": "Ed25519 test key committed on purpose for signature specs (spec/requests/signature_verification_spec.rb:696-699); not used by the application"
+    },
+    "PQC-04E996": {
+      "triage": "test_only",
+      "note": "RSA public keys in spec fixtures"
+    },
+    "PQC-A7B9B8": {
+      "triage": "test_only",
+      "note": "Ed25519 public key in a spec fixture"
+    },
+    "PQC-36EDF5": {
+      "triage": "test_only",
+      "note": "P-256 keys generated by the Web Push subscription and WebAuthn credential fabricators (spec/fabricators/)"
+    },
+    "PQC-FBB76C": {
+      "triage": "test_only",
+      "note": "Spec for the MD5 async-refresh key in app/workers/fasp/account_search_worker.rb; not a security use"
+    },
+    "PQC-65B7AE": {
+      "triage": "confirmed",
+      "owner": "Mastodon maintainers (FASP, experimental)",
+      "note": "app/models/fasp/provider.rb:127-130 generates one Ed25519 key per FASP provider, and app/lib/fasp/request.rb:28 signs requests to the provider with it. FASP is experimental and off unless EXPERIMENTAL_FEATURES includes fasp (config/mastodon.yml:4). It stays at the P1 floor for a named signature algorithm: the cheapest time to add an ML-DSA option is before FASP is on by default"
+    }
+  },
+  "narrative": {
+    "executive": "Mastodon signs its server-to-server (federation) traffic with one RSA-2048 key per account, and it encrypts Web Push notifications with elliptic-curve key exchange on P-256. Neither is post-quantum, so readiness under the NIST profile is 58/100. Mastodon already verifies ML-DSA-44 (a NIST post-quantum signature standard) from other servers, on signed activities and on signed requests, but it does not yet create ML-DSA keys or sign with them for its own accounts. Nothing needs action within 90 days; three issues are due within 12 months. Web Push notifications pass through third-party push services, such as those run by browser vendors, but recording them is not enough to read them, even with a future quantum computer: each subscription also has a secret that the push service never sees. Each notification still carries the app's access token, which does not expire, and up to 140 characters of the post, including private mentions, so a smaller payload is worth doing as defence in depth. Mastodon can do that on its own: its web client already fetches the content over TLS, so the payload could shrink to a notification ID once the client keeps its own token. Moving account signatures to ML-DSA needs other fediverse software to verify them, so it is a multi-year ecosystem effort. Decisions to take: ship a minimal push payload without the token, fund ML-DSA-44 keys and signing for local accounts next to RSA, and turn the manual key-rotation command into routine rotation; the effort figures (about 3.5 person-weeks for P1) cover this repository only and are planning estimates.",
+    "engineering": "**Example audit.** This report was produced by pqc-audit to show its output on a large, well-known codebase. It is not a security review by, or endorsed by, the Mastodon project.\n\n**Scope**\n- Repository: github.com/mastodon/mastodon at commit `b9f92659ee91` (2026-12-03), shallow clone, read-only. No code from the repository was built or run, and no Mastodon servers, push services or other fediverse servers were contacted.\n- Profile: `nist` (an open-source project; the strict `cnsa2` profile applies to US National Security Systems). Under `nist`, ML-DSA-44 counts as post-quantum safe; under `cnsa2` it would be a gap. No infrastructure collectors or live probes were run.\n- Only the tool's default exclusions applied (dependency directories, build output, minified files).\n\n**Context and triage**\n- Components and exposure come from `.pqc/context.json` (shipped next to this report). Federation signing is internet-facing, with a 10-year key lifetime because an account keeps its key until an admin runs `bin/tootctl accounts rotate`. Web Push is internet-facing, with 10 years of data secrecy because each payload carries an OAuth token that does not expire (`config/initializers/doorkeeper.rb:32`). That secrecy matters if a payload is ever read, but recording one is not enough: RFC 8291 also derives each content key from the subscription's auth secret (`key_auth`, `app/lib/web_push_request.rb:46`), which the push service never receives. Web Push encryption is therefore P1, not harvest-now-decrypt-later exposed; the token in the payload is a defence-in-depth fix. Development and test tooling is internal, and the experimental FASP integration is a separate low-criticality component.\n- Every non-test P0/P1/P2 location was read in the source. RSA federation signing and Web Push encryption are confirmed. The production VAPID key is accepted risk: RFC 8292 defines only ES256. Development and test VAPID keys and the migration test-data tasks are test-only. The three MD5 uses name cache and Redis keys and are marked false positive. Ed25519 in the experimental FASP integration (keys made in `app/models/fasp/provider.rb:127-130`, requests signed in `app/lib/fasp/request.rb:28`) is confirmed and stays at P1, although FASP is off unless `EXPERIMENTAL_FEATURES` includes `fasp`: an ML-DSA option is cheapest to add before it ships on by default.\n- Already post-quantum: Mastodon verifies ML-DSA-44 from remote servers, in FEP-8b32 `mldsa44-jcs-2024` object proofs (`app/lib/activitypub/object_integrity_proof.rb:35-38`) and in RFC 9421 HTTP Message Signatures (`app/models/keypair.rb:76-77`). The changelog says `mldsa44-jcs-2024` verification needs OpenSSL 3.5 or later (`CHANGELOG.md:260`), and the ML-DSA-44 request-signature specs are gated the same way. Local accounts still get only RSA keys (`app/models/account.rb:565`).\n\n**Not covered by this scan**\n- TLS. Inbound TLS ends at the deployment's reverse proxy, outside this repository. Outbound federation requests (`app/lib/request.rb`) use Ruby's OpenSSL defaults, so post-quantum key exchange there depends on the OpenSSL the deployment links (3.5 or later for ML-KEM). Inbound API TLS also carries each push subscription's auth secret, next to the user's access token (`app/controllers/api/v1/push/subscriptions_controller.rb:54`, `app/controllers/api/web/push_subscriptions_controller.rb:79`): that connection, not the push service, is where a recording could expose Web Push secrets.\n- The browser vendors' push services, third-party Mastodon apps that receive push payloads, and other fediverse software, which must verify any new signature type before Mastodon can rely on it.\n- Database, Redis and object-storage encryption and backups. Stored private keys are encrypted with Rails' ActiveRecord encryption (`app/models/keypair.rb:26`), a symmetric scheme outside the public-key migration. SHA-256 request digests and HMAC-SHA256 webhook signatures (`app/workers/webhooks/delivery_worker.rb:35`) are outside it too.\n- Optional single sign-on (SAML and OIDC in `config/initializers/3_omniauth.rb`, LDAP) and WebAuthn security keys, whose algorithms are chosen by the identity provider or the authenticator."
+  }
+}

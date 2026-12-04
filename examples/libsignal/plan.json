@@ -1,0 +1,152 @@
+{
+  "tool": "pqc-audit",
+  "version": "1.1.0",
+  "baseline_as_of": "2026-12-03",
+  "kind": "plan",
+  "generated": "2026-12-03",
+  "target": "github.com/signalapp/libsignal @ b248c7c0fff7",
+  "profile": "nist",
+  "workstreams": [
+    {
+      "key": "tls-code",
+      "title": "Make application TLS settings PQ-capable (version and groups)",
+      "short": "PQ-ready TLS settings in code",
+      "action": 2,
+      "issues": [
+        "PQC-F6B278"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "libsignal-net maintainers / Signal server team"
+      ],
+      "platforms": [
+        "rust"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "kex-code",
+      "title": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)",
+      "short": "ML-KEM in application code",
+      "action": 5,
+      "issues": [
+        "PQC-29FC2C",
+        "PQC-FED947",
+        "PQC-DDE8C2"
+      ],
+      "effort_weeks": 3.1,
+      "owners": [
+        "libsignal maintainers (crypto)",
+        "libsignal maintainers (enclave clients) / Signal server team",
+        "libsignal maintainers (protocol)"
+      ],
+      "platforms": [
+        "rust"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "pki-ca",
+      "title": "Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)",
+      "short": "PQ CA / roots of trust",
+      "action": 3,
+      "issues": [
+        "PQC-4A4EFF",
+        "PQC-C90119",
+        "PQC-E69B92",
+        "PQC-C28C09",
+        "PQC-8826C4",
+        "PQC-7C1414",
+        "PQC-CBABCA"
+      ],
+      "effort_weeks": 2.2,
+      "owners": [
+        "libsignal maintainers (roots operated by AMD and Google)",
+        "libsignal maintainers (roots operated by AWS and Intel)",
+        "libsignal-net maintainers",
+        "libsignal-net maintainers (roots operated by Google)",
+        "libsignal-net maintainers / Signal server team"
+      ],
+      "platforms": [
+        "openssl"
+      ],
+      "tier": "P1",
+      "accepted": 4
+    },
+    {
+      "key": "sig-code",
+      "title": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)",
+      "short": "ML-DSA in application code",
+      "action": 5,
+      "issues": [
+        "PQC-CCCA90",
+        "PQC-87D1F5"
+      ],
+      "effort_weeks": 2.1,
+      "owners": [
+        "libsignal maintainers (key transparency)",
+        "libsignal maintainers / app teams (device transfer)"
+      ],
+      "platforms": [
+        "rust"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "pre-standard-pq",
+      "title": "Replace pre-standard PQ (Kyber / Dilithium / draft hybrids) with FIPS 203/204",
+      "short": "Replace draft PQ (Kyber...)",
+      "action": 5,
+      "issues": [
+        "PQC-1AAB7D",
+        "PQC-E3CF59"
+      ],
+      "effort_weeks": 3.7,
+      "owners": [
+        "libsignal maintainers (protocol)",
+        "libsignal-net maintainers"
+      ],
+      "platforms": [
+        "rust"
+      ],
+      "tier": "P3",
+      "accepted": 0
+    },
+    {
+      "key": "runtime-upgrade",
+      "title": "Upgrade runtimes / base images to PQ-capable versions",
+      "short": "PQ-capable runtimes & images",
+      "action": 5,
+      "issues": [
+        "PQC-2B1328"
+      ],
+      "effort_weeks": 0.0,
+      "owners": [
+        "libsignal release maintainers"
+      ],
+      "platforms": [
+        "docker"
+      ],
+      "tier": "P3",
+      "accepted": 1
+    }
+  ],
+  "phase0": [
+    "Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates",
+    "Confirm the compliance profile and regulatory scope in .pqc/context.json",
+    "Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component",
+    "Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score",
+    "Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)",
+    "Publish the CBOM (cbom.cdx.json) and regenerate it in CI",
+    "Run pqc-audit in CI with SARIF upload to block new classical-only crypto",
+    "Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)",
+    "Open a POA&M register for anything that cannot meet its deadline (NSA action 6)",
+    "Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and signing keys, and turn off classical-only key exchange? Measure it once",
+    "Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent 'rotate now' requests as possible phishing that uses the PQC headlines as a pretext",
+    "Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys",
+    "Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it"
+  ]
+}

@@ -1,0 +1,1103 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "pqc-audit",
+          "version": "1.1.0",
+          "rules": [
+            {
+              "id": "CERT-KEY",
+              "name": "CertKey",
+              "shortDescription": {
+                "text": "Certificate with RSA key"
+              },
+              "fullDescription": {
+                "text": "Certificate keys are quantum-vulnerable at every classical size: NIST IR 8547 (final, 2026-10-27) deprecates RSA, ECDSA and EdDSA after 2030 and disallows them after 2035, so a larger classical key is not a post-quantum step. Automation is what changes the outcome: with automated issuance and short lifetimes, moving to ML-DSA is a renewal, not a project. No publicly trusted CA issues ML-DSA TLS certificates yet (CA/B Forum ballot SC-106 is a draft; Chrome is pursuing Merkle Tree Certificates from 2027), so public certificates need agility now. Private PKI can move to ML-DSA where relying parties validate it."
+              },
+              "help": {
+                "text": "Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it: Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project; Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal; Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates; Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI); NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956); Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls); Remove expired / unused certificates from the repository",
+                "markdown": "**Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it**\n\nCertificate keys are quantum-vulnerable at every classical size: NIST IR 8547 (final, 2026-10-27) deprecates RSA, ECDSA and EdDSA after 2030 and disallows them after 2035, so a larger classical key is not a post-quantum step. Automation is what changes the outcome: with automated issuance and short lifetimes, moving to ML-DSA is a renewal, not a project. No publicly trusted CA issues ML-DSA TLS certificates yet (CA/B Forum ballot SC-106 is a draft; Chrome is pursuing Merkle Tree Certificates from 2027), so public certificates need agility now. Private PKI can move to ML-DSA where relying parties validate it.\n\n1. Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project\n2. Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal\n3. Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates\n4. Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)\n5. NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)\n6. Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)\n7. Remove expired / unused certificates from the repository"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-4"
+                ],
+                "precision": "high",
+                "security-severity": "6.7"
+              }
+            },
+            {
+              "id": "CERT-CA-KEY",
+              "name": "CertCaKey",
+              "shortDescription": {
+                "text": "CA certificate with RSA key"
+              },
+              "fullDescription": {
+                "text": "Every certificate migration depends on a PQ root and issuing CA, and roots take the longest to distribute into trust stores and devices. Verifiers move first: an attacker chooses which certificate to present, so a relying party that still trusts the classical root stays exposed however many services have moved. A trust path has migrated only when its relying parties stop trusting the classical root."
+              },
+              "help": {
+                "text": "Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0): Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration; Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP; Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles; Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm; Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes; Pilot ML-DSA leaf certificates on internal services with PQ-capable clients; Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party; Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant",
+                "markdown": "**Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)**\n\nEvery certificate migration depends on a PQ root and issuing CA, and roots take the longest to distribute into trust stores and devices. Verifiers move first: an attacker chooses which certificate to present, so a relying party that still trusts the classical root stays exposed however many services have moved. A trust path has migrated only when its relying parties stop trusting the classical root.\n\n1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration\n2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP\n3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles\n4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm\n5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes\n6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients\n7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party\n8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-3"
+                ],
+                "precision": "high",
+                "security-severity": "7.7"
+              }
+            },
+            {
+              "id": "I2P-SAM-ED25519",
+              "name": "I2PSamEd25519",
+              "shortDescription": {
+                "text": "I2P destination key (Ed25519)"
+              },
+              "fullDescription": {
+                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "medium",
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "C-SECP256K1-ECDSA",
+              "name": "CSecp256K1Ecdsa",
+              "shortDescription": {
+                "text": "libsecp256k1 ECDSA"
+              },
+              "fullDescription": {
+                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "6.7"
+              }
+            },
+            {
+              "id": "C-SECP256K1-ECDH",
+              "name": "CSecp256K1Ecdh",
+              "shortDescription": {
+                "text": "libsecp256k1 ECDH"
+              },
+              "fullDescription": {
+                "text": "RSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use."
+              },
+              "help": {
+                "text": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0): Introduce an algorithm identifier in the message/key format (crypto agility); Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published; Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key; Receiver: decapsulate; reject unknown algorithm identifiers; Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition; Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap); Remove the classical path once all peers are upgraded",
+                "markdown": "**Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)**\n\nRSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use.\n\n1. Introduce an algorithm identifier in the message/key format (crypto agility)\n2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published\n3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key\n4. Receiver: decapsulate; reject unknown algorithm identifiers\n5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition\n6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)\n7. Remove the classical path once all peers are upgraded"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "8.2"
+              }
+            },
+            {
+              "id": "C-SECP256K1-SCHNORR",
+              "name": "CSecp256K1Schnorr",
+              "shortDescription": {
+                "text": "libsecp256k1 Schnorr (BIP-340 / MuSig2)"
+              },
+              "fullDescription": {
+                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "6.7"
+              }
+            },
+            {
+              "id": "TOR-ONION-V3",
+              "name": "TorOnionV3",
+              "shortDescription": {
+                "text": "Tor v3 onion service key (Ed25519)"
+              },
+              "fullDescription": {
+                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "medium",
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "PY-WEAK-HASH",
+              "name": "PyWeakHash",
+              "shortDescription": {
+                "text": "Weak hash (MD5/SHA-1)"
+              },
+              "fullDescription": {
+                "text": "MD5 and SHA-1 are collision-broken today. CNSA 2.0 requires SHA-384 or SHA-512."
+              },
+              "help": {
+                "text": "Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses: Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384; Passwords: use a password hash (Argon2id / scrypt / PBKDF2-SHA-512), not a bare digest; Store algorithm identifiers alongside stored digests for migration; Non-security uses: annotate as accepted (pqc.py annotate ... --triage accepted_risk)",
+                "markdown": "**Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses**\n\nMD5 and SHA-1 are collision-broken today. CNSA 2.0 requires SHA-384 or SHA-512.\n\n1. Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384\n2. Passwords: use a password hash (Argon2id / scrypt / PBKDF2-SHA-512), not a bare digest\n3. Store algorithm identifiers alongside stored digests for migration\n4. Non-security uses: annotate as accepted (pqc.py annotate ... --triage accepted_risk)"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "medium",
+                "security-severity": "1.4"
+              }
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "%SRCROOT%": {
+          "description": {
+            "text": "Root of github.com/bitcoin/bitcoin @ 2f3f6397bb92"
+          }
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CERT-KEY",
+          "level": "error",
+          "message": {
+            "text": "Certificate with RSA key [RSA-4096] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, certificate). Playbook: cert-reissue"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contrib/windeploy/win-codesign.cert",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-bb4a883240"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 66.6,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-0556EC",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "error",
+          "message": {
+            "text": "CA certificate with RSA key [RSA-4096] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contrib/windeploy/win-codesign.cert",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-807e8456cb"
+          },
+          "properties": {
+            "security-severity": "7.7",
+            "tier": "P1",
+            "score": 77.2,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-26533C",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "error",
+          "message": {
+            "text": "CA certificate with RSA key [RSA-4096] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contrib/windeploy/win-codesign.cert",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 81
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-18874b8e48"
+          },
+          "properties": {
+            "security-severity": "7.7",
+            "tier": "P1",
+            "score": 77.2,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-26533C",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "I2P-SAM-ED25519",
+          "level": "error",
+          "message": {
+            "text": "I2P destination key (Ed25519) [EdDSA] - P1 (Next 12 months); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/i2p.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 359
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-594f3d421e"
+          },
+          "properties": {
+            "security-severity": "6.0",
+            "tier": "P1",
+            "score": 60.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-CC58DE",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "I2P-SAM-ED25519",
+          "level": "error",
+          "message": {
+            "text": "I2P destination key (Ed25519) [EdDSA] - P1 (Next 12 months); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/i2p.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 427
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-36cc0750e1"
+          },
+          "properties": {
+            "security-severity": "6.0",
+            "tier": "P1",
+            "score": 60.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-CC58DE",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-ECDSA",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 ECDSA [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/key.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 219
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-037484e24d"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-0C2C98",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-ECDSA",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 ECDSA [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/key.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 224
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-8f09cb55c3"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-0C2C98",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-ECDSA",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 ECDSA [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/key.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 233
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-ebc8846da5"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-0C2C98",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-ECDSA",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 ECDSA [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/key.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 257
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-7499f4c8c8"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-0C2C98",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-ECDSA",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 ECDSA [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/key.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 267
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-3faca6b9da"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-0C2C98",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-ECDH",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 ECDH [ECDH] - P0 (Act now (0-90 days)); Quantum-vulnerable ECDH (key-agreement, key-establishment). Playbook: kex-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/key.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 336
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-7843df95df"
+          },
+          "properties": {
+            "security-severity": "8.2",
+            "tier": "P0",
+            "score": 82.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-2511F8",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-SCHNORR",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 Schnorr (BIP-340 / MuSig2) [Schnorr] - P1 (Next 12 months); Quantum-vulnerable Schnorr (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/key.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 426
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-d24f788974"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-F5F2F5",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-SCHNORR",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 Schnorr (BIP-340 / MuSig2) [Schnorr] - P1 (Next 12 months); Quantum-vulnerable Schnorr (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/key.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 431
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f3a2774e6f"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-F5F2F5",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-SCHNORR",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 Schnorr (BIP-340 / MuSig2) [Schnorr] - P1 (Next 12 months); Quantum-vulnerable Schnorr (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/musig.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 234
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-176495a908"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-F5F2F5",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-SCHNORR",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 Schnorr (BIP-340 / MuSig2) [Schnorr] - P1 (Next 12 months); Quantum-vulnerable Schnorr (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/musig.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 241
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-66501fdfb6"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-F5F2F5",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-SCHNORR",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 Schnorr (BIP-340 / MuSig2) [Schnorr] - P1 (Next 12 months); Quantum-vulnerable Schnorr (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/musig.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 325
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-1ffec21a41"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-F5F2F5",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-SCHNORR",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 Schnorr (BIP-340 / MuSig2) [Schnorr] - P1 (Next 12 months); Quantum-vulnerable Schnorr (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/pubkey.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 241
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-fff2c9bd00"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-F5F2F5",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-ECDSA",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 ECDSA [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/pubkey.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 297
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-641972a815"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-0C2C98",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "C-SECP256K1-ECDSA",
+          "level": "error",
+          "message": {
+            "text": "libsecp256k1 ECDSA [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/pubkey.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 310
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-0d0138ad39"
+          },
+          "properties": {
+            "security-severity": "6.7",
+            "tier": "P1",
+            "score": 67.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-0C2C98",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "TOR-ONION-V3",
+          "level": "error",
+          "message": {
+            "text": "Tor v3 onion service key (Ed25519) [EdDSA] - P1 (Next 12 months); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/torcontrol.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 72
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-0e7a297883"
+          },
+          "properties": {
+            "security-severity": "6.0",
+            "tier": "P1",
+            "score": 60.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-533FBA",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "TOR-ONION-V3",
+          "level": "error",
+          "message": {
+            "text": "Tor v3 onion service key (Ed25519) [EdDSA] - P1 (Next 12 months); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/torcontrol.cpp",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 73
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-e489072849"
+          },
+          "properties": {
+            "security-severity": "6.0",
+            "tier": "P1",
+            "score": 60.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-533FBA",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "PY-WEAK-HASH",
+          "level": "note",
+          "message": {
+            "text": "Weak hash (MD5/SHA-1) [SHA-1] - P3 (Backlog, before the deadline); Classically broken today - exploitable without a quantum computer. Playbook: weak-hash"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/feature_taproot.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1409
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-5c5a47c671"
+          },
+          "properties": {
+            "security-severity": "1.4",
+            "tier": "P3",
+            "score": 14.0,
+            "status": "classically-broken",
+            "issue": "PQC-D02448",
+            "deadline": "2027-03-03"
+          }
+        },
+        {
+          "ruleId": "TOR-ONION-V3",
+          "level": "note",
+          "message": {
+            "text": "Tor v3 onion service key (Ed25519) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/feature_torcontrol.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-178420c7b3"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-8B5A69",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "TOR-ONION-V3",
+          "level": "note",
+          "message": {
+            "text": "Tor v3 onion service key (Ed25519) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/feature_torcontrol.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 187
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-e89582ee21"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-8B5A69",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "TOR-ONION-V3",
+          "level": "note",
+          "message": {
+            "text": "Tor v3 onion service key (Ed25519) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/feature_torcontrol.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 367
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-85743407d5"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-8B5A69",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "TOR-ONION-V3",
+          "level": "note",
+          "message": {
+            "text": "Tor v3 onion service key (Ed25519) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/feature_torcontrol.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 411
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-977b13ef93"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-8B5A69",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "TOR-ONION-V3",
+          "level": "note",
+          "message": {
+            "text": "Tor v3 onion service key (Ed25519) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/feature_torcontrol.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 412
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-ca5b5022a8"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-8B5A69",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "TOR-ONION-V3",
+          "level": "note",
+          "message": {
+            "text": "Tor v3 onion service key (Ed25519) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/functional/feature_torcontrol.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 413
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-afe5e11109"
+          },
+          "properties": {
+            "security-severity": "2.1",
+            "tier": "P3",
+            "score": 21.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-8B5A69",
+            "deadline": "2030-12-31"
+          }
+        }
+      ],
+      "properties": {
+        "profile": "nist",
+        "baseline": "2026-12-03"
+      }
+    }
+  ]
+}

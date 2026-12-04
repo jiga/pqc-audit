@@ -1,0 +1,632 @@
+{
+ "collector": "probe",
+ "recorded_on": "2026-12-01",
+ "note": "Synthetic CLI answers for a fictional company (examples/synthetic/build.py)",
+ "commands": [
+  {
+   "argv": [
+    "openssl",
+    "version"
+   ],
+   "rc": 0,
+   "stdout": "OpenSSL 3.6.0 1 Oct 2025 (Library: OpenSSL 3.6.0 1 Oct 2025)\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "edi.logistics.example.net:443",
+    "-servername",
+    "edi.logistics.example.net",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=edi.logistics.example.net\n   i:CN=Example Public RSA CA 2\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDXDCCAkSgAwIBAgICEA8wDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjAkMSIwIAYDVQQDDBllZGkubG9naXN0aWNzLmV4YW1wbGUubmV0MIIBIjAN\nBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2WIRBTFN6PB3FqFzdbb1akllKXx1\nRv52utOYA20n6utMdQwdgYu/Zchuf49i9bQsAdsOG4bk64QrqeFgCN264wJOrDy5\nQL0+M6pOa0Bh6wmHGluWEse06RN2DLzfrAQt6d7f6I5pPp9okSbArujbO4VUJN73\n8bLKJqGBJ+rlWs2I3rZoKbmyEgzcvv3lgREYOp3G3j1ijVH+Xh9VuQxzqMkXVtdU\nh9ngp29rP77EuRGVc1psMzV05xIknplYp2mcg6FUNmk+dza90uZAaXTbvV2ZLDwg\nhmiyHZ5GrnZvvygGsAA5P9kq7Uob82NlGQe4g5llPLnkm/zTBtGXXih0jwIDAQAB\no4GZMIGWMAkGA1UdEwQCMAAwDgYDVR0PAQH/BAQDAgWgMBMGA1UdJQQMMAoGCCsG\nAQUFBwMBMCQGA1UdEQQdMBuCGWVkaS5sb2dpc3RpY3MuZXhhbXBsZS5uZXQwHQYD\nVR0OBBYEFFh9VNbmySMgVMQlymume+pGqjcJMB8GA1UdIwQYMBaAFAEdoXBSQcoo\nMHoqzYReI8eVLgMAMA0GCSqGSIb3DQEBCwUAA4IBAQA+5Wc+np46G7fv4N+RqB+I\nkjZ7n49tykXeTU2p9T9acliB58GRRpxXY0EN6LdnNXDYR6mXTUU0anbTP6VGBeLq\nE0xtU2XzQvVb8QyfJOGs88ahw68NSd+H+o6i07aRjRMTv54g/2UbppxZA7z6HPJW\nIVP7eHMK9/oGQs6VZftUnh5byPGKUTJnUM+1NMG/nKxwQz/JpdzXIGgsLUIPc15T\nUgWpd/vsnOLvOebyqzvawS/vweufrVfVR22BhE+Ol0IsH7qIzFzVYTod7zfUknSo\nYpCe5Z7xvSo/pJ7Ipkxmcebq99syyrGd3yXXMvdn5pLEn1EzhCwYkRQrPThbLTSM\n-----END CERTIFICATE-----\n 1 s:CN=Example Public RSA CA 2\n   i:CN=Example Root CA R1\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=edi.logistics.example.net\nissuer=CN=Example Public RSA CA 2\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nServer Temp Key: X25519, 253 bits\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.2, Cipher is ECDHE-RSA-AES128-GCM-SHA256\nProtocol: TLSv1.2\nServer public key is 2048 bit\nSecure Renegotiation IS supported\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 198.51.100.20\ndepth=0 CN=edi.logistics.example.net\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "edi.logistics.example.net:443",
+    "-servername",
+    "edi.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.20\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "edi.logistics.example.net:443",
+    "-servername",
+    "edi.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.20\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "edi.logistics.example.net:443",
+    "-servername",
+    "edi.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.20\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "edi.logistics.example.net:443",
+    "-servername",
+    "edi.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.20\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "edi.logistics.example.net:443",
+    "-servername",
+    "edi.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.20\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "edi.logistics.example.net:443",
+    "-servername",
+    "edi.logistics.example.net",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.20\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=edi.logistics.example.net\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "edi.logistics.example.net:443",
+    "-servername",
+    "edi.logistics.example.net",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.20\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=edi.logistics.example.net\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "edi.logistics.example.net:443",
+    "-servername",
+    "edi.logistics.example.net",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.20\nCONNECTION ESTABLISHED\nProtocol version: TLSv1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=edi.logistics.example.net\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "ops.internal.logistics.example.net:443",
+    "-servername",
+    "ops.internal.logistics.example.net",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 10.30.0.10\n40A7C2F801000000:error:8000003C:system library:BIO_connect:Operation timed out:crypto/bio/bio_sock2.c:178:calling connect()\n40A7C2F801000000:error:10000067:BIO routines:BIO_connect:connect error:crypto/bio/bio_sock2.c:180:\nconnect:errno=60\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "shipper.logistics.example.net:443",
+    "-servername",
+    "shipper.logistics.example.net",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=shipper.logistics.example.net\n   i:CN=Example Public RSA CA 2\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDZDCCAkygAwIBAgICEBEwDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjAoMSYwJAYDVQQDDB1zaGlwcGVyLmxvZ2lzdGljcy5leGFtcGxlLm5ldDCC\nASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKFx2pzOMyQhLjhtjg30nAc4\nHsxkUCU0sQO4HWlISRKlpQewMQJsWfPF6d5wEN+tXllJYHTPOhG2mCCeXck4qiTf\nGa0aBii0jM7sWLjeAJEG+/ZT2dbt/YseFfdiaNDhfTcEVM3BOo1z2fclY+gLTCKq\num0VsQOk1M4WvQ1UkPdcnNEdzFWawITJxSInfiMcZP5r27/xcivkOmAfPm3DpEQW\nuL61Y2T8OVdLqAfXvU7pz3nAj0ZksbPYIa5HJVudxqbs/a+aRpliW4O6+N7pb+/h\nMNxz4XSLYc/ufPcXxmpnwnjTd6CKy32uVcfyqNzDUCK8kW0IcgXo420odqFCuccC\nAwEAAaOBnTCBmjAJBgNVHRMEAjAAMA4GA1UdDwEB/wQEAwIFoDATBgNVHSUEDDAK\nBggrBgEFBQcDATAoBgNVHREEITAfgh1zaGlwcGVyLmxvZ2lzdGljcy5leGFtcGxl\nLm5ldDAdBgNVHQ4EFgQUaz47lcL/K9ktmeTVPIQ1LWbtTs0wHwYDVR0jBBgwFoAU\nAR2hcFJByigweirNhF4jx5UuAwAwDQYJKoZIhvcNAQELBQADggEBAFjSbiR3HqwJ\n8nh+H+FU5JbE+DlcA5VP/bkeSnRu3Cmjk/NoYDyacJfggOWn9NfdJIiw4ig4z5uP\nAFyQAIp+kVjMckbiJJfcgjvj+lu1tPkGZcXn6Cd0DGFVm7+1z2/NmtXgbpyzpMT+\nAtz9TGS519bI6MUIHaIjbEgBeAtuqDQ7IGJVpnxjI+uBjjR29FnWH8Gjyj8mdCmf\n/LDNqt5HjL6WifcG+BkU5ZPzN7rTzfT9Bd/u0qd3OpELOKnk5llrPQq5sclFxXeL\nZBx9NM8/hdU3XuraCpET9M3oyPFidfVadSy67gKynFlrdGVh3l4fKQscrU51ZeUZ\n3Uvvj0+HHOk=\n-----END CERTIFICATE-----\n 1 s:CN=Example Public RSA CA 2\n   i:CN=Example Root CA R1\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=shipper.logistics.example.net\nissuer=CN=Example Public RSA CA 2\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 198.51.100.40\ndepth=0 CN=shipper.logistics.example.net\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "shipper.logistics.example.net:443",
+    "-servername",
+    "shipper.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.40\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "shipper.logistics.example.net:443",
+    "-servername",
+    "shipper.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.40\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "shipper.logistics.example.net:443",
+    "-servername",
+    "shipper.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.40\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "shipper.logistics.example.net:443",
+    "-servername",
+    "shipper.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.40\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "shipper.logistics.example.net:443",
+    "-servername",
+    "shipper.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.40\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=shipper.logistics.example.net\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "shipper.logistics.example.net:443",
+    "-servername",
+    "shipper.logistics.example.net",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.40\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=shipper.logistics.example.net\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "shipper.logistics.example.net:443",
+    "-servername",
+    "shipper.logistics.example.net",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.40\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "shipper.logistics.example.net:443",
+    "-servername",
+    "shipper.logistics.example.net",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.40\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "track.logistics.example.net:443",
+    "-servername",
+    "track.logistics.example.net",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=track.logistics.example.net\n   i:CN=Example Public RSA CA 2\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDYDCCAkigAwIBAgICEA4wDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjAmMSQwIgYDVQQDDBt0cmFjay5sb2dpc3RpY3MuZXhhbXBsZS5uZXQwggEi\nMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDLednwuGOVak3DhRSG/QkvrWyg\nFacHi8Yq1w9MCnswlQSHQCxo6JvsML9Cy8BI7VjtIBq0uKI7szBt7H084d2TQDW5\nEA4Rtg4QCSX6/kcE88vdUGdglJZ5JHNKlRLugB6PppsgnFSh9L2Qqj4Qf1ZQA/xM\n1EFBEN1uHNNW+SFWwA9x5bhoO+6QY7STBt6Zq6Us72RuldGQwmJrvhmr0OpTkIZh\nz4+FT61vbE/MUaTFrkpa35olhehgg6Gxg2aiNnGm1QkOR1r7thPU3T3y3Ho7LW8G\nN0wog+b+Zb4m78QJFOWf6hY4YpLghBEzPx856qetDljlu/fU1il1LibWQB+hAgMB\nAAGjgZswgZgwCQYDVR0TBAIwADAOBgNVHQ8BAf8EBAMCBaAwEwYDVR0lBAwwCgYI\nKwYBBQUHAwEwJgYDVR0RBB8wHYIbdHJhY2subG9naXN0aWNzLmV4YW1wbGUubmV0\nMB0GA1UdDgQWBBQiG0fr0R94uefQg8tGwsAzBs0v1DAfBgNVHSMEGDAWgBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADANBgkqhkiG9w0BAQsFAAOCAQEAPE0esfTBlW3QUPyb\niiX3Yc0yp3j4hfK9LtWMXfIJvChnyoYNRRMx/pJKdYAk+1melMn7AVxOOBm2RP/n\nxC6jB+0vRLTFbFN5lMPV0pLyAD8KDFfY3wAKWTj2Ffji3hF3cWg5BxVYGvtRzVvW\neilQOQgVo/Ri0apCeh9C8pfmXq5pRos3n3cRBeGjbuYwTSfdWqzq6EtvwUFiAhTz\ndu1S3NmGkg+i+a4BdUBCzPun0FirtGAN9ZM6GsMqVOuZsHlUqpOYXBNABq6SWIBh\ndxO3ZB/jJO+5IetzL/LpbggAaMLqcTxRBkpjBfDfCtWUnex+RvZcRGA2jiyD9SeQ\nX7Zb+A==\n-----END CERTIFICATE-----\n 1 s:CN=Example Public RSA CA 2\n   i:CN=Example Root CA R1\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=track.logistics.example.net\nissuer=CN=Example Public RSA CA 2\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 198.51.100.10\ndepth=0 CN=track.logistics.example.net\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "track.logistics.example.net:443",
+    "-servername",
+    "track.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.10\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "track.logistics.example.net:443",
+    "-servername",
+    "track.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.10\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "track.logistics.example.net:443",
+    "-servername",
+    "track.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.10\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "track.logistics.example.net:443",
+    "-servername",
+    "track.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.10\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "track.logistics.example.net:443",
+    "-servername",
+    "track.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.10\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=track.logistics.example.net\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "track.logistics.example.net:443",
+    "-servername",
+    "track.logistics.example.net",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.10\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=track.logistics.example.net\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "track.logistics.example.net:443",
+    "-servername",
+    "track.logistics.example.net",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.10\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "track.logistics.example.net:443",
+    "-servername",
+    "track.logistics.example.net",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.10\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "www.logistics.example.net:443",
+    "-servername",
+    "www.logistics.example.net",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=www.logistics.example.net\n   i:CN=Example Public ECC CA 1\n   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA384\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIB8DCCAXagAwIBAgICEBAwCgYIKoZIzj0EAwMwIjEgMB4GA1UEAwwXRXhhbXBs\nZSBQdWJsaWMgRUNDIENBIDEwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAwMDAw\nWjAkMSIwIAYDVQQDDBl3d3cubG9naXN0aWNzLmV4YW1wbGUubmV0MFkwEwYHKoZI\nzj0CAQYIKoZIzj0DAQcDQgAEis0IZLbhn/Yv4hFclyNBl64eAVzCiLQt0cIAK0tf\nB1na48l4T5AnykcwvfG+lkdQ39fMPq5KgBn6WWats8ELiaOBmTCBljAJBgNVHRME\nAjAAMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDATAkBgNVHREE\nHTAbghl3d3cubG9naXN0aWNzLmV4YW1wbGUubmV0MB0GA1UdDgQWBBRQo2B3j49H\ngjJc11ak1Zeg1/gH8jAfBgNVHSMEGDAWgBQ6YRnr1WMwVi3+HukpdBIbjqrpxTAK\nBggqhkjOPQQDAwNoADBlAjBUVxIL0vn661DlNRQ7DLgfx4U86YBfJQ2y9Ofb0BOW\n/kF0V1WjN1Q6ngLR6Sq+bJQCMQD3Xk4eWK7VIWDmP2wICy/nllgqlMKbJpo3c0D6\nveqRnyDwZ0udAQ8QOBO0CJXMI7k=\n-----END CERTIFICATE-----\n 1 s:CN=Example Public ECC CA 1\n   i:CN=Example Root CA E1\n   a:PKEY: EC, (secp384r1); sigalg: ecdsa-with-SHA384\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIB0jCCAVigAwIBAgICEAIwCgYIKoZIzj0EAwMwHTEbMBkGA1UEAwwSRXhhbXBs\nZSBSb290IENBIEUxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFowIjEg\nMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgRUNDIENBIDEwdjAQBgcqhkjOPQIBBgUr\ngQQAIgNiAAQRJvB7/XJH25REAJUcPDSmFawkqwp8b4OnjiTanZBa95xHQSr/WoM4\nhXy3xRJ/TczddveNKL2S7frqaB5JTvqnDXU0rrGeAITwOP4G1/RLK0DFaaXGXjmP\nag8RxC4DaSujZjBkMBIGA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEG\nMB0GA1UdDgQWBBQ6YRnr1WMwVi3+HukpdBIbjqrpxTAfBgNVHSMEGDAWgBTFtm47\nnYDiF5KCY2iAKUmeawUajzAKBggqhkjOPQQDAwNoADBlAjA/vz+y7EcuFmpUczxW\nQNdodiPCFZI/YU1ETT0lpwoq+wS+aqpbfV/oWJ/AAFDIBvoCMQDYtFV4ufCArRBp\n9C5DAMfA4/ms9BdA6ofIx7+hcgX/67UUTHh5ekoWO4Et4T5wTCA=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=www.logistics.example.net\nissuer=CN=Example Public ECC CA 1\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: ecdsa_secp256r1_sha256\nNegotiated TLS1.3 group: X25519MLKEM768\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 256 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 198.51.100.30\ndepth=0 CN=www.logistics.example.net\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "www.logistics.example.net:443",
+    "-servername",
+    "www.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.30\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "www.logistics.example.net:443",
+    "-servername",
+    "www.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.30\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "www.logistics.example.net:443",
+    "-servername",
+    "www.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.30\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=www.logistics.example.net\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "www.logistics.example.net:443",
+    "-servername",
+    "www.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.30\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=www.logistics.example.net\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nNegotiated TLS1.3 group: SecP256r1MLKEM768\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "www.logistics.example.net:443",
+    "-servername",
+    "www.logistics.example.net",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.30\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=www.logistics.example.net\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "www.logistics.example.net:443",
+    "-servername",
+    "www.logistics.example.net",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.30\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-ECDSA-AES128-GCM-SHA256\nPeer certificate: CN=www.logistics.example.net\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "www.logistics.example.net:443",
+    "-servername",
+    "www.logistics.example.net",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.30\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "www.logistics.example.net:443",
+    "-servername",
+    "www.logistics.example.net",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 198.51.100.30\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  }
+ ]
+}

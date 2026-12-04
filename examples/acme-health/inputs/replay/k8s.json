@@ -1,0 +1,285 @@
+{
+ "collector": "k8s",
+ "recorded_on": "2026-12-01",
+ "note": "Synthetic CLI answers for a fictional company (examples/synthetic/build.py)",
+ "commands": [
+  {
+   "argv": [
+    "kubectl",
+    "--context",
+    "gke_acme-health-example_us-central1_clinical-prod",
+    "config",
+    "view",
+    "--minify",
+    "-o",
+    "jsonpath={.clusters[0].cluster.server}"
+   ],
+   "rc": 0,
+   "stdout": "https://203.0.113.20",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "kubectl",
+    "--context",
+    "gke_acme-health-example_us-central1_clinical-prod",
+    "get",
+    "secrets",
+    "-A",
+    "--field-selector",
+    "type=kubernetes.io/tls",
+    "-o",
+    "jsonpath={range .items[*]}{.metadata.namespace}{\"\\t\"}{.metadata.name}{\"\\t\"}{.data.tls\\.crt}{\"\\n\"}{end}"
+   ],
+   "rc": 0,
+   "stdout": "clinical\tportal-tls\tLS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURWakNDQWo2Z0F3SUJBZ0lDRUFzd0RRWUpLb1pJaHZjTkFRRUxCUUF3SWpFZ01CNEdBMVVFQXd3WFJYaGgKYlhCc1pTQlFkV0pzYVdNZ1VsTkJJRU5CSURJd0hoY05Nall3T1RFMU1EQXdNREF3V2hjTk1qY3dOREF6TURBdwpNREF3V2pBaE1SOHdIUVlEVlFRRERCWmhjSEF1YUdWaGJIUm9MbVY0WVcxd2JHVXViM0puTUlJQklqQU5CZ2txCmhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0NBUUVBMjVJNDNxbEc1S2U2ZkIxTGI0TGFwM0RkdkNmd210bEkKQnVkWEIrMzVrNHc1YjZaTllhZ0ovemFTR1o0cjJwb0EvdnpDZ3lOMmd0VzRGaElRMXZSYjdXNGYrK1UyQTZtSwppbzQ1SGVZWHNrSXREcVFCVG5Ic1NqSnY0aVdYY0tQK1RxQzg1d1FtcFpURTUrcm9ERWZtWnM0NW9ObXljVWVmCjJhL1FwZldqK3Y3YmdIbFVMblNGcDdZdk1zbTVxU0Vodi9nV3ZaeTZyZmtBZk04bDdJQ1dJTitDQ29ZK2t2emgKd0pLWjM2eHU5UDhWK3pMaS9YVmJ1dWFyUzJhY0Q5TmcvWTZ3T1VLRmlLd1dweld0UXM0ZHREeXV0VGZkbE05UwpFcG92Uzh4RmY1MkcwYk1TYkFkV1drb0pFNlhoeGdKK0tvampVYWswU2pQNnN0WE9IdE5OaVFJREFRQUJvNEdXCk1JR1RNQWtHQTFVZEV3UUNNQUF3RGdZRFZSMFBBUUgvQkFRREFnV2dNQk1HQTFVZEpRUU1NQW9HQ0NzR0FRVUYKQndNQk1DRUdBMVVkRVFRYU1CaUNGbUZ3Y0M1b1pXRnNkR2d1WlhoaGJYQnNaUzV2Y21jd0hRWURWUjBPQkJZRQpGQ29pVFhZc0ZKQWZMb3FzY1U1TGpSeDd6SE52TUI4R0ExVWRJd1FZTUJhQUZBRWRvWEJTUWNvb01Ib3F6WVJlCkk4ZVZMZ01BTUEwR0NTcUdTSWIzRFFFQkN3VUFBNElCQVFDWS9UMjRWTHpKTVNFRHI0bGE1VVA3RHZqd1dkb1UKMjJ1dkVzNlhrc3hObERJNEZheDhxSWZHQkF3NnJ1WkN5b2MrclZrSEUvamNVY1pLZVpYNExRSE1YaGhlZjB3cwp2bEJSbWV6TERMV0o3d1Y1eWp3anB2ZUcwQitXYnZrbkJwc0JHTDZPdDhDZFhVWGx6OGVvU2tacGc1ckFEaEd1CjJ0ZW9JUWIyVGtiTVliK2xVY3dpTHViQTk5MHhONHlPemM2SEtiSXlnZ2VDRDluRVdZamRLSElKakp6NTc2UjkKeWtValNPZklKOXFJMnc5ZGpMYnRDUXQrd25jWW1yTFVIa3dMbXYvUTNqajROLzg5OW1NbmpyVGdPektQeUVDaQpKTVRtQ0V2SG44R1pjZzhxeW1LcHp1c1lTTm9MNFdzbGlGSEkwcUlTcThGalMza1k4bUhHQ1JGYwotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCi0tLS0tQkVHSU4gQ0VSVElGSUNBVEUtLS0tLQpNSUlFSVRDQ0FnbWdBd0lCQWdJQ0VBRXdEUVlKS29aSWh2Y05BUUVMQlFBd0hURWJNQmtHQTFVRUF3d1NSWGhoCmJYQnNaU0JTYjI5MElFTkJJRkl4TUI0WERUSTBNRE14TXpBd01EQXdNRm9YRFRJM01ETXhNakF3TURBd01Gb3cKSWpFZ01CNEdBMVVFQXd3WFJYaGhiWEJzWlNCUWRXSnNhV01nVWxOQklFTkJJREl3Z2dFaU1BMEdDU3FHU0liMwpEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUJBUUN4VEtEYzcyNkpyVHhOZHdMeFlEZkdtYlU1OEczUW8wZkF5WW5sCjRUVzNXdEw0dklKN0QxZ1JhMTFBWGpQckhyWUJRRnlmQkMwMmkxUzJURGYyM0JvbUduNGZoWnRNbEcwVnNja0MKQXdWVTYzdUNDWEh0WnVqcURjSDk2L3dXbTJ2M0ttVnVqOEJtcnJzck5Nb1RKeGJDbjlKZ0dXZnRvNm1VNUNMdQo2NjVtcTZGMEwybGY2cjRnME9TRG51T3ViRW04T1NIWkVWVkNpd2pBNk1yYTluWk1Ha3phWFVldHU3QXdITDl5CituT3dSZzlyRTBVc1FyTExZb1UzWC9tQzdrbEJDMEJOR2E2YW5yWWVRYUxQZDk5UTVJZkl1WnJhYmx5d0h4bnEKNVRtcG9RVmxROE03TW0wZXRKNXZLZUNBTy9wdU1NQ1haVkp2dFZyTDNtTzR2WkZEQWdNQkFBR2paakJrTUJJRwpBMVVkRXdFQi93UUlNQVlCQWY4Q0FRQXdEZ1lEVlIwUEFRSC9CQVFEQWdFR01CMEdBMVVkRGdRV0JCUUJIYUZ3ClVrSEtLREI2S3MyRVhpUEhsUzREQURBZkJnTlZIU01FR0RBV2dCUVVmYVVuVytkbU52M2pOTXlld2VLM2JVTjEKZERBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQWdFQVdPcG5yZmwzYVFHTEJERUE0TWd1ck5zY2RMTlIyR3VjTSsvTwozMnZSeVhsbFlyRXMzOTdJS05zWFRjOU1xQ2tlQ2d6RVozUDFBMENtUmJWeHhPZFdPRlBmcWR6OWhUTEd5d0RLCjlrTVFqRVVlcnVCK1hyaVVpWCttYTJHU1VSVTliQW5ZME1sVFhrejl2bXh4ZjRFU08zUmFWTStnUmdNdzV5MXUKSmcwUDhWMDgvZ2J5c2xuMTB0MjRmTW9yY1RybDFJQ214cWxRUXVUNWxKV3BCSDRpUUU1NnIrQm14TFUzU3BjegpWbU1nVTdKcWVtZG9mYmtIdFplMXBFTDJrQnpNaDN1Rk5lSkNPekJCMTdmMHVuakU5Yi9oVmxvRndtWGN6OFBWCmlwQWZxa0h2YnowN2xBNUxGVTNjNW1oYnFjNmxiUEFJR2g3aWpVU3ZNK0FNSjQ3a1p3ZFY1YTUyMDhXUlJPdCsKelZ3UzI0ejRWL2ZJdE1LakdkWm4zSkFReUwrUXI5RENkWWkwMUZmcUxIZXMzd2hyeTJmSnR6NmdPK1lLTittRQpsbkRkUUVON1dUUGhYSng0QnJsSGpXMVFHTGtUZkcxbzhTc2l2WFU1TXBpajREckdXZnJtaEI0R2hpbU43NW9aCnVZOGp1V2t6bUwvUTN4Ty9ITXFta0FuRGV6YlB3VlpwQUszb0tMVFhDZkh2SXIxKzN1RG9SNGJMNVhuaDRDYzAKMXYyRmdmMCs2SDErNVVFSjB0eHNyTUxmV2JZMUJNaEJkajZMc3BZZ3RLcUhMN242ZWpXNFpicGcvUDN0RHZEZQpibkU4MmZkUEtFWW1aaUJhRi91Rmpva1B6Zk9PSzFuME44c1FmL1NFczJHc1lJY3Q0bEZRYzZ6QXByMzVOY0l4CmtoRWl3NXM9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\nfhir\tfhir-int-tls\tLS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUNsVENDQVgyZ0F3SUJBZ0lDRUF3d0RRWUpLb1pJaHZjTkFRRUxCUUF3SWpFZ01CNEdBMVVFQXd3WFFXTnQKWlNCSVpXRnNkR2dnU1c1MFpYSnVZV3dnUTBFd0hoY05Nall3T1RFMU1EQXdNREF3V2hjTk1qY3dOREF6TURBdwpNREF3V2pBbU1TUXdJZ1lEVlFRRERCdG1hR2x5TFdsdWRDNW9aV0ZzZEdndVpYaGhiWEJzWlM1dmNtY3dXVEFUCkJnY3Foa2pPUFFJQkJnZ3Foa2pPUFFNQkJ3TkNBQVJrbW1vK2k1MG9lK3NLdDZhdHpIZVZSMnd6N2pBWG1lamMKalJrK0lnaCtqT2VBUDVKSmdnWlp1aE9mRnBDbERzQTcxbGtTYmh2OVZ3K29aRTZYUE90TW80R2JNSUdZTUFrRwpBMVVkRXdRQ01BQXdEZ1lEVlIwUEFRSC9CQVFEQWdlQU1CTUdBMVVkSlFRTU1Bb0dDQ3NHQVFVRkJ3TUJNQ1lHCkExVWRFUVFmTUIyQ0cyWm9hWEl0YVc1MExtaGxZV3gwYUM1bGVHRnRjR3hsTG05eVp6QWRCZ05WSFE0RUZnUVUKa2E2QXdRSjYvYXlZMS9jbTRQdndtZG5YZTNJd0h3WURWUjBqQkJnd0ZvQVVHVFZMVjR5WXFHUkNjc1hiWlpvUgp0NCtLZGY4d0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dFQkFBNEhrMjNLRWhJM1IzK2JDVEFUa3NJODZoU3B2ZjJiCnNKM05NQ1J1TVpXczQrWjc0eGowMXZyMFNwbGlzSVI3enFZbHNMNlB2RTVLMVVaZCtXRENWM1A5UjJucnB0VEYKdkxYUWNiNkZiZU1KY3I1YXpYV1RZY0VzTDZpTDNNS3JhdFN1bW14VUVlTHFyT0gxcEhtK1I0S3M3TGZvc2lTdQpZeDM3OVVsSWpjTm9yRzY5M1djQmkybzJvaW4zMVd5dWpSV0duUzhNVW9EejFrUytQS25vQTR4c1d4OUFzTTVHCnB1NkRPOEJvSmZNT1hnVDZmSko4dEZXS0xjY0h4WDF6UGVnMm9vWUFxbU10WkJyS0hydTBSS3BidmNzT2t0NkIKeGZDUE5DVWdMR0JXWEs4VHJoeDNHSmZydmc4ZzNNMFF5QnlXSGFNWHEraG9ZbFpRc1AxZitHUT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQotLS0tLUJFR0lOIENFUlRJRklDQVRFLS0tLS0KTUlJREZEQ0NBZnlnQXdJQkFnSVVlbUZmNFBXSkpPWitHQlpzNkZ2dUo1ZGsxNzh3RFFZSktvWklodmNOQVFFTApCUUF3SWpFZ01CNEdBMVVFQXd3WFFXTnRaU0JJWldGc2RHZ2dTVzUwWlhKdVlXd2dRMEV3SGhjTk1qVXdNVEF4Ck1EQXdNREF3V2hjTk16VXdNVEF4TURBd01EQXdXakFpTVNBd0hnWURWUVFEREJkQlkyMWxJRWhsWVd4MGFDQkoKYm5SbGNtNWhiQ0JEUVRDQ0FTSXdEUVlKS29aSWh2Y05BUUVCQlFBRGdnRVBBRENDQVFvQ2dnRUJBTnBtWFNCUApuVS9LME8wdENiaXkvSHV4TUtxUUxVRElxdHppbWFDc1N6UzlNSEYwUVlmTUMxZi9hV3JNbDZQUlZabGtCNlJTCmRMMHZDT2loNjF5cGlJeXhTak8vM0RMblRBSmQ3c2hJYW5ZbkFveGJJRGMyZ29wK0dOSFY3Z2JZbGhJQWpqZHgKL3NLRzFoaW8rMlR0ejZmcU02Wk5SYjJuaTNWV1lHWXZvVU9kbzJZZDJtRFYrN09yTW9UZFlseGVnQjd5cFpIRQpmU1hNWWtIWXRDQ2xQc1djSVNyRUJFWjhJdkpsRWdYQ0NrZDZXcXBNVm16NjF0ZGk0VVozQXB5Z3Bza3BSTWZzClVYazdNZzJCRFVsWkh6cmFreDRsVjJJcTJwL2g3YmJqVSttTGw2RHlYTVlaWVRUZGVuTVNzN0s4STE1U0tUUGQKM2ZoQXlYUndoc1ZLYmhVQ0F3RUFBYU5DTUVBd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBT0JnTlZIUThCQWY4RQpCQU1DQVFZd0hRWURWUjBPQkJZRUZCazFTMWVNbUtoa1FuTEYyMldhRWJlUGluWC9NQTBHQ1NxR1NJYjNEUUVCCkN3VUFBNElCQVFBT3ZGci9vcnhiQWVyNjJwaDhWLzNDRnlmSGhxT1BzMndxMnZkYnMyM044M04xUmxzZUwvOTAKQzVKd1grcXpWaUJmZFZTcXpJNlIwQ0Z3dk85NWRqakRZaEkzQnBGbEdscE9Yd28rUUxHeVN3Z2FFRUFSWTBDagpVRnBWVW1zakV4dzRqM3VXbmRJWGp5OFlNTmUyYW9iOEpHc3d0UFRQN2E5YVdEeVpPNTJKdE1ZdUE4SExyZC9NCnE1SnRqdkl3RE1IWDQzV3FOdU5GN3pwQWJORlhoWlMyVG5mZjI0ZFZ4d3VpL0FUWW1TQ0Jta1NrMXpEMWQvb0wKY0FzM2ZuZ1dJTFZEUlNveGVVSmZGS0d4NHlTTE1wbkxPblV2SjZ2QVFhUzRpQjBZVXpSU3AxVi9TUVRaUy9meQpOYXEwaDY0dTFISC83bmlwM2Q0eCsvV1ZpN0dlL3krbwotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "kubectl",
+    "--context",
+    "gke_acme-health-example_us-central1_clinical-prod",
+    "get",
+    "ingresses",
+    "-A",
+    "-o",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "items": [
+     {
+      "apiVersion": "v1",
+      "kind": "Ingress",
+      "metadata": {
+       "namespace": "clinical",
+       "name": "portal",
+       "annotations": {
+        "nginx.ingress.kubernetes.io/ssl-protocols": "TLSv1.2 TLSv1.3"
+       }
+      },
+      "spec": {
+       "ingressClassName": "nginx",
+       "tls": [
+        {
+         "hosts": [
+          "app.health.example.org"
+         ],
+         "secretName": "portal-tls"
+        }
+       ]
+      }
+     },
+     {
+      "apiVersion": "v1",
+      "kind": "Ingress",
+      "metadata": {
+       "namespace": "fhir",
+       "name": "fhir-internal"
+      },
+      "spec": {
+       "ingressClassName": "nginx-internal",
+       "tls": [
+        {
+         "hosts": [
+          "fhir-int.health.example.org"
+         ],
+         "secretName": "fhir-int-tls"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "kubectl",
+    "--context",
+    "gke_acme-health-example_us-central1_clinical-prod",
+    "get",
+    "gateways.gateway.networking.k8s.io",
+    "-A",
+    "-o",
+    "json"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "error: the server doesn't have a resource type \"gateways\"\n"
+  },
+  {
+   "argv": [
+    "kubectl",
+    "--context",
+    "gke_acme-health-example_us-central1_clinical-prod",
+    "get",
+    "services",
+    "-A",
+    "-o",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "items": [
+     {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+       "namespace": "ingress-nginx",
+       "name": "ingress-nginx-controller"
+      },
+      "spec": {
+       "type": "LoadBalancer",
+       "ports": [
+        {
+         "name": "http",
+         "port": 80
+        },
+        {
+         "name": "https",
+         "port": 443
+        }
+       ]
+      },
+      "status": {
+       "loadBalancer": {
+        "ingress": [
+         {
+          "ip": "203.0.113.21"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+       "namespace": "clinical",
+       "name": "portal"
+      },
+      "spec": {
+       "type": "ClusterIP",
+       "ports": [
+        {
+         "name": "http",
+         "port": 8080
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "kubectl",
+    "--context",
+    "gke_acme-health-example_us-central1_clinical-prod",
+    "get",
+    "configmaps",
+    "-A",
+    "-l",
+    "app.kubernetes.io/name=ingress-nginx",
+    "-o",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "items": [
+     {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+       "namespace": "ingress-nginx",
+       "name": "ingress-nginx-controller"
+      },
+      "data": {
+       "ssl-protocols": "TLSv1.2 TLSv1.3",
+       "use-forwarded-headers": "true"
+      }
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "kubectl",
+    "--context",
+    "gke_acme-health-example_us-central1_clinical-prod",
+    "get",
+    "certificates.cert-manager.io",
+    "-A",
+    "-o",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "items": [
+     {
+      "apiVersion": "cert-manager.io/v1",
+      "kind": "Certificate",
+      "metadata": {
+       "namespace": "clinical",
+       "name": "portal"
+      },
+      "spec": {
+       "secretName": "portal-tls",
+       "dnsNames": [
+        "app.health.example.org"
+       ],
+       "issuerRef": {
+        "name": "public-acme",
+        "kind": "ClusterIssuer"
+       }
+      }
+     },
+     {
+      "apiVersion": "cert-manager.io/v1",
+      "kind": "Certificate",
+      "metadata": {
+       "namespace": "fhir",
+       "name": "fhir-internal"
+      },
+      "spec": {
+       "secretName": "fhir-int-tls",
+       "dnsNames": [
+        "fhir-int.health.example.org"
+       ],
+       "privateKey": {
+        "algorithm": "ECDSA",
+        "size": 256
+       },
+       "issuerRef": {
+        "name": "acme-health-internal-ca",
+        "kind": "ClusterIssuer"
+       }
+      }
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "kubectl",
+    "--context",
+    "gke_acme-health-example_us-central1_clinical-prod",
+    "get",
+    "configmap",
+    "istio",
+    "-n",
+    "istio-system",
+    "-o",
+    "json"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Error from server (NotFound): namespaces \"istio-system\" not found\n"
+  }
+ ]
+}

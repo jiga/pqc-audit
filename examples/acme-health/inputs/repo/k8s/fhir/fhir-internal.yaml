@@ -1,0 +1,16 @@
+# Internal FHIR endpoint for clinical systems (fictional example).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: fhir-internal
+  namespace: fhir
+spec:
+  secretName: fhir-int-tls
+  dnsNames:
+    - fhir-int.health.example.org
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: acme-health-internal-ca
+    kind: ClusterIssuer

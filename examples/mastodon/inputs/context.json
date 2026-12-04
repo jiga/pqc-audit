@@ -1,0 +1,126 @@
+{
+  "organization": {
+    "name": "Mastodon (example audit)",
+    "sector": "open-source software / federated social network",
+    "regulatory": [
+      "commercial"
+    ]
+  },
+  "profile": "nist",
+  "assumptions": {
+    "crqc_planning_year": 2030,
+    "note": "Planning horizon for a cryptanalytically relevant quantum computer (Mosca X+Y>Z test). Kept at the tool default for comparability."
+  },
+  "defaults": {
+    "exposure": "internet",
+    "criticality": "moderate",
+    "data_secrecy_years": 2,
+    "asset_lifetime_years": 5,
+    "upgradeability": "software"
+  },
+  "components": [
+    {
+      "name": "federation-signatures",
+      "paths": [
+        "app/models/account.rb",
+        "app/models/keypair.rb",
+        "app/lib/multibase.rb",
+        "app/lib/signed_request.rb",
+        "app/lib/http_signature_draft.rb",
+        "app/lib/request.rb",
+        "app/lib/activitypub",
+        "app/controllers/concerns/signature_verification.rb",
+        "app/services/activitypub",
+        "app/serializers/activitypub",
+        "app/workers/activitypub",
+        "lib/mastodon/cli/accounts.rb",
+        "db/migrate/20190715164535_add_instance_actor.rb",
+        "db/post_migrate/20260702144128_migrate_local_account_keypairs.rb"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 10,
+      "upgradeability": "vendor-dependent",
+      "owner": "Mastodon federation maintainers (with the wider fediverse)",
+      "_evidence": [
+        "app/models/account.rb:562-566 Account#generate_keys gives every new local account an RSA-2048 keypair; no other key type is generated for accounts",
+        "app/lib/http_signature_draft.rb:25-26 signs outgoing requests with rsa-sha256 (draft-cavage); app/lib/request.rb:134-143 retries with RFC 9421 HTTP Message Signatures after a 400/401, using the same RSA key (Request#on_behalf_of, :122)",
+        "app/lib/activitypub/linked_data_signature.rb:40-53 signs activities with RsaSignature2017 using the same RSA key",
+        "app/models/keypair.rb:30-34 stores rsa, ed25519 and ml-dsa-44 keys, but Keypair#linzer_private_key (:82-91) can sign only with rsa or ed25519; ed25519 and ml-dsa-44 keys are only read from remote actors' FEP-521a Multikeys (app/services/activitypub/process_account_service.rb:407-441)",
+        "Local actors publish only the RSA publicKey (app/serializers/activitypub/actor_serializer.rb:26). A key lasts as long as the account unless an admin runs bin/tootctl accounts rotate (lib/mastodon/cli/accounts.rb:8), hence asset_lifetime_years 10",
+        "Other fediverse servers must verify a new signature type before Mastodon can sign with it, hence vendor-dependent (ecosystem) upgradeability"
+      ]
+    },
+    {
+      "name": "web-push",
+      "paths": [
+        "app/lib/web_push_request.rb",
+        "app/validators/web_push_key_validator.rb",
+        "app/workers/web/push_notification_worker.rb",
+        "app/serializers/web",
+        "app/models/web",
+        "app/controllers/api/v1/push",
+        "app/controllers/api/web/push_subscriptions_controller.rb",
+        "lib/tasks/mastodon.rake",
+        "config/vapid.yml"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 10,
+      "asset_lifetime_years": 10,
+      "upgradeability": "vendor-dependent",
+      "owner": "Mastodon notifications maintainers (depends on browsers and push services)",
+      "_evidence": [
+        "app/lib/web_push_request.rb:37-47 encrypts each payload with Webpush::Encryption (RFC 8291 aes128gcm) or Webpush::Legacy::Encryption (aesgcm); both use ECDH with the subscriber's P-256 key (key_p256dh)",
+        "app/workers/web/push_notification_worker.rb:42-80 POSTs the ciphertext to the subscription endpoint, so a push service run by a third party stores and relays it",
+        "app/serializers/web/notification_serializer.rb:11-13 and :35-38: the payload carries the subscription's OAuth access token, the sender's name and up to 140 characters of the post or content-warning text, including mentions",
+        "config/initializers/doorkeeper.rb:32 sets access_token_expires_in nil, so that token stays valid until revoked; a payload read years from now can still hold a live credential, hence data_secrecy_years 10",
+        "Reading a payload also needs the subscription's auth secret: RFC 8291 mixes key_auth into every content key (app/lib/web_push_request.rb:38 and :46). Clients send it with the subscription over the API's TLS, in a request that already carries their access token (app/controllers/api/v1/push/subscriptions_controller.rb:54, app/controllers/api/web/push_subscriptions_controller.rb:79), and it is stored with the subscription (app/models/web/push_subscription.rb:10). Push services never receive it, so recorded pushes are not harvest-now-decrypt-later exposed on their own; the 10 years apply if a payload is ever read",
+        "lib/tasks/mastodon.rake:60 (mastodon:setup) and :593 (mastodon:webpush:generate_vapid_key) create the instance's ES256 VAPID key; config/vapid.yml:1-4 says to generate it once per instance, hence asset_lifetime_years 10",
+        "RFC 8291 and RFC 8292 fix P-256; changing them needs browsers and push services, hence vendor-dependent"
+      ]
+    },
+    {
+      "name": "dev-and-test-tooling",
+      "paths": [
+        "config/environments/development.rb",
+        "config/environments/test.rb",
+        "lib/tasks/tests.rake"
+      ],
+      "exposure": "internal",
+      "criticality": "low",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 1,
+      "upgradeability": "software",
+      "owner": "Mastodon maintainers (development and CI setup)",
+      "_evidence": [
+        "config/environments/development.rb:43-47 and config/environments/test.rb:51-55 generate a throwaway VAPID key at boot when none is set; production reads VAPID_PRIVATE_KEY and VAPID_PUBLIC_KEY through config/vapid.yml",
+        "lib/tasks/tests.rake:3-6 defines tests:migrations tasks that fill a database with fixture accounts (RSA-2048 keys) to check migrations"
+      ]
+    },
+    {
+      "name": "fasp-experimental",
+      "paths": [
+        "app/models/fasp",
+        "app/lib/fasp",
+        "app/models/concerns/fasp",
+        "app/controllers/api/fasp",
+        "app/controllers/admin/fasp",
+        "app/workers/fasp",
+        "app/workers/scheduler/fasp",
+        "config/routes/fasp.rb"
+      ],
+      "exposure": "internet",
+      "criticality": "low",
+      "data_secrecy_years": 1,
+      "asset_lifetime_years": 5,
+      "upgradeability": "software",
+      "owner": "Mastodon maintainers (FASP, experimental)",
+      "_evidence": [
+        "Fediverse Auxiliary Service Provider integration, active only when EXPERIMENTAL_FEATURES includes fasp (config/mastodon.yml:4; checked by Mastodon::Feature.fasp_enabled?, e.g. app/models/concerns/status/fasp_concern.rb:16)",
+        "Each provider gets an Ed25519 key (app/models/fasp/provider.rb:127-130) that signs requests to it (app/lib/fasp/request.rb:28)"
+      ]
+    }
+  ]
+}

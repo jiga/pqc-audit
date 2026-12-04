@@ -1,0 +1,943 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:a085107f-03a2-5c11-a912-dcc7fedf7ccb",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-03T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqc-audit",
+          "version": "1.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "acme-payments"
+    },
+    "properties": [
+      {
+        "name": "pqc-audit:profile",
+        "value": "nist"
+      },
+      {
+        "name": "pqc-audit:readiness",
+        "value": "5.7"
+      },
+      {
+        "name": "pqc-audit:baseline",
+        "value": "2026-12-03"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls-1.2",
+      "name": "TLS 1.2",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "deploy/nginx/terminal-gateway.conf",
+            "line": 11,
+            "additionalContext": "CFG-NGINX-PROTOCOLS-TLS12: TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)"
+          },
+          {
+            "location": "endpoint:api.payments.example.com:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-NO-TLS13: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-5ED73E,PQC-9A5332,PQC-DDEA62,PQC-E964B4,PQC-F1CDCA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/classical-ec-dhe-groups",
+      "name": "classical (EC)DHE groups",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "deploy/nginx/terminal-gateway.conf",
+            "line": 12,
+            "additionalContext": "CFG-NGINX-GROUPS: groups: X25519:prime256v1"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-5E8750"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "P-256",
+          "curve": "P-256",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "services/checkout/session_tokens.py",
+            "line": 9,
+            "additionalContext": "ANY-JWT-ALG: \"ES256\""
+          },
+          {
+            "location": "aws:111122223333:us-east-1:acm:certificate/00000001-000",
+            "additionalContext": "AWS-ACM-CERT-KEY: certificate key algorithm EC_PRIME256V1; checkout.payments.example.com; type AMAZON_ISSUED; in use True; expires 2027-04"
+          },
+          {
+            "location": "aws:111122223333:us-east-1:acm-pca:ca/Acme Payments Terminal Root CA",
+            "additionalContext": "AWS-PCA-KEY: AWS Private CA key spec EC_P256; signing SHA256WITHECDSA; type ROOT; status ACTIVE"
+          },
+          {
+            "location": "aws:111122223333:us-east-1:kms:key/00000032-0000-4000-8000-000000000032",
+            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec ECC_NIST_P256; usage SIGN_VERIFY; manager CUSTOMER"
+          },
+          {
+            "location": "endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=checkout.payments.example.com; issuer=Example Public ECC CA 1; key=ECDSA P-256; sig=ecdsa-with-SHA384; expires=2027-0"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-30680B,PQC-59DB1D,PQC-76F055,PQC-D58C2C,PQC-EBE3B5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "services/settlement/files.py",
+            "line": 13,
+            "additionalContext": "PY-RSA-ENCRYPT: padding.OAEP"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-9B8345"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa",
+      "name": "ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "services/terminals/attestation.py",
+            "line": 11,
+            "additionalContext": "PY-ECDSA-SIGN: ec.ECDSA("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-36DC96"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-3072",
+      "name": "RSA-3072",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "3072",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "services/webhooks/signing.py",
+            "line": 10,
+            "additionalContext": "PY-RSA-KEYGEN: rsa.generate_private_key("
+          },
+          {
+            "location": "aws:111122223333:us-east-1:kms:key/00000031-0000-4000-8000-000000000031",
+            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec RSA_3072; usage SIGN_VERIFY; manager CUSTOMER"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-307C7C,PQC-634FE8"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/x25519mlkem768-secp384r1mlkem1024",
+      "name": "X25519MLKEM768/SecP384r1MLKEM1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "aws:111122223333:us-east-1:elbv2:listener/checkout-public:443",
+            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09 enables hybrid ML-KEM key exchange"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls-1.0",
+      "name": "TLS 1.0",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.0"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "aws:111122223333:us-east-1:elbv2:listener/merchant-portal:443",
+            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-TLS13-1-0-2021-06 permits TLS 1.0/1.1"
+          },
+          {
+            "location": "aws:111122223333:us-east-1:elbv2:listener/partner-settlement:443",
+            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-2016-08 permits TLS 1.0/1.1"
+          },
+          {
+            "location": "endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-LEGACY: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-LEGACY: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "classically-broken"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-0DA382,PQC-898B1B,PQC-DEBB4C,PQC-FC575A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdh",
+      "name": "ECDH",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "aws:111122223333:us-east-1:elbv2:listener/merchant-portal:443",
+            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-TLS13-1-0-2021-06 has no PQ key exchange"
+          },
+          {
+            "location": "aws:111122223333:us-east-1:elbv2:listener/partner-settlement:443",
+            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-2016-08 has no PQ key exchange"
+          },
+          {
+            "location": "aws:111122223333:us-east-1:elbv2:listener/ledger-internal:443",
+            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-TLS13-1-2-2021-06 has no PQ key exchange"
+          },
+          {
+            "location": "aws:111122223333:us-east-1:apigateway:domain/api.payments.example.com",
+            "additionalContext": "AWS-APIGW-TLS-POLICY: API Gateway policy TLS_1_2 has no PQ key exchange"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-69E9C1,PQC-A66750,PQC-BC2EB9,PQC-EA33AD"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "2048",
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "aws:111122223333:us-east-1:acm:certificate/00000002-000",
+            "additionalContext": "AWS-ACM-CERT-KEY: certificate key algorithm RSA_2048; merchants.payments.example.com; type AMAZON_ISSUED; in use True; expires 2027-04-03"
+          },
+          {
+            "location": "aws:111122223333:us-east-1:acm:certificate/00000003-000",
+            "additionalContext": "AWS-ACM-CERT-KEY: certificate key algorithm RSA_2048; settlement.payments.example.com; type IMPORTED; in use True; expires 2027-04-03"
+          },
+          {
+            "location": "aws:111122223333:us-east-1:acm:certificate/00000004-000",
+            "additionalContext": "AWS-ACM-CERT-KEY: certificate key algorithm RSA_2048; api.payments.example.com; type AMAZON_ISSUED; in use True; expires 2027-04-03"
+          },
+          {
+            "location": "aws:111122223333:us-east-1:acm-pca:ca/Acme Payments Service Mesh CA",
+            "additionalContext": "AWS-PCA-KEY: AWS Private CA key spec RSA_2048; signing SHA256WITHRSA; type SUBORDINATE; status ACTIVE"
+          },
+          {
+            "location": "aws:111122223333:us-east-1:rds:db/ledger-db",
+            "additionalContext": "AWS-RDS-CA: RDS CA rds-ca-rsa2048-g1"
+          },
+          {
+            "location": "aws:111122223333:us-east-1:ec2:key-pair/bastion-2019",
+            "additionalContext": "AWS-EC2-KEYPAIR: key pair bastion-2019 type rsa"
+          },
+          {
+            "location": "endpoint:api.payments.example.com:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=api.payments.example.com; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:api.payments.example.com:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          },
+          {
+            "location": "endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=merchants.payments.example.com; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          },
+          {
+            "location": "endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=settlement.payments.example.com; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-02DD97,PQC-126EA6,PQC-15F985,PQC-1A5080,PQC-20558F,PQC-4DD15E,PQC-566957,PQC-6BC23B,PQC-72F8A7,PQC-A99A8C,PQC-A9FC48,PQC-BFB7A9"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-4096",
+      "name": "RSA-4096",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "4096",
+          "classicalSecurityLevel": 152,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "aws:111122223333:us-east-1:kms:key/00000033-0000-4000-8000-000000000033",
+            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec RSA_4096; usage ENCRYPT_DECRYPT; manager CUSTOMER"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-E91C18"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/eddsa-ed25519",
+      "name": "EdDSA-Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "Ed25519",
+          "curve": "Ed25519",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "aws:111122223333:us-east-1:kms:key/00000034-0000-4000-8000-000000000034",
+            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec ECC_NIST_EDWARDS25519; usage SIGN_VERIFY; manager CUSTOMER"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-CFF63D"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-dsa-65",
+      "name": "ML-DSA-65",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 3
+        },
+        "oid": "2.16.840.1.101.3.4.3.18"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "aws:111122223333:us-east-1:kms:key/00000035-0000-4000-8000-000000000035",
+            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec ML_DSA_65; usage SIGN_VERIFY; manager CUSTOMER"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-384",
+      "name": "ECDSA-P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "P-384",
+          "curve": "P-384",
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "aws:111122223333:us-east-1:rds:db/reporting-db",
+            "additionalContext": "AWS-RDS-CA: RDS CA rds-ca-ecc384-g1"
+          },
+          {
+            "location": "endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public ECC CA 1; issuer=Example Root CA E1; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2027-03-12; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-B52841,PQC-E0635C"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/eddsa",
+      "name": "EdDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "aws:111122223333:us-east-1:ec2:key-pair/ops-break-glass",
+            "additionalContext": "AWS-EC2-KEYPAIR: key pair ops-break-glass type ed25519"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-07BC54"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdhe-classical",
+      "name": "ECDHE (classical)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "endpoint:api.payments.example.com:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+          },
+          {
+            "location": "endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+          },
+          {
+            "location": "endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups refu"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-1CE5BA,PQC-370240,PQC-E21BC7"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/x25519mlkem768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768, SecP256r1MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024; classical groups accepted; server pref"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    }
+  ]
+}

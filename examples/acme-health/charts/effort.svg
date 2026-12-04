@@ -1,0 +1,30 @@
+<svg class="pq-chart" viewBox="0 0 520 190" width="100%" role="img" aria-label="Estimated effort by owner (person-weeks)" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet" style="max-width:520px"><style>
+.pq-chart { font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; }
+.pq-chart text { fill: #0F172A; font-size: 12px; }
+.pq-chart .ink2 { fill: #475569; }
+.pq-chart .title { font-size: 13px; font-weight: 600; }
+.pq-chart .strong { font-weight: 700; }
+.pq-chart .inv { fill: #ffffff; }
+.pq-chart .grid { stroke: #E2E8F0; stroke-width: 1; }
+.pq-chart .axis { stroke: #CBD5E1; stroke-width: 1; }
+.pq-chart .today { stroke: #0F172A; stroke-width: 1.5; }
+.pq-chart .ms { stroke: #64748B; stroke-width: 1; }
+.pq-chart .s1 { fill: #257de0; }
+.pq-chart .t0 { fill: #7a1718; } .pq-chart .t1 { fill: #b52a2b; }
+.pq-chart .t2 { fill: #e05253; } .pq-chart .t3 { fill: #f0999a; }
+.pq-chart .empty { fill: #F1F5F9; }
+.pq-chart .track { fill: #E2E8F0; }
+.pq-chart .ribbon { fill: #257de0; opacity: .26; }
+.pq-chart g:hover > .ribbon { opacity: .5; }
+.pq-chart .node { fill: #0F172A; }
+.pq-dark text { fill: #E2E8F0; }
+.pq-dark .ink2 { fill: #94A3B8; }
+.pq-dark .ink-on { fill: #0B1426; font-weight: 700; }
+.pq-dark .grid { stroke: #22406A; }
+.pq-dark .axis { stroke: #3B5B8A; }
+.pq-dark .bg { fill: #0B1426; }
+.pq-dark .panel { fill: #13233D; stroke: #22406A; }
+.pq-chart .d1 { fill: #338ced; } .pq-chart .d2 { fill: #d28e05; } .pq-chart .d3 { fill: #00a888; }
+.pq-chart .crit { fill: #eb6263; } .pq-chart .good { fill: #0aac23; }
+.pq-chart .hatch { fill: url(#pq-hatch); }
+</style><rect width="100%" height="100%" fill="#ffffff"/><line class="axis" x1="230" y1="2" x2="230" y2="186"/><g><title>Patient experience team: 11.7 pw</title><text x="222" y="16" text-anchor="end">Patient experience team</text><path class="s1" d="M230.0,4.0h230.0a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-230.0z"/><text x="470.0" y="16">11.7 pw</text></g><g><title>Lab integrations team: 8.5 pw</title><text x="222" y="42" text-anchor="end">Lab integrations team</text><path class="s1" d="M230.0,30.0h166.0a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-166.0z"/><text x="406.0" y="42">8.5 pw</text></g><g><title>Interoperability team: 8.1 pw</title><text x="222" y="68" text-anchor="end">Interoperability team</text><path class="s1" d="M230.0,56.0h158.0a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-158.0z"/><text x="398.0" y="68">8.1 pw</text></g><g><title>Data platform team: 4 pw</title><text x="222" y="94" text-anchor="end">Data platform team</text><path class="s1" d="M230.0,82.0h76.0a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-76.0z"/><text x="316.0" y="94">4 pw</text></g><g><title>Platform team: 3.5 pw</title><text x="222" y="120" text-anchor="end">Platform team</text><path class="s1" d="M230.0,108.0h66.0a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-66.0z"/><text x="306.0" y="120">3.5 pw</text></g><g><title>Records platform team: 1.5 pw</title><text x="222" y="146" text-anchor="end">Records platform team</text><path class="s1" d="M230.0,134.0h26.0a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-26.0z"/><text x="266.0" y="146">1.5 pw</text></g><g><title>Privacy engineering: 1.5 pw</title><text x="222" y="172" text-anchor="end">Privacy engineering</text><path class="s1" d="M230.0,160.0h26.0a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-26.0z"/><text x="266.0" y="172">1.5 pw</text></g></svg>

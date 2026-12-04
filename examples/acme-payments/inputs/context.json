@@ -1,0 +1,163 @@
+{
+  "organization": {
+    "name": "Acme Payments (fictional example)",
+    "sector": "card payments (fictional)",
+    "regulatory": [
+      "pci",
+      "commercial"
+    ],
+    "_note": "Fictional company: every name, host, account and resource in this context is invented."
+  },
+  "profile": "nist",
+  "assumptions": {
+    "crqc_planning_year": 2030,
+    "note": "Tool default, kept for comparability with the other examples."
+  },
+  "defaults": {
+    "exposure": "unknown",
+    "criticality": "moderate",
+    "data_secrecy_years": 7,
+    "asset_lifetime_years": 5,
+    "upgradeability": "software"
+  },
+  "components": [
+    {
+      "name": "checkout",
+      "paths": [
+        "services/checkout"
+      ],
+      "resources": [
+        "aws:*:elbv2:listener/checkout-public:*",
+        "aws:*:acm:certificate/00000001*",
+        "aws:*:kms:key/00000032-*"
+      ],
+      "hosts": [
+        "checkout-public-*.elb.example.com",
+        "checkout.payments.example.com"
+      ],
+      "exposure": "internet",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 7,
+      "asset_lifetime_years": 5,
+      "owner": "Checkout platform team",
+      "_evidence": [
+        "Card numbers cross the checkout listener; PCI data is kept confidential for 7 years"
+      ]
+    },
+    {
+      "name": "merchant-portal",
+      "paths": [
+        "services/portal"
+      ],
+      "resources": [
+        "aws:*:elbv2:listener/merchant-portal:*",
+        "aws:*:acm:certificate/00000002*"
+      ],
+      "hosts": [
+        "merchant-portal-*.elb.example.com",
+        "merchants.payments.example.com"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 3,
+      "owner": "Merchant experience team",
+      "_evidence": [
+        "Merchant statements and payout reports; no full card numbers"
+      ]
+    },
+    {
+      "name": "settlement",
+      "paths": [
+        "services/settlement"
+      ],
+      "resources": [
+        "aws:*:elbv2:listener/partner-settlement:*",
+        "aws:*:acm:certificate/00000003*",
+        "aws:*:kms:key/00000033-*"
+      ],
+      "hosts": [
+        "partner-settlement-*.elb.*.example.com",
+        "settlement.payments.example.com"
+      ],
+      "exposure": "partner",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 7,
+      "upgradeability": "vendor-dependent",
+      "owner": "Settlement engineering",
+      "_evidence": [
+        "Settlement and chargeback files carry card data to and from acquiring banks",
+        "The banks' gateways decide which TLS versions and key exchanges work"
+      ]
+    },
+    {
+      "name": "merchant-api",
+      "paths": [
+        "services/webhooks"
+      ],
+      "resources": [
+        "aws:*:apigateway:domain/api.payments.example.com",
+        "aws:*:acm:certificate/00000004*",
+        "aws:*:kms:key/00000031-*"
+      ],
+      "hosts": [
+        "api.payments.example.com"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 3,
+      "owner": "Developer platform team"
+    },
+    {
+      "name": "terminal-pki",
+      "paths": [
+        "services/terminals",
+        "deploy/nginx/terminal-gateway.conf"
+      ],
+      "resources": [
+        "aws:*:acm-pca:ca/Acme Payments Terminal*"
+      ],
+      "exposure": "partner",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 7,
+      "asset_lifetime_years": 10,
+      "upgradeability": "firmware-updatable",
+      "owner": "Terminal security team",
+      "_evidence": [
+        "Terminals in shops trust the Terminal Root CA for about ten years"
+      ]
+    },
+    {
+      "name": "ledger",
+      "resources": [
+        "aws:*:rds:db/*",
+        "aws:*:elbv2:listener/ledger-internal:*"
+      ],
+      "hosts": [
+        "internal-ledger-internal-*.elb.example.com"
+      ],
+      "exposure": "internal",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 10,
+      "owner": "Ledger team"
+    },
+    {
+      "name": "platform",
+      "paths": [
+        "deploy"
+      ],
+      "resources": [
+        "aws:*:ec2:key-pair/*",
+        "aws:*:kms:key/00000034-*",
+        "aws:*:kms:key/00000035-*",
+        "aws:*:acm-pca:ca/Acme Payments Service Mesh*"
+      ],
+      "exposure": "internal",
+      "criticality": "high",
+      "data_secrecy_years": 1,
+      "owner": "Platform engineering",
+      "_evidence": [
+        "The service mesh CA issues short-lived certificates inside the platform"
+      ]
+    }
+  ]
+}

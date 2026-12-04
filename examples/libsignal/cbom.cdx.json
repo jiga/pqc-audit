@@ -1,0 +1,2122 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3f2e6305-2ce7-5b5c-9cc6-3f238588ac1c",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-03T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqc-audit",
+          "version": "1.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "libsignal",
+      "version": "b248c7c0fff7"
+    },
+    "properties": [
+      {
+        "name": "pqc-audit:profile",
+        "value": "nist"
+      },
+      {
+        "name": "pqc-audit:readiness",
+        "value": "42.1"
+      },
+      {
+        "name": "pqc-audit:baseline",
+        "value": "2026-12-03"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-kem-ml-dsa",
+      "name": "ML-KEM/ML-DSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "unknown"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": ".nvmrc",
+            "line": 1,
+            "additionalContext": "RUNTIME-PQ-CAPABLE: Node.js 24 line ships OpenSSL 3.5 (ML-KEM/ML-DSA, hybrid TLS groups) - check exact minor"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/runtime",
+      "name": "runtime",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "unknown"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/Dockerfile",
+            "line": 6,
+            "additionalContext": "IMAGE-OPENSSL-NO-PQ: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+          },
+          {
+            "location": "node/Dockerfile",
+            "line": 6,
+            "additionalContext": "IMAGE-OPENSSL-NO-PQ: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-2B1328"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-4096",
+      "name": "RSA-4096",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "4096",
+          "classicalSecurityLevel": 152,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/4c6598d19c18719c5dfd4a7d335f674e5bfe1d8f800cea2cf270c10d103db2f1",
+      "name": "certificate ARK-Genoa",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "ARK-Genoa",
+          "issuerName": "ARK-Genoa",
+          "notValidBefore": "2022-01-26T00:00:00Z",
+          "notValidAfter": "2047-01-26T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/attest/res/ark_genoa.pem",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=ARK-Genoa; issuer=ARK-Genoa; key=RSA-4096; sig=RSA-PSS; expires=2047-01-26; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "RSA-PSS"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "4c6598d19c18719c5dfd4a7d335f674e5bfe1d8f800cea2cf270c10d103db2f1"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-7C1414"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/69d063b45344d26a2e94e1f4210de49ef555308287d4c174445c95639a540bcd",
+      "name": "certificate ARK-Milan",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "ARK-Milan",
+          "issuerName": "ARK-Milan",
+          "notValidBefore": "2020-10-22T00:00:00Z",
+          "notValidAfter": "2045-10-22T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/attest/res/ark_milan.pem",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=ARK-Milan; issuer=ARK-Milan; key=RSA-4096; sig=RSA-PSS; expires=2045-10-22; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "RSA-PSS"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "69d063b45344d26a2e94e1f4210de49ef555308287d4c174445c95639a540bcd"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-7C1414"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/594759594b9b61524f6c8ef668f7177f7b9066bc0674f2f49fe9e052be78beb2",
+      "name": "certificate EK/AK CA Root",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "EK/AK CA Root",
+          "issuerName": "EK/AK CA Root",
+          "notValidBefore": "2022-07-08T00:00:00Z",
+          "notValidAfter": "2122-07-08T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/attest/res/goog_akcert_root.pem",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=EK/AK CA Root; issuer=EK/AK CA Root; key=RSA-4096; sig=sha256WithRSA; expires=2122-07-08; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "594759594b9b61524f6c8ef668f7177f7b9066bc0674f2f49fe9e052be78beb2"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-7C1414"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-384",
+      "name": "ECDSA-P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "384",
+          "curve": "P-384",
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/641a0321a3e244efe456463195d606317ed7cdcc3c1756e09893f3c68f79bb5b",
+      "name": "certificate aws.nitro-enclaves",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "aws.nitro-enclaves",
+          "issuerName": "aws.nitro-enclaves",
+          "notValidBefore": "2019-10-28T00:00:00Z",
+          "notValidAfter": "2049-10-28T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/ecdsa-p-384"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/attest/res/nitro_root_certificate.pem",
+            "line": 3,
+            "additionalContext": "CERT-CA-KEY: CN=aws.nitro-enclaves; issuer=aws.nitro-enclaves; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2049-10-28; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "ecdsa-with-SHA384"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "641a0321a3e244efe456463195d606317ed7cdcc3c1756e09893f3c68f79bb5b"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-4A4EFF"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/x25519",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.3.101.110"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/attest/src/client_connection.rs",
+            "line": 17,
+            "additionalContext": "ANY-NOISE-25519: Noise_NK_25519_"
+          },
+          {
+            "location": "rust/core/src/curve/curve25519.rs",
+            "line": 14,
+            "additionalContext": "RS-X25519: x25519_dalek::"
+          },
+          {
+            "location": "rust/crypto/src/hpke.rs",
+            "line": 46,
+            "additionalContext": "ANY-HPKE-DHKEM-X25519: DhKem25519"
+          },
+          {
+            "location": "rust/crypto/src/hpke/provider.rs",
+            "line": 32,
+            "additionalContext": "ANY-HPKE-DHKEM-X25519: DhKem25519"
+          },
+          {
+            "location": "rust/crypto/src/hpke/provider.rs",
+            "line": 78,
+            "additionalContext": "ANY-HPKE-DHKEM-X25519: DhKem25519"
+          },
+          {
+            "location": "rust/crypto/src/hpke/provider.rs",
+            "line": 92,
+            "additionalContext": "ANY-HPKE-DHKEM-X25519: DhKem25519"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-29FC2C,PQC-DDE8C2,PQC-FED947"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-kem-1024",
+      "name": "ML-KEM-1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.4.3"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 9,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 219,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 220,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 226,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 227,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 229,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 230,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 243,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 248,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 261,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 279,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 280,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 288,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 291,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 301,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/attest/src/snow_resolver.rs",
+            "line": 302,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/examples/kem.rs",
+            "line": 22,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/examples/kem.rs",
+            "line": 31,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/examples/kem.rs",
+            "line": 32,
+            "additionalContext": "ANY-PQ-SIGNAL: MLKEM1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 58,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 59,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 215,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 216,
+            "additionalContext": "ANY-PQ-SIGNAL: MLKEM1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 225,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 226,
+            "additionalContext": "ANY-PQ-SIGNAL: MLKEM1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 238,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 239,
+            "additionalContext": "ANY-PQ-SIGNAL: MLKEM1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 239,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 252,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 253,
+            "additionalContext": "ANY-PQ-SIGNAL: MLKEM1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 587,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 598,
+            "additionalContext": "ANY-PQ-SIGNAL: MLKEM1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 656,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 660,
+            "additionalContext": "ANY-PQ-SIGNAL: MLKEM1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 662,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 666,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 673,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 675,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 716,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 719,
+            "additionalContext": "ANY-PQ-SIGNAL: MLKEM1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 749,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 750,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 750,
+            "additionalContext": "ANY-PQ-SIGNAL: MLKEM1024"
+          },
+          {
+            "location": "rust/protocol/src/kem/mlkem1024.rs",
+            "line": 7,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem/mlkem1024.rs",
+            "line": 19,
+            "additionalContext": "ANY-PQ-SIGNAL: MLKEM1024"
+          },
+          {
+            "location": "rust/protocol/src/kem/mlkem1024.rs",
+            "line": 29,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem/mlkem1024.rs",
+            "line": 41,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem/mlkem1024.rs",
+            "line": 44,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          },
+          {
+            "location": "rust/protocol/src/kem/mlkem1024.rs",
+            "line": 57,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem1024"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/kyber",
+      "name": "KYBER",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/bridge/shared/src/protocol.rs",
+            "line": 22,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/net/chat/examples/register_account_without_number.rs",
+            "line": 108,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/net/chat/src/registration.rs",
+            "line": 454,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/net/chat/src/ws/registration/request.rs",
+            "line": 722,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/benches/kem.rs",
+            "line": 13,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber768"
+          },
+          {
+            "location": "rust/protocol/benches/kem.rs",
+            "line": 13,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/benches/session.rs",
+            "line": 139,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/cross-version-testing/src/current.rs",
+            "line": 292,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/cross-version-testing/src/pre_tahini.rs",
+            "line": 307,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/cross-version-testing/src/v73.rs",
+            "line": 49,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/cross-version-testing/src/v74.rs",
+            "line": 49,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/examples/kem.rs",
+            "line": 30,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/fuzz/fuzz_targets/interaction.rs",
+            "line": 78,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 55,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 56,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 57,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 210,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 211,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 213,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 222,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 223,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 224,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 235,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 236,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 236,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 237,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 237,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 249,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 250,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 251,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 533,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 534,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 537,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 538,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 553,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 568,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 569,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 572,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 573,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 580,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 608,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 610,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 614,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 621,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 623,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 630,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 634,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 636,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 640,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 647,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 649,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 707,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 710,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 713,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 744,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 744,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 746,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 747,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem.rs",
+            "line": 747,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem/kyber1024.rs",
+            "line": 7,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem/kyber1024.rs",
+            "line": 17,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem/kyber1024.rs",
+            "line": 27,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem/kyber1024.rs",
+            "line": 40,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem/kyber1024.rs",
+            "line": 43,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem/kyber1024.rs",
+            "line": 56,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber1024"
+          },
+          {
+            "location": "rust/protocol/src/kem/kyber768.rs",
+            "line": 7,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem/kyber768.rs",
+            "line": 17,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem/kyber768.rs",
+            "line": 27,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem/kyber768.rs",
+            "line": 40,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem/kyber768.rs",
+            "line": 43,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/kem/kyber768.rs",
+            "line": 56,
+            "additionalContext": "ANY-PQ-PRESTANDARD: kyber768"
+          },
+          {
+            "location": "rust/protocol/src/session_management/tests.rs",
+            "line": 29,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/test-support/src/lib.rs",
+            "line": 166,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/tests/ratchet.rs",
+            "line": 25,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/tests/ratchet.rs",
+            "line": 94,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/tests/ratchet.rs",
+            "line": 161,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/tests/support/mod.rs",
+            "line": 125,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/tests/support/mod.rs",
+            "line": 204,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          },
+          {
+            "location": "rust/protocol/tests/support/mod.rs",
+            "line": 356,
+            "additionalContext": "ANY-PQ-PRESTANDARD: Kyber1024"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-prestandard"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-1AAB7D,PQC-E3CF59"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/device-transfer/src/lib.rs",
+            "line": 60,
+            "additionalContext": "RS-RSA: Rsa::generate"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-87D1F5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/eddsa",
+      "name": "EdDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/keytrans/src/lib.rs",
+            "line": 22,
+            "additionalContext": "RS-ED25519: ed25519_dalek::"
+          },
+          {
+            "location": "rust/keytrans/src/lib.rs",
+            "line": 682,
+            "additionalContext": "RS-ED25519: ed25519_dalek::"
+          },
+          {
+            "location": "rust/keytrans/src/verify.rs",
+            "line": 8,
+            "additionalContext": "RS-ED25519: ed25519_dalek::"
+          },
+          {
+            "location": "rust/keytrans/src/verify.rs",
+            "line": 1380,
+            "additionalContext": "RS-ED25519: ed25519_dalek::"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-CCCA90"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/classical-ec-dhe-groups",
+      "name": "classical (EC)DHE groups",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/net/infra/src/tcp_ssl.rs",
+            "line": 240,
+            "additionalContext": "RS-TLS-GROUPS: groups: X25519:P-256:P-384"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-F6B278"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "2048",
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/9f630426df1d8abfd80ace98871ba833ab9742cb34838de2b5285ed54c0c7dcc",
+      "name": "certificate Google Internet Authority G2",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "Google Internet Authority G2",
+          "issuerName": "GeoTrust Global CA",
+          "notValidBefore": "2015-04-01T00:00:00Z",
+          "notValidAfter": "2017-12-31T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/net/res/GIAG2.cer",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=Google Internet Authority G2; issuer=GeoTrust Global CA; key=RSA-2048; sig=sha256WithRSA; expires=2017-12-31 (EXPIRED"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "9f630426df1d8abfd80ace98871ba833ab9742cb34838de2b5285ed54c0c7dcc"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-C28C09"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/ca42dd41745fd0b81eb902362cf9d8bf719da1bd1b1efc946f5b4c99f42c1b9e",
+      "name": "certificate GlobalSign",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "GlobalSign",
+          "issuerName": "GlobalSign",
+          "notValidBefore": "2006-12-15T00:00:00Z",
+          "notValidAfter": "2021-12-15T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/net/res/GSR2.cer",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=GlobalSign; issuer=GlobalSign; key=RSA-2048; sig=sha1WithRSA; expires=2021-12-15 (EXPIRED); CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha1WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "ca42dd41745fd0b81eb902362cf9d8bf719da1bd1b1efc946f5b4c99f42c1b9e"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-C28C09"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "256",
+          "curve": "P-256",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/bec94911c2955676db6c0a550986d76e3ba005667c442c9762b4fbb773de228c",
+      "name": "certificate GlobalSign",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "GlobalSign",
+          "issuerName": "GlobalSign",
+          "notValidBefore": "2012-11-13T00:00:00Z",
+          "notValidAfter": "2038-01-19T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/ecdsa-p-256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/net/res/GSR4.cer",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=GlobalSign; issuer=GlobalSign; key=ECDSA P-256; sig=ecdsa-with-SHA256; expires=2038-01-19; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "ecdsa-with-SHA256"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "bec94911c2955676db6c0a550986d76e3ba005667c442c9762b4fbb773de228c"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-8826C4"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/2a575471e31340bc21581cbd2cf13e158463203ece94bcf9d3cc196bf09a5472",
+      "name": "certificate GTS Root R1",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "GTS Root R1",
+          "issuerName": "GTS Root R1",
+          "notValidBefore": "2016-06-22T00:00:00Z",
+          "notValidAfter": "2036-06-22T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/net/res/GTSR1.cer",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=GTS Root R1; issuer=GTS Root R1; key=RSA-4096; sig=sha384WithRSA; expires=2036-06-22; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha384WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "2a575471e31340bc21581cbd2cf13e158463203ece94bcf9d3cc196bf09a5472"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-C28C09"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/c45d7bb08e6d67e62e4235110b564e5f78fd92ef058c840aea4e6455d7585c60",
+      "name": "certificate GTS Root R2",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "GTS Root R2",
+          "issuerName": "GTS Root R2",
+          "notValidBefore": "2016-06-22T00:00:00Z",
+          "notValidAfter": "2036-06-22T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/net/res/GTSR2.cer",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=GTS Root R2; issuer=GTS Root R2; key=RSA-4096; sig=sha384WithRSA; expires=2036-06-22; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha384WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "c45d7bb08e6d67e62e4235110b564e5f78fd92ef058c840aea4e6455d7585c60"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-C28C09"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/15d5b8774619ea7d54ce1ca6d0b0c403e037a917f131e8a04e1e6b7a71babce5",
+      "name": "certificate GTS Root R3",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "GTS Root R3",
+          "issuerName": "GTS Root R3",
+          "notValidBefore": "2016-06-22T00:00:00Z",
+          "notValidAfter": "2036-06-22T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/ecdsa-p-384"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/net/res/GTSR3.cer",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=GTS Root R3; issuer=GTS Root R3; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2036-06-22; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "ecdsa-with-SHA384"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "15d5b8774619ea7d54ce1ca6d0b0c403e037a917f131e8a04e1e6b7a71babce5"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-8826C4"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/71cca5391f9e794b04802530b363e121da8a3043bb26662fea4dca7fc951a4bd",
+      "name": "certificate GTS Root R4",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "GTS Root R4",
+          "issuerName": "GTS Root R4",
+          "notValidBefore": "2016-06-22T00:00:00Z",
+          "notValidAfter": "2036-06-22T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/ecdsa-p-384"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/net/res/GTSR4.cer",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=GTS Root R4; issuer=GTS Root R4; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2036-06-22; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "ecdsa-with-SHA384"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "71cca5391f9e794b04802530b363e121da8a3043bb26662fea4dca7fc951a4bd"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-8826C4"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/ab6bd1a4bff1e4fc55f7d217f472923e271c69f7f1f01301b31ab1715baff005",
+      "name": "certificate backend1.svr3.test.signal.org",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "backend1.svr3.test.signal.org",
+          "issuerName": "backend1.svr3.test.signal.org",
+          "notValidBefore": "2023-11-17T00:00:00Z",
+          "notValidAfter": "2024-11-16T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/net/res/sgx_test_server_cert.cer",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=backend1.svr3.test.signal.org; issuer=backend1.svr3.test.signal.org; key=RSA-4096; sig=sha256WithRSA; expires=2024-11"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "ab6bd1a4bff1e4fc55f7d217f472923e271c69f7f1f01301b31ab1715baff005"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-CBABCA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/2642f1f90b389fed2558d7324ca26d70e750b06f87c595c5de955e2560821657",
+      "name": "certificate Signal Messenger",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "Signal Messenger",
+          "issuerName": "Signal Messenger",
+          "notValidBefore": "2026-06-16T00:00:00Z",
+          "notValidAfter": "2036-06-16T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/eddsa"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/net/res/signal-ed25519.cer",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=Signal Messenger; issuer=Signal Messenger; key=EdDSA; sig=Ed25519; expires=2036-06-16; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "2642f1f90b389fed2558d7324ca26d70e750b06f87c595c5de955e2560821657"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-C90119"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/ddb0f92bb95c8d6fd202ea6e8cc5ccd182b544f8cd696f47d580659ddc9df65a",
+      "name": "certificate Signal Messenger",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "Signal Messenger",
+          "issuerName": "Signal Messenger",
+          "notValidBefore": "2022-01-26T00:00:00Z",
+          "notValidAfter": "2032-01-24T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-4096"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/net/res/signal.cer",
+            "line": 1,
+            "additionalContext": "CERT-CA-KEY: CN=Signal Messenger; issuer=Signal Messenger; key=RSA-4096; sig=sha256WithRSA; expires=2032-01-24; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "ddb0f92bb95c8d6fd202ea6e8cc5ccd182b544f8cd696f47d580659ddc9df65a"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-E69B92"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-kem-768",
+      "name": "ML-KEM-768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 3
+        },
+        "oid": "2.16.840.1.101.3.4.4.2"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/protocol/src/kem/kyber768.rs",
+            "line": 6,
+            "additionalContext": "ANY-PQ-SIGNAL: mlkem768"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/curve25519-dalek",
+      "name": "curve25519-dalek",
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "info"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:manifest",
+          "value": "Cargo.toml"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/ed25519-dalek",
+      "name": "ed25519-dalek",
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "info"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:manifest",
+          "value": "Cargo.toml"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/x25519-dalek",
+      "name": "x25519-dalek",
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "info"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:manifest",
+          "value": "Cargo.toml"
+        }
+      ]
+    }
+  ]
+}

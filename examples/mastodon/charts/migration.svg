@@ -1,0 +1,30 @@
+<svg class="pq-chart" viewBox="0 0 760 266" width="100%" role="img" aria-label="Algorithms found and the workstreams that replace them" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet" style="max-width:760px"><style>
+.pq-chart { font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; }
+.pq-chart text { fill: #0F172A; font-size: 12px; }
+.pq-chart .ink2 { fill: #475569; }
+.pq-chart .title { font-size: 13px; font-weight: 600; }
+.pq-chart .strong { font-weight: 700; }
+.pq-chart .inv { fill: #ffffff; }
+.pq-chart .grid { stroke: #E2E8F0; stroke-width: 1; }
+.pq-chart .axis { stroke: #CBD5E1; stroke-width: 1; }
+.pq-chart .today { stroke: #0F172A; stroke-width: 1.5; }
+.pq-chart .ms { stroke: #64748B; stroke-width: 1; }
+.pq-chart .s1 { fill: #257de0; }
+.pq-chart .t0 { fill: #7a1718; } .pq-chart .t1 { fill: #b52a2b; }
+.pq-chart .t2 { fill: #e05253; } .pq-chart .t3 { fill: #f0999a; }
+.pq-chart .empty { fill: #F1F5F9; }
+.pq-chart .track { fill: #E2E8F0; }
+.pq-chart .ribbon { fill: #257de0; opacity: .26; }
+.pq-chart g:hover > .ribbon { opacity: .5; }
+.pq-chart .node { fill: #0F172A; }
+.pq-dark text { fill: #E2E8F0; }
+.pq-dark .ink2 { fill: #94A3B8; }
+.pq-dark .ink-on { fill: #0B1426; font-weight: 700; }
+.pq-dark .grid { stroke: #22406A; }
+.pq-dark .axis { stroke: #3B5B8A; }
+.pq-dark .bg { fill: #0B1426; }
+.pq-dark .panel { fill: #13233D; stroke: #22406A; }
+.pq-chart .d1 { fill: #338ced; } .pq-chart .d2 { fill: #d28e05; } .pq-chart .d3 { fill: #00a888; }
+.pq-chart .crit { fill: #eb6263; } .pq-chart .good { fill: #0aac23; }
+.pq-chart .hatch { fill: url(#pq-hatch); }
+</style><rect width="100%" height="100%" fill="#ffffff"/><text class="ink2 strong" x="220" y="14" text-anchor="end" font-size="11">ALGORITHM FOUND</text><text class="ink2 strong" x="500" y="14" font-size="11">WORKSTREAM THAT FIXES IT</text><g><title>RSA → ML-DSA in application code: 4 issue(s)</title><path class="ribbon" d="M220,30.0 C360.0,30.0 360.0,35.0 500,35.0 V86.4 C360.0,86.4 360.0,81.4 220,81.4 Z"/></g><g><title>RSA → Private keys out of git: 1 issue(s)</title><path class="ribbon" d="M220,81.4 C360.0,81.4 360.0,196.4 500,196.4 V209.3 C360.0,209.3 360.0,94.3 220,94.3 Z"/></g><g><title>EdDSA → ML-DSA in application code: 3 issue(s)</title><path class="ribbon" d="M220,104.3 C360.0,104.3 360.0,86.4 500,86.4 V125.0 C360.0,125.0 360.0,142.9 220,142.9 Z"/></g><g><title>EdDSA → Private keys out of git: 1 issue(s)</title><path class="ribbon" d="M220,142.9 C360.0,142.9 360.0,209.3 500,209.3 V222.1 C360.0,222.1 360.0,155.7 220,155.7 Z"/></g><g><title>ECDSA → ML-DSA in application code: 1 issue(s)</title><path class="ribbon" d="M220,165.7 C360.0,165.7 360.0,125.0 500,125.0 V137.9 C360.0,137.9 360.0,178.6 220,178.6 Z"/></g><g><title>ECDSA → Web Push payloads: 2 issue(s)</title><path class="ribbon" d="M220,178.6 C360.0,178.6 360.0,147.9 500,147.9 V173.6 C360.0,173.6 360.0,204.3 220,204.3 Z"/></g><g><title>ECDH → Web Push payloads: 1 issue(s)</title><path class="ribbon" d="M220,214.3 C360.0,214.3 360.0,173.6 500,173.6 V186.4 C360.0,186.4 360.0,227.1 220,227.1 Z"/></g><g><title>MD5 → Replace weak hashes: 1 issue(s)</title><path class="ribbon" d="M220,237.1 C360.0,237.1 360.0,232.1 500,232.1 V245.0 C360.0,245.0 360.0,250.0 220,250.0 Z"/></g><g><title>RSA: 5 issue(s)</title><rect class="s1" x="210" y="30.0" width="10" height="64.3" rx="2"/><text x="202" y="66.1" text-anchor="end">RSA <tspan class="ink2">5</tspan></text></g><g><title>EdDSA: 4 issue(s)</title><rect class="s1" x="210" y="104.3" width="10" height="51.4" rx="2"/><text x="202" y="134.0" text-anchor="end">EdDSA <tspan class="ink2">4</tspan></text></g><g><title>ECDSA: 3 issue(s)</title><rect class="s1" x="210" y="165.7" width="10" height="38.6" rx="2"/><text x="202" y="189.0" text-anchor="end">ECDSA <tspan class="ink2">3</tspan></text></g><g><title>ECDH: 1 issue(s)</title><rect class="s1" x="210" y="214.3" width="10" height="12.9" rx="2"/><text x="202" y="224.7" text-anchor="end">ECDH <tspan class="ink2">1</tspan></text></g><g><title>MD5: 1 issue(s)</title><rect class="s1" x="210" y="237.1" width="10" height="12.9" rx="2"/><text x="202" y="247.6" text-anchor="end">MD5 <tspan class="ink2">1</tspan></text></g><g><title>ML-DSA in application code: 8 issue(s)</title><rect class="node" x="500" y="35.0" width="10" height="102.9" rx="2"/><text x="518" y="90.4">ML-DSA in application code <tspan class="ink2">8</tspan></text></g><g><title>Web Push payloads: 3 issue(s)</title><rect class="node" x="500" y="147.9" width="10" height="38.6" rx="2"/><text x="518" y="171.1">Web Push payloads <tspan class="ink2">3</tspan></text></g><g><title>Private keys out of git: 2 issue(s)</title><rect class="node" x="500" y="196.4" width="10" height="25.7" rx="2"/><text x="518" y="213.3">Private keys out of git <tspan class="ink2">2</tspan></text></g><g><title>Replace weak hashes: 1 issue(s)</title><rect class="node" x="500" y="232.1" width="10" height="12.9" rx="2"/><text x="518" y="242.6">Replace weak hashes <tspan class="ink2">1</tspan></text></g></svg>

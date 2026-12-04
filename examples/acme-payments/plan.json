@@ -1,0 +1,280 @@
+{
+  "tool": "pqc-audit",
+  "version": "1.1.0",
+  "baseline_as_of": "2026-12-03",
+  "kind": "plan",
+  "generated": "2026-12-03",
+  "target": "acme-payments",
+  "profile": "nist",
+  "workstreams": [
+    {
+      "key": "tls-config",
+      "title": "Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints",
+      "short": "Hybrid ML-KEM on TLS endpoints",
+      "action": 2,
+      "issues": [
+        "PQC-5E8750",
+        "PQC-1CE5BA",
+        "PQC-370240",
+        "PQC-E21BC7",
+        "PQC-E964B4",
+        "PQC-F1CDCA",
+        "PQC-9A5332",
+        "PQC-DDEA62",
+        "PQC-5ED73E"
+      ],
+      "effort_weeks": 4.5,
+      "owners": [
+        "Checkout platform team",
+        "Developer platform team",
+        "Merchant experience team",
+        "Settlement engineering",
+        "Terminal security team"
+      ],
+      "platforms": [
+        "nginx",
+        "openssl"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "legacy-tls",
+      "title": "Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3",
+      "short": "Turn off legacy TLS",
+      "action": 2,
+      "issues": [
+        "PQC-0DA382",
+        "PQC-898B1B",
+        "PQC-DEBB4C",
+        "PQC-FC575A"
+      ],
+      "effort_weeks": 2.0,
+      "owners": [
+        "Merchant experience team",
+        "Settlement engineering"
+      ],
+      "platforms": [
+        "aws",
+        "openssl"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "pki-ca",
+      "title": "Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)",
+      "short": "PQ CA / roots of trust",
+      "action": 3,
+      "issues": [
+        "PQC-B52841",
+        "PQC-15F985",
+        "PQC-4DD15E",
+        "PQC-02DD97",
+        "PQC-EBE3B5",
+        "PQC-20558F"
+      ],
+      "effort_weeks": 6.0,
+      "owners": [
+        "Checkout platform team",
+        "Developer platform team",
+        "Merchant experience team",
+        "Platform engineering",
+        "Settlement engineering",
+        "Terminal security team"
+      ],
+      "platforms": [
+        "aws",
+        "openssl"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "cloud-tls-policy",
+      "title": "Move managed load balancers / CDNs / gateways to PQ TLS policies",
+      "short": "Cloud PQ TLS policies",
+      "action": 2,
+      "issues": [
+        "PQC-A66750",
+        "PQC-EA33AD",
+        "PQC-69E9C1",
+        "PQC-BC2EB9"
+      ],
+      "effort_weeks": 2.0,
+      "owners": [
+        "Developer platform team",
+        "Ledger team",
+        "Merchant experience team",
+        "Settlement engineering"
+      ],
+      "platforms": [
+        "aws"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "cert-reissue",
+      "title": "Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it",
+      "short": "Certificate automation",
+      "action": 4,
+      "issues": [
+        "PQC-30680B",
+        "PQC-76F055",
+        "PQC-126EA6",
+        "PQC-72F8A7",
+        "PQC-A99A8C",
+        "PQC-A9FC48",
+        "PQC-1A5080",
+        "PQC-566957"
+      ],
+      "effort_weeks": 8.0,
+      "owners": [
+        "Checkout platform team",
+        "Developer platform team",
+        "Merchant experience team",
+        "Settlement engineering"
+      ],
+      "platforms": [
+        "aws",
+        "openssl"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "kms",
+      "title": "Cloud KMS / HSM keys: move asymmetric keys to PQ key specs",
+      "short": "KMS / HSM PQ keys",
+      "action": 5,
+      "issues": [
+        "PQC-59DB1D",
+        "PQC-634FE8",
+        "PQC-E91C18",
+        "PQC-CFF63D"
+      ],
+      "effort_weeks": 2.0,
+      "owners": [
+        "Checkout platform team",
+        "Developer platform team",
+        "Platform engineering",
+        "Settlement engineering"
+      ],
+      "platforms": [
+        "aws"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "sig-code",
+      "title": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)",
+      "short": "ML-DSA in application code",
+      "action": 5,
+      "issues": [
+        "PQC-36DC96",
+        "PQC-307C7C"
+      ],
+      "effort_weeks": 1.2,
+      "owners": [
+        "Developer platform team",
+        "Terminal security team"
+      ],
+      "platforms": [
+        "python"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "ssh-keys",
+      "title": "SSH user keys: rotate weak keys, move to ML-DSA keys and an SSH CA",
+      "short": "SSH user keys",
+      "action": 5,
+      "issues": [
+        "PQC-07BC54",
+        "PQC-BFB7A9"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Platform engineering"
+      ],
+      "platforms": [
+        "aws"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "kex-code",
+      "title": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)",
+      "short": "ML-KEM in application code",
+      "action": 5,
+      "issues": [
+        "PQC-9B8345"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Settlement engineering"
+      ],
+      "platforms": [
+        "python"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "jwt-signing",
+      "title": "JWT / JOSE: plan ML-DSA signing; protect JWE key agreement first",
+      "short": "JWT / JOSE algorithms",
+      "action": 5,
+      "issues": [
+        "PQC-D58C2C"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Checkout platform team"
+      ],
+      "platforms": [
+        "python"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "db-tls",
+      "title": "Database TLS: TLS 1.3, PQ groups, CNSA-strength server certificates",
+      "short": "Database TLS",
+      "action": 2,
+      "issues": [
+        "PQC-6BC23B",
+        "PQC-E0635C"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Ledger team"
+      ],
+      "platforms": [
+        "aws"
+      ],
+      "tier": "P2",
+      "accepted": 0
+    }
+  ],
+  "phase0": [
+    "Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates",
+    "Confirm the compliance profile and regulatory scope in .pqc/context.json",
+    "Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component",
+    "Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score",
+    "Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)",
+    "Publish the CBOM (cbom.cdx.json) and regenerate it in CI",
+    "Run pqc-audit in CI with SARIF upload to block new classical-only crypto",
+    "Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)",
+    "Open a POA&M register for anything that cannot meet its deadline (NSA action 6)",
+    "Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and signing keys, and turn off classical-only key exchange? Measure it once",
+    "Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent 'rotate now' requests as possible phishing that uses the PQC headlines as a pretext",
+    "Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys",
+    "Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it"
+  ]
+}

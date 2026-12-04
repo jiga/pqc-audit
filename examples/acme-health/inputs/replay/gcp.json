@@ -1,0 +1,431 @@
+{
+ "collector": "gcp",
+ "recorded_on": "2026-12-01",
+ "note": "Synthetic CLI answers for a fictional company (examples/synthetic/build.py)",
+ "commands": [
+  {
+   "argv": [
+    "gcloud",
+    "compute",
+    "ssl-policies",
+    "list",
+    "--project",
+    "acme-health-example",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "clinical-modern",
+     "profile": "MODERN",
+     "minTlsVersion": "TLS_1_2",
+     "selfLink": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslPolicies/clinical-modern"
+    },
+    {
+     "name": "lab-legacy",
+     "profile": "COMPATIBLE",
+     "minTlsVersion": "TLS_1_0",
+     "selfLink": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslPolicies/lab-legacy"
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "gcloud",
+    "compute",
+    "ssl-certificates",
+    "list",
+    "--project",
+    "acme-health-example",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "portal-cert",
+     "type": "MANAGED",
+     "certificate": "-----BEGIN CERTIFICATE-----\nMIIB8TCCAXagAwIBAgICEAcwCgYIKoZIzj0EAwMwIjEgMB4GA1UEAwwXRXhhbXBs\nZSBQdWJsaWMgRUNDIENBIDEwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAwMDAw\nWjAkMSIwIAYDVQQDDBlwb3J0YWwuaGVhbHRoLmV4YW1wbGUub3JnMFkwEwYHKoZI\nzj0CAQYIKoZIzj0DAQcDQgAETwVeHZek/SafLRFL2qwRrCjEcR7wt+NaOi/yucfk\ncJS6yIi4Ud5mvvR+Xa/yIPam+Mpw0rpC9fA47BR5GYUk8qOBmTCBljAJBgNVHRME\nAjAAMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDATAkBgNVHREE\nHTAbghlwb3J0YWwuaGVhbHRoLmV4YW1wbGUub3JnMB0GA1UdDgQWBBRwAtDsFpR0\nJXD1Ta88pLNkk3T3bDAfBgNVHSMEGDAWgBQ6YRnr1WMwVi3+HukpdBIbjqrpxTAK\nBggqhkjOPQQDAwNpADBmAjEArN1w0zy8M14ZRAHPq8RFgyzVhN2DSNb3ARd5IBNT\nsz9/IhISa5GwkaWKXK/1CYz3AjEAuy5GP1cOtx2j3n1GumB5Rn0jcoXR2fgXVqc4\nXJwPuXn2F9hzsEipdgc/GttO2usm\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIB0jCCAVigAwIBAgICEAIwCgYIKoZIzj0EAwMwHTEbMBkGA1UEAwwSRXhhbXBs\nZSBSb290IENBIEUxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFowIjEg\nMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgRUNDIENBIDEwdjAQBgcqhkjOPQIBBgUr\ngQQAIgNiAAQRJvB7/XJH25REAJUcPDSmFawkqwp8b4OnjiTanZBa95xHQSr/WoM4\nhXy3xRJ/TczddveNKL2S7frqaB5JTvqnDXU0rrGeAITwOP4G1/RLK0DFaaXGXjmP\nag8RxC4DaSujZjBkMBIGA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEG\nMB0GA1UdDgQWBBQ6YRnr1WMwVi3+HukpdBIbjqrpxTAfBgNVHSMEGDAWgBTFtm47\nnYDiF5KCY2iAKUmeawUajzAKBggqhkjOPQQDAwNoADBlAjA/vz+y7EcuFmpUczxW\nQNdodiPCFZI/YU1ETT0lpwoq+wS+aqpbfV/oWJ/AAFDIBvoCMQDYtFV4ufCArRBp\n9C5DAMfA4/ms9BdA6ofIx7+hcgX/67UUTHh5ekoWO4Et4T5wTCA=\n-----END CERTIFICATE-----\n",
+     "subjectAlternativeNames": [
+      "portal.health.example.org"
+     ],
+     "expireTime": "2027-04-03T00:00:00.000-00:00",
+     "selfLink": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslCertificates/portal-cert",
+     "managed": {
+      "domains": [
+       "portal.health.example.org"
+      ],
+      "status": "ACTIVE"
+     }
+    },
+    {
+     "name": "fhir-cert",
+     "type": "SELF_MANAGED",
+     "certificate": "-----BEGIN CERTIFICATE-----\nMIIDWDCCAkCgAwIBAgICEAgwDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjAiMSAwHgYDVQQDDBdmaGlyLmhlYWx0aC5leGFtcGxlLm9yZzCCASIwDQYJ\nKoZIhvcNAQEBBQADggEPADCCAQoCggEBAIZbY/TaFgwWQOVBFsurLPcw+bjE0FUt\neHp+4s7JUoo5/6HP0gE2KCQNdKTsWS8j5bsRRNGQwVXoEM6O4zlroQmjlhxcrUrn\ng8Kspst5NfZwD2jS9mBeilNr65BGodGkF2htCrVq+E+geNPtkmtOr7l+61qwNYac\nIDVDYlnWMKireKHoW86JtkWoiVcZ7smeJBVje/ZUoindZJT+K3/UNWhRun5OlJVy\nFo5Sx8/w9UdjDoOvS0PMxmDBxQ3Gezba0P73Zynf10pSGjQ9+TLp5yBqCIv0M+n8\nEKWKoHxmqHITkd9h6qjToH0GUhnMSBW9W+gapt+2/DLaTWr5gj4ISvECAwEAAaOB\nlzCBlDAJBgNVHRMEAjAAMA4GA1UdDwEB/wQEAwIFoDATBgNVHSUEDDAKBggrBgEF\nBQcDATAiBgNVHREEGzAZghdmaGlyLmhlYWx0aC5leGFtcGxlLm9yZzAdBgNVHQ4E\nFgQUGs1B3BT8Pq1vcKp1WBhb6HM50lIwHwYDVR0jBBgwFoAUAR2hcFJByigweirN\nhF4jx5UuAwAwDQYJKoZIhvcNAQELBQADggEBAKPsOx3Rsm4odKniaDlHfOSTS4Nf\nvay4H3xbkmNfAz94DDeTmRnai/Epe9n4x7UlAT8YCFvbMGBzko8jBJ/3L1mN/g4R\nzTpTIityrdpQFSEHsWzTMGw2pJ8gD7C+V+FA2QMyvfjuLh6imjx0196/Q606GvMy\nDDdKk894iWK7FMod02L7aa384yZwWDHItXhPE00Vs36guI9oz6i+YH6nwyxQRYxo\ns2m6zIoomY0mt8eEgfJwMgRh+iyAPrXGc/WmCUmiAqegQDkA20NaCGZbBz7fF/Js\nEstlhyglAaeTjVjQdWca1293i/Li3t7e8mky0afTAW6sXXmXytTLmIljHg0=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n",
+     "subjectAlternativeNames": [
+      "fhir.health.example.org"
+     ],
+     "expireTime": "2027-04-03T00:00:00.000-00:00",
+     "selfLink": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslCertificates/fhir-cert"
+    },
+    {
+     "name": "lab-cert",
+     "type": "SELF_MANAGED",
+     "certificate": "-----BEGIN CERTIFICATE-----\nMIIDZjCCAk6gAwIBAgICEAkwDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjApMScwJQYDVQQDDB5sYWItcmVzdWx0cy5oZWFsdGguZXhhbXBsZS5vcmcw\nggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCqdEPt8/2cDo99kLpQwXMW\naozg4CgtRr5mUy1FipHsvbF5YtiIx5qCAP6DOOqfTdBrp+VkN1FQOdPE+72q3GWA\nLDNpinvGrLQwKk7R6Ma+QkSwAFkPJC7A6S6WR+Yc/8+KO8lqBX9Gc1jfRydgsB0I\nnqbPY64sul8I5+UmkTlr7nWRHMFgLr8TPi9cRjyK662+2KFoOIFvTKX0d8zIDJrT\n53t/VI0EhwtifkGc8bht714J70x34J2kMvkUNzaucAI6KabsHlJwPAbNxTBIgxrn\nawBaceAmfSto8p7RMkHikM8eXqzKHN34tvI3qCrG5a8FxDUCAswCOkgCyq2zhXVX\nAgMBAAGjgZ4wgZswCQYDVR0TBAIwADAOBgNVHQ8BAf8EBAMCBaAwEwYDVR0lBAww\nCgYIKwYBBQUHAwEwKQYDVR0RBCIwIIIebGFiLXJlc3VsdHMuaGVhbHRoLmV4YW1w\nbGUub3JnMB0GA1UdDgQWBBSPcjIHZCDO6jqcHLVLIbl81/asYDAfBgNVHSMEGDAW\ngBQBHaFwUkHKKDB6Ks2EXiPHlS4DADANBgkqhkiG9w0BAQsFAAOCAQEAKI+dmr4n\nkNE1XOEZQp9McIwg7jkaSf1xoryxtDtTtlpkPUlX1p/88+QN5nw/5PrcZN/KcAkk\n5wUUQ/JZ1ccYMhtKuFBA/r+FxojbM9rji/YgbGnaFyt3F0RNctBdDMLOBdt+SYtZ\n0Lmj7pvDKQV2ZLb8gxoRQAIBDIzw+1HpmGd/H9eIOV3TzGcwAEa77D6AnkCIUgTq\n42lLF7bZykTaI8g68GAafjxV9yRYQsDtqoU55t9WWIZHCWFck6WAL0xkKhxcDUVb\n/y5gBYcZhrutD2vNnU5d9c0Y88r3a/Sgs6cVj0qtvsPXZ74Azy5AgqX8vRz8S89f\nCcBkoochdgBbHQ==\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n",
+     "subjectAlternativeNames": [
+      "lab-results.health.example.org"
+     ],
+     "expireTime": "2027-04-03T00:00:00.000-00:00",
+     "selfLink": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslCertificates/lab-cert"
+    },
+    {
+     "name": "ehr-internal-cert",
+     "type": "SELF_MANAGED",
+     "certificate": "-----BEGIN CERTIFICATE-----\nMIIDaDCCAlCgAwIBAgICEAowDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXQWNt\nZSBIZWFsdGggSW50ZXJuYWwgQ0EwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjAqMSgwJgYDVQQDDB9laHIuaW50ZXJuYWwuaGVhbHRoLmV4YW1wbGUub3Jn\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAogiwP1oGEUcIRl4L/tQc\n1+d0hqjt838WTF9T+cH9aLSM3IpXW85VmpX0kaVhSRIcuuTuoneA4DQQRtedmJha\ns+2ltbsgfwe3A5aoZREx6RxIHXFKElM0FnJWVSBrXeUFTXuRc6ig69O1DqScXd3C\nZAwPWIhcXQiPeUNNGt+/NRL3HDocYno/dvvQb2Re2/I8bbuwK/KPizDOk0vGV9pQ\nAe92/z4Dq30MNgtfuloOkxlaIDiqpXmpfKurYmF/eEfH2dbh7IRstk0U0kpVhNbH\n2MUiDJuMt1UcZeFCsrBYupm3ClTxcGJAnS27RBEbn7JxLZLHrOcTMClGLrMZK9DC\n7wIDAQABo4GfMIGcMAkGA1UdEwQCMAAwDgYDVR0PAQH/BAQDAgWgMBMGA1UdJQQM\nMAoGCCsGAQUFBwMBMCoGA1UdEQQjMCGCH2Voci5pbnRlcm5hbC5oZWFsdGguZXhh\nbXBsZS5vcmcwHQYDVR0OBBYEFOYHIEDdTBb8Gxi4ohLW/xf5Uw+NMB8GA1UdIwQY\nMBaAFBk1S1eMmKhkQnLF22WaEbePinX/MA0GCSqGSIb3DQEBCwUAA4IBAQAP0/g7\ndjCWglBE55a6UWAmBnCWtY2cyYePsHKGdSeL1ldTdkjkttTPmesMQT4YnhzmidMU\nP2MG8DV8G1UaBbXOwnz8A3Nw0gsmdsSKORJs2H7Cgv9BhFspFvD6qMxpMD2spG3F\n1gP0bS9hajGyM/oTWVIEwcpZIZn70VsrvWuZsEjqWfNouAkaCxYnLD0LO9XJB5Xc\n2sWWn4LPqTTktH8pJ7C3gcxmPaj1bqPOY60PY8BWzO7agzmxD+gD0H6QP9Nh2aKr\nY/pB4EHmoPnbkMYPqry44Pv4A5M3AEhA5ByEd8Nsosj9dkLO4ePIdDRWMsaqrY2R\nGHXv7NlX/atLxaaq\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIDFDCCAfygAwIBAgIUemFf4PWJJOZ+GBZs6FvuJ5dk178wDQYJKoZIhvcNAQEL\nBQAwIjEgMB4GA1UEAwwXQWNtZSBIZWFsdGggSW50ZXJuYWwgQ0EwHhcNMjUwMTAx\nMDAwMDAwWhcNMzUwMTAxMDAwMDAwWjAiMSAwHgYDVQQDDBdBY21lIEhlYWx0aCBJ\nbnRlcm5hbCBDQTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBANpmXSBP\nnU/K0O0tCbiy/HuxMKqQLUDIqtzimaCsSzS9MHF0QYfMC1f/aWrMl6PRVZlkB6RS\ndL0vCOih61ypiIyxSjO/3DLnTAJd7shIanYnAoxbIDc2gop+GNHV7gbYlhIAjjdx\n/sKG1hio+2Ttz6fqM6ZNRb2ni3VWYGYvoUOdo2Yd2mDV+7OrMoTdYlxegB7ypZHE\nfSXMYkHYtCClPsWcISrEBEZ8IvJlEgXCCkd6WqpMVmz61tdi4UZ3ApygpskpRMfs\nUXk7Mg2BDUlZHzrakx4lV2Iq2p/h7bbjU+mLl6DyXMYZYTTdenMSs7K8I15SKTPd\n3fhAyXRwhsVKbhUCAwEAAaNCMEAwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8E\nBAMCAQYwHQYDVR0OBBYEFBk1S1eMmKhkQnLF22WaEbePinX/MA0GCSqGSIb3DQEB\nCwUAA4IBAQAOvFr/orxbAer62ph8V/3CFyfHhqOPs2wq2vdbs23N83N1RlseL/90\nC5JwX+qzViBfdVSqzI6R0CFwvO95djjDYhI3BpFlGlpOXwo+QLGySwgaEEARY0Cj\nUFpVUmsjExw4j3uWndIXjy8YMNe2aob8JGswtPTP7a9aWDyZO52JtMYuA8HLrd/M\nq5JtjvIwDMHX43WqNuNF7zpAbNFXhZS2Tnff24dVxwui/ATYmSCBmkSk1zD1d/oL\ncAs3fngWILVDRSoxeUJfFKGx4ySLMpnLOnUvJ6vAQaS4iB0YUzRSp1V/SQTZS/fy\nNaq0h64u1HH/7nip3d4x+/WVi7Ge/y+o\n-----END CERTIFICATE-----\n",
+     "subjectAlternativeNames": [
+      "ehr.internal.health.example.org"
+     ],
+     "expireTime": "2027-04-03T00:00:00.000-00:00",
+     "selfLink": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslCertificates/ehr-internal-cert"
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "gcloud",
+    "compute",
+    "forwarding-rules",
+    "list",
+    "--project",
+    "acme-health-example",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "portal-https",
+     "IPAddress": "203.0.113.10",
+     "IPProtocol": "TCP",
+     "portRange": "443-443",
+     "loadBalancingScheme": "EXTERNAL_MANAGED",
+     "target": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/targetHttpsProxies/portal-proxy"
+    },
+    {
+     "name": "fhir-https",
+     "IPAddress": "203.0.113.11",
+     "IPProtocol": "TCP",
+     "portRange": "443-443",
+     "loadBalancingScheme": "EXTERNAL_MANAGED",
+     "target": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/targetHttpsProxies/fhir-proxy"
+    },
+    {
+     "name": "lab-tls",
+     "IPAddress": "203.0.113.12",
+     "IPProtocol": "TCP",
+     "portRange": "443-443",
+     "loadBalancingScheme": "EXTERNAL",
+     "target": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/targetSslProxies/lab-proxy"
+    },
+    {
+     "name": "ehr-ilb",
+     "IPAddress": "10.20.0.15",
+     "IPProtocol": "TCP",
+     "portRange": "443-443",
+     "loadBalancingScheme": "INTERNAL_MANAGED",
+     "target": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/regions/us-central1/targetHttpsProxies/ehr-internal-proxy"
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "gcloud",
+    "compute",
+    "target-https-proxies",
+    "list",
+    "--project",
+    "acme-health-example",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "portal-proxy",
+     "sslPolicy": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslPolicies/clinical-modern",
+     "sslCertificates": [
+      "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslCertificates/portal-cert"
+     ]
+    },
+    {
+     "name": "fhir-proxy",
+     "sslCertificates": [
+      "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslCertificates/fhir-cert"
+     ]
+    },
+    {
+     "name": "ehr-internal-proxy",
+     "sslPolicy": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslPolicies/clinical-modern",
+     "sslCertificates": [
+      "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslCertificates/ehr-internal-cert"
+     ]
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "gcloud",
+    "compute",
+    "target-ssl-proxies",
+    "list",
+    "--project",
+    "acme-health-example",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "lab-proxy",
+     "sslPolicy": "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslPolicies/lab-legacy",
+     "sslCertificates": [
+      "https://www.googleapis.example.com/compute/v1/projects/acme-health-example/global/sslCertificates/lab-cert"
+     ]
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "gcloud",
+    "asset",
+    "search-all-resources",
+    "--scope",
+    "projects/acme-health-example",
+    "--asset-types",
+    "cloudkms.googleapis.com/CryptoKey",
+    "--project",
+    "acme-health-example",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "//cloudkms.googleapis.com/projects/acme-health-example/locations/us/keyRings/clinical/cryptoKeys/phi-field-wrap",
+     "assetType": "cloudkms.googleapis.com/CryptoKey",
+     "project": "projects/acme-health-example",
+     "location": "us",
+     "displayName": "phi-field-wrap"
+    },
+    {
+     "name": "//cloudkms.googleapis.com/projects/acme-health-example/locations/us/keyRings/clinical/cryptoKeys/consent-signing",
+     "assetType": "cloudkms.googleapis.com/CryptoKey",
+     "project": "projects/acme-health-example",
+     "location": "us",
+     "displayName": "consent-signing"
+    },
+    {
+     "name": "//cloudkms.googleapis.com/projects/acme-health-example/locations/us/keyRings/labs/cryptoKeys/result-signing",
+     "assetType": "cloudkms.googleapis.com/CryptoKey",
+     "project": "projects/acme-health-example",
+     "location": "us",
+     "displayName": "result-signing"
+    },
+    {
+     "name": "//cloudkms.googleapis.com/projects/acme-health-example/locations/us/keyRings/audit/cryptoKeys/audit-log-signing",
+     "assetType": "cloudkms.googleapis.com/CryptoKey",
+     "project": "projects/acme-health-example",
+     "location": "us",
+     "displayName": "audit-log-signing"
+    },
+    {
+     "name": "//cloudkms.googleapis.com/projects/acme-health-example/locations/us/keyRings/clinical/cryptoKeys/backup-dek",
+     "assetType": "cloudkms.googleapis.com/CryptoKey",
+     "project": "projects/acme-health-example",
+     "location": "us",
+     "displayName": "backup-dek"
+    }
+   ],
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "gcloud",
+    "kms",
+    "keys",
+    "describe",
+    "projects/acme-health-example/locations/us/keyRings/clinical/cryptoKeys/phi-field-wrap",
+    "--project",
+    "acme-health-example",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "name": "projects/acme-health-example/locations/us/keyRings/clinical/cryptoKeys/phi-field-wrap",
+    "purpose": "ASYMMETRIC_DECRYPT",
+    "createTime": "2025-02-10T09:00:00Z",
+    "versionTemplate": {
+     "algorithm": "RSA_DECRYPT_OAEP_3072_SHA256",
+     "protectionLevel": "HSM"
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "gcloud",
+    "kms",
+    "keys",
+    "describe",
+    "projects/acme-health-example/locations/us/keyRings/clinical/cryptoKeys/consent-signing",
+    "--project",
+    "acme-health-example",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "name": "projects/acme-health-example/locations/us/keyRings/clinical/cryptoKeys/consent-signing",
+    "purpose": "ASYMMETRIC_SIGN",
+    "createTime": "2025-02-10T09:00:00Z",
+    "versionTemplate": {
+     "algorithm": "EC_SIGN_ED25519",
+     "protectionLevel": "SOFTWARE"
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "gcloud",
+    "kms",
+    "keys",
+    "describe",
+    "projects/acme-health-example/locations/us/keyRings/labs/cryptoKeys/result-signing",
+    "--project",
+    "acme-health-example",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "name": "projects/acme-health-example/locations/us/keyRings/labs/cryptoKeys/result-signing",
+    "purpose": "ASYMMETRIC_SIGN",
+    "createTime": "2025-02-10T09:00:00Z",
+    "versionTemplate": {
+     "algorithm": "EC_SIGN_P256_SHA256",
+     "protectionLevel": "HSM"
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "gcloud",
+    "kms",
+    "keys",
+    "describe",
+    "projects/acme-health-example/locations/us/keyRings/audit/cryptoKeys/audit-log-signing",
+    "--project",
+    "acme-health-example",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "name": "projects/acme-health-example/locations/us/keyRings/audit/cryptoKeys/audit-log-signing",
+    "purpose": "ASYMMETRIC_SIGN",
+    "createTime": "2025-02-10T09:00:00Z",
+    "versionTemplate": {
+     "algorithm": "PQ_SIGN_ML_DSA_65",
+     "protectionLevel": "SOFTWARE"
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "gcloud",
+    "kms",
+    "keys",
+    "describe",
+    "projects/acme-health-example/locations/us/keyRings/clinical/cryptoKeys/backup-dek",
+    "--project",
+    "acme-health-example",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "name": "projects/acme-health-example/locations/us/keyRings/clinical/cryptoKeys/backup-dek",
+    "purpose": "ENCRYPT_DECRYPT",
+    "createTime": "2025-02-10T09:00:00Z",
+    "versionTemplate": {
+     "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+     "protectionLevel": "HSM"
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "gcloud",
+    "sql",
+    "instances",
+    "list",
+    "--project",
+    "acme-health-example",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": [
+    {
+     "name": "ehr-primary",
+     "databaseVersion": "POSTGRES_16",
+     "region": "us-central1",
+     "settings": {
+      "ipConfiguration": {
+       "ipv4Enabled": false,
+       "sslMode": "ENCRYPTED_ONLY",
+       "privateNetwork": "projects/acme-health-example/global/networks/clinical-vpc"
+      }
+     },
+     "serverCaCert": {
+      "cert": "-----BEGIN CERTIFICATE-----\nMIIDHDCCAgSgAwIBAgIUaZg/aOdPlArGgvpluvGg+OaDbnYwDQYJKoZIhvcNAQEL\nBQAwJjEkMCIGA1UEAwwbRXhhbXBsZSBDbG91ZCBTUUwgU2VydmVyIENBMB4XDTI1\nMDMwMTAwMDAwMFoXDTM1MDMwMTAwMDAwMFowJjEkMCIGA1UEAwwbRXhhbXBsZSBD\nbG91ZCBTUUwgU2VydmVyIENBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKC\nAQEAvZK8Z3w+Pvl9KzNAUBN58ogwvfHoEQKGyrcpI3QnMIa+tD5xmVea+gMjkVQR\nfCJ8bIGZbxhpnDFDFtIvhqRFbUv72HhoirebLb02kbCpA7EU3sWj4MQmMgQUYsp/\nPz+YDUo01Kd+uV8vyo8om1tz8wjmvf1tCZlYxnKJFr7c9yjrggpx8WOlnRKRSyVA\nevXSYqzBdkd1qoBgUx5v/XuG/Eac/jGd0F4ea6iZhK/VIf0iEZR/kgwJuVwmykrD\ncgWbhsuarlbFZ5iVp/PeMpe8qhdrlLso0sWD9NGSsXz+wXe6E15YXPhOTGZkdMy4\nyQDgJT3VSe3NCEbC5tYDTb+dKQIDAQABo0IwQDAPBgNVHRMBAf8EBTADAQH/MA4G\nA1UdDwEB/wQEAwIBBjAdBgNVHQ4EFgQU8dIZUJGSFBZDFlYSqjeamK7XNZswDQYJ\nKoZIhvcNAQELBQADggEBAJUCPoUEyWFzDlIODVipXSEUnY2djxcmUAV9B17LMfC/\nW/equO2QnpgMLVQdr74LdXP1XkTTQHyMSbn92b+IkcGCDS6XR5a/ysFRxeifYHAN\n8oz3F8ivjqgbDYBpUgPN66YecIsnjchL93KwfYf4fS0+Ln1HTmDUxWizxWQW/9uX\nIOwVRxH0v05jel3aEwLrXOPlTmPCsVNN0CDny0+USNL2mWEo80Vz6UIlooJRCxfF\nvhAIcS/uYoF3bHBTl4QWjXvD6OJrx/Ygyoae1oljGhnx0La4pDV2unsO4jHA4wyP\nIhnqRDnAL6pxqRZr5m+TqBS4Eyp82AgOFkVYVJAZF2A=\n-----END CERTIFICATE-----\n",
+      "commonName": "Example Cloud SQL Server CA"
+     }
+    },
+    {
+     "name": "research-replica",
+     "databaseVersion": "POSTGRES_16",
+     "region": "us-central1",
+     "settings": {
+      "ipConfiguration": {
+       "ipv4Enabled": true,
+       "sslMode": "ENCRYPTED_ONLY",
+       "authorizedNetworks": [
+        {
+         "name": "university-partner",
+         "value": "198.51.100.0/24"
+        }
+       ]
+      }
+     },
+     "serverCaCert": {
+      "cert": "-----BEGIN CERTIFICATE-----\nMIIB2TCCAV+gAwIBAgIUXRy5WNxhJo3xH6zYSxqByodeUHMwCgYIKoZIzj0EAwMw\nLDEqMCgGA1UEAwwhRXhhbXBsZSBDbG91ZCBTUUwgU2VydmVyIENBIChFQ0MpMB4X\nDTI1MDMwMTAwMDAwMFoXDTM1MDMwMTAwMDAwMFowLDEqMCgGA1UEAwwhRXhhbXBs\nZSBDbG91ZCBTUUwgU2VydmVyIENBIChFQ0MpMHYwEAYHKoZIzj0CAQYFK4EEACID\nYgAE9rfSVgwqk7XSKU9al9vgwRQ6APjUl966P62q5FO/mgPYYreEQGwLr22s5irq\nZoyMc25zI4OHQoekvomBGcbhsJ+XqSy8Vd7uT73EIRFVuNlJS8tLpkZCj+qg7mmu\nlI9io0IwQDAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBBjAdBgNVHQ4E\nFgQUyR5cF4g+RmJT09GOLpLrdogTaOQwCgYIKoZIzj0EAwMDaAAwZQIxAPVimMYS\nfxJ9ubLOTC44AhjuxB3oArBCanSoQi+w7gLCX9V+cNLSB0wLHqc4rhtmVQIwPM4M\nNmyZjYm64WWv1hgZ8oFTQnIHLOAiQr5UVgmPlpejfp2kkbMqr5iXexeoCS5v\n-----END CERTIFICATE-----\n",
+      "commonName": "Example Cloud SQL Server CA (ECC)"
+     }
+    }
+   ],
+   "stderr": ""
+  }
+ ]
+}

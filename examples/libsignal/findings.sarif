@@ -1,0 +1,3653 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "pqc-audit",
+          "version": "1.1.0",
+          "rules": [
+            {
+              "id": "IMAGE-OPENSSL-NO-PQ",
+              "name": "ImageOpensslNoPq",
+              "shortDescription": {
+                "text": "Base image ubuntu:jammy-20260109@sha256:c7eb020043d8fc2ae0793fb35a37bff1cf33f156d4d4b12ccc7f3ef8706c38b1 ships OpenSSL ~"
+              },
+              "fullDescription": {
+                "text": "Most PQ support arrives through the runtime: OpenSSL 3.5 (ML-KEM, ML-DSA, hybrid TLS groups), Go 1.24 (crypto/mlkem, X25519MLKEM768) / 1.26 (SecP384r1MLKEM1024) / 1.27 (crypto/mldsa), JDK 24+ (ML-KEM, ML-DSA APIs; hybrid TLS in JDK 27), .NET 10, Node.js 24.7+, Python 3.15 (ssl groups)."
+              },
+              "help": {
+                "text": "Upgrade runtimes / base images to PQ-capable versions: Bump the runtime / base image (Debian trixie, Alpine >= 3.22, UBI 10 ship OpenSSL 3.5); Rebuild and run tests; check FIPS-mode implications if you run a validated module; Confirm PQ capability: openssl list -kem-algorithms | grep -i ml-kem; Pin minimum versions in CI (fail builds on older images)",
+                "markdown": "**Upgrade runtimes / base images to PQ-capable versions**\n\nMost PQ support arrives through the runtime: OpenSSL 3.5 (ML-KEM, ML-DSA, hybrid TLS groups), Go 1.24 (crypto/mlkem, X25519MLKEM768) / 1.26 (SecP384r1MLKEM1024) / 1.27 (crypto/mldsa), JDK 24+ (ML-KEM, ML-DSA APIs; hybrid TLS in JDK 27), .NET 10, Node.js 24.7+, Python 3.15 (ssl groups).\n\n1. Bump the runtime / base image (Debian trixie, Alpine >= 3.22, UBI 10 ship OpenSSL 3.5)\n2. Rebuild and run tests; check FIPS-mode implications if you run a validated module\n3. Confirm PQ capability: openssl list -kem-algorithms | grep -i ml-kem\n4. Pin minimum versions in CI (fail builds on older images)"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "medium",
+                "security-severity": "3.7"
+              }
+            },
+            {
+              "id": "CERT-CA-KEY",
+              "name": "CertCaKey",
+              "shortDescription": {
+                "text": "CA certificate with RSA key"
+              },
+              "fullDescription": {
+                "text": "Every certificate migration depends on a PQ root and issuing CA, and roots take the longest to distribute into trust stores and devices. Verifiers move first: an attacker chooses which certificate to present, so a relying party that still trusts the classical root stays exposed however many services have moved. A trust path has migrated only when its relying parties stop trusting the classical root."
+              },
+              "help": {
+                "text": "Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0): Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration; Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP; Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles; Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm; Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes; Pilot ML-DSA leaf certificates on internal services with PQ-capable clients; Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party; Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant",
+                "markdown": "**Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)**\n\nEvery certificate migration depends on a PQ root and issuing CA, and roots take the longest to distribute into trust stores and devices. Verifiers move first: an attacker chooses which certificate to present, so a relying party that still trusts the classical root stays exposed however many services have moved. A trust path has migrated only when its relying parties stop trusting the classical root.\n\n1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration\n2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP\n3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles\n4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm\n5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes\n6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients\n7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party\n8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-3"
+                ],
+                "precision": "high",
+                "security-severity": "7.7"
+              }
+            },
+            {
+              "id": "ANY-NOISE-25519",
+              "name": "AnyNoise25519",
+              "shortDescription": {
+                "text": "Noise protocol with classical DH only (25519)"
+              },
+              "fullDescription": {
+                "text": "RSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use."
+              },
+              "help": {
+                "text": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0): Introduce an algorithm identifier in the message/key format (crypto agility); Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published; Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key; Receiver: decapsulate; reject unknown algorithm identifiers; Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition; Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap); Remove the classical path once all peers are upgraded",
+                "markdown": "**Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)**\n\nRSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use.\n\n1. Introduce an algorithm identifier in the message/key format (crypto agility)\n2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published\n3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key\n4. Receiver: decapsulate; reject unknown algorithm identifiers\n5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition\n6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)\n7. Remove the classical path once all peers are upgraded"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "8.2"
+              }
+            },
+            {
+              "id": "ANY-PQ-PRESTANDARD",
+              "name": "AnyPqPrestandard",
+              "shortDescription": {
+                "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime)"
+              },
+              "fullDescription": {
+                "text": "Round-3 Kyber/Dilithium and X25519Kyber768Draft00 are not interoperable with the final standards and are being removed from clients and libraries."
+              },
+              "help": {
+                "text": "Replace pre-standard PQ (Kyber / Dilithium / draft hybrids) with FIPS 203/204: Upgrade liboqs / BouncyCastle / CIRCL to versions with ML-KEM and ML-DSA; Rename algorithms: Kyber1024 -> ML-KEM-1024, Dilithium5 -> ML-DSA-87; TLS: X25519Kyber768Draft00 (0x6399) -> X25519MLKEM768 (0x11EC) / SecP384r1MLKEM1024; Re-generate keys (formats differ) and re-run interop tests",
+                "markdown": "**Replace pre-standard PQ (Kyber / Dilithium / draft hybrids) with FIPS 203/204**\n\nRound-3 Kyber/Dilithium and X25519Kyber768Draft00 are not interoperable with the final standards and are being removed from clients and libraries.\n\n1. Upgrade liboqs / BouncyCastle / CIRCL to versions with ML-KEM and ML-DSA\n2. Rename algorithms: Kyber1024 -> ML-KEM-1024, Dilithium5 -> ML-DSA-87\n3. TLS: X25519Kyber768Draft00 (0x6399) -> X25519MLKEM768 (0x11EC) / SecP384r1MLKEM1024\n4. Re-generate keys (formats differ) and re-run interop tests"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "medium",
+                "security-severity": "3.5"
+              }
+            },
+            {
+              "id": "RS-X25519",
+              "name": "RsX25519",
+              "shortDescription": {
+                "text": "Rust X25519"
+              },
+              "fullDescription": {
+                "text": "RSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use."
+              },
+              "help": {
+                "text": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0): Introduce an algorithm identifier in the message/key format (crypto agility); Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published; Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key; Receiver: decapsulate; reject unknown algorithm identifiers; Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition; Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap); Remove the classical path once all peers are upgraded",
+                "markdown": "**Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)**\n\nRSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use.\n\n1. Introduce an algorithm identifier in the message/key format (crypto agility)\n2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published\n3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key\n4. Receiver: decapsulate; reject unknown algorithm identifiers\n5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition\n6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)\n7. Remove the classical path once all peers are upgraded"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "8.2"
+              }
+            },
+            {
+              "id": "ANY-HPKE-DHKEM-X25519",
+              "name": "AnyHpkeDhkemX25519",
+              "shortDescription": {
+                "text": "HPKE with classical DHKEM (X25519)"
+              },
+              "fullDescription": {
+                "text": "RSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use."
+              },
+              "help": {
+                "text": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0): Introduce an algorithm identifier in the message/key format (crypto agility); Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published; Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key; Receiver: decapsulate; reject unknown algorithm identifiers; Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition; Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap); Remove the classical path once all peers are upgraded",
+                "markdown": "**Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)**\n\nRSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use.\n\n1. Introduce an algorithm identifier in the message/key format (crypto agility)\n2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published\n3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key\n4. Receiver: decapsulate; reject unknown algorithm identifiers\n5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition\n6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)\n7. Remove the classical path once all peers are upgraded"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "7.1"
+              }
+            },
+            {
+              "id": "RS-RSA",
+              "name": "RsRsa",
+              "shortDescription": {
+                "text": "Rust RSA"
+              },
+              "fullDescription": {
+                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "5.2"
+              }
+            },
+            {
+              "id": "RS-ED25519",
+              "name": "RsEd25519",
+              "shortDescription": {
+                "text": "Rust Ed25519"
+              },
+              "fullDescription": {
+                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n6. Switch verifiers to require ML-DSA; then stop classical signing\n7. Re-sign long-lived artefacts"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "6.4"
+              }
+            },
+            {
+              "id": "RS-TLS-GROUPS",
+              "name": "RsTlsGroups",
+              "shortDescription": {
+                "text": "TLS groups list (rust-openssl / boring)"
+              },
+              "fullDescription": {
+                "text": "Hard-coded TLS versions, cipher lists or curve preferences in code override library defaults and can block PQ key exchange even after the runtime is upgraded."
+              },
+              "help": {
+                "text": "Make application TLS settings PQ-capable (version and groups): Remove hard-coded legacy protocol constants (TLSv1, TLSv1_1, SSLv23 pinned to old versions); Prefer library defaults over explicit curve lists; if a list is required, put ML-KEM hybrids first; Centralise TLS configuration in one module so future algorithm changes are one edit (crypto agility); Add an integration test that connects with -groups SecP384r1MLKEM1024 / X25519MLKEM768",
+                "markdown": "**Make application TLS settings PQ-capable (version and groups)**\n\nHard-coded TLS versions, cipher lists or curve preferences in code override library defaults and can block PQ key exchange even after the runtime is upgraded.\n\n1. Remove hard-coded legacy protocol constants (TLSv1, TLSv1_1, SSLv23 pinned to old versions)\n2. Prefer library defaults over explicit curve lists; if a list is required, put ML-KEM hybrids first\n3. Centralise TLS configuration in one module so future algorithm changes are one edit (crypto agility)\n4. Add an integration test that connects with -groups SecP384r1MLKEM1024 / X25519MLKEM768"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-2"
+                ],
+                "precision": "high",
+                "security-severity": "8.2"
+              }
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "%SRCROOT%": {
+          "description": {
+            "text": "Root of github.com/signalapp/libsignal @ b248c7c0fff7"
+          }
+        }
+      },
+      "results": [
+        {
+          "ruleId": "IMAGE-OPENSSL-NO-PQ",
+          "level": "note",
+          "message": {
+            "text": "Base image ubuntu:jammy-20260109@sha256:c7eb020043d8fc2ae0793fb35a37bff1cf33f156d4d4b12ccc7f3ef8706c38b1 ships OpenSSL ~3.0 (no ML-KEM / hybrid TLS) [runtime] - P3 (Backlog, before the deadline); Quantum-vulnerable runtime (library, capability). Playbook: runtime-upgrade"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "java/Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-093ddeae9c"
+          },
+          "properties": {
+            "security-severity": "3.7",
+            "tier": "P3",
+            "score": 36.9,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-2B1328",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "IMAGE-OPENSSL-NO-PQ",
+          "level": "note",
+          "message": {
+            "text": "Base image ubuntu:jammy-20260109@sha256:c7eb020043d8fc2ae0793fb35a37bff1cf33f156d4d4b12ccc7f3ef8706c38b1 ships OpenSSL ~3.0 (no ML-KEM / hybrid TLS) [runtime] - P3 (Backlog, before the deadline); Quantum-vulnerable runtime (library, capability). Playbook: runtime-upgrade"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "node/Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-10aba3aa39"
+          },
+          "properties": {
+            "security-severity": "3.7",
+            "tier": "P3",
+            "score": 36.9,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-2B1328",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "note",
+          "message": {
+            "text": "CA certificate with RSA key [RSA-4096] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/attest/res/ark_genoa.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-73a48b47ae"
+          },
+          "properties": {
+            "security-severity": "7.7",
+            "tier": "P3",
+            "score": 77.2,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-7C1414",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "note",
+          "message": {
+            "text": "CA certificate with RSA key [RSA-4096] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/attest/res/ark_milan.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-d81c1a6fed"
+          },
+          "properties": {
+            "security-severity": "7.7",
+            "tier": "P3",
+            "score": 77.2,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-7C1414",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "note",
+          "message": {
+            "text": "CA certificate with RSA key [RSA-4096] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/attest/res/goog_akcert_root.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-7cb3c667be"
+          },
+          "properties": {
+            "security-severity": "7.7",
+            "tier": "P3",
+            "score": 77.2,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-7C1414",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "error",
+          "message": {
+            "text": "CA certificate with ECDSA key [ECDSA-384] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/attest/res/nitro_root_certificate.pem",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-c94d41655d"
+          },
+          "properties": {
+            "security-severity": "7.7",
+            "tier": "P1",
+            "score": 77.2,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-4A4EFF",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "ANY-NOISE-25519",
+          "level": "error",
+          "message": {
+            "text": "Noise protocol with classical DH only (25519) [X25519] - P0 (Act now (0-90 days)); Quantum-vulnerable X25519 (key-agreement, key-establishment). Playbook: kex-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/attest/src/client_connection.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-9d872a59cc"
+          },
+          "properties": {
+            "security-severity": "8.2",
+            "tier": "P0",
+            "score": 82.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-FED947",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/bridge/shared/src/protocol.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-17e04e032c"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RS-X25519",
+          "level": "error",
+          "message": {
+            "text": "Rust X25519 [X25519] - P0 (Act now (0-90 days)); Quantum-vulnerable X25519 (key-agreement, key-establishment). Playbook: kex-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/core/src/curve/curve25519.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-13673d4625"
+          },
+          "properties": {
+            "security-severity": "8.2",
+            "tier": "P0",
+            "score": 82.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-29FC2C",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-HPKE-DHKEM-X25519",
+          "level": "error",
+          "message": {
+            "text": "HPKE with classical DHKEM (X25519) [X25519] - P1 (Next 12 months); Quantum-vulnerable X25519 (key-agreement, key-establishment). Playbook: kex-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/crypto/src/hpke.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 46
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-5f29e04073"
+          },
+          "properties": {
+            "security-severity": "7.1",
+            "tier": "P1",
+            "score": 71.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-DDE8C2",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-HPKE-DHKEM-X25519",
+          "level": "error",
+          "message": {
+            "text": "HPKE with classical DHKEM (X25519) [X25519] - P1 (Next 12 months); Quantum-vulnerable X25519 (key-agreement, key-establishment). Playbook: kex-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/crypto/src/hpke/provider.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 32
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-e53d21e666"
+          },
+          "properties": {
+            "security-severity": "7.1",
+            "tier": "P1",
+            "score": 71.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-DDE8C2",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-HPKE-DHKEM-X25519",
+          "level": "error",
+          "message": {
+            "text": "HPKE with classical DHKEM (X25519) [X25519] - P1 (Next 12 months); Quantum-vulnerable X25519 (key-agreement, key-establishment). Playbook: kex-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/crypto/src/hpke/provider.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 78
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-216c4f9670"
+          },
+          "properties": {
+            "security-severity": "7.1",
+            "tier": "P1",
+            "score": 71.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-DDE8C2",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-HPKE-DHKEM-X25519",
+          "level": "error",
+          "message": {
+            "text": "HPKE with classical DHKEM (X25519) [X25519] - P1 (Next 12 months); Quantum-vulnerable X25519 (key-agreement, key-establishment). Playbook: kex-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/crypto/src/hpke/provider.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 92
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-207e2f4d09"
+          },
+          "properties": {
+            "security-severity": "7.1",
+            "tier": "P1",
+            "score": 71.1,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-DDE8C2",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RS-RSA",
+          "level": "warning",
+          "message": {
+            "text": "Rust RSA [RSA] - P2 (Plan before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/device-transfer/src/lib.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 60
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-ca2ddf5bd7"
+          },
+          "properties": {
+            "security-severity": "5.2",
+            "tier": "P2",
+            "score": 51.6,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-87D1F5",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RS-ED25519",
+          "level": "error",
+          "message": {
+            "text": "Rust Ed25519 [EdDSA] - P1 (Next 12 months); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/keytrans/src/lib.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-449c9b5f69"
+          },
+          "properties": {
+            "security-severity": "6.4",
+            "tier": "P1",
+            "score": 64.4,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-CCCA90",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RS-ED25519",
+          "level": "note",
+          "message": {
+            "text": "Rust Ed25519 [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/keytrans/src/lib.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 682
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-96c2f4462d"
+          },
+          "properties": {
+            "security-severity": "2.2",
+            "tier": "P3",
+            "score": 22.5,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-CCCA90",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RS-ED25519",
+          "level": "error",
+          "message": {
+            "text": "Rust Ed25519 [EdDSA] - P1 (Next 12 months); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/keytrans/src/verify.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-0a8195d726"
+          },
+          "properties": {
+            "security-severity": "6.4",
+            "tier": "P1",
+            "score": 64.4,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-CCCA90",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RS-ED25519",
+          "level": "note",
+          "message": {
+            "text": "Rust Ed25519 [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/keytrans/src/verify.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1380
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-5de7afad6a"
+          },
+          "properties": {
+            "security-severity": "2.2",
+            "tier": "P3",
+            "score": 22.5,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-CCCA90",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/chat/examples/register_account_without_number.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 108
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-3ef2e79883"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 11.7,
+            "status": "pq-prestandard",
+            "issue": "PQC-E3CF59",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/chat/src/registration.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 454
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a9f43c79b6"
+          },
+          "properties": {
+            "security-severity": "3.4",
+            "tier": "P3",
+            "score": 33.5,
+            "status": "pq-prestandard",
+            "issue": "PQC-E3CF59",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/chat/src/ws/registration/request.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 722
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f192163be4"
+          },
+          "properties": {
+            "security-severity": "3.4",
+            "tier": "P3",
+            "score": 33.5,
+            "status": "pq-prestandard",
+            "issue": "PQC-E3CF59",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "RS-TLS-GROUPS",
+          "level": "error",
+          "message": {
+            "text": "TLS groups list (rust-openssl / boring) [classical (EC)DHE groups] - P0 (Act now (0-90 days)); Quantum-vulnerable classical (EC)DHE groups (key-agreement, key-establishment). Playbook: tls-code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/infra/src/tcp_ssl.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 240
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-045537ccc3"
+          },
+          "properties": {
+            "security-severity": "8.2",
+            "tier": "P0",
+            "score": 82.0,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-F6B278",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "error",
+          "message": {
+            "text": "CA certificate with RSA key [RSA-2048] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/res/GIAG2.cer",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-94dd58a454"
+          },
+          "properties": {
+            "security-severity": "7.4",
+            "tier": "P1",
+            "score": 73.8,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-C28C09",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "error",
+          "message": {
+            "text": "CA certificate with RSA key [RSA-2048] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/res/GSR2.cer",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-c4fa8a4650"
+          },
+          "properties": {
+            "security-severity": "7.4",
+            "tier": "P1",
+            "score": 73.8,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-C28C09",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "error",
+          "message": {
+            "text": "CA certificate with ECDSA key [ECDSA-256] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/res/GSR4.cer",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-269ed587a3"
+          },
+          "properties": {
+            "security-severity": "7.4",
+            "tier": "P1",
+            "score": 73.8,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-8826C4",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "error",
+          "message": {
+            "text": "CA certificate with RSA key [RSA-4096] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/res/GTSR1.cer",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-c0936500b1"
+          },
+          "properties": {
+            "security-severity": "7.4",
+            "tier": "P1",
+            "score": 73.8,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-C28C09",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "error",
+          "message": {
+            "text": "CA certificate with RSA key [RSA-4096] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/res/GTSR2.cer",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-daa125b98a"
+          },
+          "properties": {
+            "security-severity": "7.4",
+            "tier": "P1",
+            "score": 73.8,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-C28C09",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "error",
+          "message": {
+            "text": "CA certificate with ECDSA key [ECDSA-384] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/res/GTSR3.cer",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-0618a8f128"
+          },
+          "properties": {
+            "security-severity": "7.4",
+            "tier": "P1",
+            "score": 73.8,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-8826C4",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "error",
+          "message": {
+            "text": "CA certificate with ECDSA key [ECDSA-384] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/res/GTSR4.cer",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-ab3f2ca7cd"
+          },
+          "properties": {
+            "security-severity": "7.4",
+            "tier": "P1",
+            "score": 73.8,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-8826C4",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "note",
+          "message": {
+            "text": "CA certificate with RSA key [RSA-4096] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/res/sgx_test_server_cert.cer",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-428a651b36"
+          },
+          "properties": {
+            "security-severity": "1.8",
+            "tier": "P3",
+            "score": 18.3,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-CBABCA",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "error",
+          "message": {
+            "text": "CA certificate with EdDSA key [EdDSA] - P1 (Next 12 months); Quantum-vulnerable EdDSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/res/signal-ed25519.cer",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-7a57042a83"
+          },
+          "properties": {
+            "security-severity": "7.7",
+            "tier": "P1",
+            "score": 77.2,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-C90119",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "CERT-CA-KEY",
+          "level": "error",
+          "message": {
+            "text": "CA certificate with RSA key [RSA-4096] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, pki-ca). Playbook: pki-ca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/net/res/signal.cer",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-7af5e86d7c"
+          },
+          "properties": {
+            "security-severity": "7.7",
+            "tier": "P1",
+            "score": 77.2,
+            "status": "quantum-vulnerable",
+            "issue": "PQC-E69B92",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/benches/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-e88affea46"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/benches/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-9975712895"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/benches/session.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 139
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-5e89919c52"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/cross-version-testing/src/current.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 292
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-2816c5f224"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/cross-version-testing/src/pre_tahini.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 307
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-10de1c6aae"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/cross-version-testing/src/v73.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f0e70d9579"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/cross-version-testing/src/v74.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-8b7996e670"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/examples/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-e87d02c538"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/fuzz/fuzz_targets/interaction.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 78
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-310e3dc50f"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 55
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-12bcb10eb8"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 56
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-6c49b3389d"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 57
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-9f77a40bcf"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 210
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-1ab5131c89"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 211
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-1566a9d525"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 213
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-9cf995bd16"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 222
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-d16e6d683b"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 223
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f13150c828"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 224
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a6dace40ac"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 235
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-04deff0eee"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 236
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-01f3eba0bf"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 236
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-8dfa8cbbdf"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 237
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-cdcdf2cc0c"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 237
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a40c6f00fd"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 249
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-76d864187f"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 250
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-fc8154c5a3"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 251
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a4f33d7033"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 533
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-806b5bc1e0"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 534
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-d0fa791d4d"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 537
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-cb01d18737"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 538
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-61d6d307a6"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 553
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-6ee4784c2a"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 568
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-40cc25ec33"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 569
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-9535964c9d"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 572
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-ab6888b70c"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 573
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-c1159813b4"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 580
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-97d619ef6a"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 608
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-061e37bfa0"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 610
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-8b4eb9a40b"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 614
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-679a9b1bca"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 621
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-26eb657974"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 623
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-adf5f19dbc"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 630
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-51587ac184"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 634
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-dc6c1ebd81"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 636
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-d7b232ca70"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 640
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-2d97c8e1a0"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 647
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-9bbc93e291"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 649
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-aaf2e71bf0"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 707
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-8a7fd1bc39"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 710
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-3633adcaaa"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 713
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-91498e877b"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 744
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-d7df9a3a48"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 744
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-1c7ad1d6cd"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 746
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-07967b190e"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 747
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-cc3fbdd35b"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 747
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-b1b1f90104"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem/kyber1024.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-ba0319d542"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem/kyber1024.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-32c64eb396"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem/kyber1024.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-3ed180fa83"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem/kyber1024.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 40
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-39415eb98d"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem/kyber1024.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-7bb935fa7c"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem/kyber1024.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 56
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-14f5a360f5"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem/kyber768.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-24666bed90"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem/kyber768.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-6959412304"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem/kyber768.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-580ad8fb71"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem/kyber768.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 40
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-f46b1e4dae"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem/kyber768.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-25f8497e63"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/kem/kyber768.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 56
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-8abc5c6cdb"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/src/session_management/tests.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 29
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-1f2643c732"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/test-support/src/lib.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 166
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-4e8ac8d937"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/tests/ratchet.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 25
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-c29fa0ff80"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/tests/ratchet.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 94
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-ec9919563f"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/tests/ratchet.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 161
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-a38f1419c9"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/tests/support/mod.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 125
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-e4a546a1fd"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/tests/support/mod.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 204
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-6a9c42b269"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [KYBER] - P3 (Backlog, before the deadline); KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rust/protocol/tests/support/mod.rs",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 356
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-326786fa64"
+          },
+          "properties": {
+            "security-severity": "1.2",
+            "tier": "P3",
+            "score": 12.2,
+            "status": "pq-prestandard",
+            "issue": "PQC-1AAB7D",
+            "deadline": "2030-12-31"
+          }
+        }
+      ],
+      "properties": {
+        "profile": "nist",
+        "baseline": "2026-12-03"
+      }
+    }
+  ]
+}

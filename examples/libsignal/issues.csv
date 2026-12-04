@@ -1,0 +1,375 @@
+ID,Summary,Priority,Tier,Score,Component,Owner role,Due date,Deadline,Estimate (person-weeks),Labels,Playbook,Description
+PQC-29FC2C,[PQC P0] Rust X25519 (messaging-protocol),Highest,P0,82.0,messaging-protocol,libsignal maintainers (protocol),2027-03-03,2030-12-31,1.0,"pqc,pqc-p0,nsa-action-5,code",kex-code,"Rust X25519
+
+Why: Quantum-vulnerable X25519 (key-agreement, key-establishment); NSA PP-26-4956 names X25519/X448 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P0; Mosca: data secrecy 10y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- rust/core/src/curve/curve25519.rs:14
+
+Steps:
+1. Introduce an algorithm identifier in the message/key format (crypto agility)
+2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+4. Receiver: decapsulate; reject unknown algorithm identifiers
+5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+7. Remove the classical path once all peers are upgraded
+
+Verify:
+Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library
+Interop test against a second implementation (e.g. OpenSSL 3.5 CLI)
+python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+
+Playbook: kex-code (PQC_REMEDIATION_PLAN.md)"
+PQC-F6B278,[PQC P0] TLS groups list (rust-openssl / boring) (network-services),Highest,P0,82.0,network-services,libsignal-net maintainers / Signal server team,2027-03-03,2030-12-31,1.0,"pqc,pqc-p0,nsa-action-2,code",tls-code,"TLS groups list (rust-openssl / boring)
+
+Why: Quantum-vulnerable classical (EC)DHE groups (key-agreement, key-establishment); NSA PP-26-4956 names x25519, p-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P0; Mosca: data secrecy 5y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- rust/net/infra/src/tcp_ssl.rs:240
+
+Steps:
+1. Remove hard-coded legacy protocol constants (TLSv1, TLSv1_1, SSLv23 pinned to old versions)
+2. Prefer library defaults over explicit curve lists; if a list is required, put ML-KEM hybrids first
+3. Centralise TLS configuration in one module so future algorithm changes are one edit (crypto agility)
+4. Add an integration test that connects with -groups SecP384r1MLKEM1024 / X25519MLKEM768
+
+Verify:
+Unit/integration test asserting the negotiated group (e.g. Go ConnectionState().CurveID)
+python3 scripts/pqc.py scan . --only code  # finding disappears
+
+Playbook: tls-code (PQC_REMEDIATION_PLAN.md)"
+PQC-FED947,[PQC P0] Noise protocol with classical DH only (25519) (enclave-channels),Highest,P0,82.0,enclave-channels,libsignal maintainers (enclave clients) / Signal server team,2027-03-03,2030-12-31,1.0,"pqc,pqc-p0,nsa-action-5,code",kex-code,"Noise protocol with classical DH only (25519)
+
+Why: Quantum-vulnerable X25519 (key-agreement, key-establishment); NSA PP-26-4956 names X25519/X448 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P0; Mosca: data secrecy 10y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- rust/attest/src/client_connection.rs:17
+
+Steps:
+1. Introduce an algorithm identifier in the message/key format (crypto agility)
+2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+4. Receiver: decapsulate; reject unknown algorithm identifiers
+5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+7. Remove the classical path once all peers are upgraded
+
+Verify:
+Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library
+Interop test against a second implementation (e.g. OpenSSL 3.5 CLI)
+python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+
+Playbook: kex-code (PQC_REMEDIATION_PLAN.md)"
+PQC-4A4EFF,[PQC P1] CA certificate with ECDSA key (attestation-roots),High,P1,77.2,attestation-roots,libsignal maintainers (roots operated by AWS and Intel),2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-3,certificate",pki-ca,"CA certificate with ECDSA key
+
+Why: Quantum-vulnerable ECDSA (signature, pki-ca); Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Risk accepted (track in POA&M; re-review before deadline)
+
+Locations:
+- rust/attest/res/nitro_root_certificate.pem:3
+
+Steps:
+1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+
+Verify:
+openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
+openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
+
+Playbook: pki-ca (PQC_REMEDIATION_PLAN.md)"
+PQC-C90119,[PQC P1] CA certificate with EdDSA key (network-services),High,P1,77.2,network-services,libsignal-net maintainers / Signal server team,2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-3,certificate",pki-ca,"CA certificate with EdDSA key
+
+Why: Quantum-vulnerable EdDSA (signature, pki-ca); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- rust/net/res/signal-ed25519.cer:1
+
+Steps:
+1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+
+Verify:
+openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
+openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
+
+Playbook: pki-ca (PQC_REMEDIATION_PLAN.md)"
+PQC-E69B92,[PQC P1] CA certificate with RSA key (network-services),High,P1,77.2,network-services,libsignal-net maintainers / Signal server team,2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-3,certificate",pki-ca,"CA certificate with RSA key
+
+Why: Quantum-vulnerable RSA (signature, pki-ca); Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- rust/net/res/signal.cer:1
+
+Steps:
+1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+
+Verify:
+openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
+openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
+
+Playbook: pki-ca (PQC_REMEDIATION_PLAN.md)"
+PQC-C28C09,[PQC P1] CA certificate with RSA key (4 locations) (censorship-proxy-roots),High,P1,76.8,censorship-proxy-roots,libsignal-net maintainers (roots operated by Google),2027-12-03,2030-12-31,1.3,"pqc,pqc-p1,nsa-action-3,certificate",pki-ca,"CA certificate with RSA key (4 locations)
+
+Why: Quantum-vulnerable RSA (signature, pki-ca); RSA-2048 CA: NSA PP-26-4956 asks for RSA-3072 or P-384 as the base size for roots (RSA-2048 only where legacy requires it) - floored at P1; Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: moderate; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Risk accepted (track in POA&M; re-review before deadline)
+
+Locations:
+- rust/net/res/GIAG2.cer:1
+- rust/net/res/GSR2.cer:1
+- rust/net/res/GTSR1.cer:1
+- rust/net/res/GTSR2.cer:1
+
+Steps:
+1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+
+Verify:
+openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
+openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
+
+Playbook: pki-ca (PQC_REMEDIATION_PLAN.md)"
+PQC-8826C4,[PQC P1] CA certificate with ECDSA key (3 locations) (censorship-proxy-roots),High,P1,76.2,censorship-proxy-roots,libsignal-net maintainers (roots operated by Google),2027-12-03,2030-12-31,1.2,"pqc,pqc-p1,nsa-action-3,certificate",pki-ca,"CA certificate with ECDSA key (3 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, pki-ca); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: moderate; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Risk accepted (track in POA&M; re-review before deadline)
+
+Locations:
+- rust/net/res/GSR4.cer:1
+- rust/net/res/GTSR3.cer:1
+- rust/net/res/GTSR4.cer:1
+
+Steps:
+1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+
+Verify:
+openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
+openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
+
+Playbook: pki-ca (PQC_REMEDIATION_PLAN.md)"
+PQC-DDE8C2,[PQC P1] HPKE with classical DHKEM (X25519) (4 locations) (hpke),High,P1,74.1,hpke,libsignal maintainers (crypto),2027-12-03,2030-12-31,1.1,"pqc,pqc-p1,nsa-action-5,code",kex-code,"HPKE with classical DHKEM (X25519) (4 locations)
+
+Why: Quantum-vulnerable X25519 (key-agreement, key-establishment); NSA PP-26-4956 names X25519/X448 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Mosca: data secrecy 5y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure unknown (scored as 0.6) - set it in .pqc/context.json; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- rust/crypto/src/hpke.rs:46
+- rust/crypto/src/hpke/provider.rs:32
+- rust/crypto/src/hpke/provider.rs:78
+- rust/crypto/src/hpke/provider.rs:92
+
+Steps:
+1. Introduce an algorithm identifier in the message/key format (crypto agility)
+2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+4. Receiver: decapsulate; reject unknown algorithm identifiers
+5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+7. Remove the classical path once all peers are upgraded
+
+Verify:
+Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library
+Interop test against a second implementation (e.g. OpenSSL 3.5 CLI)
+python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+
+Playbook: kex-code (PQC_REMEDIATION_PLAN.md)"
+PQC-CCCA90,[PQC P1] Rust Ed25519 (4 locations) (key-transparency),High,P1,67.4,key-transparency,libsignal maintainers (key transparency),2027-12-03,2030-12-31,1.1,"pqc,pqc-p1,nsa-action-5,code",sig-code,"Rust Ed25519 (4 locations)
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- rust/keytrans/src/lib.rs:22
+- rust/keytrans/src/verify.rs:8
+- rust/keytrans/src/lib.rs:682
+- rust/keytrans/src/verify.rs:1380
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-87D1F5,[PQC P2] Rust RSA (device-transfer),Medium,P2,51.6,device-transfer,libsignal maintainers / app teams (device transfer),2030-12-31,2030-12-31,1.0,"pqc,pqc-p2,nsa-action-5,code",sig-code,"Rust RSA
+
+Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 1y asset life + 1y migration vs 3.1y to 2030; Exposure: internal; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- rust/device-transfer/src/lib.rs:60
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-7C1414,[PQC P3] CA certificate with RSA key (3 locations) (attestation-roots),Low,P3,79.6,attestation-roots,libsignal maintainers (roots operated by AMD and Google),2030-12-31,2030-12-31,1.2,"pqc,pqc-p3,nsa-action-3,certificate",pki-ca,"CA certificate with RSA key (3 locations)
+
+Why: Quantum-vulnerable RSA (signature, pki-ca); Signatures/trust must outlive 20y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Risk accepted (track in POA&M; re-review before deadline); Tier set to P3 by annotation (scored P1)
+
+Locations:
+- rust/attest/res/ark_genoa.pem:1
+- rust/attest/res/ark_milan.pem:1
+- rust/attest/res/goog_akcert_root.pem:1
+
+Steps:
+1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+
+Verify:
+openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
+openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
+
+Playbook: pki-ca (PQC_REMEDIATION_PLAN.md)"
+PQC-1AAB7D,"[PQC P3] Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (76 locations) (messaging-protocol)",Low,P3,39.9,messaging-protocol,libsignal maintainers (protocol),2030-12-31,2030-12-31,2.5,"pqc,pqc-p3,nsa-action-5,code",pre-standard-pq,"Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (76 locations)
+
+Why: KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204; Pre-standard post-quantum algorithm: not harvest-now-decrypt-later exposed; move to the FIPS version; Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: Replace the pre-standard draft with FIPS 203/204 before the NIST IR 8547 2030 milestone; Detection confidence medium - verify
+
+Locations:
+- rust/bridge/shared/src/protocol.rs:22
+- rust/protocol/src/kem.rs:55
+- rust/protocol/src/kem.rs:56
+- rust/protocol/src/kem.rs:57
+- rust/protocol/src/kem.rs:210
+- rust/protocol/src/kem.rs:211
+- rust/protocol/src/kem.rs:213
+- rust/protocol/src/kem.rs:222
+- rust/protocol/src/kem.rs:223
+- rust/protocol/src/kem.rs:224
+- rust/protocol/src/kem.rs:235
+- rust/protocol/src/kem.rs:236
+- rust/protocol/src/kem.rs:236
+- rust/protocol/src/kem.rs:237
+- rust/protocol/src/kem.rs:237
+- rust/protocol/src/kem.rs:249
+- rust/protocol/src/kem.rs:250
+- rust/protocol/src/kem.rs:251
+- rust/protocol/src/kem/kyber1024.rs:7
+- rust/protocol/src/kem/kyber1024.rs:17
+- rust/protocol/src/kem/kyber1024.rs:27
+- rust/protocol/src/kem/kyber1024.rs:40
+- rust/protocol/src/kem/kyber1024.rs:43
+- rust/protocol/src/kem/kyber1024.rs:56
+- rust/protocol/src/kem/kyber768.rs:7
+(+51 more)
+
+Steps:
+1. Upgrade liboqs / BouncyCastle / CIRCL to versions with ML-KEM and ML-DSA
+2. Rename algorithms: Kyber1024 -> ML-KEM-1024, Dilithium5 -> ML-DSA-87
+3. TLS: X25519Kyber768Draft00 (0x6399) -> X25519MLKEM768 (0x11EC) / SecP384r1MLKEM1024
+4. Re-generate keys (formats differ) and re-run interop tests
+
+Verify:
+python3 scripts/pqc.py scan .  # no pq-prestandard findings
+
+Playbook: pre-standard-pq (PQC_REMEDIATION_PLAN.md)"
+PQC-2B1328,[PQC P3] Base image ubuntu:jammy-20260109@sha256:c7eb020043d8fc2ae0793fb35a37bff1cf33f156d4d4b12ccc7f3ef8706c38b1 ships OpenSSL ~3.0 (no ML-KEM / hybrid TLS) (2 locations) (build-tooling),Low,P3,38.4,build-tooling,libsignal release maintainers,2030-12-31,2030-12-31,2.2,"pqc,pqc-p3,nsa-action-5,dependency",runtime-upgrade,"Base image ubuntu:jammy-20260109@sha256:c7eb020043d8fc2ae0793fb35a37bff1cf33f156d4d4b12ccc7f3ef8706c38b1 ships OpenSSL ~3.0 (no ML-KEM / hybrid TLS) (2 locations)
+
+Why: Quantum-vulnerable runtime (library, capability); Signatures/trust must outlive 2y asset life + 0.5y migration vs 3.1y to 2030; Exposure: internal; Criticality: low; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Detection confidence medium - verify; Risk accepted (track in POA&M; re-review before deadline)
+
+Locations:
+- java/Dockerfile:6
+- node/Dockerfile:6
+
+Steps:
+1. Bump the runtime / base image (Debian trixie, Alpine >= 3.22, UBI 10 ship OpenSSL 3.5)
+2. Rebuild and run tests; check FIPS-mode implications if you run a validated module
+3. Confirm PQ capability: openssl list -kem-algorithms | grep -i ml-kem
+4. Pin minimum versions in CI (fail builds on older images)
+
+Verify:
+openssl version && openssl list -kem-algorithms | grep -i mlkem
+go version
+java -version
+
+Playbook: runtime-upgrade (PQC_REMEDIATION_PLAN.md)"
+PQC-E3CF59,"[PQC P3] Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (3 locations) (network-services)",Low,P3,35.9,network-services,libsignal-net maintainers,2030-12-31,2030-12-31,1.2,"pqc,pqc-p3,nsa-action-5,code",pre-standard-pq,"Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (3 locations)
+
+Why: KYBER is a pre-standard PQ draft - not interoperable with FIPS 203/204; Pre-standard post-quantum algorithm: not harvest-now-decrypt-later exposed; move to the FIPS version; Exposure: internet; Criticality: high; Deadline 2030-12-31: Replace the pre-standard draft with FIPS 203/204 before the NIST IR 8547 2030 milestone; Detection confidence medium - verify
+
+Locations:
+- rust/net/chat/src/registration.rs:454
+- rust/net/chat/src/ws/registration/request.rs:722
+- rust/net/chat/examples/register_account_without_number.rs:108
+
+Steps:
+1. Upgrade liboqs / BouncyCastle / CIRCL to versions with ML-KEM and ML-DSA
+2. Rename algorithms: Kyber1024 -> ML-KEM-1024, Dilithium5 -> ML-DSA-87
+3. TLS: X25519Kyber768Draft00 (0x6399) -> X25519MLKEM768 (0x11EC) / SecP384r1MLKEM1024
+4. Re-generate keys (formats differ) and re-run interop tests
+
+Verify:
+python3 scripts/pqc.py scan .  # no pq-prestandard findings
+
+Playbook: pre-standard-pq (PQC_REMEDIATION_PLAN.md)"
+PQC-CBABCA,[PQC P3] CA certificate with RSA key (net-test-certificate),Low,P3,18.3,net-test-certificate,libsignal-net maintainers,2030-12-31,2030-12-31,0.2,"pqc,pqc-p3,nsa-action-3,certificate",pki-ca,"CA certificate with RSA key
+
+Why: Quantum-vulnerable RSA (signature, pki-ca); Signatures/trust must outlive 1y asset life + 0.5y migration vs 3.1y to 2030; Exposure: internal; Criticality: low; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3
+
+Locations:
+- rust/net/res/sgx_test_server_cert.cer:1
+
+Steps:
+1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+
+Verify:
+openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
+openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
+
+Playbook: pki-ca (PQC_REMEDIATION_PLAN.md)"

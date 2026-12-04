@@ -1,0 +1,1649 @@
+# Remediation playbooks
+
+> Snippets reflect vendor docs as of 2026-12; confirm API names and minimum versions against current documentation before applying.
+
+## `legacy-tls` - Disable SSLv3 / TLS 1.0 / TLS 1.1 and enable TLS 1.3
+
+NSA action 2. Legacy protocol versions are exploitable today and cannot negotiate post-quantum key exchange. TLS 1.3 is the prerequisite for ML-KEM hybrid groups.
+
+**Prerequisites**
+- Identify clients that still negotiate TLS < 1.2 (access logs / LB metrics) and notify owners
+- Confirm the TLS library is OpenSSL >= 3.5, BoringSSL/AWS-LC current, Go >= 1.24 or JDK >= 21
+
+**Steps**
+1. Set the minimum protocol to TLS 1.2 (TLS 1.3 only where every client supports it)
+2. Enable TLS 1.3 explicitly where it is opt-in
+3. DTLS endpoints: move to DTLS 1.3 before adding post-quantum key shares or certificates. Under packet loss, DTLS 1.2 handshakes with large post-quantum flights stall far more often (simulation presented at the IAB workshop, 2026)
+4. Remove CBC/RC4/3DES cipher suites from TLS 1.2 lists (keep ECDHE+AES-256-GCM)
+5. Reload the service; watch handshake failure metrics for 24-48 h
+6. Then apply the tls-config workstream to add PQ hybrid groups
+
+**Verification**
+- openssl s_client -connect HOST:443 -tls1_1 </dev/null  # must fail
+- openssl s_client -connect HOST:443 -tls1_3 </dev/null 2>&1 | grep -E 'Protocol|Cipher'
+- python3 scripts/pqc.py probe --targets HOST:443
+
+**Acceptance**
+- No endpoint accepts SSLv3/TLS1.0/TLS1.1 (probe evidence attached)
+- TLS 1.3 negotiated by default with current clients
+
+**Rollback**
+- Revert the protocol directive; legacy clients get a documented exception with an owner and end date
+
+<details><summary>nginx</summary>
+
+```
+ssl_protocols TLSv1.2 TLSv1.3;   # TLSv1.3 only for NSS/CNSA endpoints
+ssl_prefer_server_ciphers on;
+ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;
+```
+</details>
+
+<details><summary>apache</summary>
+
+```
+SSLProtocol -all +TLSv1.2 +TLSv1.3
+SSLCipherSuite ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384
+```
+</details>
+
+<details><summary>haproxy</summary>
+
+```
+global
+  ssl-default-bind-options ssl-min-ver TLSv1.2
+  ssl-default-bind-ciphersuites TLS_AES_256_GCM_SHA384
+```
+</details>
+
+<details><summary>aws</summary>
+
+```
+# Terraform: pick a TLS 1.3 policy that includes ML-KEM (names contain 'PQ')
+# aws elbv2 describe-ssl-policies --query "SslPolicies[?contains(Name,'PQ')].Name"
+resource "aws_lb_listener" "https" {
+  ssl_policy = "<TLS13 PQ policy from the query>"
+}
+```
+</details>
+
+<details><summary>python</summary>
+
+```
+ctx = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+ctx.minimum_version = ssl.TLSVersion.TLSv1_2   # TLSv1_3 for NSS
+
+```
+</details>
+
+<details><summary>go</summary>
+
+```
+cfg := &tls.Config{MinVersion: tls.VersionTLS12} // tls.VersionTLS13 for NSS
+```
+</details>
+
+<details><summary>java</summary>
+
+```
+SSLParameters p = sslContext.getDefaultSSLParameters();
+p.setProtocols(new String[] {"TLSv1.3", "TLSv1.2"});
+```
+</details>
+
+<details><summary>javascript</summary>
+
+```
+tls.createServer({ minVersion: 'TLSv1.2', ...opts })  // 'TLSv1.3' for NSS
+```
+</details>
+
+<details><summary>csharp</summary>
+
+```
+SslServerAuthenticationOptions o = new() {
+  EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13 };
+```
+</details>
+
+References: NIST SP 800-52r2; NSA PP-26-4956 action 2
+
+## `tls-config` - Enable hybrid ML-KEM key exchange on TLS 1.3 endpoints
+
+NSA action 2. TLS key exchange is the main harvest-now-decrypt-later exposure, and NSA PP-26-4956 also names the curves classical key exchange relies on (X25519, P-256). It asks for TLS 1.3 with PQ or hybrid groups per RFC 10024; the CNSA 2.0 group is SecP384r1MLKEM1024. X25519MLKEM768 has the widest client support, so turn it on now everywhere and add the CNSA group for NSS - do not wait for one to start the other.
+
+**Prerequisites**
+- TLS stack with ML-KEM groups: OpenSSL >= 3.5, BoringSSL/AWS-LC current, Go >= 1.24, Go >= 1.26 for SecP384r1MLKEM1024, JDK >= 27 (JEP 527) for hybrid TLS groups, rustls with aws-lc-rs
+- TLS 1.3 enabled (see legacy-tls)
+- Load balancers / middleboxes tested with larger ClientHello (~1.2-1.6 KB key shares)
+
+**Steps**
+1. Upgrade the TLS library or base image to a PQ-capable version (runtime-upgrade)
+2. Now, on every endpoint that supports it: offer X25519MLKEM768 (most widely deployed hybrid)
+3. Set the group preference: SecP384r1MLKEM1024 first (CNSA), then X25519MLKEM768 (interop with browsers), then secp384r1 as the classical fallback for clients without ML-KEM. No classical group resists a quantum computer; secp384r1 is the one NSA PP-26-4956 does not name (and the CNSA 1.0 group for NSS), so drop X25519 / P-256 fallbacks where clients allow
+4. For NSS-only endpoints: restrict to TLS 1.3 + SecP384r1MLKEM1024 once all clients support it
+5. Roll out to canary, check handshake errors and p99 latency, then fleet
+6. Re-run the probe and record the negotiated group as evidence
+
+**Verification**
+- openssl s_client -connect HOST:443 -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'
+- openssl s_client -connect HOST:443 -tls1_3 -groups X25519MLKEM768 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Server Temp Key'
+- python3 scripts/pqc.py probe --targets HOST:443   # records negotiated groups per endpoint
+
+**Acceptance**
+- Probe shows SecP384r1MLKEM1024 negotiated (CNSA) or X25519MLKEM768 (NIST profile)
+- No increase in handshake failures after 7 days in production
+- Classical-only fallback documented with an end date
+
+**Rollback**
+- Restore the previous groups line; PQ groups are additive so fallback is safe
+
+<details><summary>nginx</summary>
+
+```
+ssl_protocols TLSv1.3;
+ssl_ecdh_curve SecP384r1MLKEM1024:X25519MLKEM768:secp384r1;   # needs nginx linked to OpenSSL >= 3.5
+```
+</details>
+
+<details><summary>apache</summary>
+
+```
+SSLProtocol -all +TLSv1.3
+SSLOpenSSLConfCmd Groups SecP384r1MLKEM1024:X25519MLKEM768:secp384r1
+```
+</details>
+
+<details><summary>haproxy</summary>
+
+```
+# hybrid groups need an HAProxy build with ML-KEM support (e.g. AWS-LC packages) - check yours
+global
+  ssl-default-bind-options ssl-min-ver TLSv1.3
+  ssl-default-bind-curves SecP384r1MLKEM1024:X25519MLKEM768:secp384r1
+```
+</details>
+
+<details><summary>openssl</summary>
+
+```
+# openssl.cnf (system-wide default for OpenSSL-linked services)
+openssl_conf = openssl_init
+[openssl_init]
+ssl_conf = ssl_sect
+[ssl_sect]
+system_default = system_default_sect
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = SecP384r1MLKEM1024:X25519MLKEM768:secp384r1
+```
+</details>
+
+<details><summary>envoy</summary>
+
+```
+common_tls_context:
+  tls_params:
+    tls_minimum_protocol_version: TLSv1_3
+    ecdh_curves: [X25519MLKEM768, P-384]   # BoringSSL group names; check build for P-384+ML-KEM-1024
+```
+</details>
+
+<details><summary>traefik</summary>
+
+```
+tls:
+  options:
+    default:
+      minVersion: VersionTLS13
+      curvePreferences: [X25519MLKEM768, CurveP384]   # Go crypto/tls names
+```
+</details>
+
+<details><summary>caddy</summary>
+
+```
+tls {
+  protocols tls1.3
+  curves x25519mlkem768 secp384r1
+}
+```
+</details>
+
+<details><summary>k8s</summary>
+
+```
+# ingress-nginx ConfigMap
+data:
+  ssl-protocols: "TLSv1.3"
+  ssl-ecdh-curve: "SecP384r1MLKEM1024:X25519MLKEM768:secp384r1"
+```
+</details>
+
+<details><summary>java</summary>
+
+```
+# JDK 27+ (JEP 527): X25519MLKEM768 is default; CNSA group must be listed explicitly
+-Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768,secp384r1
+# or per connection: sslParameters.setNamedGroups(new String[]{"X25519MLKEM768","secp384r1"});
+```
+</details>
+
+<details><summary>go</summary>
+
+```
+cfg := &tls.Config{
+  MinVersion: tls.VersionTLS13,
+  // Go 1.24 added X25519MLKEM768; Go 1.26 adds SecP256r1MLKEM768 + SecP384r1MLKEM1024 (all default-on).
+  // Leaving CurvePreferences nil keeps the defaults; set it only to pin the CNSA group first.
+  CurvePreferences: []tls.CurveID{tls.SecP384r1MLKEM1024, tls.X25519MLKEM768, tls.CurveP384},
+}
+```
+</details>
+
+<details><summary>python</summary>
+
+```
+# Python's ssl uses the linked OpenSSL; with OpenSSL >= 3.5 configure groups in openssl.cnf
+# (see 'openssl' snippet); Python 3.15+: ctx.set_groups('SecP384r1MLKEM1024:X25519MLKEM768')
+```
+</details>
+
+<details><summary>javascript</summary>
+
+```
+tls.createServer({ minVersion: 'TLSv1.3',
+  ecdhCurve: 'SecP384r1MLKEM1024:X25519MLKEM768:secp384r1', ...opts })  // Node built on OpenSSL >= 3.5
+```
+</details>
+
+<details><summary>rust</summary>
+
+```
+// rustls + aws-lc-rs: X25519MLKEM768 is available; enable the `prefer-post-quantum` feature
+// to prioritise it (check SecP384r1MLKEM1024 support in your rustls version)
+let provider = rustls::crypto::aws_lc_rs::default_provider();
+```
+</details>
+
+<details><summary>yaml</summary>
+
+```
+# Set the groups list in the service's TLS config to:
+#   SecP384r1MLKEM1024, X25519MLKEM768, secp384r1
+```
+</details>
+
+References: NSA PP-26-4956 action 2; RFC 10024 hybrid ML-KEM TLS groups (X25519MLKEM768 0x11EC, SecP256r1MLKEM768 0x11EB, SecP384r1MLKEM1024 0x11ED); OpenSSL 3.5 release notes
+
+## `tls-code` - Make application TLS settings PQ-capable (version and groups)
+
+NSA action 2. Hard-coded TLS versions, cipher lists or curve preferences in code override library defaults and can block PQ key exchange even after the runtime is upgraded.
+
+**Prerequisites**
+- PQ-capable runtime (runtime-upgrade)
+
+**Steps**
+1. Remove hard-coded legacy protocol constants (TLSv1, TLSv1_1, SSLv23 pinned to old versions)
+2. Prefer library defaults over explicit curve lists; if a list is required, put ML-KEM hybrids first
+3. Centralise TLS configuration in one module so future algorithm changes are one edit (crypto agility)
+4. Add an integration test that connects with -groups SecP384r1MLKEM1024 / X25519MLKEM768
+
+**Verification**
+- Unit/integration test asserting the negotiated group (e.g. Go ConnectionState().CurveID)
+- python3 scripts/pqc.py scan . --only code  # finding disappears
+
+**Acceptance**
+- No legacy TLS constants remain
+- Negotiated group asserted in CI
+
+**Rollback**
+- Revert commit; defaults remain safe
+
+<details><summary>go</summary>
+
+```
+cfg := &tls.Config{MinVersion: tls.VersionTLS12} // tls.VersionTLS13 for NSS
+cfg := &tls.Config{
+  MinVersion: tls.VersionTLS13,
+  // Go 1.24 added X25519MLKEM768; Go 1.26 adds SecP256r1MLKEM768 + SecP384r1MLKEM1024 (all default-on).
+  // Leaving CurvePreferences nil keeps the defaults; set it only to pin the CNSA group first.
+  CurvePreferences: []tls.CurveID{tls.SecP384r1MLKEM1024, tls.X25519MLKEM768, tls.CurveP384},
+}
+```
+</details>
+
+<details><summary>java</summary>
+
+```
+SSLParameters p = sslContext.getDefaultSSLParameters();
+p.setProtocols(new String[] {"TLSv1.3", "TLSv1.2"});
+# JDK 27+ (JEP 527): X25519MLKEM768 is default; CNSA group must be listed explicitly
+-Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768,secp384r1
+# or per connection: sslParameters.setNamedGroups(new String[]{"X25519MLKEM768","secp384r1"});
+```
+</details>
+
+<details><summary>python</summary>
+
+```
+ctx = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+ctx.minimum_version = ssl.TLSVersion.TLSv1_2   # TLSv1_3 for NSS
+
+# Python's ssl uses the linked OpenSSL; with OpenSSL >= 3.5 configure groups in openssl.cnf
+# (see 'openssl' snippet); Python 3.15+: ctx.set_groups('SecP384r1MLKEM1024:X25519MLKEM768')
+```
+</details>
+
+<details><summary>javascript</summary>
+
+```
+tls.createServer({ minVersion: 'TLSv1.2', ...opts })  // 'TLSv1.3' for NSS
+tls.createServer({ minVersion: 'TLSv1.3',
+  ecdhCurve: 'SecP384r1MLKEM1024:X25519MLKEM768:secp384r1', ...opts })  // Node built on OpenSSL >= 3.5
+```
+</details>
+
+<details><summary>csharp</summary>
+
+```
+SslServerAuthenticationOptions o = new() {
+  EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13 };
+```
+</details>
+
+<details><summary>rust</summary>
+
+```
+// rustls + aws-lc-rs: X25519MLKEM768 is available; enable the `prefer-post-quantum` feature
+// to prioritise it (check SecP384r1MLKEM1024 support in your rustls version)
+let provider = rustls::crypto::aws_lc_rs::default_provider();
+```
+</details>
+
+References: NSA PP-26-4956 action 2
+
+## `cloud-tls-policy` - Move managed load balancers / CDNs / gateways to PQ TLS policies
+
+NSA action 2. Managed TLS terminators negotiate key exchange on your behalf. Providers now publish TLS 1.3 policies with ML-KEM hybrids; the default policy usually is not one of them.
+
+**Prerequisites**
+- List the provider's PQ-capable policies (command below)
+- Client compatibility check (TLS 1.3)
+
+**Steps**
+1. Behind a CDN, split the connection in two. Client-to-edge hybrid ML-KEM is on by default at the major CDNs (Vercel, Cloudflare, Fastly, CloudFront, Akamai, Google Cloud Load Balancing, Azure Front Door, as of 2026-12). Edge-to-origin mostly is not: Cloudflare uses it only when the origin supports it, and the others vary. Probe the public hostname to confirm the edge, then probe the origin directly and fix that leg
+2. List available policies and pick the TLS 1.3 policy that includes ML-KEM
+3. Set it explicitly on every HTTPS/TLS listener, API gateway domain and CDN distribution (IaC)
+4. Apply to staging; probe; then production
+5. Add a policy-as-code guard (OPA/Conftest/tfsec custom rule) rejecting non-PQ policies
+
+**Verification**
+- python3 scripts/pqc.py probe --targets LB_DNS:443
+- aws elbv2 describe-listeners --load-balancer-arn ARN --query 'Listeners[].SslPolicy'
+
+**Acceptance**
+- Every internet-facing listener uses a PQ policy (IaC + probe evidence)
+- Behind a CDN: the origin leg negotiates ML-KEM too (probe the origin directly)
+
+**Rollback**
+- Switch the listener back to the previous policy (no downtime)
+
+<details><summary>aws</summary>
+
+```
+aws elbv2 describe-ssl-policies --query "SslPolicies[?contains(Name,'PQ')].Name" --output table
+# NSS / CNSA 2.0: ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07 (ML-KEM-1024 + P-384)
+# General: ELBSecurityPolicy-TLS13-1-2-PQ-2025-09 / -1-3-PQ-2025-09 (hybrid ML-KEM groups)
+resource "aws_lb_listener" "https" {
+  protocol   = "HTTPS"
+  ssl_policy = "ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07"
+}
+# CloudFront: viewer policies include hybrid PQ; prefer TLSv1.3_2025. API Gateway / Transfer: PQ policy
+```
+</details>
+
+<details><summary>gcp</summary>
+
+```
+resource "google_compute_ssl_policy" "pq" {
+  name = "tls13-modern"
+  min_tls_version = "TLS_1_2"
+  profile = "MODERN"
+}
+# SSL policies have no PQ setting; PQ key exchange depends on the Google front end - confirm with the probe
+```
+</details>
+
+<details><summary>azure</summary>
+
+```
+# Front Door: select the TLS key-exchange policy with hybrid PQ groups;
+# App Service / Functions negotiate X25519MLKEM768 (platform-managed);
+# Application Gateway: confirm ML-KEM support for your SKU, then probe
+```
+</details>
+
+References: Provider TLS policy documentation; NSA PP-26-4956 action 2
+
+## `db-tls` - Database TLS: TLS 1.3, PQ groups, CNSA-strength server certificates
+
+NSA action 2. Database connections carry long-lived sensitive data (high HNDL value).
+
+**Prerequisites**
+- DB engine version linked to OpenSSL >= 3.5 (self-managed) or provider PQ support (managed)
+
+**Steps**
+1. Require TLS for all client connections
+2. Set minimum TLS 1.2 (1.3 where clients allow) and PQ groups where the engine exposes them
+3. Rotate managed-DB CA to an RSA-4096 / ECC-384 CA bundle now; plan ML-DSA when offered
+4. Update client trust bundles before rotating
+
+**Verification**
+- openssl s_client -starttls postgres -connect DB:5432 -groups X25519MLKEM768 </dev/null
+
+**Acceptance**
+- All DB connections TLS 1.2+; PQ group negotiated where supported
+
+**Rollback**
+- Revert parameter group / config; keep old CA bundle in trust store during rotation
+
+<details><summary>aws</summary>
+
+```
+resource "aws_db_instance" "db" {
+  ca_cert_identifier = "rds-ca-ecc384-g1"
+}
+```
+</details>
+
+<details><summary>postgres</summary>
+
+```
+ssl = on
+ssl_min_protocol_version = 'TLSv1.3'
+ssl_groups = 'SecP384r1MLKEM1024:X25519MLKEM768:secp384r1'   # PostgreSQL 18+ (ssl_ecdh_curve before)
+```
+</details>
+
+<details><summary>mysql</summary>
+
+```
+[mysqld]
+require_secure_transport = ON
+tls_version = TLSv1.3
+```
+</details>
+
+References: Provider DB TLS docs
+
+## `ssh-kex` - SSH: post-quantum key exchange first, remove SHA-1 / small-DH KEX
+
+NSA action 2. SSH sessions recorded today can be decrypted later unless the KEX is post-quantum. OpenSSH >= 9.9 offers mlkem768x25519-sha256 (default from 10.0; 10.1 warns on non-PQ KEX).
+
+**Prerequisites**
+- OpenSSH >= 9.9 on servers and clients (or vendor SSH with ML-KEM KEX)
+- Inventory of automation clients (CI, Ansible, SFTP partners) and their SSH versions
+
+**Steps**
+1. Upgrade OpenSSH (or vendor SSH) on bastions and servers
+2. Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
+3. For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
+4. Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
+5. Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
+6. Reload sshd (keep an existing session open while testing)
+
+**Verification**
+- ssh -Q kex | grep -Ei 'mlkem|sntrup'
+- ssh -vv HOST exit 2>&1 | grep 'kex: algorithm'
+- python3 scripts/pqc.py probe --ssh HOST:22
+
+**Acceptance**
+- All servers negotiate an ML-KEM (or sntrup761) hybrid KEX with current clients
+- No SHA-1 / group1 KEX offered
+
+**Rollback**
+- Remove the drop-in file and reload sshd
+
+<details><summary>ssh</summary>
+
+```
+# /etc/ssh/sshd_config.d/50-pq.conf
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
+# CNSA 2.0 (implementations that support RFC 10042): KexAlgorithms mlkem1024nistp384-sha384
+```
+</details>
+
+References: OpenSSH 9.9 / 10.0 / 10.1 / 10.6 release notes; https://www.openssh.org/pq.html; RFC 10042
+
+## `ipsec-ike` - IPsec/IKEv2: add ML-KEM as an additional key exchange (RFC 9370; ML-KEM-1024 for CNSA 2.0)
+
+NSA action 2. VPN tunnels carry bulk traffic and are a prime HNDL target; NSA lists IPsec explicitly.
+
+**Prerequisites**
+- strongSwan >= 6.0 or vendor firmware with RFC 9370 + ML-KEM
+- Peer support confirmed
+
+**Steps**
+1. Upgrade the IKE daemon / appliance firmware
+2. Add ke1_mlkem1024 (strongSwan) to IKE and ESP proposals, keeping ecp384 as the initial KE
+3. Use aes256gcm16 + prfsha384 (CNSA)
+4. Rekey and confirm the additional KE in SA listings
+
+**Verification**
+- swanctl --list-sas | grep -i mlkem
+
+**Acceptance**
+- All tunnels show an ML-KEM additional key exchange
+
+**Rollback**
+- Remove the ke1_ suffix and reload
+
+<details><summary>strongswan</summary>
+
+```
+connections { site-a { proposals = aes256gcm16-prfsha384-ecp384-ke1_mlkem1024
+  children { net { esp_proposals = aes256gcm16-ecp384-ke1_mlkem1024 } } } }
+```
+</details>
+
+<details><summary>libreswan</summary>
+
+```
+# Libreswan: check your release for ML-KEM additional key exchange support;
+ike=aes_gcm256-sha2_384;dh20
+```
+</details>
+
+References: RFC 9370; RFC 9242; NSA PP-26-4956
+
+## `pki-ca` - Stand up a post-quantum CA hierarchy (ML-DSA roots of trust; ML-DSA-87 for CNSA 2.0)
+
+NSA action 3. Every certificate migration depends on a PQ root and issuing CA, and roots take the longest to distribute into trust stores and devices. Verifiers move first: an attacker chooses which certificate to present, so a relying party that still trusts the classical root stays exposed however many services have moved. A trust path has migrated only when its relying parties stop trusting the classical root.
+
+**Prerequisites**
+- HSM firmware supporting ML-DSA-87 key generation and signing (confirm with vendor)
+- Updated CP/CPS covering ML-DSA
+- Inventory of relying parties and their PQ certificate support
+- List of relying parties you cannot update (devices, partners, old clients) and how long each keeps its trust anchors: they decide how long the classical root stays trusted
+
+**Steps**
+1. Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+2. Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+3. Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+4. Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+5. Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+6. Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+7. Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+8. Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+
+**Verification**
+- openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'
+- openssl verify -CAfile root.crt -untrusted issuing.crt leaf.crt
+
+**Acceptance**
+- PQ root and issuing CA operational in HSM
+- Root distributed to all managed trust stores
+- At least one production service using an ML-DSA leaf
+- Done: relying parties no longer trust the classical root, or each exception has an owner and an end date
+
+**Rollback**
+- Classical hierarchy remains authoritative until cut-over; PQ chain is additive
+
+<details><summary>openssl</summary>
+
+```
+openssl genpkey -algorithm ML-DSA-87 -out root.key      # use the HSM provider in production
+openssl req -x509 -new -key root.key -days 7300 -subj '/CN=Example PQ Root CA' \
+  -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' \
+  -out root.crt
+openssl x509 -in root.crt -noout -text | grep -A1 'Signature Algorithm'
+```
+</details>
+
+<details><summary>aws</summary>
+
+```
+# AWS Private CA supports ML-DSA: KeyAlgorithm and SigningAlgorithm = ML_DSA_87 in ca.json
+aws acm-pca create-certificate-authority --certificate-authority-configuration file://ca.json --certificate-authority-type ROOT
+```
+</details>
+
+References: NSA PP-26-4956 action 3; IETF LAMPS ML-DSA certificate profile; FIPS 204; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+
+## `cert-reissue` - Certificates: automate issuance and short lifetimes; ML-DSA where relying parties accept it
+
+NSA action 4. Certificate keys are quantum-vulnerable at every classical size: NIST IR 8547 (final, 2026-10-27) deprecates RSA, ECDSA and EdDSA after 2030 and disallows them after 2035, so a larger classical key is not a post-quantum step. Automation is what changes the outcome: with automated issuance and short lifetimes, moving to ML-DSA is a renewal, not a project. No publicly trusted CA issues ML-DSA TLS certificates yet (CA/B Forum ballot SC-106 is a draft; Chrome is pursuing Merkle Tree Certificates from 2027), so public certificates need agility now. Private PKI can move to ML-DSA where relying parties validate it.
+
+**Prerequisites**
+- Certificate inventory with owners and expiry (this report's certificate findings)
+- Automated issuance (ACME / cert-manager / CA API) for each service
+
+**Steps**
+1. Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
+2. Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal
+3. Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates
+4. Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)
+5. NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)
+6. Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)
+7. Remove expired / unused certificates from the repository
+
+**Verification**
+- openssl x509 -in cert.pem -noout -text | grep -E 'Public Key Algorithm|NIST CURVE|Signature Algorithm|Not After'
+- python3 scripts/pqc.py scan . --only material
+
+**Acceptance**
+- Every listed certificate renews automatically, with a lifetime of 90 days or less
+- ML-DSA leaves issued where relying parties validate them
+- NSS: no certificate below CNSA 1.0 sizes (P-384 / RSA-3072) remains
+
+**Rollback**
+- Keep previous cert/key until the new one is validated; renewal automation re-issues
+
+<details><summary>k8s</summary>
+
+```
+apiVersion: cert-manager.io/v1
+kind: Certificate
+spec:
+  duration: 2160h      # 90 days
+  renewBefore: 720h
+  privateKey:
+    rotationPolicy: Always
+    # algorithm: ECDSA, size: 384 for NSS (CNSA 1.0); switch to the PQ issuer once clients validate ML-DSA
+```
+</details>
+
+<details><summary>aws</summary>
+
+```
+# ACM public certificates renew automatically; for NSS use the CNSA 1.0 curve
+resource "aws_acm_certificate" "c" {
+  key_algorithm = "EC_secp384r1"
+}
+```
+</details>
+
+<details><summary>openssl</summary>
+
+```
+# private PKI with ML-DSA-capable clients
+openssl req -new -newkey ML-DSA-87 -nodes -keyout svc.key -out svc.csr
+# NSS interim (CNSA 1.0)
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-384 -sha384 -nodes -keyout svc.key -out svc.csr
+```
+</details>
+
+References: NSA PP-26-4956 action 4; NIST IR 8547 (final, 2026-10-27); CNSA 1.0 parameters (NSS only)
+
+## `keystore-inventory` - Inventory opaque keystores (PKCS#12, JKS, PKCS#7)
+
+NSA action 1. Keystores hide algorithms behind passwords; they must be opened to know what to migrate.
+
+**Prerequisites**
+- Access to keystore passwords via the secrets manager (never paste into tickets)
+
+**Steps**
+1. List entries and algorithms with the commands below
+2. Record alias, key algorithm/size, signature algorithm, expiry and owner in the CBOM
+3. If the keystore holds private keys and is committed to git: follow private-key-in-repo
+4. Annotate the finding with the result (pqc.py annotate)
+
+**Verification**
+- Finding annotated with algorithm details; follow-up issue created if quantum-vulnerable
+
+**Acceptance**
+- Every keystore has a recorded algorithm and owner
+
+**Rollback**
+- n/a (read-only)
+
+<details><summary>java</summary>
+
+```
+keytool -list -v -keystore store.jks | grep -E 'Alias|Signature algorithm|Subject Public Key|Valid'
+```
+</details>
+
+<details><summary>openssl</summary>
+
+```
+openssl pkcs12 -in store.p12 -nokeys -info | openssl x509 -noout -text | grep -E 'Public Key Algorithm|Signature Algorithm'
+openssl pkcs7 -in bundle.p7b -print_certs -noout
+```
+</details>
+
+References: NSA PP-26-4956 action 1
+
+## `private-key-in-repo` - Remove private keys from source control, rotate, and purge history
+
+NSA action 4. Anyone with repository access (or a leaked clone) holds the key. This is a present-day compromise regardless of algorithm; rotation is also the moment to move to CNSA-strength keys.
+
+**Prerequisites**
+- Identify where each key is used (certificate CN / SSH fingerprint in the finding evidence)
+
+**Steps**
+1. Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
+2. Re-issue the certificate / rotate the SSH key and deploy
+3. Revoke the old certificate / remove the old public key from authorized_keys
+4. Delete the file and purge it from git history (coordinate a force-push)
+5. Add secret scanning (pre-commit + CI) to block re-introduction
+6. Test fixtures: generate keys at test time instead of committing them
+
+**Verification**
+- git log --all -- path/to/key.pem  # empty after purge
+- python3 scripts/pqc.py scan . --only material
+
+**Acceptance**
+- No private keys in the repository or its history
+- Old credentials revoked
+- Secret scanning enforced in CI
+
+**Rollback**
+- n/a - the exposed key must be treated as compromised
+
+<details><summary>git</summary>
+
+```
+git filter-repo --invert-paths --path path/to/key.pem   # coordinate: rewrites history
+# pre-commit: gitleaks protect --staged / trufflehog git file://. --since-commit HEAD
+```
+</details>
+
+References: NSA PP-26-4956 action 4
+
+## `committed-ciphertext` - Committed secrets and ciphertext: rotate, then re-encrypt to post-quantum or symmetric recipients
+
+NSA action 5. Ciphertext in git is harvested by design: every clone, fork and CI cache keeps it, including history. Anything wrapped to a classical public key (sops/age X25519 or PGP recipients, Sealed Secrets RSA-OAEP, git-crypt GPG key files, PGP or age messages) can be opened once that key falls. Re-encrypting does not remove old copies, so the secrets themselves must change.
+
+**Prerequisites**
+- List of every secret in each file (names only) and its owner
+- Tooling: sops >= 3.12.0 / age >= 1.3.0 for post-quantum age recipients, or a cloud KMS key
+
+**Steps**
+1. Rotate the underlying secrets (new passwords, tokens, keys) - old ciphertext stays in history
+2. sops: point .sops.yaml at symmetric KMS keys (AWS/GCP KMS, Vault transit) or age post-quantum recipients (age1pq1...), remove X25519 / PGP / RSA recipients, then run sops updatekeys on every file - one classical recipient is enough to expose the data key
+3. Sealed Secrets has no post-quantum mode (RSA-OAEP): move these secrets to a KMS-backed secrets manager synced into the cluster, or record a POA&M with restricted repository access
+4. git-crypt wraps its repository key with GPG and cannot rotate it in place: migrate the files to sops with KMS or PQ age recipients, then rotate the secrets
+5. age / PGP files: re-encrypt to age -pq identities (age-keygen -pq, age >= 1.3.0) or delete them
+6. Restrict who can read the repository, its forks and CI caches until rotation is complete
+7. Add a CI check that fails when a classical recipient is added (re-run pqc-audit with --fail-on)
+
+**Verification**
+- python3 scripts/pqc.py scan .   # no SECRETS-* / CIPHERTEXT-* findings with classical recipients
+- grep -rn 'age1' .sops.yaml   # only age1pq1... recipients remain
+- sops --version   # >= 3.12.0 for post-quantum age recipients
+
+**Acceptance**
+- Every secret that was ever committed under a classical recipient has been rotated
+- No classical public-key recipients remain in .sops.yaml or encrypted files
+
+**Rollback**
+- Keep the old private keys offline until every re-encrypted file is confirmed to decrypt
+
+<details><summary>sops</summary>
+
+```
+# .sops.yaml - symmetric KMS (AES-256) or post-quantum age recipients only
+creation_rules:
+  - path_regex: secrets/.*\.yaml$
+    kms: arn:aws:kms:us-east-1:111122223333:key/EXAMPLE
+    # age: age1pq1...   (sops >= 3.12.0, age >= 1.3.0)
+# then, per file:  sops updatekeys -y secrets/app.yaml
+```
+</details>
+
+<details><summary>age</summary>
+
+```
+age-keygen -pq -o key.txt            # ML-KEM-768 + X25519 hybrid identity (age >= 1.3.0)
+age -R recipients.txt -o file.age file   # recipients.txt holds age1pq1... lines
+```
+</details>
+
+<details><summary>k8s</summary>
+
+```
+# Replace SealedSecret objects with secrets synced from a KMS-backed secrets manager,
+# then rotate every value that was ever sealed in git.
+```
+</details>
+
+<details><summary>git</summary>
+
+```
+# git-crypt: export the plaintext files, delete .git-crypt/ and .gitattributes filters,
+# re-encrypt with sops (KMS / age PQ), rotate the secrets, then purge history if required
+```
+</details>
+
+References: age v1.3.0 release notes; sops 3.12.0 changelog; Sealed Secrets docs/developer/crypto.md; RFC 9980
+
+## `release-signing` - Release, artifact and OpenPGP keys: hardware custody now, ML-DSA / LMS signatures next
+
+NSA action 4. Signing keys authenticate everything you ship. NSA PP-26-4956 moves authentication from 'later' to 'now' and names Ed25519 and P-256, the defaults of minisign/signify, cosign and modern GnuPG. A stolen signing key is the bigger day-to-day risk, so custody comes first.
+
+**Prerequisites**
+- Owner and storage location for every signing identity (PGP release keys, minisign/signify, cosign, SSH commit-signing, code-signing certificates)
+
+**Steps**
+1. Move private signing keys into hardware (HSM, cloud KMS or a hardware security key); none in the repository or plaintext CI variables
+2. Long-lived artifacts (firmware, installers, OS images): LMS/XMSS or ML-DSA-87 signatures (see firmware-signing), dual-signed with the classical key during transition
+3. OpenPGP: create RFC 9980 keys (ML-DSA-87+Ed448 for signing, ML-KEM-1024+X448 for encryption) where verifiers support them (GnuPG >= 2.5.24 with --allow-9980) and publish them next to the classical key; sign releases with both
+4. Sigstore/cosign: no generally available ML-DSA signing as of 2026-11 - keep keys in KMS (cosign generate-key-pair --kms ...) or use keyless signing with transparency-log monitoring, and track the project's PQ work
+5. minisign/signify are Ed25519-only: plan a second, PQ signature for the same artifacts
+6. Publish key fingerprints and rotations through a second channel, and verify rotation requests out of band - attackers will use PQC urgency as a phishing pretext
+
+**Verification**
+- python3 scripts/pqc.py scan .   # PGP-KEY / SIGN-* findings show the algorithms in use
+- gpg --verify release.tar.gz.asc release.tar.gz
+
+**Acceptance**
+- Every signing key has an owner and hardware custody
+- Long-lived artifacts carry a PQ (ML-DSA / LMS) signature
+- No signing private keys in the repository
+
+**Rollback**
+- Classical signatures continue during dual-signing; verifiers fall back to them
+
+<details><summary>openpgp</summary>
+
+```
+gpg --show-keys --with-colons KEYS.asc | awk -F: '/^pub|^sub/{print $1, $4, $5}'   # field 4 = algorithm id (1 RSA, 22/27 EdDSA, 30/31 ML-DSA, 35/36 ML-KEM)
+```
+</details>
+
+<details><summary>cosign</summary>
+
+```
+cosign generate-key-pair --kms awskms:///alias/release-signing   # key stays in KMS
+```
+</details>
+
+<details><summary>minisign</summary>
+
+```
+# minisign / signify: Ed25519 only - keep the secret key offline / in hardware and add a
+# second PQ signature (e.g. OpenPGP RFC 9980 ML-DSA) for long-lived artifacts
+```
+</details>
+
+References: NSA PP-26-4956 action 4; RFC 9980; GnuPG 2.5.24 announcement; OpenSSH 10.6 release notes; CNSA 2.0 (LMS/XMSS for firmware)
+
+## `firmware-signing` - Re-sign software and firmware with LMS/XMSS or ML-DSA (ML-DSA-87 for CNSA 2.0)
+
+NSA action 4. Signed firmware and boot chains live for many years. CNSA 2.0 requires LMS/XMSS (SP 800-208) for firmware signing; ML-DSA-87 for general code signing.
+
+**Prerequisites**
+- Device boot ROM / bootloader able to verify LMS or XMSS (vendor confirmation)
+- HSM with stateful hash-based signature support and state management
+
+**Steps**
+1. Choose LMS (or XMSS) single-tree parameters with SHA-256/192 or SHAKE per SP 800-208 / CNSA 2.0
+2. Generate keys in the HSM; enforce state backup rules (one-time keys must never be reused)
+3. Dual-sign (classical + LMS) during transition where bootloaders verify both
+4. Update the secure-boot root key / key manifest in the next firmware release
+5. Release-engineering runbook: signing ceremony, state accounting, monitoring of remaining signatures
+
+**Verification**
+- Bootloader verifies the LMS-signed image on test hardware
+- Signature counter / state records reconciled after each signing
+
+**Acceptance**
+- All new firmware releases LMS/XMSS-signed
+- Root of trust updated on fielded devices
+
+**Rollback**
+- Classical signature retained during dual-sign period
+
+References: NIST SP 800-208; CNSA 2.0; NSA PP-26-4956 action 4
+
+## `kex-code` - Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)
+
+NSA action 5. RSA key transport and (EC)DH agreement in application code are harvest-now-decrypt-later exposed. Prefer a standard protocol (TLS 1.3 with PQ groups, HPKE with ML-KEM) over bespoke KEM use.
+
+**Prerequisites**
+- Identify the protocol: is this TLS-like transport (use TLS), message encryption (HPKE / CMS KEMRecipientInfo), or key wrapping (KMS)?
+- PQ-capable library (versions below)
+- A versioned wire format or algorithm identifier
+
+**Steps**
+1. Introduce an algorithm identifier in the message/key format (crypto agility)
+2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+4. Receiver: decapsulate; reject unknown algorithm identifiers
+5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+7. Remove the classical path once all peers are upgraded
+
+**Verification**
+- Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library
+- Interop test against a second implementation (e.g. OpenSSL 3.5 CLI)
+- python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+
+**Acceptance**
+- All key establishment in this component uses ML-KEM-1024 (CNSA) / ML-KEM-768+ (NIST)
+- Algorithm identifier in wire format; classical path removed or scheduled
+
+**Rollback**
+- Feature flag the new algorithm; keep decrypt-only support for old ciphertexts
+
+<details><summary>go</summary>
+
+```
+import "crypto/mlkem"   // Go 1.24+
+dk, _ := mlkem.GenerateKey1024()
+ek := dk.EncapsulationKey()          // send ek.Bytes() to peer
+shared, ct := ek.Encapsulate()          // sender
+shared2, _ := dk.Decapsulate(ct)        // receiver
+```
+</details>
+
+<details><summary>java</summary>
+
+```
+// JDK 24+ (JEP 496); note JDK 24 private-key encoding differs from JDK 25+ - prefer 25 LTS
+KeyPairGenerator g = KeyPairGenerator.getInstance("ML-KEM");
+g.initialize(NamedParameterSpec.ML_KEM_1024);
+KeyPair kp = g.generateKeyPair();
+KEM kem = KEM.getInstance("ML-KEM");
+KEM.Encapsulated e = kem.newEncapsulator(kp.getPublic()).encapsulate();
+SecretKey k = e.key(); byte[] ct = e.encapsulation();
+SecretKey k2 = kem.newDecapsulator(kp.getPrivate()).decapsulate(ct);
+```
+</details>
+
+<details><summary>csharp</summary>
+
+```
+// .NET 10 (check MLKem.IsSupported: depends on the platform crypto library)
+using MLKem kem = MLKem.GenerateKey(MLKemAlgorithm.MLKem1024);
+byte[] ek = kem.ExportEncapsulationKey();
+using MLKem peer = MLKem.ImportEncapsulationKey(MLKemAlgorithm.MLKem1024, ek);
+peer.Encapsulate(out byte[] ct, out byte[] shared);
+byte[] shared2 = kem.Decapsulate(ct);
+```
+</details>
+
+<details><summary>c</summary>
+
+```
+/* OpenSSL >= 3.5 */
+EVP_PKEY *pkey = EVP_PKEY_Q_keygen(NULL, NULL, "ML-KEM-1024");
+EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_pkey(NULL, pkey, NULL);
+EVP_PKEY_encapsulate_init(ctx, NULL);
+EVP_PKEY_encapsulate(ctx, ct, &ctlen, ss, &sslen);
+/* receiver: EVP_PKEY_decapsulate_init + EVP_PKEY_decapsulate */
+```
+</details>
+
+<details><summary>python</summary>
+
+```
+# pyca/cryptography >= 47 (needs an AWS-LC / BoringSSL backend build):
+#   sk = MLKEM1024PrivateKey.generate(); ss, ct = sk.public_key().encapsulate(); sk.decapsulate(ct)
+# or liboqs-python; use a FIPS 140-3 validated module where required
+import oqs
+with oqs.KeyEncapsulation('ML-KEM-1024') as rx:
+    pk = rx.generate_keypair()
+    with oqs.KeyEncapsulation('ML-KEM-1024') as tx:
+        ct, ss = tx.encap_secret(pk)
+    ss2 = rx.decap_secret(ct)
+```
+</details>
+
+<details><summary>javascript</summary>
+
+```
+// Node.js builds with ML-KEM support (check your version's crypto docs)
+const { publicKey, privateKey } = crypto.generateKeyPairSync('ml-kem-1024');
+const { sharedKey, ciphertext } = crypto.encapsulate(publicKey);
+const shared2 = crypto.decapsulate(privateKey, ciphertext);
+```
+</details>
+
+<details><summary>rust</summary>
+
+```
+// aws-lc-rs
+use aws_lc_rs::kem::{DecapsulationKey, ML_KEM_1024};
+let dk = DecapsulationKey::generate(&ML_KEM_1024)?;
+let ek = dk.encapsulation_key()?;
+let (ct, ss) = ek.encapsulate()?;
+let ss2 = dk.decapsulate(ct)?;
+```
+</details>
+
+<details><summary>swift</summary>
+
+```
+// CryptoKit (iOS 26 / macOS 26)
+let sk = try MLKEM1024.PrivateKey()
+let r = try sk.publicKey.encapsulate()   // r.sharedSecret, r.encapsulated
+let ss = try sk.decapsulate(r.encapsulated)
+```
+</details>
+
+References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; NSA PP-26-4956 action 5
+
+## `web-push` - Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it
+
+NSA action 5. RFC 8291 encrypts every push payload with ECDH on P-256, a classical key exchange on a curve NSA PP-26-4956 names, and the ciphertext passes through the browser vendor's push service (for example FCM, Mozilla autopush, Apple). The content key also depends on the subscription's 16-byte auth secret (RFC 8291 section 3.3), which the browser gives only to the application server. The push service, or anyone who records push traffic, cannot decrypt a payload by breaking ECDH alone, so Web Push is not a harvest-now-decrypt-later exposure on its own. What else protects a payload is that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone: browsers and push services must support a post-quantum scheme first, so the work within reach is defence in depth: put less in the payload.
+
+**Prerequisites**
+- List every field each push payload carries and classify it: credentials, message text, identifiers
+- List the payload's consumers: the web service worker, native apps, push relays
+
+**Steps**
+1. Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds
+2. Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control
+3. Keep any text that must stay in the payload short and non-sensitive (no private message bodies)
+4. Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties
+5. Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions
+6. VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads
+
+**Verification**
+- In a test environment, decrypt one captured push payload: it carries no token and no message text
+- End-to-end test: the client still shows the notification after fetching it over TLS
+- python3 scripts/pqc.py scan . --only code  # Web Push findings stay until HPKE push ships; the payload review is the evidence for this workstream
+
+**Acceptance**
+- No credentials in push payloads
+- Payloads carry identifiers only, or text the product owner accepts as public within its secrecy period
+- A tracked item for HPKE / ML-KEM Web Push adoption
+
+**Rollback**
+- Feature-flag the content-free payload and fall back to the old payload for clients that cannot fetch
+
+References: RFC 8291; RFC 8292; draft-thomson-webpush-hpke-00; draft-ietf-hpke-pq; NSA PP-26-4956 action 5
+
+## `sig-code` - Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)
+
+NSA action 5. Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.
+
+**Prerequisites**
+- PQ-capable library
+- Verifier inventory: who verifies these signatures and can they upgrade?
+
+**Steps**
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+**Verification**
+- Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+- Verifier rejects classical-only signatures after cut-over date
+
+**Acceptance**
+- Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+- All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+
+**Rollback**
+- Dual-sign period allows reverting verifiers without re-signing
+
+<details><summary>java</summary>
+
+```
+// JDK 24+ (JEP 497)
+KeyPairGenerator g = KeyPairGenerator.getInstance("ML-DSA");
+g.initialize(NamedParameterSpec.ML_DSA_87);
+KeyPair kp = g.generateKeyPair();
+Signature s = Signature.getInstance("ML-DSA");
+s.initSign(kp.getPrivate()); s.update(msg);
+byte[] sig = s.sign();
+```
+</details>
+
+<details><summary>csharp</summary>
+
+```
+// .NET 10 (check MLDsa.IsSupported)
+using MLDsa key = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa87);
+byte[] sig = key.SignData(msg);
+bool ok = key.VerifyData(msg, sig);
+```
+</details>
+
+<details><summary>go</summary>
+
+```
+// Go 1.27+: crypto/mldsa
+sk, _ := mldsa.GenerateKey(mldsa.MLDSA87())
+sig, _ := sk.Sign(nil, msg, nil)
+err := mldsa.Verify(sk.PublicKey(), msg, sig, nil)
+// older Go: github.com/cloudflare/circl/sign/mldsa/mldsa87 (GenerateKey / SignTo / Verify)
+```
+</details>
+
+<details><summary>c</summary>
+
+```
+/* OpenSSL >= 3.5 */
+EVP_PKEY *k = EVP_PKEY_Q_keygen(NULL, NULL, "ML-DSA-87");
+EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_from_pkey(NULL, k, NULL);
+EVP_SIGNATURE *alg = EVP_SIGNATURE_fetch(NULL, "ML-DSA-87", NULL);
+EVP_PKEY_sign_message_init(c, alg, NULL);
+EVP_PKEY_sign(c, sig, &siglen, msg, msglen);
+```
+</details>
+
+<details><summary>python</summary>
+
+```
+# pyca/cryptography >= 47 (AWS-LC / BoringSSL backend) also offers ML-DSA; or liboqs-python:
+import oqs
+with oqs.Signature('ML-DSA-87') as signer:
+    pk = signer.generate_keypair(); sig = signer.sign(msg)
+with oqs.Signature('ML-DSA-87') as v:
+    assert v.verify(msg, sig, pk)
+```
+</details>
+
+<details><summary>javascript</summary>
+
+```
+// Node.js builds with ML-DSA support (check your version's crypto docs)
+const { publicKey, privateKey } = crypto.generateKeyPairSync('ml-dsa-87');
+const sig = crypto.sign(null, msg, privateKey);
+const ok = crypto.verify(null, msg, publicKey, sig);
+```
+</details>
+
+<details><summary>swift</summary>
+
+```
+// CryptoKit (iOS 26 / macOS 26)
+let sk = try MLDSA87.PrivateKey()
+let sig = try sk.signature(for: msg)
+let ok = sk.publicKey.isValidSignature(sig, for: msg)
+```
+</details>
+
+<details><summary>rust</summary>
+
+```
+// RustCrypto `ml-dsa` crate or aws-lc-rs ML-DSA (check feature flags / stability)
+```
+</details>
+
+<details><summary>aws</summary>
+
+```
+aws kms create-key --key-spec ML_DSA_87 --key-usage SIGN_VERIFY
+aws kms sign --key-id KEY --message fileb://msg --message-type RAW --signing-algorithm ML_DSA_SHAKE_256
+```
+</details>
+
+<details><summary>openssl</summary>
+
+```
+openssl genpkey -algorithm ML-DSA-87 -out k.pem
+openssl pkeyutl -sign -inkey k.pem -rawin -in msg -out msg.sig
+```
+</details>
+
+References: FIPS 204; NSA PP-26-4956 action 5; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+
+## `jwt-signing` - JWT / JOSE: plan ML-DSA signing; protect JWE key agreement first
+
+NSA action 5. RS*/ES*/PS*/EdDSA tokens become forgeable with a CRQC; JWE using RSA-OAEP or ECDH-ES is harvest-now-decrypt-later exposed and should move first.
+
+**Prerequisites**
+- IdP / auth library roadmap for ML-DSA in JOSE (AKP key type, ML-DSA-* alg values)
+- JWKS rotation automation
+
+**Steps**
+1. If the issuer is also the only verifier (session tokens, service-internal state), switch to HS256 (HS384 for CNSA 2.0) with a managed secret such as a KMS HMAC key, or to an opaque reference: quantum-safe today, with no change in token size
+2. Shorten token lifetimes and automate JWKS key rotation (cheap agility win now)
+3. Make verifiers select keys by kid/alg from JWKS (no hard-coded algorithms)
+4. Before piloting ML-DSA, measure token size: an ML-DSA-65 signature alone is 3,309 bytes (about 4.4 KB base64url), more than a browser cookie holds (about 4 KB), so tokens in cookies or URLs may have to move to headers or server-side references
+5. JWE: replace RSA-OAEP / ECDH-ES with an ML-KEM based scheme when your library supports it, or move confidentiality to TLS with PQ groups
+6. Pilot ML-DSA-signed tokens for internal service-to-service auth
+7. Switch IdP signing once relying parties verify ML-DSA
+
+**Verification**
+- Token from the IdP validates via JWKS with the new alg in staging
+
+**Acceptance**
+- JWE uses no classical-only key agreement
+- Verifiers algorithm-agile via JWKS
+- Tokens only their issuer verifies use HMAC, not a classical signature
+
+**Rollback**
+- Keep old key in JWKS until all tokens signed with it expire
+
+<details><summary>javascript</summary>
+
+```
+// verify with JWKS + allowed algorithm list, never a single pinned alg
+jwtVerify(token, createRemoteJWKSet(new URL(jwksUrl)), { algorithms: ['ES384', /* 'ML-DSA-87' */] })
+```
+</details>
+
+References: IETF COSE/JOSE ML-DSA drafts; NSA PP-26-4956 action 5; IAB post-quantum authentication workshop, Prague 2026-10 (IETF blog, 2026-11-12)
+
+## `kms` - Cloud KMS / HSM keys: move asymmetric keys to PQ key specs
+
+NSA action 5. Data encrypted with AES-256 is not at risk; what matters is how its data keys are wrapped. RSA-OAEP, ECIES or asymmetric KMS wrapping can be harvested now and unwrapped later; symmetric (AES-256) envelope encryption cannot. Asymmetric KMS signing keys are forgery exposure.
+
+**Prerequisites**
+- Provider support for ML-DSA / ML-KEM key specs in your regions
+- Consumers of each key (key policy / IAM grants / CloudTrail usage)
+
+**Steps**
+1. Create a PQ key (e.g. AWS KMS ML_DSA_87) alongside the classical key
+2. Update signers to use the new key; verifiers to accept both during transition
+3. For RSA decrypt/wrap keys: move to symmetric AES-256 envelope encryption, or ML-KEM key specs (AWS KMS ML_KEM_1024 with ENCAPSULATE_DECAPSULATE; GCP ml-kem-1024)
+4. Schedule deletion of the classical key after the transition window
+
+**Verification**
+- aws kms describe-key --key-id KEY --query KeyMetadata.KeySpec
+
+**Acceptance**
+- No asymmetric classical KMS key used for new signatures/wrapping
+
+**Rollback**
+- Classical key retained (disabled, not deleted) until transition completes
+
+<details><summary>aws</summary>
+
+```
+resource "aws_kms_key" "sign" {
+  customer_master_key_spec = "ML_DSA_87"
+  key_usage = "SIGN_VERIFY"
+}
+```
+</details>
+
+<details><summary>gcp</summary>
+
+```
+# Cloud KMS: list PQ algorithms available in your location, then create a new key version
+gcloud kms keys create sign-pq --keyring KR --location LOC --purpose asymmetric-signing --default-algorithm pq-sign-ml-dsa-87
+```
+</details>
+
+<details><summary>azure</summary>
+
+```
+# Key Vault / Managed HSM: confirm PQ key types for your SKU before planning
+```
+</details>
+
+References: Provider KMS documentation; NSA PP-26-4956 action 5
+
+## `runtime-upgrade` - Upgrade runtimes / base images to PQ-capable versions
+
+NSA action 5. Most PQ support arrives through the runtime: OpenSSL 3.5 (ML-KEM, ML-DSA, hybrid TLS groups), Go 1.24 (crypto/mlkem, X25519MLKEM768) / 1.26 (SecP384r1MLKEM1024) / 1.27 (crypto/mldsa), JDK 24+ (ML-KEM, ML-DSA APIs; hybrid TLS in JDK 27), .NET 10, Node.js 24.7+, Python 3.15 (ssl groups).
+
+**Prerequisites**
+- Regression test suite
+- Container base image catalogue
+
+**Steps**
+1. Bump the runtime / base image (Debian trixie, Alpine >= 3.22, UBI 10 ship OpenSSL 3.5)
+2. Rebuild and run tests; check FIPS-mode implications if you run a validated module
+3. Confirm PQ capability: openssl list -kem-algorithms | grep -i ml-kem
+4. Pin minimum versions in CI (fail builds on older images)
+
+**Verification**
+- openssl version && openssl list -kem-algorithms | grep -i mlkem
+- go version
+- java -version
+
+**Acceptance**
+- All images/runtimes at or above the PQ-capable minimum
+
+**Rollback**
+- Pin the previous image tag
+
+<details><summary>docker</summary>
+
+```
+FROM debian:trixie-slim   # OpenSSL 3.5
+# or: FROM alpine:3.22 / registry.access.redhat.com/ubi10
+```
+</details>
+
+<details><summary>go</summary>
+
+```
+go 1.26   // go.mod: SecP384r1MLKEM1024 TLS; 1.27 for crypto/mldsa
+```
+</details>
+
+<details><summary>java</summary>
+
+```
+# JDK 25 LTS for ML-KEM / ML-DSA APIs; JDK 27+ for hybrid PQ TLS groups (JEP 527)
+```
+</details>
+
+References: OpenSSL 3.5 release notes; Go 1.24 / 1.26 / 1.27 release notes; JEP 496 / 497 / 527
+
+## `pre-standard-pq` - Replace pre-standard PQ (Kyber / Dilithium / draft hybrids) with FIPS 203/204
+
+NSA action 5. Round-3 Kyber/Dilithium and X25519Kyber768Draft00 are not interoperable with the final standards and are being removed from clients and libraries.
+
+**Prerequisites**
+- Library version implementing final ML-KEM / ML-DSA
+
+**Steps**
+1. Upgrade liboqs / BouncyCastle / CIRCL to versions with ML-KEM and ML-DSA
+2. Rename algorithms: Kyber1024 -> ML-KEM-1024, Dilithium5 -> ML-DSA-87
+3. TLS: X25519Kyber768Draft00 (0x6399) -> X25519MLKEM768 (0x11EC) / SecP384r1MLKEM1024
+4. Re-generate keys (formats differ) and re-run interop tests
+
+**Verification**
+- python3 scripts/pqc.py scan .  # no pq-prestandard findings
+
+**Acceptance**
+- No pre-standard algorithm identifiers remain
+
+**Rollback**
+- n/a - draft algorithms are being withdrawn
+
+References: FIPS 203; FIPS 204
+
+## `pq-param-upgrade` - Raise PQ parameters to CNSA 2.0 levels
+
+NSA action 5. ML-KEM-512/768, ML-DSA-44/65, SLH-DSA and X25519MLKEM768 are NIST post-quantum but not CNSA 2.0.
+
+**Prerequisites**
+- Peers support the higher parameter set
+
+**Steps**
+1. ML-KEM-512/768 -> ML-KEM-1024
+2. ML-DSA-44/65 -> ML-DSA-87
+3. SLH-DSA -> ML-DSA-87 (general) or LMS/XMSS (firmware)
+4. TLS: put SecP384r1MLKEM1024 ahead of X25519MLKEM768 (keep the latter for public interop)
+
+**Verification**
+- Re-run scan/probe with --profile cnsa2
+
+**Acceptance**
+- Finding status becomes pq-safe under the cnsa2 profile
+
+**Rollback**
+- Lower parameter set remains NIST-acceptable while peers upgrade
+
+References: CNSA 2.0 algorithm table
+
+## `weak-hash` - Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses
+
+NSA action 5. MD5 and SHA-1 are collision-broken today. CNSA 2.0 requires SHA-384 or SHA-512.
+
+**Prerequisites**
+- Classify each use: security (signatures, MACs, integrity of untrusted input) vs non-security (cache keys, ETags, dedup) - triage non-security uses as accepted
+
+**Steps**
+1. Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384
+2. Passwords: use a password hash (Argon2id / scrypt / PBKDF2-SHA-512), not a bare digest
+3. Store algorithm identifiers alongside stored digests for migration
+4. Non-security uses: annotate as accepted (pqc.py annotate ... --triage accepted_risk)
+
+**Verification**
+- Unit tests updated; scan shows no MD5/SHA-1 in security paths
+
+**Acceptance**
+- No MD5/SHA-1 in security-relevant code
+
+**Rollback**
+- Dual-compute during migration of stored digests
+
+<details><summary>python</summary>
+
+```
+hashlib.sha384(data).hexdigest()
+```
+</details>
+
+<details><summary>go</summary>
+
+```
+sum := sha512.Sum384(data)
+```
+</details>
+
+<details><summary>java</summary>
+
+```
+MessageDigest.getInstance("SHA-384")
+```
+</details>
+
+<details><summary>javascript</summary>
+
+```
+crypto.createHash('sha384').update(data).digest('hex')
+```
+</details>
+
+<details><summary>csharp</summary>
+
+```
+SHA384.HashData(data)
+```
+</details>
+
+References: NIST SP 800-131A; CNSA 2.0
+
+## `weak-cipher` - Replace weak/legacy symmetric ciphers with AES-256-GCM
+
+NSA action 5. DES, 3DES, RC4, Blowfish and ECB mode are weak today; CNSA 2.0 requires AES-256.
+
+**Prerequisites**
+- Inventory of data encrypted under the old cipher
+
+**Steps**
+1. Use AES-256-GCM with unique 96-bit nonces (or AES-256-GCM-SIV where nonce reuse is a risk)
+2. Version ciphertext formats; re-encrypt stored data lazily or in a backfill job
+3. Remove legacy suites from TLS/SSH cipher lists
+
+**Verification**
+- Scan shows no weak-cipher findings
+
+**Acceptance**
+- AES-256 used for all new encryption
+
+**Rollback**
+- Decrypt-only support for legacy ciphertexts until re-encrypted
+
+<details><summary>python</summary>
+
+```
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+key = AESGCM.generate_key(bit_length=256)
+```
+</details>
+
+<details><summary>go</summary>
+
+```
+block, _ := aes.NewCipher(key32) // 32-byte key
+aead, _ := cipher.NewGCM(block)
+```
+</details>
+
+<details><summary>java</summary>
+
+```
+Cipher.getInstance("AES/GCM/NoPadding")  // 256-bit key
+```
+</details>
+
+<details><summary>ssh</summary>
+
+```
+Ciphers aes256-gcm@openssh.com,aes256-ctr
+```
+</details>
+
+References: CNSA 2.0; NIST SP 800-131A
+
+## `ssh-hostkeys` - SSH host keys: remove DSA/small RSA, add ML-DSA host keys (OpenSSH 10.6+)
+
+NSA action 5. Host-key signatures are forgery exposure rather than harvest-now-decrypt-later, so this follows the KEX work. OpenSSH 10.6 (2026-10-06) enables ssh-mldsa44-ed25519 composite keys (experimental in 10.4 under @openssh.com names - regenerate those); 10.6p2 also accepts it as an SSH CA signature algorithm. ML-DSA-44 is NIST PQ but not CNSA 2.0 (ML-DSA-87). Ed25519 and nistp256 host keys are named by NSA PP-26-4956.
+
+**Prerequisites**
+- Inventory of host keys and known_hosts / SSH CA usage
+- OpenSSH >= 10.6 on the servers and on the clients that should verify ML-DSA host keys
+
+**Steps**
+1. Remove ssh-dss and RSA < 3072 host keys
+2. Where servers run OpenSSH >= 10.6: generate an ssh-mldsa44-ed25519 host key and list it first; keep a classical host key for older clients
+3. Classical fallback for older peers: ecdsa-sha2-nistp384 (or RSA-3072+ with rsa-sha2-512) rather than ssh-ed25519 / nistp256. It is not quantum-resistant, but NSA PP-26-4956 does not name it
+4. Adopt short-lived SSH certificates so host-key algorithms change centrally; from 10.6p2 the SSH CA itself can sign with ssh-mldsa44-ed25519
+5. For NSS: record ML-DSA-44 as interim (POA&M) until an ML-DSA-87 SSH profile is available
+
+**Verification**
+- ssh -Q key | grep -i mldsa
+- ssh -vv HOST exit 2>&1 | grep -i 'Server host key'
+- python3 scripts/pqc.py probe --ssh HOST:22
+
+**Acceptance**
+- No DSA / RSA < 3072 host keys
+- ML-DSA host key offered by every server on OpenSSH >= 10.6
+- Host keys distributed via SSH CA
+
+**Rollback**
+- Keep the previous host key configured until clients trust the new one
+
+<details><summary>ssh</summary>
+
+```
+# OpenSSH >= 10.6
+ssh-keygen -t mldsa44-ed25519 -N '' -f /etc/ssh/ssh_host_mldsa44_ed25519_key
+HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
+HostKey /etc/ssh/ssh_host_ecdsa_key        # ssh-keygen -t ecdsa -b 384 for older clients
+HostKeyAlgorithms ssh-mldsa44-ed25519,ecdsa-sha2-nistp384,rsa-sha2-512
+```
+</details>
+
+References: OpenSSH 10.4 / 10.6 / 10.6p2 release notes; CNSA 2.0; NSA PP-26-4956
+
+## `ssh-keys` - SSH user keys: rotate weak keys, move to ML-DSA keys and an SSH CA
+
+NSA action 5. User-key signatures are forgery exposure; DSA and small RSA keys are weak today and NSA PP-26-4956 names Ed25519 and P-256. OpenSSH 10.6 supports ssh-mldsa44-ed25519 user keys.
+
+**Prerequisites**
+- authorized_keys inventory
+- OpenSSH versions of the servers each key logs in to
+
+**Steps**
+1. Revoke ssh-dss and RSA < 3072 keys
+2. Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
+3. Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
+4. Move to short-lived SSH certificates from a central SSH CA
+5. Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+
+**Verification**
+- ssh-keygen -lf ~/.ssh/authorized_keys
+
+**Acceptance**
+- No DSA / RSA < 3072 user keys
+- ML-DSA keys used wherever servers support them
+
+**Rollback**
+- Keep the old key in authorized_keys until the new one is confirmed, then remove it
+
+<details><summary>ssh</summary>
+
+```
+ssh-keygen -t mldsa44-ed25519 -C user@host     # OpenSSH >= 10.6
+ssh-keygen -t ecdsa -b 384 -C user@host       # older servers
+```
+</details>
+
+References: OpenSSH 10.6 release notes; NSA PP-26-4956
+
+## `inventory` - Confirm and record cryptographic usage
+
+NSA action 1. Library presence or ambiguous matches need confirmation before they can be planned.
+
+**Steps**
+1. Read the code at each location; decide whether it is security-relevant
+2. Annotate: confirmed (and re-classify) / false_positive / test_only
+3. Record owner and data classification in .pqc/context.json
+
+**Verification**
+- pqc.py annotate --finding ID --triage ...
+
+**Acceptance**
+- No un-triaged inventory items remain
+
+**Rollback**
+- n/a
+
+References: NSA PP-26-4956 action 1
+
+## `asset-vendor` - Vendor-dependent assets: obtain PQ roadmap, CBOM and upgrade path
+
+NSA action 5. Appliances, HSMs, SaaS and embedded devices only become PQ-capable through vendor releases; from 2027-01-01 new NSS acquisitions must be CNSA 2.0 compliant.
+
+**Prerequisites**
+- Asset owner and contract/renewal dates
+
+**Steps**
+1. Request from the vendor: CBOM, CNSA 2.0 roadmap with dates, FIPS 140-3 status of PQ modules
+2. Add CNSA 2.0 / FIPS 203-204 requirements to renewals and new procurement
+3. Schedule firmware upgrades into maintenance windows as releases land
+4. If no roadmap before the deadline: plan replacement or move to asset-isolate
+
+**Verification**
+- Vendor CBOM received
+- Probe / config evidence after firmware upgrade
+
+**Acceptance**
+- Every vendor asset has a dated PQ roadmap or a replacement decision
+
+**Rollback**
+- n/a
+
+<details><summary>procurement</summary>
+
+```
+Contract clause: 'Product shall support CNSA 2.0 algorithms (ML-KEM-1024, ML-DSA-87, LMS/XMSS, AES-256, SHA-384/512) for all cryptographic functions by <date>, provide a CBOM, and disable non-CNSA algorithms by configuration.'
+```
+</details>
+
+References: NSA PP-26-4956 actions 5-6; CNSA 2.0 acquisition timeline
+
+## `asset-isolate` - Isolate and monitor systems that cannot be upgraded (POA&M)
+
+NSA action 6. NSA action 6: systems that cannot move to PQ yet must be isolated, monitored for weak crypto in live traffic, and tracked in a POA&M.
+
+**Prerequisites**
+- Asset owner, data flows and dependencies
+
+**Steps**
+1. Segment the asset; restrict who can reach it
+2. Tunnel its traffic through a PQ-protected path (PQ VPN / TLS proxy with ML-KEM)
+3. Monitor: alert on classical-only handshakes from/to the asset (Zeek/Suricata TLS & SSH logs)
+4. Record a POA&M entry: risk, compensating controls, owner, replacement date and budget
+5. Review quarterly; replace at end of life with CNSA 2.0 equipment
+
+**Verification**
+- Network ACLs reviewed
+- Monitoring alert tested
+- POA&M entry approved
+
+**Acceptance**
+- Compensating controls in place and documented with an end date
+
+**Rollback**
+- n/a
+
+<details><summary>zeek</summary>
+
+```
+# zeek: ssl.log 'curve' / ssh.log 'kex_alg' fields - alert when not ML-KEM based
+```
+</details>
+
+References: NSA PP-26-4956 action 6
+

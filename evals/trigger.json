@@ -1,0 +1,22 @@
+[
+  {"query": "our CISO forwarded the NSA PP-26-4956 advisory, what in this repo has to change and by when", "should_trigger": true},
+  {"query": "inventory the crypto in this monorepo and tell me what isn't quantum-safe", "should_trigger": true},
+  {"query": "we need a CBOM for the payments service before the audit next month", "should_trigger": true},
+  {"query": "is our TLS setup ready for ML-KEM? we run nginx and a Go API", "should_trigger": true},
+  {"query": "prep a slide-ready summary of our post-quantum migration risk for the board", "should_trigger": true},
+  {"query": "CNSA 2.0 compliance check on this codebase, we sell to DoD", "should_trigger": true},
+  {"query": "find every place we use RSA or ECDSA and rank what to fix first", "should_trigger": true},
+  {"query": "harvest now decrypt later — which of our services are exposed?", "should_trigger": true},
+  {"query": "check our k8s cluster and AWS for quantum-vulnerable keys", "should_trigger": true},
+  {"query": "we're moving off Kyber768 drafts, where are they still used here", "should_trigger": true},
+  {"query": "renew the TLS cert on staging, it expires friday", "should_trigger": false},
+  {"query": "this OpenSSL 3 build fails with undefined EVP_PKEY symbols", "should_trigger": false},
+  {"query": "explain the difference between Kyber and ML-KEM in plain english", "should_trigger": false},
+  {"query": "scan package.json for known CVEs", "should_trigger": false},
+  {"query": "set up HTTPS for my nginx site with certbot", "should_trigger": false},
+  {"query": "write a function that signs a JWT with RS256", "should_trigger": false},
+  {"query": "rotate the AWS KMS key for the S3 bucket", "should_trigger": false},
+  {"query": "why is ssh asking me to accept a new host key", "should_trigger": false},
+  {"query": "review this PR for security issues", "should_trigger": false},
+  {"query": "generate an ed25519 ssh key for github", "should_trigger": false}
+]

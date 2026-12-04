@@ -1,0 +1,16 @@
+{
+  "name": "pqc-audit-marketplace",
+  "owner": {
+    "name": "j2p2"
+  },
+  "metadata": {
+    "description": "Post-quantum cryptography (PQC) readiness audit plugin for codebases and infrastructure."
+  },
+  "plugins": [
+    {
+      "name": "pqc-audit",
+      "source": ".",
+      "description": "Post-quantum cryptography readiness audit for codebases and infrastructure, with risk-ranked remediation plan and shareable reports."
+    }
+  ]
+}

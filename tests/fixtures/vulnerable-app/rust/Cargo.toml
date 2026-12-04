@@ -1,0 +1,9 @@
+[package]
+name = "vulnerable"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rsa = "0.9.6"
+p256 = "0.13.2"
+x25519-dalek = "2.0.1"

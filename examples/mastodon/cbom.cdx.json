@@ -1,0 +1,1127 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:9273dc48-7a0a-54ea-b27f-4b93e5d52c2e",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-03T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqc-audit",
+          "version": "1.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "mastodon",
+      "version": "b9f92659ee91"
+    },
+    "properties": [
+      {
+        "name": "pqc-audit:profile",
+        "value": "nist"
+      },
+      {
+        "name": "pqc-audit:readiness",
+        "value": "57.8"
+      },
+      {
+        "name": "pqc-audit:baseline",
+        "value": "2026-12-03"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-kem-ml-dsa",
+      "name": "ML-KEM/ML-DSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "unknown"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": ".nvmrc",
+            "line": 1,
+            "additionalContext": "RUNTIME-PQ-CAPABLE: Node.js 24 line ships OpenSSL 3.5 (ML-KEM/ML-DSA, hybrid TLS groups) - check exact minor"
+          },
+          {
+            "location": "Dockerfile",
+            "line": 23,
+            "additionalContext": "IMAGE-RUNTIME-PQ-CAPABLE: Node.js 24 line ships OpenSSL 3.5 (ML-KEM/ML-DSA, hybrid TLS groups) - check exact minor"
+          },
+          {
+            "location": "Dockerfile",
+            "line": 23,
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+          },
+          {
+            "location": "Dockerfile",
+            "line": 25,
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+          },
+          {
+            "location": "Dockerfile",
+            "line": 158,
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+          },
+          {
+            "location": ".devcontainer/Dockerfile",
+            "line": 2,
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+          },
+          {
+            "location": "streaming/Dockerfile",
+            "line": 17,
+            "additionalContext": "IMAGE-RUNTIME-PQ-CAPABLE: Node.js 24 line ships OpenSSL 3.5 (ML-KEM/ML-DSA, hybrid TLS groups) - check exact minor"
+          },
+          {
+            "location": "streaming/Dockerfile",
+            "line": 17,
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-dsa-44",
+      "name": "ML-DSA-44",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 2
+        },
+        "oid": "2.16.840.1.101.3.4.3.17"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "app/lib/multibase.rb",
+            "line": 10,
+            "additionalContext": "ANY-PQ-SIGNAL: mldsa-44"
+          },
+          {
+            "location": "app/lib/multibase.rb",
+            "line": 62,
+            "additionalContext": "ANY-PQ-SIGNAL: mldsa-44"
+          },
+          {
+            "location": "app/lib/multibase.rb",
+            "line": 63,
+            "additionalContext": "ANY-PQ-SIGNAL: mldsa-44"
+          },
+          {
+            "location": "app/lib/multibase.rb",
+            "line": 66,
+            "additionalContext": "ANY-PQ-SIGNAL: ml-dsa-44"
+          },
+          {
+            "location": "app/lib/activitypub/object_integrity_proof.rb",
+            "line": 7,
+            "additionalContext": "ANY-PQ-SIGNAL: mldsa44"
+          },
+          {
+            "location": "app/lib/activitypub/object_integrity_proof.rb",
+            "line": 35,
+            "additionalContext": "ANY-PQ-SIGNAL: mldsa44"
+          },
+          {
+            "location": "app/lib/activitypub/object_integrity_proof.rb",
+            "line": 36,
+            "additionalContext": "ANY-PQ-SIGNAL: ml-dsa-44"
+          },
+          {
+            "location": "app/models/keypair.rb",
+            "line": 33,
+            "additionalContext": "ANY-PQ-SIGNAL: ml-dsa-44"
+          },
+          {
+            "location": "app/models/keypair.rb",
+            "line": 63,
+            "additionalContext": "ANY-PQ-SIGNAL: ml-dsa-44"
+          },
+          {
+            "location": "app/models/keypair.rb",
+            "line": 76,
+            "additionalContext": "ANY-PQ-SIGNAL: ml-dsa-44"
+          },
+          {
+            "location": "spec/lib/activitypub/object_integrity_proof_spec.rb",
+            "line": 273,
+            "additionalContext": "ANY-PQ-SIGNAL: mldsa44"
+          },
+          {
+            "location": "spec/lib/activitypub/object_integrity_proof_spec.rb",
+            "line": 290,
+            "additionalContext": "ANY-PQ-SIGNAL: ml-dsa-44"
+          },
+          {
+            "location": "spec/requests/signature_verification_spec.rb",
+            "line": 738,
+            "additionalContext": "ANY-PQ-SIGNAL: ML-DSA-44"
+          },
+          {
+            "location": "spec/requests/signature_verification_spec.rb",
+            "line": 806,
+            "additionalContext": "ANY-PQ-SIGNAL: ml-dsa-44"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "app/lib/multibase.rb",
+            "line": 56,
+            "additionalContext": "RB-RSA: OpenSSL::PKey::RSA.new"
+          },
+          {
+            "location": "app/models/keypair.rb",
+            "line": 62,
+            "additionalContext": "RB-RSA: OpenSSL::PKey::RSA.new"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-589913"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdh-p-256",
+      "name": "ECDH-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "parameterSetIdentifier": "P-256",
+          "curve": "P-256",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "app/lib/web_push_request.rb",
+            "line": 38,
+            "additionalContext": "WEBPUSH-ECDH: Webpush::Legacy::Encryption.encrypt"
+          },
+          {
+            "location": "app/lib/web_push_request.rb",
+            "line": 46,
+            "additionalContext": "WEBPUSH-ECDH: Webpush::Encryption.encrypt"
+          },
+          {
+            "location": "app/validators/web_push_key_validator.rb",
+            "line": 6,
+            "additionalContext": "WEBPUSH-ECDH: Webpush::Encryption.encrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-7C0049"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "2048",
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "app/models/account.rb",
+            "line": 565,
+            "additionalContext": "RB-RSA: OpenSSL::PKey::RSA.new"
+          },
+          {
+            "location": "db/migrate/20190715164535_add_instance_actor.rb",
+            "line": 13,
+            "additionalContext": "RB-RSA: OpenSSL::PKey::RSA.new"
+          },
+          {
+            "location": "lib/mastodon/cli/accounts.rb",
+            "line": 575,
+            "additionalContext": "RB-RSA: OpenSSL::PKey::RSA.new"
+          },
+          {
+            "location": "lib/tasks/tests.rake",
+            "line": 192,
+            "additionalContext": "RB-RSA: OpenSSL::PKey::RSA.new"
+          },
+          {
+            "location": "lib/tasks/tests.rake",
+            "line": 249,
+            "additionalContext": "RB-RSA: OpenSSL::PKey::RSA.new"
+          },
+          {
+            "location": "lib/tasks/tests.rake",
+            "line": 350,
+            "additionalContext": "RB-RSA: OpenSSL::PKey::RSA.new"
+          },
+          {
+            "location": "lib/tasks/tests.rake",
+            "line": 352,
+            "additionalContext": "RB-RSA: OpenSSL::PKey::RSA.new"
+          },
+          {
+            "location": "lib/tasks/tests.rake",
+            "line": 353,
+            "additionalContext": "RB-RSA: OpenSSL::PKey::RSA.new"
+          },
+          {
+            "location": "lib/tasks/tests.rake",
+            "line": 354,
+            "additionalContext": "RB-RSA: OpenSSL::PKey::RSA.new"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-589913,PQC-ED4DE7"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/eddsa",
+      "name": "EdDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "app/models/fasp/provider.rb",
+            "line": 129,
+            "additionalContext": "RB-PKEY-GENERIC: OpenSSL::PKey.generate_key('ed25519'"
+          },
+          {
+            "location": "spec/lib/activitypub/object_integrity_proof_spec.rb",
+            "line": 62,
+            "additionalContext": "RB-PKEY-GENERIC: OpenSSL::PKey.generate_key('Ed25519'"
+          },
+          {
+            "location": "spec/lib/activitypub/object_integrity_proof_spec.rb",
+            "line": 213,
+            "additionalContext": "RB-PKEY-GENERIC: OpenSSL::PKey.generate_key('ed25519'"
+          },
+          {
+            "location": "spec/support/fasp/provider_request_helper.rb",
+            "line": 53,
+            "additionalContext": "RB-PKEY-GENERIC: OpenSSL::PKey.generate_key('ed25519'"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-5C383D,PQC-65B7AE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "P-256",
+          "curve": "P-256",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "config/environments/development.rb",
+            "line": 44,
+            "additionalContext": "WEBPUSH-VAPID: Webpush.generate_key"
+          },
+          {
+            "location": "config/environments/test.rb",
+            "line": 52,
+            "additionalContext": "WEBPUSH-VAPID: Webpush.generate_key"
+          },
+          {
+            "location": "lib/tasks/mastodon.rake",
+            "line": 60,
+            "additionalContext": "WEBPUSH-VAPID: Webpush.generate_key"
+          },
+          {
+            "location": "lib/tasks/mastodon.rake",
+            "line": 593,
+            "additionalContext": "WEBPUSH-VAPID: Webpush.generate_key"
+          },
+          {
+            "location": "spec/fabricators/web_push_subscription_fabricator.rb",
+            "line": 6,
+            "additionalContext": "RB-EC: OpenSSL::PKey::EC.generate('prime256v1"
+          },
+          {
+            "location": "spec/fabricators/webauthn_credential_fabricator.rb",
+            "line": 6,
+            "additionalContext": "RB-EC: OpenSSL::PKey::EC.generate('prime256v1"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-36EDF5,PQC-76F236,PQC-81E39F"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-1024",
+      "name": "RSA-1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "1024",
+          "classicalSecurityLevel": 80,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "spec/models/account_spec.rb",
+            "line": 782,
+            "additionalContext": "RB-RSA: OpenSSL::PKey::RSA.new"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "classically-broken"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-AB56F5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-90ee6ddf7f",
+      "name": "private-key RSA (spec/requests/signature_verification_spec.rb)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048",
+          "format": "PEM",
+          "size": 2048
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "spec/requests/signature_verification_spec.rb",
+            "line": 18,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: RSA PRIVATE KEY; RSA-2048"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A47ACF"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-f3e52fd6c6",
+      "name": "private-key EdDSA (spec/requests/signature_verification_spec.rb)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/eddsa",
+          "format": "PEM"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "spec/requests/signature_verification_spec.rb",
+            "line": 700,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: PRIVATE KEY; EdDSA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-7265BA"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-f8b3e5e081",
+      "name": "private-key ML-DSA-44 (spec/requests/signature_verification_spec.rb)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ml-dsa-44",
+          "format": "PEM"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "spec/requests/signature_verification_spec.rb",
+            "line": 742,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: PRIVATE KEY; ML-DSA-44"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-d6fe0b7a9a",
+      "name": "public-key RSA (spec/services/activitypub/fetch_remote_key_service_spec.rb)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048",
+          "format": "PEM",
+          "size": 2048
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "spec/services/activitypub/fetch_remote_key_service_spec.rb",
+            "line": 12,
+            "additionalContext": "KEY-PUBLIC: PUBLIC KEY; RSA-2048"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-04E996"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-fe8d81308d",
+      "name": "public-key EdDSA (spec/services/activitypub/fetch_remote_key_service_spec.rb)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/eddsa",
+          "format": "PEM"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "spec/services/activitypub/fetch_remote_key_service_spec.rb",
+            "line": 132,
+            "additionalContext": "KEY-PUBLIC: PUBLIC KEY; EdDSA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A7B9B8"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-6a2a60c9b4",
+      "name": "public-key RSA (spec/services/activitypub/fetch_remote_key_service_spec.rb)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048",
+          "format": "PEM",
+          "size": 2048
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "spec/services/activitypub/fetch_remote_key_service_spec.rb",
+            "line": 150,
+            "additionalContext": "KEY-PUBLIC: PUBLIC KEY; RSA-2048"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-04E996"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-801095190e",
+      "name": "public-key RSA (spec/services/activitypub/process_activity_service_spec.rb)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048",
+          "format": "PEM",
+          "size": 2048
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "spec/services/activitypub/process_activity_service_spec.rb",
+            "line": 288,
+            "additionalContext": "KEY-PUBLIC: PUBLIC KEY; RSA-2048"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-04E996"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-9d5ad406d1",
+      "name": "public-key RSA (spec/support/signing_keys_helpers.rb)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048",
+          "format": "PEM",
+          "size": 2048
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "spec/support/signing_keys_helpers.rb",
+            "line": 5,
+            "additionalContext": "KEY-PUBLIC: PUBLIC KEY; RSA-2048"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-04E996"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/f-f0fe7dc14a",
+      "name": "private-key RSA (spec/support/signing_keys_helpers.rb)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048",
+          "format": "PEM",
+          "size": 2048
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "spec/support/signing_keys_helpers.rb",
+            "line": 17,
+            "additionalContext": "KEY-PRIVATE-IN-REPO: RSA PRIVATE KEY; RSA-2048"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-A47ACF"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/md5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "spec/workers/fasp/account_search_worker_spec.rb",
+            "line": 38,
+            "additionalContext": "RB-WEAK-HASH: Digest::MD5"
+          },
+          {
+            "location": "spec/workers/fasp/account_search_worker_spec.rb",
+            "line": 46,
+            "additionalContext": "RB-WEAK-HASH: Digest::MD5"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "classically-broken"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-FBB76C"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/webpush",
+      "name": "webpush",
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "info"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:manifest",
+          "value": "Gemfile"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/json-jwt",
+      "name": "json-jwt",
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "info"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:manifest",
+          "value": "Gemfile.lock"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/jwt",
+      "name": "jwt",
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "info"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:manifest",
+          "value": "Gemfile.lock"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/openssl",
+      "name": "openssl",
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "info"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:manifest",
+          "value": "Gemfile.lock"
+        }
+      ]
+    }
+  ]
+}

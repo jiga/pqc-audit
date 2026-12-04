@@ -1,0 +1,693 @@
+{
+ "collector": "aws",
+ "recorded_on": "2026-12-01",
+ "note": "Synthetic CLI answers for a fictional company (examples/synthetic/build.py)",
+ "commands": [
+  {
+   "argv": [
+    "aws",
+    "sts",
+    "get-caller-identity",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "UserId": "AROAEXAMPLEAUDITROLE01:pqc-audit",
+    "Account": "111122223333",
+    "Arn": "arn:aws:sts::111122223333:assumed-role/pqc-audit-readonly/pqc-audit"
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "cloudfront",
+    "list-distributions",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "DistributionList": {
+     "Marker": "",
+     "MaxItems": 100,
+     "IsTruncated": false,
+     "Quantity": 0
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "elbv2",
+    "describe-load-balancers",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "LoadBalancers": [
+     {
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/checkout-public/0000000000000001",
+      "LoadBalancerName": "checkout-public",
+      "Type": "application",
+      "Scheme": "internet-facing",
+      "DNSName": "checkout-public-1234567890.us-east-1.elb.example.com",
+      "State": {
+       "Code": "active"
+      }
+     },
+     {
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/merchant-portal/0000000000000002",
+      "LoadBalancerName": "merchant-portal",
+      "Type": "application",
+      "Scheme": "internet-facing",
+      "DNSName": "merchant-portal-2345678901.us-east-1.elb.example.com",
+      "State": {
+       "Code": "active"
+      }
+     },
+     {
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/net/partner-settlement/0000000000000003",
+      "LoadBalancerName": "partner-settlement",
+      "Type": "network",
+      "Scheme": "internet-facing",
+      "DNSName": "partner-settlement-3456789012.elb.us-east-1.example.com",
+      "State": {
+       "Code": "active"
+      }
+     },
+     {
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/ledger-internal/0000000000000004",
+      "LoadBalancerName": "ledger-internal",
+      "Type": "application",
+      "Scheme": "internal",
+      "DNSName": "internal-ledger-internal-4567890123.us-east-1.elb.example.com",
+      "State": {
+       "Code": "active"
+      }
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "elbv2",
+    "describe-listeners",
+    "--load-balancer-arn",
+    "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/checkout-public/0000000000000001",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "Listeners": [
+     {
+      "ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/checkout-public/0000000000000001/0000000000000050",
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/checkout-public/0000000000000001",
+      "Port": 80,
+      "Protocol": "HTTP"
+     },
+     {
+      "ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/checkout-public/0000000000000001/00000000000001bb",
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/checkout-public/0000000000000001",
+      "Port": 443,
+      "Protocol": "HTTPS",
+      "SslPolicy": "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "elbv2",
+    "describe-listeners",
+    "--load-balancer-arn",
+    "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/merchant-portal/0000000000000002",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "Listeners": [
+     {
+      "ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/merchant-portal/0000000000000002/00000000000001bb",
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/merchant-portal/0000000000000002",
+      "Port": 443,
+      "Protocol": "HTTPS",
+      "SslPolicy": "ELBSecurityPolicy-TLS13-1-0-2021-06"
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "elbv2",
+    "describe-listeners",
+    "--load-balancer-arn",
+    "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/net/partner-settlement/0000000000000003",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "Listeners": [
+     {
+      "ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/net/partner-settlement/0000000000000003/00000000000001bb",
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/net/partner-settlement/0000000000000003",
+      "Port": 443,
+      "Protocol": "TLS",
+      "SslPolicy": "ELBSecurityPolicy-2016-08"
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "elbv2",
+    "describe-listeners",
+    "--load-balancer-arn",
+    "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/ledger-internal/0000000000000004",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "Listeners": [
+     {
+      "ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/ledger-internal/0000000000000004/00000000000001bb",
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/ledger-internal/0000000000000004",
+      "Port": 443,
+      "Protocol": "HTTPS",
+      "SslPolicy": "ELBSecurityPolicy-TLS13-1-2-2021-06"
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "apigateway",
+    "get-domain-names",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "items": [
+     {
+      "domainName": "api.payments.example.com",
+      "securityPolicy": "TLS_1_2",
+      "endpointConfiguration": {
+       "types": [
+        "REGIONAL"
+       ]
+      },
+      "domainNameStatus": "AVAILABLE",
+      "regionalCertificateArn": "arn:aws:acm:us-east-1:111122223333:certificate/00000004-0000-4000-8000-000000000004"
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "apigatewayv2",
+    "get-domain-names",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "Items": []
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "acm",
+    "list-certificates",
+    "--includes",
+    "keyTypes=RSA_1024,RSA_2048,RSA_3072,RSA_4096,EC_prime256v1,EC_secp384r1,EC_secp521r1",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "CertificateSummaryList": [
+     {
+      "CertificateArn": "arn:aws:acm:us-east-1:111122223333:certificate/00000001-0000-4000-8000-000000000001",
+      "DomainName": "checkout.payments.example.com",
+      "KeyAlgorithm": "EC-prime256v1",
+      "Type": "AMAZON_ISSUED",
+      "Status": "ISSUED",
+      "InUse": true,
+      "RenewalEligibility": "ELIGIBLE",
+      "NotBefore": "2026-09-15T00:00:00+00:00",
+      "NotAfter": "2027-04-03T00:00:00+00:00"
+     },
+     {
+      "CertificateArn": "arn:aws:acm:us-east-1:111122223333:certificate/00000002-0000-4000-8000-000000000002",
+      "DomainName": "merchants.payments.example.com",
+      "KeyAlgorithm": "RSA-2048",
+      "Type": "AMAZON_ISSUED",
+      "Status": "ISSUED",
+      "InUse": true,
+      "RenewalEligibility": "ELIGIBLE",
+      "NotBefore": "2026-09-15T00:00:00+00:00",
+      "NotAfter": "2027-04-03T00:00:00+00:00"
+     },
+     {
+      "CertificateArn": "arn:aws:acm:us-east-1:111122223333:certificate/00000003-0000-4000-8000-000000000003",
+      "DomainName": "settlement.payments.example.com",
+      "KeyAlgorithm": "RSA-2048",
+      "Type": "IMPORTED",
+      "Status": "ISSUED",
+      "InUse": true,
+      "RenewalEligibility": "ELIGIBLE",
+      "NotBefore": "2026-09-15T00:00:00+00:00",
+      "NotAfter": "2027-04-03T00:00:00+00:00"
+     },
+     {
+      "CertificateArn": "arn:aws:acm:us-east-1:111122223333:certificate/00000004-0000-4000-8000-000000000004",
+      "DomainName": "api.payments.example.com",
+      "KeyAlgorithm": "RSA-2048",
+      "Type": "AMAZON_ISSUED",
+      "Status": "ISSUED",
+      "InUse": true,
+      "RenewalEligibility": "ELIGIBLE",
+      "NotBefore": "2026-09-15T00:00:00+00:00",
+      "NotAfter": "2027-04-03T00:00:00+00:00"
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "acm-pca",
+    "list-certificate-authorities",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "CertificateAuthorities": [
+     {
+      "Arn": "arn:aws:acm-pca:us-east-1:111122223333:certificate-authority/00000021-0000-4000-8000-000000000021",
+      "Type": "ROOT",
+      "Status": "ACTIVE",
+      "UsageMode": "GENERAL_PURPOSE",
+      "CertificateAuthorityConfiguration": {
+       "KeyAlgorithm": "EC_prime256v1",
+       "SigningAlgorithm": "SHA256WITHECDSA",
+       "Subject": {
+        "CommonName": "Acme Payments Terminal Root CA",
+        "Organization": "Acme Payments (example)"
+       }
+      },
+      "NotBefore": "2019-03-01T00:00:00+00:00",
+      "NotAfter": "2039-03-01T00:00:00+00:00"
+     },
+     {
+      "Arn": "arn:aws:acm-pca:us-east-1:111122223333:certificate-authority/00000022-0000-4000-8000-000000000022",
+      "Type": "SUBORDINATE",
+      "Status": "ACTIVE",
+      "UsageMode": "SHORT_LIVED_CERTIFICATE",
+      "CertificateAuthorityConfiguration": {
+       "KeyAlgorithm": "RSA_2048",
+       "SigningAlgorithm": "SHA256WITHRSA",
+       "Subject": {
+        "CommonName": "Acme Payments Service Mesh CA",
+        "Organization": "Acme Payments (example)"
+       }
+      },
+      "NotBefore": "2025-01-15T00:00:00+00:00",
+      "NotAfter": "2030-01-15T00:00:00+00:00"
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "kms",
+    "list-keys",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "Keys": [
+     {
+      "KeyId": "00000031-0000-4000-8000-000000000031",
+      "KeyArn": "arn:aws:kms:us-east-1:111122223333:key/00000031-0000-4000-8000-000000000031"
+     },
+     {
+      "KeyId": "00000032-0000-4000-8000-000000000032",
+      "KeyArn": "arn:aws:kms:us-east-1:111122223333:key/00000032-0000-4000-8000-000000000032"
+     },
+     {
+      "KeyId": "00000033-0000-4000-8000-000000000033",
+      "KeyArn": "arn:aws:kms:us-east-1:111122223333:key/00000033-0000-4000-8000-000000000033"
+     },
+     {
+      "KeyId": "00000034-0000-4000-8000-000000000034",
+      "KeyArn": "arn:aws:kms:us-east-1:111122223333:key/00000034-0000-4000-8000-000000000034"
+     },
+     {
+      "KeyId": "00000035-0000-4000-8000-000000000035",
+      "KeyArn": "arn:aws:kms:us-east-1:111122223333:key/00000035-0000-4000-8000-000000000035"
+     },
+     {
+      "KeyId": "00000036-0000-4000-8000-000000000036",
+      "KeyArn": "arn:aws:kms:us-east-1:111122223333:key/00000036-0000-4000-8000-000000000036"
+     },
+     {
+      "KeyId": "00000037-0000-4000-8000-000000000037",
+      "KeyArn": "arn:aws:kms:us-east-1:111122223333:key/00000037-0000-4000-8000-000000000037"
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "kms",
+    "describe-key",
+    "--key-id",
+    "00000031-0000-4000-8000-000000000031",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "KeyMetadata": {
+     "AWSAccountId": "111122223333",
+     "KeyId": "00000031-0000-4000-8000-000000000031",
+     "Arn": "arn:aws:kms:us-east-1:111122223333:key/00000031-0000-4000-8000-000000000031",
+     "Enabled": true,
+     "Description": "Signs merchant webhook payloads",
+     "KeyUsage": "SIGN_VERIFY",
+     "KeyState": "Enabled",
+     "Origin": "AWS_KMS",
+     "KeyManager": "CUSTOMER",
+     "KeySpec": "RSA_3072",
+     "CustomerMasterKeySpec": "RSA_3072",
+     "MultiRegion": false
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "kms",
+    "describe-key",
+    "--key-id",
+    "00000032-0000-4000-8000-000000000032",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "KeyMetadata": {
+     "AWSAccountId": "111122223333",
+     "KeyId": "00000032-0000-4000-8000-000000000032",
+     "Arn": "arn:aws:kms:us-east-1:111122223333:key/00000032-0000-4000-8000-000000000032",
+     "Enabled": true,
+     "Description": "Signs checkout session tokens (ES256)",
+     "KeyUsage": "SIGN_VERIFY",
+     "KeyState": "Enabled",
+     "Origin": "AWS_KMS",
+     "KeyManager": "CUSTOMER",
+     "KeySpec": "ECC_NIST_P256",
+     "CustomerMasterKeySpec": "ECC_NIST_P256",
+     "MultiRegion": false
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "kms",
+    "describe-key",
+    "--key-id",
+    "00000033-0000-4000-8000-000000000033",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "KeyMetadata": {
+     "AWSAccountId": "111122223333",
+     "KeyId": "00000033-0000-4000-8000-000000000033",
+     "Arn": "arn:aws:kms:us-east-1:111122223333:key/00000033-0000-4000-8000-000000000033",
+     "Enabled": true,
+     "Description": "Decrypts chargeback files from acquiring banks",
+     "KeyUsage": "ENCRYPT_DECRYPT",
+     "KeyState": "Enabled",
+     "Origin": "AWS_KMS",
+     "KeyManager": "CUSTOMER",
+     "KeySpec": "RSA_4096",
+     "CustomerMasterKeySpec": "RSA_4096",
+     "MultiRegion": false
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "kms",
+    "describe-key",
+    "--key-id",
+    "00000034-0000-4000-8000-000000000034",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "KeyMetadata": {
+     "AWSAccountId": "111122223333",
+     "KeyId": "00000034-0000-4000-8000-000000000034",
+     "Arn": "arn:aws:kms:us-east-1:111122223333:key/00000034-0000-4000-8000-000000000034",
+     "Enabled": true,
+     "Description": "Signs release artifacts",
+     "KeyUsage": "SIGN_VERIFY",
+     "KeyState": "Enabled",
+     "Origin": "AWS_KMS",
+     "KeyManager": "CUSTOMER",
+     "KeySpec": "ECC_NIST_EDWARDS25519",
+     "CustomerMasterKeySpec": "ECC_NIST_EDWARDS25519",
+     "MultiRegion": false
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "kms",
+    "describe-key",
+    "--key-id",
+    "00000035-0000-4000-8000-000000000035",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "KeyMetadata": {
+     "AWSAccountId": "111122223333",
+     "KeyId": "00000035-0000-4000-8000-000000000035",
+     "Arn": "arn:aws:kms:us-east-1:111122223333:key/00000035-0000-4000-8000-000000000035",
+     "Enabled": true,
+     "Description": "Receipt signing pilot (ML-DSA-65)",
+     "KeyUsage": "SIGN_VERIFY",
+     "KeyState": "Enabled",
+     "Origin": "AWS_KMS",
+     "KeyManager": "CUSTOMER",
+     "KeySpec": "ML_DSA_65",
+     "CustomerMasterKeySpec": "ML_DSA_65",
+     "MultiRegion": false
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "kms",
+    "describe-key",
+    "--key-id",
+    "00000036-0000-4000-8000-000000000036",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "KeyMetadata": {
+     "AWSAccountId": "111122223333",
+     "KeyId": "00000036-0000-4000-8000-000000000036",
+     "Arn": "arn:aws:kms:us-east-1:111122223333:key/00000036-0000-4000-8000-000000000036",
+     "Enabled": true,
+     "Description": "Card vault data keys",
+     "KeyUsage": "ENCRYPT_DECRYPT",
+     "KeyState": "Enabled",
+     "Origin": "AWS_KMS",
+     "KeyManager": "CUSTOMER",
+     "KeySpec": "SYMMETRIC_DEFAULT",
+     "CustomerMasterKeySpec": "SYMMETRIC_DEFAULT",
+     "MultiRegion": false
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "kms",
+    "describe-key",
+    "--key-id",
+    "00000037-0000-4000-8000-000000000037",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "KeyMetadata": {
+     "AWSAccountId": "111122223333",
+     "KeyId": "00000037-0000-4000-8000-000000000037",
+     "Arn": "arn:aws:kms:us-east-1:111122223333:key/00000037-0000-4000-8000-000000000037",
+     "Enabled": true,
+     "Description": "Default key that protects RDS",
+     "KeyUsage": "ENCRYPT_DECRYPT",
+     "KeyState": "Enabled",
+     "Origin": "AWS_KMS",
+     "KeyManager": "AWS",
+     "KeySpec": "SYMMETRIC_DEFAULT",
+     "CustomerMasterKeySpec": "SYMMETRIC_DEFAULT",
+     "MultiRegion": false
+    }
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "rds",
+    "describe-db-instances",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "DBInstances": [
+     {
+      "DBInstanceIdentifier": "ledger-db",
+      "Engine": "postgres",
+      "EngineVersion": "16.4",
+      "CACertificateIdentifier": "rds-ca-rsa2048-g1",
+      "PubliclyAccessible": false,
+      "Endpoint": {
+       "Address": "ledger-db.c0example0.us-east-1.rds.example.com",
+       "Port": 5432
+      }
+     },
+     {
+      "DBInstanceIdentifier": "reporting-db",
+      "Engine": "postgres",
+      "EngineVersion": "16.4",
+      "CACertificateIdentifier": "rds-ca-ecc384-g1",
+      "PubliclyAccessible": false,
+      "Endpoint": {
+       "Address": "reporting-db.c0example0.us-east-1.rds.example.com",
+       "Port": 5432
+      }
+     }
+    ]
+   },
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "aws",
+    "ec2",
+    "describe-key-pairs",
+    "--region",
+    "us-east-1",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stdout_json": {
+    "KeyPairs": [
+     {
+      "KeyPairId": "key-0example00000001",
+      "KeyName": "bastion-2019",
+      "KeyType": "rsa"
+     },
+     {
+      "KeyPairId": "key-0example00000002",
+      "KeyName": "ops-break-glass",
+      "KeyType": "ed25519"
+     }
+    ]
+   },
+   "stderr": ""
+  }
+ ]
+}

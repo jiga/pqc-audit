@@ -1,0 +1,785 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:0cfd3f28-db5c-5efa-ac5a-b3be21be3417",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-03T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqc-audit",
+          "version": "1.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "acme-logistics"
+    },
+    "properties": [
+      {
+        "name": "pqc-audit:profile",
+        "value": "eo14412"
+      },
+      {
+        "name": "pqc-audit:readiness",
+        "value": "5.0"
+      },
+      {
+        "name": "pqc-audit:baseline",
+        "value": "2026-12-03"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls-1.1",
+      "name": "TLS 1.1",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/EdiGateway/Program.cs",
+            "line": 10,
+            "additionalContext": "CS-TLS-LEGACY: SslProtocols.Tls11"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "classically-broken"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-BCC17E"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls-1.2",
+      "name": "TLS 1.2",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/EdiGateway/Program.cs",
+            "line": 10,
+            "additionalContext": "CS-TLS12: SslProtocols.Tls12"
+          },
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-ops:application-gateway:agw-ops-internal",
+            "additionalContext": "AZURE-APPGW-TLS-POLICY: minimum protocol 1.2 - TLS 1.2 (classical-only) still accepted"
+          },
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:www.logistics.example.net",
+            "additionalContext": "AZURE-AFD-TLS: minimum protocol 1.2 - TLS 1.2 (classical-only) still accepted"
+          },
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:shipper.logistics.example.net",
+            "additionalContext": "AZURE-AFD-TLS: minimum protocol 1.2 - TLS 1.2 (classical-only) still accepted"
+          },
+          {
+            "location": "endpoint:edi.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-NO-TLS13: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2"
+          },
+          {
+            "location": "endpoint:shipper.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:track.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:www.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.2, TLS 1.3"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-58B6BF,PQC-7EA62D,PQC-9FF000,PQC-B465D7,PQC-C9EE46,PQC-F8782D"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/Manifests/ManifestEnvelope.cs",
+            "line": 10,
+            "additionalContext": "CS-RSA-ENCRYPT: RSAEncryptionPadding.OaepSHA256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-3A6292"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "P-256",
+          "curve": "P-256",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/Receipts/ReceiptSigner.cs",
+            "line": 12,
+            "additionalContext": "CS-ECDSA: ECDsa.Create"
+          },
+          {
+            "location": "src/Receipts/ReceiptSigner.cs",
+            "line": 12,
+            "additionalContext": "CS-CURVE: ECCurve.NamedCurves.nistP256"
+          },
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-key:kv-logistics-prod/receipt-signing",
+            "additionalContext": "AZURE-KV-KEY: kv-logistics-prod/receipt-signing: EC-HSM P-256"
+          },
+          {
+            "location": "endpoint:www.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=www.logistics.example.net; issuer=Example Public ECC CA 1; key=ECDSA P-256; sig=ecdsa-with-SHA384; expires=2027-04-03"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-0BF31E,PQC-0C2604,PQC-1F9CD0,PQC-B00E01"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdh",
+      "name": "ECDH",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-edge:application-gateway:agw-tracking",
+            "additionalContext": "AZURE-APPGW-TLS-POLICY: App Gateway policy AppGwSslPolicy20220101S has no PQ key exchange"
+          },
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-partners:application-gateway:agw-carrier-edi",
+            "additionalContext": "AZURE-APPGW-TLS-POLICY: App Gateway policy AppGwSslPolicy20150501 has no PQ key exchange"
+          },
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-ops:application-gateway:agw-ops-internal",
+            "additionalContext": "AZURE-APPGW-TLS-POLICY: custom policy, min 1.2, cipher suites 2"
+          },
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:shipper.logistics.example.net",
+            "additionalContext": "AZURE-AFD-KEX: tlsSettings: no serverTlsGroupPolicy (az CLI older than API 2026-07-01?) - probe to confirm"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-5BA80C,PQC-B12B3E,PQC-B50CBD,PQC-D569F5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls-1.0",
+      "name": "TLS 1.0",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.0"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-partners:application-gateway:agw-carrier-edi",
+            "additionalContext": "AZURE-APPGW-TLS-POLICY: App Gateway policy AppGwSslPolicy20150501 permits TLS 1.0/1.1"
+          },
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-data:storage-account:stlogisticsdocs",
+            "additionalContext": "AZURE-STORAGE-MINTLS: minimum protocol 1.0"
+          },
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-data:sql-server:sql-legacy-billing",
+            "additionalContext": "AZURE-SQL-MINTLS: minimalTlsVersion=None (no minimum enforced)"
+          },
+          {
+            "location": "endpoint:edi.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-LEGACY: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "classically-broken"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-893E9D,PQC-E1164F,PQC-E55F29,PQC-ECE784"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/secp256r1mlkem768-x25519mlkem768",
+      "name": "SecP256r1MLKEM768, X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:www.logistics.example.net",
+            "additionalContext": "AZURE-AFD-KEX: serverTlsGroupPolicy=Standard: SecP256r1MLKEM768 X25519MLKEM768 prime256v1 secp384r1 secp521r1"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "2048",
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-key:kv-logistics-prod/manifest-encryption",
+            "additionalContext": "AZURE-KV-KEY: kv-logistics-prod/manifest-encryption: RSA-HSM 2048"
+          },
+          {
+            "location": "endpoint:edi.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=edi.logistics.example.net; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:edi.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          },
+          {
+            "location": "endpoint:shipper.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=shipper.logistics.example.net; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:shipper.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          },
+          {
+            "location": "endpoint:track.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=track.logistics.example.net; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:track.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-0838E2,PQC-2AF2ED,PQC-3B5A9B,PQC-461305,PQC-6B1769,PQC-E1D267,PQC-ECBAC7"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-3072",
+      "name": "RSA-3072",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "3072",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-key:kv-logistics-prod/customs-filing-signing",
+            "additionalContext": "AZURE-KV-KEY: kv-logistics-prod/customs-filing-signing: RSA 3072"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-3B5A9B"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/05f0eaa23817c8f6f087b5183c44ba87102201dfd1d6563bec387929a096dbb8",
+      "name": "certificate edi.logistics.example.net",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "edi.logistics.example.net",
+          "issuerName": "Example Public RSA CA 2",
+          "notValidBefore": "2026-09-15T00:00:00Z",
+          "notValidAfter": "2027-04-03T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-certificate:kv-logistics-prod/edi-partner-mtls",
+            "additionalContext": "CERT-KEY: CN=edi.logistics.example.net; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "False"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "05f0eaa23817c8f6f087b5183c44ba87102201dfd1d6563bec387929a096dbb8"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-D960B1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/87bbba0360fd54c6f502d544e4a9bc44290dad69240724c0a36eeed72e453840",
+      "name": "certificate shipper.logistics.example.net",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "shipper.logistics.example.net",
+          "issuerName": "Example Public RSA CA 2",
+          "notValidBefore": "2026-09-15T00:00:00Z",
+          "notValidAfter": "2027-04-03T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-certificate:kv-logistics-prod/shipper-portal-tls",
+            "additionalContext": "CERT-KEY: CN=shipper.logistics.example.net; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "False"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "87bbba0360fd54c6f502d544e4a9bc44290dad69240724c0a36eeed72e453840"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-C7A7F4"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdhe-classical",
+      "name": "ECDHE (classical)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "endpoint:edi.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups refu"
+          },
+          {
+            "location": "endpoint:shipper.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+          },
+          {
+            "location": "endpoint:track.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-0550E8,PQC-66574B,PQC-FB1D65"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/x25519mlkem768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "endpoint:www.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768, SecP256r1MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024; classical groups accepted; server pref"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-384",
+      "name": "ECDSA-P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "384",
+          "curve": "P-384",
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "endpoint:www.logistics.example.net:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public ECC CA 1; issuer=Example Root CA E1; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2027-03-12; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-057605"
+        }
+      ]
+    }
+  ]
+}

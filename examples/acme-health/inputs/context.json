@@ -1,0 +1,172 @@
+{
+  "organization": {
+    "name": "Acme Health (fictional example)",
+    "sector": "healthcare (fictional)",
+    "regulatory": [
+      "hipaa",
+      "commercial"
+    ],
+    "_note": "Fictional company: every name, host, account and resource in this context is invented."
+  },
+  "profile": "nist",
+  "assumptions": {
+    "crqc_planning_year": 2030,
+    "note": "Tool default, kept for comparability with the other examples."
+  },
+  "defaults": {
+    "exposure": "unknown",
+    "criticality": "high",
+    "data_secrecy_years": 25,
+    "asset_lifetime_years": 5,
+    "upgradeability": "software"
+  },
+  "components": [
+    {
+      "name": "patient-portal",
+      "paths": [
+        "k8s/clinical"
+      ],
+      "resources": [
+        "gcp:*:target-https-proxy:portal-proxy",
+        "gcp:*:ssl-certificate:portal-cert",
+        "k8s:*/clinical/*"
+      ],
+      "hosts": [
+        "portal.health.example.org",
+        "203.0.113.10",
+        "app.health.example.org",
+        "203.0.113.21"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 25,
+      "owner": "Patient experience team",
+      "_evidence": [
+        "Patients read their records, results and messages here"
+      ]
+    },
+    {
+      "name": "fhir-api",
+      "paths": [
+        "k8s/fhir"
+      ],
+      "resources": [
+        "gcp:*:target-https-proxy:fhir-proxy",
+        "gcp:*:ssl-certificate:fhir-cert",
+        "k8s:*/fhir/*"
+      ],
+      "hosts": [
+        "fhir.health.example.org",
+        "203.0.113.11",
+        "fhir-int.health.example.org"
+      ],
+      "exposure": "internet",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 25,
+      "owner": "Interoperability team",
+      "_evidence": [
+        "Partner apps and clinics fetch full patient records (HL7 FHIR)"
+      ]
+    },
+    {
+      "name": "lab-results-feed",
+      "paths": [
+        "services/labfeed"
+      ],
+      "resources": [
+        "gcp:*:target-ssl-proxy:lab-proxy",
+        "gcp:*:ssl-certificate:lab-cert",
+        "gcp:*:kms:*/labs/*"
+      ],
+      "hosts": [
+        "lab-results.health.example.org",
+        "203.0.113.12"
+      ],
+      "exposure": "partner",
+      "criticality": "high",
+      "data_secrecy_years": 25,
+      "upgradeability": "vendor-dependent",
+      "owner": "Lab integrations team",
+      "_evidence": [
+        "Partner laboratories send results; their TLS stacks set what can be negotiated"
+      ]
+    },
+    {
+      "name": "records-encryption",
+      "paths": [
+        "services/records"
+      ],
+      "resources": [
+        "gcp:*:kms:*/clinical/cryptoKeys/phi-field-wrap",
+        "gcp:*:kms:*/clinical/cryptoKeys/backup-dek"
+      ],
+      "exposure": "internal",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 25,
+      "asset_lifetime_years": 25,
+      "owner": "Records platform team",
+      "_evidence": [
+        "Wrapped data keys are stored next to the encrypted fields for as long as the record is kept"
+      ]
+    },
+    {
+      "name": "consent",
+      "paths": [
+        "services/consent"
+      ],
+      "resources": [
+        "gcp:*:kms:*/clinical/cryptoKeys/consent-signing"
+      ],
+      "exposure": "internal",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 25,
+      "owner": "Privacy engineering",
+      "_evidence": [
+        "Consent signatures must still verify decades later"
+      ]
+    },
+    {
+      "name": "ehr-database",
+      "resources": [
+        "gcp:*:sql:ehr-primary",
+        "gcp:*:target-https-proxy:ehr-internal-proxy",
+        "gcp:*:ssl-certificate:ehr-internal-cert"
+      ],
+      "hosts": [
+        "ehr.internal.health.example.org"
+      ],
+      "exposure": "internal",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 25,
+      "owner": "Data platform team"
+    },
+    {
+      "name": "research-replica",
+      "resources": [
+        "gcp:*:sql:research-replica"
+      ],
+      "exposure": "partner",
+      "criticality": "moderate",
+      "data_secrecy_years": 10,
+      "owner": "Data platform team",
+      "_evidence": [
+        "Pseudonymised extract that a university partner queries from its own network"
+      ]
+    },
+    {
+      "name": "gke-platform",
+      "resources": [
+        "k8s:*/ingress-nginx/*",
+        "gcp:*:kms:*/audit/*"
+      ],
+      "hosts": [
+        "203.0.113.20"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 1,
+      "owner": "Platform team"
+    }
+  ]
+}

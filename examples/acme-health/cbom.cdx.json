@@ -1,0 +1,1378 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:505c95b2-f48b-50ab-8305-002baa6a0b4e",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-03T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqc-audit",
+          "version": "1.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "acme-health"
+    },
+    "properties": [
+      {
+        "name": "pqc-audit:profile",
+        "value": "nist"
+      },
+      {
+        "name": "pqc-audit:readiness",
+        "value": "8.4"
+      },
+      {
+        "name": "pqc-audit:baseline",
+        "value": "2026-12-03"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls-1.2",
+      "name": "TLS 1.2",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "k8s/clinical/portal.yaml",
+            "line": 8,
+            "additionalContext": "CFG-K8S-INGRESS-PROTOCOLS-TLS12: TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)"
+          },
+          {
+            "location": "gcp:acme-health-example:target-https-proxy:portal-proxy",
+            "additionalContext": "GCP-LB-TLS-POLICY: SSL policy clinical-modern: profile MODERN, minTlsVersion 1.2"
+          },
+          {
+            "location": "gcp:acme-health-example:target-https-proxy:ehr-internal-proxy",
+            "additionalContext": "GCP-LB-TLS-POLICY: SSL policy clinical-modern: profile MODERN, minTlsVersion 1.2"
+          },
+          {
+            "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/ingress/portal",
+            "additionalContext": "K8S-INGRESS-PROTOCOLS-TLS12: TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)"
+          },
+          {
+            "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/ingress-nginx/configmap/ingress-nginx-controller",
+            "additionalContext": "K8S-NGINX-PROTOCOLS-TLS12: TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)"
+          },
+          {
+            "location": "endpoint:203.0.113.10:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:203.0.113.11:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:203.0.113.12:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:fhir.health.example.org:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:lab-results.health.example.org:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:portal.health.example.org:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:203.0.113.20:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:203.0.113.21:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:app.health.example.org:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-TLS12: handshake succeeded with TLS 1.2, TLS 1.3"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-0B8C50,PQC-1515D5,PQC-1F9547,PQC-56857D,PQC-5AFEE4,PQC-5D6F39,PQC-7FE662,PQC-AA54BD,PQC-F1DCE6"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "2048",
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "k8s/clinical/portal.yaml",
+            "line": 28,
+            "additionalContext": "K8S-CERTMANAGER-KEY: cert-manager Certificate portal: RSA (default 2048) (privateKey.algorithm not set - cert-manager defaults to RSA 2048)"
+          },
+          {
+            "location": "gcp:acme-health-example:sql:ehr-primary",
+            "additionalContext": "GCP-SQL-CA: CN=Example Cloud SQL Server CA; issuer=Example Cloud SQL Server CA; key=RSA-2048; sig=sha256WithRSA; expires=2035-03-01;"
+          },
+          {
+            "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/certificate/portal",
+            "additionalContext": "K8S-CERTMANAGER-KEY: cert-manager Certificate portal: RSA (default 2048)"
+          },
+          {
+            "location": "endpoint:203.0.113.11:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=fhir.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:203.0.113.11:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          },
+          {
+            "location": "endpoint:203.0.113.12:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=lab-results.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:203.0.113.12:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          },
+          {
+            "location": "endpoint:fhir.health.example.org:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=fhir.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:fhir.health.example.org:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          },
+          {
+            "location": "endpoint:lab-results.health.example.org:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=lab-results.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:lab-results.health.example.org:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          },
+          {
+            "location": "endpoint:203.0.113.20:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=kube-apiserver; issuer=Example GKE Cluster CA; key=RSA-2048; sig=sha256WithRSA; expires=2027-01-01"
+          },
+          {
+            "location": "endpoint:203.0.113.20:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example GKE Cluster CA; issuer=Example GKE Cluster CA; key=RSA-2048; sig=sha256WithRSA; expires=2030-01-01; CA"
+          },
+          {
+            "location": "endpoint:203.0.113.21:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=app.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:203.0.113.21:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          },
+          {
+            "location": "endpoint:app.health.example.org:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=app.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:app.health.example.org:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-01D9A9,PQC-0B01C9,PQC-3ECE23,PQC-4BFAB1,PQC-54A64A,PQC-58A8F7,PQC-5E145D,PQC-68316E,PQC-77170B,PQC-FE99CE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "P-256",
+          "curve": "P-256",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "k8s/fhir/fhir-internal.yaml",
+            "line": 12,
+            "additionalContext": "K8S-CERTMANAGER-KEY: cert-manager Certificate fhir-internal: ECDSA P-256"
+          },
+          {
+            "location": "gcp:acme-health-example:kms:us/keyRings/labs/cryptoKeys/result-signing",
+            "additionalContext": "GCP-KMS-KEY: Cloud KMS key spec EC_SIGN_P256_SHA256; purpose ASYMMETRIC_SIGN; protection HSM"
+          },
+          {
+            "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/certificate/fhir-internal",
+            "additionalContext": "K8S-CERTMANAGER-KEY: cert-manager Certificate fhir-internal: ECDSA P-256"
+          },
+          {
+            "location": "endpoint:203.0.113.10:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=portal.health.example.org; issuer=Example Public ECC CA 1; key=ECDSA P-256; sig=ecdsa-with-SHA384; expires=2027-04-03"
+          },
+          {
+            "location": "endpoint:portal.health.example.org:443",
+            "additionalContext": "PROBE-TLS-CERT: CN=portal.health.example.org; issuer=Example Public ECC CA 1; key=ECDSA P-256; sig=ecdsa-with-SHA384; expires=2027-04-03"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-05200A,PQC-A3214A,PQC-B40CE3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/eddsa",
+      "name": "EdDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "services/consent/sign.go",
+            "line": 9,
+            "additionalContext": "GO-ED25519: ed25519.Sign("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-17D0D9"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/classical-ec-dhe-groups",
+      "name": "classical (EC)DHE groups",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "services/labfeed/client.go",
+            "line": 13,
+            "additionalContext": "GO-CURVE-PREFS: groups: tls.X25519, tls.CurveP256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-7749E1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "services/records/fieldcrypt/wrap.go",
+            "line": 14,
+            "additionalContext": "GO-RSA-ENCRYPT: rsa.EncryptOAEP("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-8E13C8"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/ac8eb2835b8dd46091ab1ca28d89a101a64ce1e3b85f0c0e0dbceb02942ffe5c",
+      "name": "certificate portal.health.example.org",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "portal.health.example.org",
+          "issuerName": "Example Public ECC CA 1",
+          "notValidBefore": "2026-09-15T00:00:00Z",
+          "notValidAfter": "2027-04-03T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/ecdsa-p-256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:ssl-certificate:portal-cert",
+            "additionalContext": "CERT-KEY: CN=portal.health.example.org; issuer=Example Public ECC CA 1; key=ECDSA P-256; sig=ecdsa-with-SHA384; expires=2027-04-03"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "ecdsa-with-SHA384"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "False"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "ac8eb2835b8dd46091ab1ca28d89a101a64ce1e3b85f0c0e0dbceb02942ffe5c"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-BBBCC8"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-384",
+      "name": "ECDSA-P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "384",
+          "curve": "P-384",
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:sql:research-replica",
+            "additionalContext": "GCP-SQL-CA: CN=Example Cloud SQL Server CA (ECC); issuer=Example Cloud SQL Server CA (ECC); key=ECDSA P-384; sig=ecdsa-with-SHA384; "
+          },
+          {
+            "location": "endpoint:203.0.113.10:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public ECC CA 1; issuer=Example Root CA E1; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2027-03-12; CA"
+          },
+          {
+            "location": "endpoint:portal.health.example.org:443",
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public ECC CA 1; issuer=Example Root CA E1; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2027-03-12; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-10BCC3,PQC-E3208D"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/270483881a8515b72654ba9dbce3a2e2f491c3a2def0b4e71bb9cfa363334dd3",
+      "name": "certificate Example Public ECC CA 1",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "Example Public ECC CA 1",
+          "issuerName": "Example Root CA E1",
+          "notValidBefore": "2024-03-13T00:00:00Z",
+          "notValidAfter": "2027-03-12T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/ecdsa-p-384"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:ssl-certificate:portal-cert",
+            "additionalContext": "CERT-CA-KEY: CN=Example Public ECC CA 1; issuer=Example Root CA E1; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2027-03-12; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "ecdsa-with-SHA384"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "270483881a8515b72654ba9dbce3a2e2f491c3a2def0b4e71bb9cfa363334dd3"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-255768"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls-1.0",
+      "name": "TLS 1.0",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.0"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:target-https-proxy:fhir-proxy",
+            "additionalContext": "GCP-LB-TLS-POLICY: fhir-proxy has no sslPolicy: Google's default COMPATIBLE profile accepts TLS 1.0/1.1"
+          },
+          {
+            "location": "gcp:acme-health-example:target-ssl-proxy:lab-proxy",
+            "additionalContext": "GCP-LB-TLS-POLICY: SSL policy lab-legacy: profile COMPATIBLE, minTlsVersion 1.0"
+          },
+          {
+            "location": "endpoint:203.0.113.11:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-LEGACY: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:203.0.113.12:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-LEGACY: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:fhir.health.example.org:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-LEGACY: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3"
+          },
+          {
+            "location": "endpoint:lab-results.health.example.org:443",
+            "additionalContext": "PROBE-TLS-PROTOCOL-LEGACY: handshake succeeded with TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "classically-broken"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-5337D6,PQC-B976FF,PQC-D8B27A,PQC-F42DEC"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/75fdc623c746c3b83d1d716f7084a2355ebf228b600dd7a8e48ff4a30129ed2f",
+      "name": "certificate fhir.health.example.org",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "fhir.health.example.org",
+          "issuerName": "Example Public RSA CA 2",
+          "notValidBefore": "2026-09-15T00:00:00Z",
+          "notValidAfter": "2027-04-03T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:ssl-certificate:fhir-cert",
+            "additionalContext": "CERT-KEY: CN=fhir.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "False"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "75fdc623c746c3b83d1d716f7084a2355ebf228b600dd7a8e48ff4a30129ed2f"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-9EBEAE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/f88d013fa705a4ead9b5f6294161dfcd783f91155f406fe3537a1334de2f2df7",
+      "name": "certificate Example Public RSA CA 2",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "Example Public RSA CA 2",
+          "issuerName": "Example Root CA R1",
+          "notValidBefore": "2024-03-13T00:00:00Z",
+          "notValidAfter": "2027-03-12T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:ssl-certificate:fhir-cert",
+            "additionalContext": "CERT-CA-KEY: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          },
+          {
+            "location": "gcp:acme-health-example:ssl-certificate:lab-cert",
+            "additionalContext": "CERT-CA-KEY: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          },
+          {
+            "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/secret/portal-tls",
+            "additionalContext": "CERT-CA-KEY: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "f88d013fa705a4ead9b5f6294161dfcd783f91155f406fe3537a1334de2f2df7"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-3EFB79,PQC-777B4D,PQC-D7EA80"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdh",
+      "name": "ECDH",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:target-https-proxy:ehr-internal-proxy",
+            "additionalContext": "GCP-LB-KEX: ehr-internal-proxy: GCP SSL policies do not list key-exchange groups - probe the frontend"
+          },
+          {
+            "location": "gcp:acme-health-example:target-ssl-proxy:lab-proxy",
+            "additionalContext": "GCP-LB-KEX: lab-proxy: GCP SSL policies do not list key-exchange groups - probe the frontend"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "unknown"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-4C9D9F,PQC-C497EE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/369b97baa2b7d533c0e37c0de3463982582977e0dbce80f049cee9e5c1c979c0",
+      "name": "certificate ehr.internal.health.example.org",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "ehr.internal.health.example.org",
+          "issuerName": "Acme Health Internal CA",
+          "notValidBefore": "2026-09-15T00:00:00Z",
+          "notValidAfter": "2027-04-03T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:ssl-certificate:ehr-internal-cert",
+            "additionalContext": "CERT-KEY: CN=ehr.internal.health.example.org; issuer=Acme Health Internal CA; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "False"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "369b97baa2b7d533c0e37c0de3463982582977e0dbce80f049cee9e5c1c979c0"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-336039"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/d6d31dce46b56abaf85b4ab07e3474ea7cc2c3871252ced014f3678a2a2c174c",
+      "name": "certificate Acme Health Internal CA",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "Acme Health Internal CA",
+          "issuerName": "Acme Health Internal CA",
+          "notValidBefore": "2025-01-01T00:00:00Z",
+          "notValidAfter": "2035-01-01T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:ssl-certificate:ehr-internal-cert",
+            "additionalContext": "CERT-CA-KEY: CN=Acme Health Internal CA; issuer=Acme Health Internal CA; key=RSA-2048; sig=sha256WithRSA; expires=2035-01-01; CA"
+          },
+          {
+            "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/secret/fhir-int-tls",
+            "additionalContext": "CERT-CA-KEY: CN=Acme Health Internal CA; issuer=Acme Health Internal CA; key=RSA-2048; sig=sha256WithRSA; expires=2035-01-01; CA"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "True"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "d6d31dce46b56abaf85b4ab07e3474ea7cc2c3871252ced014f3678a2a2c174c"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-3CBD95,PQC-D7EA80"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/adc017b07b04d57d9cb5872ddc41b7cfdf840eac102a1c9da4dba87c4f8ec3aa",
+      "name": "certificate lab-results.health.example.org",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "lab-results.health.example.org",
+          "issuerName": "Example Public RSA CA 2",
+          "notValidBefore": "2026-09-15T00:00:00Z",
+          "notValidAfter": "2027-04-03T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:ssl-certificate:lab-cert",
+            "additionalContext": "CERT-KEY: CN=lab-results.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "False"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "adc017b07b04d57d9cb5872ddc41b7cfdf840eac102a1c9da4dba87c4f8ec3aa"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-29129A"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-3072",
+      "name": "RSA-3072",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "parameterSetIdentifier": "3072",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:kms:us/keyRings/clinical/cryptoKeys/phi-field-wrap",
+            "additionalContext": "GCP-KMS-KEY: Cloud KMS key spec RSA_DECRYPT_OAEP_3072_SHA256; purpose ASYMMETRIC_DECRYPT; protection HSM"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-E20B19"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/eddsa-ed25519",
+      "name": "EdDSA-Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "Ed25519",
+          "curve": "Ed25519",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:kms:us/keyRings/clinical/cryptoKeys/consent-signing",
+            "additionalContext": "GCP-KMS-KEY: Cloud KMS key spec EC_SIGN_ED25519; purpose ASYMMETRIC_SIGN; protection SOFTWARE"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-6A1C12"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-dsa-65",
+      "name": "ML-DSA-65",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 3
+        },
+        "oid": "2.16.840.1.101.3.4.3.18"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "gcp:acme-health-example:kms:us/keyRings/audit/cryptoKeys/audit-log-signing",
+            "additionalContext": "GCP-KMS-KEY: Cloud KMS key spec PQ_SIGN_ML_DSA_65; purpose ASYMMETRIC_SIGN; protection SOFTWARE"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/ba66fad195c6d609e0af9f6f42774b203a6be874113a5324e1664e2822aa2202",
+      "name": "certificate app.health.example.org",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "app.health.example.org",
+          "issuerName": "Example Public RSA CA 2",
+          "notValidBefore": "2026-09-15T00:00:00Z",
+          "notValidAfter": "2027-04-03T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/secret/portal-tls",
+            "additionalContext": "CERT-KEY: CN=app.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "False"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "ba66fad195c6d609e0af9f6f42774b203a6be874113a5324e1664e2822aa2202"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-AB689C"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/e8125dba1b4727ac08950183d9a94b3b3dab1dcccb7614f68b03ffc92388a7eb",
+      "name": "certificate fhir-int.health.example.org",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "fhir-int.health.example.org",
+          "issuerName": "Acme Health Internal CA",
+          "notValidBefore": "2026-09-15T00:00:00Z",
+          "notValidAfter": "2027-04-03T00:00:00Z",
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/algorithm/ecdsa-p-256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/secret/fhir-int-tls",
+            "additionalContext": "CERT-KEY: CN=fhir-int.health.example.org; issuer=Acme Health Internal CA; key=ECDSA P-256; sig=sha256WithRSA; expires=2027-04-03"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:signature-algorithm",
+          "value": "sha256WithRSA"
+        },
+        {
+          "name": "pqc-audit:is-ca",
+          "value": "False"
+        },
+        {
+          "name": "pqc-audit:fingerprint-sha256",
+          "value": "e8125dba1b4727ac08950183d9a94b3b3dab1dcccb7614f68b03ffc92388a7eb"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-29ED44"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/x25519mlkem768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "endpoint:203.0.113.10:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768; classical groups accepted; server pref"
+          },
+          {
+            "location": "endpoint:203.0.113.11:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768; classical groups accepted; server pref"
+          },
+          {
+            "location": "endpoint:fhir.health.example.org:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768; classical groups accepted; server pref"
+          },
+          {
+            "location": "endpoint:portal.health.example.org:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768; classical groups accepted; server pref"
+          },
+          {
+            "location": "endpoint:203.0.113.21:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768; classical groups accepted; server pref"
+          },
+          {
+            "location": "endpoint:app.health.example.org:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768; classical groups accepted; server pref"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "pq-safe-not-cnsa"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdhe-classical",
+      "name": "ECDHE (classical)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "endpoint:203.0.113.12:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+          },
+          {
+            "location": "endpoint:lab-results.health.example.org:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+          },
+          {
+            "location": "endpoint:203.0.113.20:443",
+            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-4AFB0C,PQC-680654"
+        }
+      ]
+    }
+  ]
+}

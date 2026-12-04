@@ -1,0 +1,113 @@
+{
+  "tool": "pqc-audit",
+  "version": "1.1.0",
+  "baseline_as_of": "2026-12-03",
+  "kind": "plan",
+  "generated": "2026-12-03",
+  "target": "github.com/mastodon/mastodon @ b9f92659ee91",
+  "profile": "nist",
+  "workstreams": [
+    {
+      "key": "sig-code",
+      "title": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)",
+      "short": "ML-DSA in application code",
+      "action": 5,
+      "issues": [
+        "PQC-589913",
+        "PQC-65B7AE",
+        "PQC-AB56F5",
+        "PQC-04E996",
+        "PQC-5C383D",
+        "PQC-36EDF5",
+        "PQC-A7B9B8",
+        "PQC-ED4DE7"
+      ],
+      "effort_weeks": 3.9,
+      "owners": [
+        "Application engineering",
+        "Mastodon federation maintainers (with the wider fediverse)",
+        "Mastodon maintainers (FASP, experimental)",
+        "Mastodon maintainers (development and CI setup)"
+      ],
+      "platforms": [
+        "openssl",
+        "ruby"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "web-push",
+      "title": "Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it",
+      "short": "Web Push payloads",
+      "action": 5,
+      "issues": [
+        "PQC-7C0049",
+        "PQC-81E39F",
+        "PQC-76F236"
+      ],
+      "effort_weeks": 1.4,
+      "owners": [
+        "Mastodon maintainers (development and CI setup)",
+        "Mastodon notifications maintainers (depends on browsers and push services)"
+      ],
+      "platforms": [
+        "ruby"
+      ],
+      "tier": "P1",
+      "accepted": 1
+    },
+    {
+      "key": "private-key-in-repo",
+      "title": "Remove private keys from source control, rotate, and purge history",
+      "short": "Private keys out of git",
+      "action": 4,
+      "issues": [
+        "PQC-A47ACF",
+        "PQC-7265BA"
+      ],
+      "effort_weeks": 0.5,
+      "owners": [
+        "Security engineering"
+      ],
+      "platforms": [
+        "git"
+      ],
+      "tier": "P3",
+      "accepted": 0
+    },
+    {
+      "key": "weak-hash",
+      "title": "Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses",
+      "short": "Replace weak hashes",
+      "action": 5,
+      "issues": [
+        "PQC-FBB76C"
+      ],
+      "effort_weeks": 0.2,
+      "owners": [
+        "Application engineering"
+      ],
+      "platforms": [
+        "ruby"
+      ],
+      "tier": "P3",
+      "accepted": 0
+    }
+  ],
+  "phase0": [
+    "Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates",
+    "Confirm the compliance profile and regulatory scope in .pqc/context.json",
+    "Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component",
+    "Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score",
+    "Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)",
+    "Publish the CBOM (cbom.cdx.json) and regenerate it in CI",
+    "Run pqc-audit in CI with SARIF upload to block new classical-only crypto",
+    "Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)",
+    "Open a POA&M register for anything that cannot meet its deadline (NSA action 6)",
+    "Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and signing keys, and turn off classical-only key exchange? Measure it once",
+    "Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent 'rotate now' requests as possible phishing that uses the PQC headlines as a pretext",
+    "Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys",
+    "Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pqc-audit",
+  "version": "1.1.0",
+  "description": "Post-quantum cryptography readiness audit (NSA PP-26-4956 / CNSA 2.0 / EO 14412 / NIST): inventories crypto in code and infrastructure, ranks risk by deployment context, and writes a remediation plan plus executive and engineering reports (HTML/PDF/CBOM/SARIF).",
+  "author": {
+    "name": "j2p2",
+    "url": "https://github.com/jiga"
+  },
+  "license": "LicenseRef-PQC-Audit-Community-1.0",
+  "keywords": [
+    "pqc",
+    "post-quantum",
+    "cnsa-2.0",
+    "ml-kem",
+    "ml-dsa",
+    "cbom",
+    "crypto-inventory",
+    "security-audit"
+  ],
+  "homepage": "https://github.com/jiga/pqc-audit",
+  "repository": "https://github.com/jiga/pqc-audit"
+}

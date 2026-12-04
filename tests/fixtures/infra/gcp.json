@@ -1,0 +1,305 @@
+{
+ "collector": "gcp",
+ "synthetic": true,
+ "commands": [
+  {
+   "argv": [
+    "gcloud",
+    "config",
+    "get-value",
+    "project"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout": "demo-proj\n"
+  },
+  {
+   "argv": [
+    "gcloud",
+    "compute",
+    "ssl-policies",
+    "list",
+    "--project",
+    "demo-proj",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "name": "modern-12",
+     "profile": "MODERN",
+     "minTlsVersion": "TLS_1_2"
+    },
+    {
+     "name": "legacy",
+     "profile": "COMPATIBLE",
+     "minTlsVersion": "TLS_1_0"
+    }
+   ]
+  },
+  {
+   "argv": [
+    "gcloud",
+    "compute",
+    "ssl-certificates",
+    "list",
+    "--project",
+    "demo-proj",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "name": "www-cert",
+     "type": "SELF_MANAGED",
+     "certificate": "-----BEGIN CERTIFICATE-----\nMIIBiDCCAS+gAwIBAgIUGbIt3Rghg3XfV9Cz7bRtO04bOx8wCgYIKoZIzj0EAwIw\nGjEYMBYGA1UEAwwPd3d3LmV4YW1wbGUubmV0MB4XDTI2MTIwMzE5MTMxNloXDTI3\nMTIwMzE5MTMxNlowGjEYMBYGA1UEAwwPd3d3LmV4YW1wbGUubmV0MFkwEwYHKoZI\nzj0CAQYIKoZIzj0DAQcDQgAEjSNlbYq+vHFhZ0feZVowsj8T7CDPvu2y1kR0Nlqv\n2efYFYETqU3oy8OcvlCkRFJcQsTHTkZHjERABzfTMXFiXaNTMFEwHQYDVR0OBBYE\nFLIgy/GgjZM3tKv31PbvOPvt3PDkMB8GA1UdIwQYMBaAFLIgy/GgjZM3tKv31Pbv\nOPvt3PDkMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDRwAwRAIgEBXuZdcx\n0cyPNfg2AsioClCLQIblwcG7rbvx+MQMM6kCIE+LY2imyAdR+C4Ng7NbU2HdiitQ\nBjzlBq1o86AJEl3g\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIFFDCCAvygAwIBAgITe0sQWzI0IADXzohWeIUj4yXc/jANBgkqhkiG9w0BAQsF\nADAaMRgwFgYDVQQDDA9FeGFtcGxlIFJvb3QgQ0EwHhcNMjYxMjAzMTkxMzE2WhcN\nMzYxMTMwMTkxMzE2WjAaMRgwFgYDVQQDDA9FeGFtcGxlIFJvb3QgQ0EwggIiMA0G\nCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQCtJh0Sb4ahVXs1f5whV7OzDqDFpmOb\nTJZcsHwiBIwWj1ULo7Pq2pPVPKnfignHEj6wtj//TnqNKypCV3i5QbIr+63OO2mt\ngZBjthFLs52T14mlTZV0jrrK5xufeLZJmwfc3Todd7E2f7Dw35Oky0ErokFxWiY7\nmC7c7QycHTpzinhQCAQzm+4HyIO79mxpSKpIgoRySqmvJV2esYrAJ5EARHZPQkSD\n3BaXLps/NVD7iQHhsHNU66cIhCnfZS2Iz5w+7tOmBLdODMIioO8veEzgRfxyKSLE\nHj0z3k2mUIW9EqvApm+CjstLmEEWcCwuwBumXgO7p5CgUFlPBTdw49YAaOxoS/b4\nXLm5nAH6GlsK+pJ4eF62piubLcXTfBLTTJF1jY9N88DZTo4OWyJZhinKzNymUFVJ\nQqNn0eOKhruruCmZAnAaqbe0pZY69lfA0HVRWvZJEZlgUFxHAAE+IYf2EMdOD27F\nr8VscC4TDFL2TMBCO2tKdBzIGCaEMPbYfpqlh9i1wbsqG42ot9R+oG1+aJU0nHZ3\na27xu+d6BY3+AcMxbQynY96AugxTdZusuvjNpbYZKaNXRLaScojSr5L5oY+KiOM7\nDsfXAq2I0xfHPrT0kKJiwcnXw/4zcI90UpgmJDqSMCpkgrNATFdDgdCFSJt6UciE\n0ouIx6sBJZB2bwIDAQABo1MwUTAdBgNVHQ4EFgQUlmAYBmFAe1UrZ73XCBKITR+/\ndpAwHwYDVR0jBBgwFoAUlmAYBmFAe1UrZ73XCBKITR+/dpAwDwYDVR0TAQH/BAUw\nAwEB/zANBgkqhkiG9w0BAQsFAAOCAgEATHhtfiaYDWr/UG02vKAoam9XIvuexGg/\n8oJfBD44a9LBi0XjjxZPoDga20Tq+ky9YXbfl52xpIQSzMhQn7h6WPkiYeehHM07\nRy4/stMK/ND7QSIXuRBYDFp9R1fYtrEk//UxM42HWQFCB9OV5azrYN6juPvnM6LM\nErowMP+8scJJZ7dIOxqgLw1Z7Wkx40DxnXJu27+semusEOTDr7+WZSYERbbpyAc9\nVFvtPkeF0QCaouWlqEV7/7zY2/PbEeo9xD0s5F63WbwZ9CUwgD9pI+dBLsZcjtCM\nseYvpoV95k7kNPHj3Z4suNAe/O6XnQEY6oyFbgkHFm2wXzoJIIb32R56pHRTM/OS\n41D7Lbru/vllpy0zqjEDG5+42sD0Rh3bb7aJmXxFehkzZHJMy/exR0tef7Msim11\nyCTQJT1TgI2Uv2zcad5tu2I2Ya9AFQbNdVxk+kx1dE9E8PMYlxM0gVk7LUPcboV4\nBGAriyBkhIT37n14Wk0iPXdXPNkKvPCLxlAyl1wmonWyPFrS9v0EwA/Jysz3qshq\nzv1zVmCbDYaYpaflcMAlXunF6pX3UqUvvEu7m7BcWkkK2A+g2OC6oXgaehCKYvMn\ncG7nPzGLg78/CTzGIDuptQNB4sGQ3uq2z+XIuFvhUzUaML+pfMRSyMnePt3VXsF+\nhBABUsFtqvk=\n-----END CERTIFICATE-----\n",
+     "subjectAlternativeNames": [
+      "www.example.net"
+     ]
+    },
+    {
+     "name": "managed-cert",
+     "type": "MANAGED",
+     "managed": {
+      "domains": [
+       "app.example.net"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "argv": [
+    "gcloud",
+    "compute",
+    "forwarding-rules",
+    "list",
+    "--project",
+    "demo-proj",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "name": "www-fr",
+     "IPAddress": "203.0.113.10",
+     "portRange": "443-443",
+     "loadBalancingScheme": "EXTERNAL_MANAGED",
+     "target": "https://www.googleapis.com/compute/v1/projects/demo-proj/global/targetHttpsProxies/www-proxy"
+    }
+   ]
+  },
+  {
+   "argv": [
+    "gcloud",
+    "compute",
+    "target-https-proxies",
+    "list",
+    "--project",
+    "demo-proj",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "name": "www-proxy",
+     "sslPolicy": "https://www.googleapis.com/compute/v1/projects/demo-proj/global/sslPolicies/modern-12",
+     "sslCertificates": [
+      "https://www.googleapis.com/compute/v1/projects/demo-proj/global/sslCertificates/www-cert"
+     ]
+    },
+    {
+     "name": "app-proxy",
+     "sslCertificates": [
+      "https://www.googleapis.com/compute/v1/projects/demo-proj/global/sslCertificates/managed-cert"
+     ]
+    }
+   ]
+  },
+  {
+   "argv": [
+    "gcloud",
+    "compute",
+    "target-ssl-proxies",
+    "list",
+    "--project",
+    "demo-proj",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": []
+  },
+  {
+   "argv": [
+    "gcloud",
+    "asset",
+    "search-all-resources",
+    "--scope",
+    "projects/demo-proj",
+    "--asset-types",
+    "cloudkms.googleapis.com/CryptoKey",
+    "--project",
+    "demo-proj",
+    "--format",
+    "json"
+   ],
+   "rc": 1,
+   "stderr": "Cloud Asset API has not been used in project demo-proj",
+   "stdout": ""
+  },
+  {
+   "argv": [
+    "gcloud",
+    "kms",
+    "locations",
+    "list",
+    "--project",
+    "demo-proj",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "locationId": "global"
+    },
+    {
+     "locationId": "us-east1"
+    }
+   ]
+  },
+  {
+   "argv": [
+    "gcloud",
+    "kms",
+    "keyrings",
+    "list",
+    "--location",
+    "global",
+    "--project",
+    "demo-proj",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "name": "projects/demo-proj/locations/global/keyRings/app"
+    }
+   ]
+  },
+  {
+   "argv": [
+    "gcloud",
+    "kms",
+    "keyrings",
+    "list",
+    "--location",
+    "us-east1",
+    "--project",
+    "demo-proj",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": []
+  },
+  {
+   "argv": [
+    "gcloud",
+    "kms",
+    "keys",
+    "list",
+    "--keyring",
+    "app",
+    "--location",
+    "global",
+    "--project",
+    "demo-proj",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "name": "projects/demo-proj/locations/global/keyRings/app/cryptoKeys/signer",
+     "purpose": "ASYMMETRIC_SIGN",
+     "versionTemplate": {
+      "algorithm": "EC_SIGN_P256_SHA256",
+      "protectionLevel": "HSM"
+     }
+    },
+    {
+     "name": "projects/demo-proj/locations/global/keyRings/app/cryptoKeys/pq-signer",
+     "purpose": "ASYMMETRIC_SIGN",
+     "versionTemplate": {
+      "algorithm": "PQ_SIGN_ML_DSA_87",
+      "protectionLevel": "SOFTWARE"
+     }
+    },
+    {
+     "name": "projects/demo-proj/locations/global/keyRings/app/cryptoKeys/wrap",
+     "purpose": "ASYMMETRIC_DECRYPT",
+     "versionTemplate": {
+      "algorithm": "RSA_DECRYPT_OAEP_3072_SHA256",
+      "protectionLevel": "HSM"
+     }
+    },
+    {
+     "name": "projects/demo-proj/locations/global/keyRings/app/cryptoKeys/data",
+     "purpose": "ENCRYPT_DECRYPT",
+     "versionTemplate": {
+      "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+      "protectionLevel": "SOFTWARE"
+     }
+    }
+   ]
+  },
+  {
+   "argv": [
+    "gcloud",
+    "sql",
+    "instances",
+    "list",
+    "--project",
+    "demo-proj",
+    "--format",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "name": "orders-sql",
+     "settings": {
+      "ipConfiguration": {
+       "ipv4Enabled": true,
+       "authorizedNetworks": [
+        {
+         "value": "0.0.0.0/0"
+        }
+       ]
+      }
+     },
+     "serverCaCert": {
+      "cert": "-----BEGIN CERTIFICATE-----\nMIIFFDCCAvygAwIBAgITe0sQWzI0IADXzohWeIUj4yXc/jANBgkqhkiG9w0BAQsF\nADAaMRgwFgYDVQQDDA9FeGFtcGxlIFJvb3QgQ0EwHhcNMjYxMjAzMTkxMzE2WhcN\nMzYxMTMwMTkxMzE2WjAaMRgwFgYDVQQDDA9FeGFtcGxlIFJvb3QgQ0EwggIiMA0G\nCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQCtJh0Sb4ahVXs1f5whV7OzDqDFpmOb\nTJZcsHwiBIwWj1ULo7Pq2pPVPKnfignHEj6wtj//TnqNKypCV3i5QbIr+63OO2mt\ngZBjthFLs52T14mlTZV0jrrK5xufeLZJmwfc3Todd7E2f7Dw35Oky0ErokFxWiY7\nmC7c7QycHTpzinhQCAQzm+4HyIO79mxpSKpIgoRySqmvJV2esYrAJ5EARHZPQkSD\n3BaXLps/NVD7iQHhsHNU66cIhCnfZS2Iz5w+7tOmBLdODMIioO8veEzgRfxyKSLE\nHj0z3k2mUIW9EqvApm+CjstLmEEWcCwuwBumXgO7p5CgUFlPBTdw49YAaOxoS/b4\nXLm5nAH6GlsK+pJ4eF62piubLcXTfBLTTJF1jY9N88DZTo4OWyJZhinKzNymUFVJ\nQqNn0eOKhruruCmZAnAaqbe0pZY69lfA0HVRWvZJEZlgUFxHAAE+IYf2EMdOD27F\nr8VscC4TDFL2TMBCO2tKdBzIGCaEMPbYfpqlh9i1wbsqG42ot9R+oG1+aJU0nHZ3\na27xu+d6BY3+AcMxbQynY96AugxTdZusuvjNpbYZKaNXRLaScojSr5L5oY+KiOM7\nDsfXAq2I0xfHPrT0kKJiwcnXw/4zcI90UpgmJDqSMCpkgrNATFdDgdCFSJt6UciE\n0ouIx6sBJZB2bwIDAQABo1MwUTAdBgNVHQ4EFgQUlmAYBmFAe1UrZ73XCBKITR+/\ndpAwHwYDVR0jBBgwFoAUlmAYBmFAe1UrZ73XCBKITR+/dpAwDwYDVR0TAQH/BAUw\nAwEB/zANBgkqhkiG9w0BAQsFAAOCAgEATHhtfiaYDWr/UG02vKAoam9XIvuexGg/\n8oJfBD44a9LBi0XjjxZPoDga20Tq+ky9YXbfl52xpIQSzMhQn7h6WPkiYeehHM07\nRy4/stMK/ND7QSIXuRBYDFp9R1fYtrEk//UxM42HWQFCB9OV5azrYN6juPvnM6LM\nErowMP+8scJJZ7dIOxqgLw1Z7Wkx40DxnXJu27+semusEOTDr7+WZSYERbbpyAc9\nVFvtPkeF0QCaouWlqEV7/7zY2/PbEeo9xD0s5F63WbwZ9CUwgD9pI+dBLsZcjtCM\nseYvpoV95k7kNPHj3Z4suNAe/O6XnQEY6oyFbgkHFm2wXzoJIIb32R56pHRTM/OS\n41D7Lbru/vllpy0zqjEDG5+42sD0Rh3bb7aJmXxFehkzZHJMy/exR0tef7Msim11\nyCTQJT1TgI2Uv2zcad5tu2I2Ya9AFQbNdVxk+kx1dE9E8PMYlxM0gVk7LUPcboV4\nBGAriyBkhIT37n14Wk0iPXdXPNkKvPCLxlAyl1wmonWyPFrS9v0EwA/Jysz3qshq\nzv1zVmCbDYaYpaflcMAlXunF6pX3UqUvvEu7m7BcWkkK2A+g2OC6oXgaehCKYvMn\ncG7nPzGLg78/CTzGIDuptQNB4sGQ3uq2z+XIuFvhUzUaML+pfMRSyMnePt3VXsF+\nhBABUsFtqvk=\n-----END CERTIFICATE-----\n"
+     }
+    }
+   ]
+  }
+ ]
+}

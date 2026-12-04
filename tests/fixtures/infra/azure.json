@@ -1,0 +1,282 @@
+{
+ "collector": "azure",
+ "synthetic": true,
+ "commands": [
+  {
+   "argv": [
+    "az",
+    "account",
+    "show",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": {
+    "id": "00000000-1111-2222-3333-444444444444",
+    "name": "prod"
+   }
+  },
+  {
+   "argv": [
+    "az",
+    "network",
+    "application-gateway",
+    "list",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "name": "agw-shop",
+     "resourceGroup": "rg-web",
+     "sslPolicy": {
+      "policyType": "Predefined",
+      "policyName": "AppGwSslPolicy20150501"
+     },
+     "frontendIPConfigurations": [
+      {
+       "publicIPAddress": {
+        "id": "/pip"
+       }
+      }
+     ],
+     "httpListeners": [
+      {
+       "protocol": "Https",
+       "hostName": "shop.example.org"
+      }
+     ]
+    },
+    {
+     "name": "agw-int",
+     "resourceGroup": "rg-int",
+     "sslPolicy": {
+      "policyType": "Predefined",
+      "policyName": "AppGwSslPolicy20220101"
+     },
+     "frontendIPConfigurations": [
+      {
+       "privateIPAddress": "10.0.0.5"
+      }
+     ],
+     "httpListeners": []
+    }
+   ]
+  },
+  {
+   "argv": [
+    "az",
+    "afd",
+    "profile",
+    "list",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "name": "fd-main",
+     "resourceGroup": "rg-edge"
+    }
+   ]
+  },
+  {
+   "argv": [
+    "az",
+    "afd",
+    "custom-domain",
+    "list",
+    "--profile-name",
+    "fd-main",
+    "--resource-group",
+    "rg-edge",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "hostName": "www.example.org",
+     "tlsSettings": {
+      "minimumTlsVersion": "TLS12",
+      "certificateType": "ManagedCertificate"
+     }
+    }
+   ]
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "list",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "name": "ops-kv",
+     "resourceGroup": "rg-sec"
+    }
+   ]
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "key",
+    "list",
+    "--vault-name",
+    "ops-kv",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "kid": "https://ops-kv.vault.azure.net/keys/signing",
+     "name": "signing"
+    },
+    {
+     "kid": "https://ops-kv.vault.azure.net/keys/ec-signing",
+     "name": "ec-signing"
+    }
+   ]
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "key",
+    "show",
+    "--id",
+    "https://ops-kv.vault.azure.net/keys/signing",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": {
+    "key": {
+     "kty": "RSA-HSM",
+     "n": "w8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDww",
+     "e": "AQAB"
+    }
+   }
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "key",
+    "show",
+    "--id",
+    "https://ops-kv.vault.azure.net/keys/ec-signing",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": {
+    "key": {
+     "kty": "EC",
+     "crv": "P-384"
+    }
+   }
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "certificate",
+    "list",
+    "--vault-name",
+    "ops-kv",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "id": "https://ops-kv.vault.azure.net/certificates/root",
+     "name": "root"
+    }
+   ]
+  },
+  {
+   "argv": [
+    "az",
+    "keyvault",
+    "certificate",
+    "show",
+    "--id",
+    "https://ops-kv.vault.azure.net/certificates/root",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": {
+    "cer": "MIIFFDCCAvygAwIBAgITe0sQWzI0IADXzohWeIUj4yXc/jANBgkqhkiG9w0BAQsFADAaMRgwFgYDVQQDDA9FeGFtcGxlIFJvb3QgQ0EwHhcNMjYxMjAzMTkxMzE2WhcNMzYxMTMwMTkxMzE2WjAaMRgwFgYDVQQDDA9FeGFtcGxlIFJvb3QgQ0EwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQCtJh0Sb4ahVXs1f5whV7OzDqDFpmObTJZcsHwiBIwWj1ULo7Pq2pPVPKnfignHEj6wtj//TnqNKypCV3i5QbIr+63OO2mtgZBjthFLs52T14mlTZV0jrrK5xufeLZJmwfc3Todd7E2f7Dw35Oky0ErokFxWiY7mC7c7QycHTpzinhQCAQzm+4HyIO79mxpSKpIgoRySqmvJV2esYrAJ5EARHZPQkSD3BaXLps/NVD7iQHhsHNU66cIhCnfZS2Iz5w+7tOmBLdODMIioO8veEzgRfxyKSLEHj0z3k2mUIW9EqvApm+CjstLmEEWcCwuwBumXgO7p5CgUFlPBTdw49YAaOxoS/b4XLm5nAH6GlsK+pJ4eF62piubLcXTfBLTTJF1jY9N88DZTo4OWyJZhinKzNymUFVJQqNn0eOKhruruCmZAnAaqbe0pZY69lfA0HVRWvZJEZlgUFxHAAE+IYf2EMdOD27Fr8VscC4TDFL2TMBCO2tKdBzIGCaEMPbYfpqlh9i1wbsqG42ot9R+oG1+aJU0nHZ3a27xu+d6BY3+AcMxbQynY96AugxTdZusuvjNpbYZKaNXRLaScojSr5L5oY+KiOM7DsfXAq2I0xfHPrT0kKJiwcnXw/4zcI90UpgmJDqSMCpkgrNATFdDgdCFSJt6UciE0ouIx6sBJZB2bwIDAQABo1MwUTAdBgNVHQ4EFgQUlmAYBmFAe1UrZ73XCBKITR+/dpAwHwYDVR0jBBgwFoAUlmAYBmFAe1UrZ73XCBKITR+/dpAwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAgEATHhtfiaYDWr/UG02vKAoam9XIvuexGg/8oJfBD44a9LBi0XjjxZPoDga20Tq+ky9YXbfl52xpIQSzMhQn7h6WPkiYeehHM07Ry4/stMK/ND7QSIXuRBYDFp9R1fYtrEk//UxM42HWQFCB9OV5azrYN6juPvnM6LMErowMP+8scJJZ7dIOxqgLw1Z7Wkx40DxnXJu27+semusEOTDr7+WZSYERbbpyAc9VFvtPkeF0QCaouWlqEV7/7zY2/PbEeo9xD0s5F63WbwZ9CUwgD9pI+dBLsZcjtCMseYvpoV95k7kNPHj3Z4suNAe/O6XnQEY6oyFbgkHFm2wXzoJIIb32R56pHRTM/OS41D7Lbru/vllpy0zqjEDG5+42sD0Rh3bb7aJmXxFehkzZHJMy/exR0tef7Msim11yCTQJT1TgI2Uv2zcad5tu2I2Ya9AFQbNdVxk+kx1dE9E8PMYlxM0gVk7LUPcboV4BGAriyBkhIT37n14Wk0iPXdXPNkKvPCLxlAyl1wmonWyPFrS9v0EwA/Jysz3qshqzv1zVmCbDYaYpaflcMAlXunF6pX3UqUvvEu7m7BcWkkK2A+g2OC6oXgaehCKYvMncG7nPzGLg78/CTzGIDuptQNB4sGQ3uq2z+XIuFvhUzUaML+pfMRSyMnePt3VXsF+hBABUsFtqvk=",
+    "policy": {
+     "keyProperties": {
+      "keyType": "RSA",
+      "keySize": 4096
+     }
+    }
+   }
+  },
+  {
+   "argv": [
+    "az",
+    "storage",
+    "account",
+    "list",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "name": "legacystore",
+     "resourceGroup": "rg-data",
+     "minimumTlsVersion": "TLS1_0"
+    },
+    {
+     "name": "newstore",
+     "resourceGroup": "rg-data",
+     "minimumTlsVersion": "TLS1_2"
+    }
+   ]
+  },
+  {
+   "argv": [
+    "az",
+    "sql",
+    "server",
+    "list",
+    "--output",
+    "json"
+   ],
+   "rc": 0,
+   "stderr": "",
+   "stdout_json": [
+    {
+     "name": "sql-orders",
+     "resourceGroup": "rg-data",
+     "minimalTlsVersion": "None",
+     "fullyQualifiedDomainName": "sql-orders.database.windows.net"
+    }
+   ]
+  }
+ ]
+}

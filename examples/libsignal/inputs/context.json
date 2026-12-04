@@ -1,0 +1,227 @@
+{
+  "organization": {
+    "name": "libsignal (example audit)",
+    "sector": "open-source software / secure messaging",
+    "regulatory": [
+      "commercial"
+    ]
+  },
+  "profile": "nist",
+  "assumptions": {
+    "crqc_planning_year": 2030,
+    "note": "Planning horizon for a cryptanalytically relevant quantum computer (Mosca X+Y>Z test). Kept at the tool default for comparability."
+  },
+  "defaults": {
+    "exposure": "internal",
+    "criticality": "moderate",
+    "data_secrecy_years": 2,
+    "asset_lifetime_years": 5,
+    "upgradeability": "software"
+  },
+  "components": [
+    {
+      "name": "messaging-protocol",
+      "paths": [
+        "rust/protocol",
+        "rust/core",
+        "rust/bridge/shared/src/protocol.rs"
+      ],
+      "exposure": "internet",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 10,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "libsignal maintainers (protocol)",
+      "_evidence": [
+        "rust/protocol/src/pqxdh.rs:194-236 (pqxdh_initiate): session setup mixes three or four X25519 agreements with one KEM encapsulation; X3DH without a KEM is refused (rust/protocol/src/session.rs:136-143)",
+        "New KEM prekeys come from KyberKeyPair_Generate with KYBER_KEY_TYPE = kem::KeyType::Kyber1024 (rust/bridge/shared/src/protocol.rs:22, :254-257). ML-KEM-1024 (type byte 0x0A) sits behind the non-default `mlkem1024` feature (rust/protocol/Cargo.toml:56, rust/protocol/src/kem.rs:58-59), which no crate or build script in this repository enables",
+        "Every session also runs the SPQR post-quantum ratchet (spqr v1.7.0, Cargo.toml:113); rust/protocol/src/ratchet.rs:87 requires SPQR V1 from all peers",
+        "One public-key type, Djb 0x05 (rust/core/src/curve.rs:14-31): X25519 agreement and XEdDSA signatures (rust/core/src/curve/curve25519.rs:47, :66) for identity keys, prekey signatures and sealed sender",
+        "Sealed sender v1 and v2 envelope keys come only from X25519 with the recipient's identity key (rust/protocol/src/sealed_sender.rs:723-800, :1086-1150)",
+        "Messages pass through Signal's servers over the internet and can be recorded. Assumptions: message content and sender metadata must stay secret for 10 years; identity keys (the input to safety numbers, rust/protocol/src/fingerprint.rs) live 10 years"
+      ]
+    },
+    {
+      "name": "network-services",
+      "paths": [
+        "rust/net"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 5,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "libsignal-net maintainers / Signal server team",
+      "_evidence": [
+        "libsignal-net connects to grpc.chat.signal.org, cdsi.signal.org, svr2.signal.org and svrb.signal.org with TLS 1.3 as the minimum (rust/net/src/env.rs:44-66, :92-99, :128-135, :222-229)",
+        "Those connections pin two Signal-operated roots (rust/net/src/certs.rs:8-13): signal.cer, RSA-4096, valid to 2032-01-24; signal-ed25519.cer, Ed25519, valid 2026-06-16 to 2036-06-16",
+        "TLS key exchange is fixed to X25519:P-256:P-384 with no ML-KEM group (rust/net/infra/src/tcp_ssl.rs:237-240); the comment there says chat-server does not support ML-KEM in TLS yet",
+        "The chat connection carries account requests and sealed-sender sends (rust/net/chat/src/grpc/messages.rs:22-45); message bodies inside are end-to-end encrypted separately"
+      ]
+    },
+    {
+      "name": "censorship-proxy-roots",
+      "paths": [
+        "rust/net/res/GIAG2.cer",
+        "rust/net/res/GSR2.cer",
+        "rust/net/res/GSR4.cer",
+        "rust/net/res/GTSR1.cer",
+        "rust/net/res/GTSR2.cer",
+        "rust/net/res/GTSR3.cer",
+        "rust/net/res/GTSR4.cer"
+      ],
+      "exposure": "internet",
+      "criticality": "moderate",
+      "data_secrecy_years": 1,
+      "asset_lifetime_years": 10,
+      "upgradeability": "vendor-dependent",
+      "owner": "libsignal-net maintainers (roots operated by Google)",
+      "_evidence": [
+        "PROXY_G_ROOT_CERTIFICATES (rust/net/src/certs.rs:15-24) verifies the Google front domains of the domain-fronting fallback PROXY_CONFIG_G (rust/net/src/env.rs:318-329)",
+        "GIAG2.cer (RSA-2048) expired 2017-12-31 and GSR2.cer (RSA-2048) expired 2021-12-15. GTS Root R1/R2 are RSA-4096 and R3/R4 are P-384 (all to 2036-06-22); GlobalSign ECC Root R4 is P-256 (to 2038-01-19)",
+        "Google chooses these roots for its own domains; libsignal can only pin what Google uses"
+      ]
+    },
+    {
+      "name": "net-test-certificate",
+      "paths": [
+        "rust/net/res/sgx_test_server_cert.cer"
+      ],
+      "exposure": "internal",
+      "criticality": "low",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 1,
+      "upgradeability": "software",
+      "owner": "libsignal-net maintainers",
+      "_evidence": [
+        "Self-signed RSA-4096 certificate for backend1.svr3.test.signal.org, expired 2024-11-16",
+        "No file in this commit references it"
+      ]
+    },
+    {
+      "name": "key-transparency",
+      "paths": [
+        "rust/keytrans"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 1,
+      "asset_lifetime_years": 5,
+      "upgradeability": "software",
+      "owner": "libsignal maintainers (key transparency)",
+      "_evidence": [
+        "rust/keytrans/src/verify.rs:119-132 (verify_tree_head_signature) checks Ed25519 tree-head signatures from the log operator and, in third-party modes, from auditors (DeploymentMode, rust/keytrans/src/lib.rs:55-61)",
+        "Production signing, VRF and three auditor public keys are compile-time constants (rust/net/src/env.rs:415-428)",
+        "The VRF is ECVRF-EDWARDS25519-SHA512-TAI (rust/keytrans/src/vrf.rs:6), also on edwards25519"
+      ]
+    },
+    {
+      "name": "enclave-channels",
+      "paths": [
+        "rust/attest/src"
+      ],
+      "exposure": "internet",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 10,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "libsignal maintainers (enclave clients) / Signal server team",
+      "_evidence": [
+        "CDSI, SVR2 and Nitro SVRB handshakes use Noise_NKhfs_25519+Kyber1024 (rust/attest/src/client_connection.rs:18; cds2.rs:42, svr2.rs:104, nitro.rs:50)",
+        "The Noise 'Kyber1024' KEM slot is implemented with libcrux mlkem1024, that is ML-KEM-1024 (rust/attest/src/snow_resolver.rs:217-305)",
+        "The HSM enclave client still uses classical Noise_NK_25519 with no KEM (rust/attest/src/hsm_enclave.rs:100-101, client_connection.rs:17)",
+        "SGX DCAP quotes chain to Intel's root, pinned as a raw P-256 public key (rust/attest/src/dcap.rs:70-77)",
+        "SVR holds PIN-protected account secrets (README.md:15) and CDSI looks up the user's contacts; 10-year secrecy is an assumption"
+      ]
+    },
+    {
+      "name": "attestation-roots",
+      "paths": [
+        "rust/attest/res"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 20,
+      "upgradeability": "vendor-dependent",
+      "owner": "libsignal maintainers (roots operated by AWS, AMD, Google)",
+      "_evidence": [
+        "nitro_root_certificate.pem: AWS Nitro Enclaves root, P-384, valid to 2049-10-28, loaded at rust/attest/src/nitro.rs:427. No Nitro enclave is trusted yet: NITRO_EXPECTED_PCRS is empty (rust/attest/src/constants.rs:75-78)",
+        "ark_genoa.pem and ark_milan.pem (AMD, RSA-4096, valid to 2047 and 2045) and goog_akcert_root.pem (Google EK/AK CA Root, RSA-4096, valid to 2122) are not referenced by any file in this commit",
+        "AWS, AMD and Google choose these root keys; libsignal can only pin them"
+      ]
+    },
+    {
+      "name": "device-transfer",
+      "paths": [
+        "rust/device-transfer",
+        "rust/bridge/shared/src/device_transfer.rs"
+      ],
+      "exposure": "internal",
+      "criticality": "high",
+      "data_secrecy_years": 10,
+      "asset_lifetime_years": 1,
+      "upgradeability": "software",
+      "owner": "libsignal maintainers / app teams (device transfer)",
+      "_evidence": [
+        "DeviceTransfer_GeneratePrivateKey creates an RSA-4096 key (rust/bridge/shared/src/device_transfer.rs:14-19); DeviceTransfer_GenerateCertificate makes a self-signed SHA-256 certificate from it (rust/device-transfer/src/lib.rs:79-125)",
+        "A key is generated per call and the certificate lifetime is a caller parameter (days_to_expire). The transfer transport is in the apps, outside this repository",
+        "Assumptions: 'internal' means a link between the user's own devices; the data moved is as sensitive as messages"
+      ]
+    },
+    {
+      "name": "android-platform-verifier",
+      "paths": [
+        "java/android"
+      ],
+      "exposure": "internet",
+      "criticality": "moderate",
+      "data_secrecy_years": 1,
+      "asset_lifetime_years": 5,
+      "upgradeability": "software",
+      "owner": "libsignal maintainers (Android)",
+      "_evidence": [
+        "Kotlin port of rustls-platform-verifier (java/android/src/main/java/org/rustls/platformverifier/CertificateVerifier.kt:1-2)",
+        "Used when RootCertificates::Native is selected (rust/net/infra/src/certs.rs:163-191), for example the Fastly front PROXY_CONFIG_F_PROD (rust/net/src/env.rs:296-305)"
+      ]
+    },
+    {
+      "name": "build-tooling",
+      "paths": [
+        "java/Dockerfile",
+        "node/Dockerfile",
+        ".tool-versions",
+        "java/client/build.gradle",
+        "java/server/build.gradle"
+      ],
+      "exposure": "internal",
+      "criticality": "low",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 2,
+      "upgradeability": "software",
+      "owner": "libsignal release maintainers",
+      "_evidence": [
+        "java/Dockerfile:5 and node/Dockerfile:5 build the Java/Android and Node bindings on ubuntu:jammy, pinned by digest",
+        ".tool-versions:1 (openjdk-21.0.2) and sourceCompatibility 21 (java/client/build.gradle:74, java/server/build.gradle:61) set the Java toolchain and bytecode level",
+        "The bindings' public-key crypto and TLS run in Rust over JNI (java/shared/java/org/signal/libsignal/internal/Native.kt); libsignal links BoringSSL through the boring crates from the signalapp/boring fork (Cargo.toml:112, :265-266), not the image's OpenSSL"
+      ]
+    },
+    {
+      "name": "hpke",
+      "paths": [
+        "rust/crypto/src/hpke.rs",
+        "rust/crypto/src/hpke"
+      ],
+      "exposure": "unknown",
+      "criticality": "high",
+      "data_secrecy_years": 5,
+      "asset_lifetime_years": 5,
+      "upgradeability": "software",
+      "owner": "libsignal maintainers (crypto)",
+      "_evidence": [
+        "HPKE base mode with DHKEM(X25519), HKDF-SHA256 and AES-256-GCM is the only suite (rust/crypto/src/hpke.rs:36-60)",
+        "Exported to the apps as ECPublicKey HpkeSeal and ECPrivateKey HpkeOpen (rust/bridge/shared/src/crypto.rs:186-197); what the apps seal with it is outside this repository, so exposure is unknown and 5 years of secrecy is an assumption"
+      ]
+    }
+  ]
+}

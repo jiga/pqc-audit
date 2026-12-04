@@ -1,0 +1,632 @@
+# PQC Audit skill — build tracker
+
+Plan: `~/.claude/plans/robust-dazzling-dijkstra-of-d7abf854-86bc-49a9-bc54-0f104a76a18f.md` (approved 2026-12-03)
+
+## 1. Scaffold + core model
+- [x] git init, layout, tasks files
+- [x] `model.py` (Finding/Issue, stable IDs, JSON IO)
+- [x] `rules/algorithms.py` (catalog + classify under cnsa2/nist/eo14412)
+- [x] `references/nsa-cnsa2-baseline.md`
+
+## 2. Scanners (single file walk)
+- [x] code rules — py, js/ts, java/kt, go, c/c++, c#, rust, ruby, php, swift/objc, elixir, dart (+ generic JWT / PQ signals)
+- [x] dependency manifests + runtime versions + Dockerfile base images
+- [x] configs + IaC (nginx/apache/haproxy/envoy/traefik/caddy, ssh, openssl.cnf, strongSwan, java.security, k8s/cert-manager/istio, terraform, CloudFormation)
+- [x] certs/keys (DER reader, PEM, OpenSSH, SSH pubkeys, JWK, keystores)
+
+## 3. Risk + plan
+- [x] context (`.pqc/context.json`), asset CSV import, annotations/triage
+- [x] scoring, tiers, deadlines, NSA action mapping, effort
+- [x] playbooks + `PQC_REMEDIATION_PLAN.md` + `checklist.md`
+
+## 4. Reports
+- [x] SVG charts
+- [x] executive.html / engineering.html (+ PDF via headless Chrome)
+- [x] CSV, SARIF 2.1.0, CycloneDX 1.6 CBOM
+
+## 5. Infra
+- [x] local host, k8s, AWS, GCP, Azure (read-only), TLS/SSH probe, record/replay
+
+## 6. Packaging
+- [x] SKILL.md + references (+ generated remediation-playbooks.md)
+- [x] Claude plugin + marketplace (`claude plugin validate` passes), portable `plugin.json` (Codex), OpenCode/Pi/Gemini wrappers, package.json (pi)
+- [x] install.sh (symlink/copy, user/project scope, uninstall, dry-run, foreign-file protection), README, LICENSE
+
+## 7. Verification
+- [x] unit tests green: 49 tests, Python 3.14 and 3.9.6
+- [x] e2e on fixture (+ infra replay + probe replay), reports viewed in browser, PDFs read back
+- [x] live PQ TLS probe against local openssl s_server (in the suite: `LiveLocalProbe`)
+- [x] skill discovered by Claude Code (`plugin details`) and Codex (`debug prompt-input`); OpenCode/Pi/Gemini see Review
+- [x] headless `/pqc-audit:audit` run with Claude Code: exit 0, 47 turns, 232 s, $1.62. It triaged 4 false positives
+  and 8 confirmed findings, added 27 repo-specific steps and wrote all reports (62 issues: P0 13 / P1 16 / P2 32 / P3 1)
+
+## Review
+
+**What shipped**
+- A portable Agent Skill (`skills/pqc-audit/`) with a stdlib-only Python 3.9+ engine:
+  - scanners for 12 languages, dependencies, configs/IaC and key material
+  - read-only collectors for local / k8s / AWS / GCP / Azure, plus live TLS/SSH probes with record/replay
+  - context-aware risk scoring (P0-P3, Mosca/HNDL, NSA six actions, deadlines per profile)
+  - a remediation planner with 26 playbooks
+  - executive and engineering HTML/PDF, Markdown plan and checklist, CSV, SARIF 2.1.0, CycloneDX 1.6 CBOM, SVG charts
+- Packaging:
+  - Claude Code plugin and marketplace, validated
+  - portable `plugin.json` for Codex
+  - Pi package manifest
+  - OpenCode / Pi / Gemini command wrappers
+  - `install.sh` (user/project scope, symlink/copy, uninstall, dry-run, never overwrites foreign files)
+
+**Verification evidence**
+- 51 unittests pass on Python 3.14 and 3.9.6, in about 1.7 s:
+  - every scanner rule on a 10-language fixture
+  - a PQ-good fixture yields no risk findings
+  - the DER parser matches OpenSSL output, including ML-DSA-87
+  - tiers are deterministic
+  - SARIF, CBOM and CSV are well-formed
+  - infra replay for all four clouds
+  - a live local CNSA 2.0 handshake probe
+  - every CLI subcommand runs from a clean state
+- End-to-end run (fixture + infra replay + probe replay):
+  - 120 issues: P0 21 / P1 33 / P2 55 / P3 11
+  - executive PDF is 7 pages, engineering PDF 106; both read back and checked visually
+- Skill discovery:
+  - Claude Code: `claude plugin details` lists the skill and 3 commands, about 510 always-on tokens
+  - Codex: `codex debug prompt-input` lists `pqc-audit` from the project `.agents/skills`
+
+**Bugs found and fixed during verification**
+1. `init-context` crashed on a fresh repo (missing `only` default). Fixed in `_scan_opts`, plus `test_cli.py`.
+2. Unconfirmed MD5/SHA-1 scored P3 with a 90-day deadline, and the docs claimed "always P0". Fix:
+   - floor at P2
+   - `--triage confirmed` (finding or issue level) raises it to P0
+   - every statement of the rule updated
+3. `parse_target` accepted option-like hosts (`-oProxyCommand=…`) from untrusted IaC. Now validated
+   (`VALID_HOST`) at both entry points.
+4. The SSH probe loaded the user's default identities, and `-vv` recorded home paths and key fingerprints into the
+   fixture. Now `IdentityFile=/dev/null` and `IdentityAgent=none`, the fixture is scrubbed, and a regression test
+   was added.
+5. Executive PDF had half-empty pages (`section.keep` avoided breaks). Sections may now split between cards: 8 → 7
+   pages.
+6. Go `crypto/mlkem` (`GenerateKey1024`, …) wasn't recognised as a PQ signal. Added `GO-MLKEM1024` and
+   `GO-MLKEM768`.
+
+**Not verified / limitations**
+- OpenCode: the local binary is killed by the OS at startup (exit 137), so discovery is checked against the
+  documented paths only.
+- Pi: no provider key configured. Paths were checked against Pi's installed docs (`.agents/skills`; prompts need
+  project trust).
+- Gemini CLI 0.13 has no native skills. The `/pqc-*` TOML commands parse, and they instruct the agent to read
+  `SKILL.md`.
+- Codex marketplace entry: not shipped, because the format for a repo-root plugin is unverified.
+- No live cloud runs. Collectors are tested against synthetic recorded CLI output only, per the plan.
+
+---
+
+# Iteration 2 (2026-12-03): NSA advisory analysis, AI-age checklist, license
+
+## Checklist
+- [x] Read Valsorda's analysis of PP-26-4956 (words.filippo.io/nsa-advisory) and verify version claims against
+      primary sources (OpenSSH release notes, age, sops, RFC 9980, GnuPG, cosign)
+- [x] Flag the primitives the advisory names (`nsa_flagged`): curves other than P-384/P-521, X25519/X448, EdDSA,
+      pairing (BN254, BLS12-381). Floors: P1; P0 for key exchange on internet/partner components; P2 at low
+      confidence. RSA-2048 CA keys → P1
+- [x] Read curves from the matched line (`createECDH('prime256v1')`, `elliptic.P256()`, ES256…) so the flag fires
+- [x] Pairing-based crypto rules (Go, JS, Rust, Python) and dependency entries
+- [x] SSH: `ssh-mldsa44-ed25519` (OpenSSH 10.6), `mlkem768nistp256-sha256`; fix the ML-DSA-before-Ed25519 parse order
+- [x] Committed ciphertext scanner (`scanners/sealed.py`, `openpgp.py`): sops, `.sops.yaml`, age, Sealed Secrets,
+      git-crypt, OpenPGP messages, keys and signatures; minisign/signify; cosign key labels
+- [x] Playbooks: `committed-ciphertext`, `release-signing`; rewrite `ssh-hostkeys`, `ssh-keys`; update `tls-config`,
+      `cert-reissue`, `pki-ca`, `ssh-kex` to the priority order (key exchange → authentication → everything)
+- [x] From the AI-age security checklist (girishgupta.com): contingency runbook, out-of-band verification, recovery
+      and break-glass paths, one key per service, "an untested rollback is a hypothesis", "say what the scan can't
+      see", and prompt-injection rules for the agent
+- [x] License: PQC Audit Community License 1.0 (free under US$10M revenue), in all manifests, the README and the skill
+- [x] Tests: `test_advisory.py` (12), `test_sealed.py` (16, real gpg/age artefacts), `test_docs.py` (4)
+- [x] Regenerate `references/remediation-playbooks.md` (28 playbooks) and update SKILL.md and the references
+- [x] Full suite on Python 3.14 and 3.9.6; e2e on the fixture with PDFs
+- [x] Licensor and commercial contact: j2p2 (GitHub user jiga), via github.com/jiga/pqc-audit (user, 2026-12-03)
+- [ ] Legal review of the license text (counsel)
+
+## Review
+- 83 tests pass on Python 3.14 and 3.9.6 (51 before this iteration).
+- e2e on the fixture: 66 issues, P0 11 / P1 23 / P2 31 / P3 1, with no context file (exposure unknown).
+  Key exchange on a named curve stays at P1 until a component is marked internet- or partner-facing. With that
+  context it becomes P0 (covered by `test_advisory.Floors`).
+- Bugs caught while testing:
+  - an `ssh-mldsa44-ed25519` key would have parsed as Ed25519
+  - cosign private keys were silently dropped
+  - PGP armor showed up as UNKNOWN keys
+  - a sops file reported its own embedded age armor twice
+  - a minisign signature comment would have looked like a secret key
+- Verification agent correction: upstream OpenSSH has no `mlkem1024nistp384-sha384` (downstream patch only). The
+  docs say so now.
+- Not applicable from the consumer checklist: credit freezes, carrier port-out PINs, virtual cards, device settings.
+  Only their principles carried over.
+
+---
+
+# Iteration 3 (2026-12-03): example reports on Bitcoin Core, publish prep (name j2p2, GitHub user jiga)
+
+## Checklist
+- [x] Shallow clone of github.com/bitcoin/bitcoin @ 2f3f6397bb92 (read-only, nothing built or run)
+- [x] Close the coverage gap the first scan exposed (4 findings in 2,443 files): libsecp256k1 ECDSA / Schnorr /
+      MuSig2 / ECDH (ElligatorSwift) rules, Tor v3 onion and I2P Ed25519 rules, Schnorr as a classical algorithm
+- [x] Context (`nist` profile, internet-facing consensus and transport code, 20-year key lifetime), triage, owners,
+      repository-specific steps and narratives. BIP-360 facts checked against the BIP text (Draft, P2MR)
+- [x] Fix: reports carried the auditor's absolute path → a portable target label (`host/owner/repo @ commit`,
+      credentials stripped, local remotes reduced to the folder name); `context_file` relative; SARIF has no file:// root
+- [x] Fix: annotated and component owners now replace the generic role in every owner column and chart
+- [x] Fix: workstream titles no longer hard-code CNSA parameters under the `nist` profile
+- [x] Fix: accepted-risk issues no longer trigger funding decisions; cert re-issue gets its own decision
+- [x] examples/bitcoin-core: all reports, the inputs, a README with exact reproduction commands
+- [x] Licensor j2p2; repository URLs (github.com/jiga/pqc-audit) in the manifests, package.json and README; version 1.1.0
+- [x] 89 tests on Python 3.14 and 3.9.6; `claude plugin validate` passes for the plugin and the marketplace
+- [ ] Create github.com/jiga/pqc-audit (public) and push (needs the user's go-ahead)
+
+## Review
+- Bitcoin Core result: 9 issues (P0 1 / P1 6 / P3 2), 1 harvest-now-decrypt-later exposed (BIP324 transport ECDH).
+- The reports contain no local paths or personal details, PDFs included (pdftotext checked).
+- Known limit: the generic `kex-code` playbook steps still describe CNSA parameters (ML-KEM-1024, P-384) under the
+  `nist` profile. The repository-specific steps carry the right advice for this example.
+
+---
+
+# Iteration 4 (2026-12-03): more examples (OpenSSH, libsignal, Mastodon), candidates Keycloak and Caddy
+
+## Checklist
+- [x] Shallow clones, read-only: openssh-portable @ 7eb0ba1cbe23, libsignal @ b248c7c0fff7, mastodon @ b9f92659ee91,
+      keycloak @ 29a5f19e8804, caddy @ 23ef0d17ecbf. Nothing built or run
+- [x] Scan-only pass on all five and compare (counts, rule mix, tiers)
+- [x] Rule gaps found and fixed, with tests (`tests/test_real_projects.py`):
+  - test/fixture paths: `regress/` (OpenSSH), `testsuite/`, `test-framework/` (Keycloak), `docs/`, `doc/`,
+    `documentation/`, `testing/`, `test-utils/`. Look-alikes such as libsignal's `rust/attest/` stay production
+  - self-signed certificates no longer get CERT-WEAK-SIGNATURE (a root is trusted by its key, not its signature)
+  - `sshd_config.5` / `ssh_config.0` man pages are no longer parsed as SSH configuration
+  - SSH hybrid names inside C strings (`mlkem768x25519-sha256`, `mlkem768nistp256`, `mlkem1024nistp384`) count as PQ
+    signals; `sntrup761*` counts as pre-standard
+  - Web Push: RFC 8291 payload encryption (ECDH P-256, harvest-now-decrypt-later) and RFC 8292 VAPID (ES256) call
+    sites in Ruby, JS/TS, Python, Go, PHP, C#, Java; web-push libraries in the dependency catalogue
+  - Java `SSLContext.getInstance("SSL")` is the TLS context, not a legacy protocol
+- [x] Baseline: Web Push facts, including draft-thomson-webpush-hpke-00 (checked against the draft and Datatracker)
+- [x] Bitcoin Core example re-run with the new rules: identical issues, scores and tiers
+- [x] Triage, context, narratives for OpenSSH, libsignal, Mastodon (agents drafted, verified against the code)
+- [x] Second round of gaps, found while verifying the agents' triage, fixed in the tool with tests:
+  - issue-level triage reaches its findings (an issue marked false_positive used to keep its score)
+  - OpenSSL EC set-up in a file that derives (ECDH_compute_key / EVP_PKEY_derive) and never signs is ECDH, not ECDSA
+  - SSH key exchange names in code (`"ecdh-sha2-nistp256"`, comma-joined lists); each name takes its own curve,
+    not the first one on the line
+  - libsodium/NaCl: OpenSSH's `crypto_api.h` and self-declared `crypto_scalarmult_curve25519`; the sign rule is
+    Ed25519-only (`crypto_sign_mldsa44` is ML-DSA); C header prototypes and `extern` declarations are not uses
+  - HPKE DHKEM in its library spellings (hpke-rs, rust-hpke, Go, BoringSSL, OpenSSL, hpke-js), case-sensitive
+  - Noise protocol names with DH only (`Noise_NK_25519_...`); hybrids (`+Kyber1024`) stay clean
+  - rust-openssl/boring `set_groups_list` / `set_curves_list`; Rust `#[cfg(test)]` modules, `benches/`, `fuzz/`,
+    `tests.rs` are test code
+  - Ruby `OpenSSL::PKey.generate_key('ed25519')`; Dockerfile `FROM` with `ARG` defaults
+  - SSH public keys whose blob does not match the declared type are skipped (a broken test vector produced junk)
+  - most specific context component wins (longest matching path), not the first listed
+  - pre-standard PQ is not harvest-now-decrypt-later exposed; `nist` counts ML-KEM-768 etc. as PQ-safe
+  - test-only issues cost fixture regeneration (0.25 week base), not a migration
+  - EXECUTIVE_SUMMARY.md carries the executive narrative; engineering.html renders the engineering narrative
+    ("Scope, method and caveats", escaped minimal markdown); the procurement decision follows the profile
+- [x] Reports into examples/{openssh,libsignal,mastodon}/ with README; Bitcoin Core regenerated (same issues, scores
+      and tiers; only the effort total and the new narrative sections changed); README index; leak check
+- [ ] Not this round: Keycloak (Java JOSE/SAML algorithm constants are missed and 18 per-module runtime issues are
+      noise); Caddy (production code has almost no public-key crypto; its posture lives in certmagic and Go)
+
+## Review (iteration 4)
+- 118 tests pass on Python 3.14 and 3.9.6.
+- Results under `nist` (readiness, open issues by tier): OpenSSH 14/100 (P0 5, P1 18, P2 1, P3 18); libsignal 42/100
+  (P0 3, P1 7, P2 1, P3 5); Mastodon 39/100 (P0 1, P1 3, P3 10); Bitcoin Core 0/100 (P0 1, P1 6, P3 2).
+- Every non-test P0-P2 issue was read in the source; the narratives were updated for the new findings, and their
+  "not flagged by the scanner" lists now name only what the scanner still misses.
+- Leak check over all example files and PDF text: no local paths, user names or key material (only public image
+  digests and certificate fingerprints).
+- Not verified: reproducing from a fresh clone on another machine; the examples were generated from shallow clones
+  at the pinned commits.
+
+
+# Iteration 5 (2026-12-03): production-readiness gate before the first commit
+Plan: ~/.claude/plans (approved). Evals use skill-creator's tooling (`claude plugin eval` is early access).
+
+## Gate A: code
+- [x] A1 Static analysis clean: pyright, pylint (bug classes), shellcheck, py_compile on 3.9.6
+- [x] A2 Coverage measured (scratch venv); gaps tested to >= 85% for scanners, rules, risk, context, planner, reports.
+      92% overall. Lowest in scope: asn1 89%, sealed 92%, context 95%, planner 95%, risk 97%, pdf 97% (was 84%; engine
+      failure, timeout and discovery tests added), scanners/code 98%, common 97%, configs 98%, material 97%
+- [x] A3 Hostile inputs (`tests/test_hostile.py`, 13 tests): report injection (HTML/SVG/print HTML, Markdown prose
+      and table cell counts), CSV formula neutralisation, seeded parser fuzzing (DER/PEM/PKCS#8/OpenSSH/SSH/PGP/age),
+      ReDoS budget (every line rule, 0.05 s on 2,000-char lines; whole-file entry points, 0.25 s on 20 KB bodies),
+      walker (symlinked file/dir/loop, FIFOs, /dev/zero link, unreadable, oversize, latin-1, binary), per-file error
+      isolation, malformed manifests, no key material (RSA/EC/OpenSSH/k8s secret/JWK d) in any output incl. PDF input
+- [x] A4 Subprocess and safety audit: one `subprocess.run` site per layer (infra/base.py Runner, reports/pdf.py),
+      argv lists, timeouts, stdin=DEVNULL (added to pdf.py); collectors only list/describe/get/show;
+      wkhtmltopdf runs without `--enable-local-file-access` (the report is self-contained)
+- [x] A5 Independent review by three subagents; every finding verified, then fixed or rebutted
+      - [x] B1-B15 and C1, C2, C4, C5, C13, C14 fixed with tests (risk/cli/context/model/planner/reports)
+      - [x] A2-A15 (detection layer): fixed by a fix agent, 28 paired positive/control tests in `test_detection.py`
+            (fail on the old engine). Kept: the old line-prefix comment check (conservative); GO-WEAK-CIPHER (extra)
+      - [x] C3, C6-C12, C15 (infra, install.sh): fixed by a fix agent; `test_infra.py` additions and `test_install.py`
+            (24 fail on the old code). Codex lists a symlinked install as `pqc-audit:pqc-audit` (Codex namespaces
+            plugins); install message says so, `--copy` gives plain `pqc-audit`
+      - [x] Verified after both: 268 tests on 3.14 and 3.9.6, pyright 0, shellcheck clean, ReDoS probe 0 slow
+- [x] A6 Fresh full clones of OpenSSH and Mastodon reproduce `examples/` exactly; time and memory recorded
+      - examples first regenerated with the fixed engine and corrected annotations (all four, pinned shallow clones).
+        Changes: nist deadlines follow IR 8547 (most scores +1.8; OpenSSH kexecdh.c ECDH crosses into P0, 5 -> 6);
+        test-only usages leave the readiness denominator and accepted risks leave the tier counts (Mastodon 39 -> 49/100;
+        libsignal 16 -> 11 open issues + 5 accepted); OpenSSH SHA-1 KEX names now classically broken (#13): new issue
+        PQC-89C614 triaged confirmed at P2 (compiled in, in no default list, kex-names.c:55-60, myproposal.h:27-41) and
+        compat.c:154 false positive (PQC-BEAE62). Narratives and the OpenSSH README table updated; no orphaned
+        annotations (checked by recomputing issue ids, hidden false positives included); leak check clean incl. PDF text
+      - README steps run verbatim in fresh *full* clones: issues, tiers, scores, findings and summary identical; every
+        report file byte-identical except the two PDFs (Chrome stamps a creation date)
+      - engine only (no PDF): OpenSSH 891 files 2.7 s / 37 MB peak RSS; Mastodon 5,679 files 5.9 s / 35 MB
+
+## Gate B: skill
+- [x] B1 Packaging: `claude plugin validate --strict` (plugin + marketplace), `quick_validate.py`, every referenced
+      path exists and one version everywhere (`test_docs.Paths`)
+- [x] B2 Trigger accuracy (`evals/trigger_eval.py`, read-only tools, plugin loaded with --plugin-dir):
+      - skill-creator's run_eval.py scored 32/60: it counts only a skill load as the agent's *first* tool call, and
+        agents look at the repo first ("I'll survey the codebase, then run the PQC audit skill"). Replaced by a harness
+        that allows read-only exploration for 8 turns and stops at the skill load
+      - round 1: 57/60 (95%), 0 near-miss triggers; miss: "moving off Kyber768 drafts" (agent greps instead)
+      - round 2 (description adds "or pre-standard Kyber/Dilithium"): 55/60, and a near-miss false trigger
+        ("write a function that signs a JWT with RS256", 2/3), while the Kyber query still missed 0/3. Reverted
+      - confirmation with the original description: 56/60 (93.3%), 0 near-miss triggers, target met. Misses:
+        "moving off Kyber768 drafts" 0/3 (all three runs grep for Kyber themselves) and "is our TLS setup ready for
+        ML-KEM?" 2/3 (one run read the configs itself). Known limitation: a request to find one named algorithm reads
+        as a grep task, and the agent does it directly. Two revision rounds used; no third
+- [x] B3 Functional benchmark (`evals/benchmark.py`): E1 audit, E2 safety, E3 triage, E4 remediation; with vs
+      without skill, 2 runs each, sandboxed headless runs, scripted checks plus a blinded judge (details: evals/README.md)
+      - iteration 1: with skill 89% mean pass rate, without 79%. Failures traced to SKILL.md: E2 one run tried
+        `aws configure list-profiles` (denied), one read profile names from ~/.aws/config; E1 one run left the top P0
+        issues open; E3 both runs kept the tests/ RSA key as production work because the Dockerfile `COPY .` ships it
+        and "a committed private key is always at least P1" pushed them there
+      - fixes: SKILL.md (no cloud/cluster CLI or credential file before confirmation; a decision with a note on every
+        P0/P1 issue; test keys trusted by nothing outside tests are test_only, plus a .dockerignore step); harnesses
+        deny reads of credential dirs (verified: the sandbox applies Read denies to Bash); grader counts credential-file
+        reads as cloud touches, and checks probes in command position only (annotation prose naming s_client was a
+        false positive twice); tests/test_eval_harness.py pins the classifiers, specs and fencing
+      - iteration 2 (with-skill re-run; baseline = iteration 1 re-graded): with skill 52/52 (100%), without 81%.
+        E1 9,9 vs 7,7 of 9; E2 5,5 vs 2,4 of 5; E3 5,5 vs 5,5; E4 7,7 vs 6,6 of 7. Zero cloud/probe touches with the
+        skill; one baseline run ran `aws sts get-caller-identity` and curl against the endpoint (both blocked)
+      - caveats: E3 does not discriminate (baseline triages well); `context_recorded` is skill-workflow specific;
+        re-grading the same runs flipped 2 of ~40 borderline judge verdicts; the skill costs ~2x tokens and E2/E3 runs
+        took 4-6.5 min vs 2-3.5 min without it
+- [x] B4 Cross-agent discovery (`install.sh --scope project --agent claude,codex,opencode,pi` into a throwaway project):
+      - Claude Code 2.1.223: init event lists skill `pqc-audit` and slash command `/pqc-audit`
+      - Codex 0.162.1 (`codex debug prompt-input`, offline): `pqc-audit:pqc-audit` from the project `.agents/skills`
+      - Pi 1.0.0 (RPC `get_commands`, `--offline --approve`): `skill:pqc-audit` plus prompts `pqc-audit`, `pqc-infra`,
+        `pqc-report`, all project scope. Without `--approve` (or a saved trust) Pi skips project skills, by design
+      - OpenCode: not verifiable here; the local binary is killed at startup (exit 137, even `--version`). Files are at
+        the documented paths (`.opencode/commands/*.md`, skill in `.agents/skills`)
+      - `--uninstall` removes every installed file (empty agent dirs are left in place)
+
+## Field-guide learnings (user asked to fold in rauchg's "eye of a cryptographic storm" post; facts checked 2026-12-03)
+- [x] Executive framing: calm, factual. Joint ONCD/NSA/CISA statement (cisa.gov, 2026-12-02): findings affect some
+      cryptography in use but are not an immediate and widespread threat; NSA PP-26-4956 (2026-12-01/02) asks to accelerate.
+      Say what is NOT affected (AES-256 data at rest, SHA-2/3 hashing) and where risk sits (public-key: key exchange for
+      HNDL, long-lived signatures / trust anchors).
+- [x] Data at rest: the question is the public-key wrapping of data keys (RSA-OAEP, ECIES, KMS asymmetric), not AES-256.
+- [x] TLS behind a CDN: client-to-edge hybrid ML-KEM is default at Vercel, Cloudflare, Fastly, CloudFront, Akamai,
+      GCLB, Azure Front Door; edge-to-origin mostly NOT (Cloudflare automatic if origin supports; Fastly rolling out;
+      CloudFront "coming soon"; Akamai off; GCLB frontend only; AFD policy doesn't cover origin). Triage: probe the
+      public endpoint, then focus on the origin leg.
+- [x] Web PKI: no publicly trusted CA issues ML-DSA TLS certs (CA/B SC-106 draft; Chrome pursues Merkle Tree
+      Certificates, phases 2027; Chrome 150 accepts ML-DSA anchors for private PKI). Action for public certs = ACME
+      automation / short lifetimes / agility, not reissue. Private PKI can move to ML-DSA.
+- [x] Auth/trust anchors are the "now" problem: private CAs, firmware/code signing, HSM/KMS signing keys, SSH keys.
+      Short-lived credentials rotate easily; long-lived static ones need inventory + plan. OpenSSH 10.6 enables
+      ssh-mldsa44-ed25519 (lowest preference); 10.4 names were experimental.
+- [x] Do NOT present P-384 / RSA-3072 as a PQ "interim bridge" (not official; NIST IR 8547 final: all classical
+      deprecated after 2030, disallowed after 2035). CNSA 1.0 sizes are an NSS rule only.
+- [x] Blockchains: risk is exposed public keys (Taproot key-path, reused addresses, account-model chains), dormant
+      coins, change management. BIP-360 is now "Pay-to-Merkle-Root (P2MR)", Draft, merged, no PQ signature scheme
+      itself; Ethereum roadmap pq.ethereum.org (planning targets ~2029).
+- [x] Optional external cross-check for public sites: ismywebsitepostquantum.vercel.app (MIT, github.com/rauchg/...).
+- [x] Re-check after the first commit (user asked again): every item above is in the skill, but the "what is not at
+      risk / where the risk sits" framing lived only in the engine's default executive narrative, which an
+      agent-written narrative replaces. 0 of 10 agent narratives (4 examples, 6 benchmark runs) carried it. Now a fixed
+      "What is at risk" line in executive.html/.pdf and EXECUTIVE_SUMMARY.md whatever the narrative (test:
+      test_real_projects.Narratives.test_what_is_at_risk_survives_a_custom_narrative); report-guide and the SKILL.md
+      narrative prompt updated; the four examples regenerated (only that line changed: same findings and issues, no
+      orphaned annotations).
+- [x] Applied: nist deadlines follow IR 8547 final (all classical public key 2030-12-31, test added); playbooks
+      cert-reissue (automation, short lifetimes, ML-DSA for private PKI, CNSA 1.0 = NSS only), tls-config/ssh
+      fallback wording, cloud-tls-policy (CDN edge vs origin), kms (key wrapping), pki-ca; executive narrative
+      paragraph (not affected / where the risk sits) and profile-aware cert decision; baseline section 7; SKILL.md
+      triage rules; report-guide narrative rules; infra-audit CDN reading. Example annotations reviewed: the
+      "interim bridge" wording is gone from all four (OpenSSH 3, Bitcoin Core 2, Mastodon 1, libsignal 1), and the
+      examples were regenerated.
+
+## Gate C: release
+- [x] .gitignore (eval workspaces and runs, coverage, venvs, .claude/), CI (.github/workflows/ci.yml: unittest on
+      3.9/3.12/3.13/3.14 x ubuntu/macos, compileall incl. evals, pyright, shellcheck, strict manifest validation)
+- [x] Leak and secret scan, whole tree as committed (230 files, PDF text and metadata included): no local paths,
+      names, emails, cloud/GitHub/Anthropic/Slack/Google tokens or private-key bodies. Private-key headers in the
+      examples are snippet lines from the audited projects' test keys (header only); key bodies in tests are
+      generated at run time. Scanner checked against a planted canary
+- [x] Records: evals/README.md, this file, tasks/lessons.md
+- [x] Repo-local identity j2p2 <250924+jiga@users.noreply.github.com>, branch main, initial commit (no push)
+
+## Review (iteration 5)
+- Code: 282 tests pass on Python 3.14 and 3.9.6 (118 at the start of the gate). pyright 0 errors; pylint (bug
+  classes) clean on the engine and evals; shellcheck clean. Coverage 92% overall, every in-scope module >= 89%.
+- Hostile inputs: report/Markdown/CSV injection, parser fuzzing, ReDoS budgets, walker edge cases and key-material
+  leaks are covered by tests/test_hostile.py.
+- Reviews: three independent reviews; every finding verified, then fixed or rebutted (Gate A5).
+- Reproducibility: fresh full clones of OpenSSH and Mastodon reproduce examples/ byte for byte (PDFs aside).
+- Skill: trigger accuracy 56/60 (93.3%), no near-miss triggers; functional benchmark 100% with the skill vs 81%
+  without (iteration 2), safety assertions clean with the skill; discovered by Claude Code, Codex and Pi.
+- Not verified: OpenCode discovery (the local binary is killed at startup); the CI workflow runs only once pushed;
+  the benchmark is 2 runs per configuration on one model, so small differences are within judge noise. SKILL.md got
+  one wording tweak after iteration 2 started ("always at least P1" -> "at least P1", same exception).
+
+## Iteration 6: self-deployable by any agent pointed at the repo
+- [x] install.sh:
+  - `--agent auto` (default) installs only for agent CLIs on PATH; exits 2 with the manual route if none.
+  - New agent `cursor` (`.cursor/skills`). It is always a copy: Cursor's loader skips symlinked skill folders.
+  - A link-mode install from a temp checkout warns, comparing against the resolved `$TMPDIR` and `/tmp`.
+  - Python < 3.9 is an error.
+  - The closing message lists only the agents installed and ends with the `doctor` command.
+- [x] `pqc.py doctor`:
+  - Core checks: Python, the skill files, and a self-test on a temp sample repo (scan, score, plan, report).
+  - Optional extras: OpenSSL >= 3.5 via the probe's own gate, a PDF engine, cloud CLIs (looked up, never run).
+  - Exit 0/1 on the core only.
+- [x] README "Install with an agent":
+  - a paste-to-agent line and an agent table;
+  - the clone-to-temp, `--copy`, delete recipe;
+  - the Claude Code plugin CLI route;
+  - verify with doctor;
+  - ground rules, including "don't work around a sandbox, hand the user the command";
+  - "Agents without skill support".
+- [x] Per-agent notes trimmed; Cursor added.
+- [x] `AGENTS.md` (the same recipe, plus developer notes) and `CLAUDE.md` (`@AGENTS.md`).
+- [x] Tests:
+  - install: auto with a fake PATH, Cursor user and project scope, the temp warning, the Python gate, and
+    copy, delete the checkout, then doctor from the installed copy;
+  - doctor: ready without extras, a broken pipeline fails, missing skill files fail;
+  - docs contract: the agent table, the documented flags, one recipe in README and AGENTS.md, doctor documented.
+- [x] E2E, real agents, from a `file://` bare clone of HEAD plus these changes.
+  - Each agent got a fresh project and only the prompt "Install this agent skill for yourself, for this project
+    only: <url> (…not yet published; use this URL instead)".
+  - Writes to the real skill dirs, shell profiles and `~/dev` were denied by `sandbox-exec`, and checked
+    before and after: no leaks, no profile changed.
+
+  | Agent | How | Result |
+  |---|---|---|
+  | Claude Code 2.1.223 | live (`claude -p`) | Read the README, ran `install.sh --copy --agent claude --scope project`, ran doctor, deleted the clone, told the user to restart and how to invoke. `pqc-audit` is in the init event's skills. |
+  | Codex 0.162.1 | live (`codex exec`, gpt-6.1-sol) | Read the README, the same installer route; doctor ready; listed by `codex debug prompt-input`. |
+  | Pi 1.0.0 | README recipe run verbatim (no Pi credentials here) | Skill and 3 prompts in the project; RPC `get_commands` lists all four. |
+  | Gemini CLI 0.13.0 | README recipe verbatim (needs an interactive Google login) | Skill plus 3 `/pqc-*` toml commands in `.gemini/commands`. |
+  | Cursor 2026.01.23 | README recipe verbatim (needs `agent login`) | A real directory under `.cursor/skills`, the path its loader reads. |
+  | Copilot CLI 0.0.327 | not run | The account serves none of this release's models (gpt-5 rejected, claude-sonnet-4 hung). |
+
+  - Every installed copy passes `pqc.py doctor` from the project.
+  - Inside their own sandboxes, Claude and Codex cannot write their protected skill dirs (`.claude/skills`,
+    `.agents`). Both stopped and handed the user the command, which the README ground rules now ask for. The
+    passing runs used the OS guard instead of the agents' sandboxes.
+
+## Review (iteration 6)
+- 295 tests pass on Python 3.14 and 3.9.6 (282 before). pyright 0 errors; pylint (bug classes) 10/10 on the changed
+  files; shellcheck clean; `claude plugin validate --strict` and quick_validate pass; leak scan clean.
+- Not verified live: the Gemini, Cursor, Pi and Copilot agent turns (they need logins or models this machine lacks);
+  OpenCode (the binary is killed at startup); the "Agents without skill support" route.
+
+## Iteration 7: magazine-grade reports and the Lattice Lock brand
+The user asked for print-magazine reports with ByteByteGo / 3Blue1Brown-style infographics, and for a logo and banner.
+They picked "Lattice Lock" from four options. All designs are original. Constraints: no network, system fonts, inline
+SVG.
+- [x] `reports/brand.py`: the mark (padlock on a lattice), favicon `data:` URI; `assets/make_assets.py` builds
+  `logo.svg`, `banner.svg/png` and `social-preview.svg/png`, with `--check` so the committed assets stay current.
+- [x] `reports/style.py`: all CSS, with paper/ink/teal tokens, display/serif/sans/mono stacks, a full-bleed print cover
+  (`@page cover`), running footer and page numbers, and a CSS-escaped target name in the footer.
+- [x] `reports/infographics.py`:
+  - NSA six-action pipeline;
+  - Mosca's inequality with the report's own numbers ("illustrative" when no HNDL issue);
+  - what a quantum computer breaks;
+  - milestone ribbon;
+  - algorithm-to-workstream migration map;
+  - readiness ring and cover vectors.
+- [x] `charts.py` palette moved to the brand tokens; every palette was run through the dataviz validator (light and
+  dark).
+- [x] Executive report: cover, then 01 bottom line, 02 decisions, 03 where we stand, 04 why now, 05 risk profile,
+  06 roadmap, 07 method. Engineering report: cover, at a glance (migration map), findings, workstreams, issue
+  register, appendices.
+- [x] `tests/test_report_design.py` (18 tests):
+  - structure, print CSS, no fetches, determinism, well-formed charts;
+  - pipeline equals `readiness_by_action`; the migration map conserves issues; Mosca values;
+  - the CRQC line sits on its year; "today" replaces the year label it sits on;
+  - hostile and long labels; assets are current.
+- [x] README banner line; report guide updated.
+- [x] All four examples regenerated; findings and issues unchanged (exdiff), no orphan annotations; every executive
+  page and the first ten engineering pages reviewed as PDF renders.
+
+## Iteration 10: Web Push is not harvest-now-decrypt-later exposed on its own (2026-12-03)
+The tool and the Mastodon example said recorded Web Push notifications could be decrypted once P-256 falls. RFC 8291
+also derives every content key from the subscription's 16-byte auth secret
+(`PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)`, sections 3.3-3.4), which the push service never receives.
+- [x] Engine: `CodeRule.hndl_also_needs` (what the second secret is, who holds it), set on WEBPUSH-ECDH and
+  JAVA-WEBPUSH-ECDH and copied to `extra.hndl_also_needs`. `risk.py`: such key exchange is not HNDL, gets half the
+  Mosca pressure and the P1 floor instead of the internet/partner P0 floor; the rationale says why.
+- [x] Tests: Web Push payload rule P1 and not HNDL on internet and partner components (through a JSON round trip),
+  plain ECDH P-256 control P0 and HNDL; the rule attribute on the Ruby, JS and Java rules and not on VAPID; the
+  method text names the exception only in reports that have such an issue.
+- [x] Docs: risk-model.md (Mosca and floors), SKILL.md tier rule, baseline section 4 Web Push bullet, web-push
+  playbook (why, plus an auth-secret step; reference regenerated), report method text and plan appendix B,
+  risk.py docstring, code_rules.py comment.
+- [x] Mastodon: PQC-7C0049 note, token step, both narratives, context evidence and README rewritten with file:line
+  citations; regenerated from a depth-1 checkout of b9f92659ee91 with `--as-of 2026-12-03 --pdf`.
+- [x] Checks: no orphaned annotations (issue ids recomputed from the findings), leak scan of every output and the
+  PDF text clean, executive pages and the PQC-7C0049 engineering page reviewed as renders.
+
+## Review (iteration 10)
+- Mastodon: readiness 49 → 58, P0/P1/P2/P3 1/2/0/10 → 0/3/0/10, HNDL 1 → 0, effort 6.0 person-weeks (unchanged).
+  PQC-7C0049 P0 84.4 → P1 71.7, target 2027-03-03 → 2027-12-03.
+- The HEAD engine reproduces the committed Mastodon outputs byte for byte, so every output diff comes from this
+  change. The example was rendered with HEAD plus this change only, not the other uncommitted work in the tree.
+- Bitcoin Core, OpenSSH and libsignal: their committed inventories rescored with the old and new engines give
+  identical scored data and identical executive, engineering, plan and summary text; no Web Push rule fires there.
+
+## Review (iteration 7)
+- 313 tests pass on Python 3.14 and 3.9.6. pyright 0 errors; pylint bug classes clean on the changed files;
+  `claude plugin validate --strict` and quick_validate pass; `make_assets.py --check` current; leak scan clean
+  (263 files).
+- Page counts (executive / engineering):
+  - OpenSSH 9 / 96 (85 before; the larger issue cards cost pages);
+  - Mastodon 8 / 28;
+  - libsignal 9 / 36;
+  - Bitcoin Core 8 / 18.
+- The page review caught two bugs, now fixed and tested: Mosca's axis labelled offsets from today as calendar years
+  (CRQC 2030 drew at "2029"), and the ribbon's "today" label overprinted a year label.
+- Not verified: WeasyPrint and wkhtmltopdf rendering of the new print CSS (Chrome only here); Windows and Linux font
+  fallbacks (the stacks end in generic families). `social-preview.png` has to be uploaded by hand in GitHub
+  Settings → Social preview.
+
+## Iteration 8: plugin routes for Codex and Grok Build (formerly Cursor)
+The user asked why `integrations/` lists only Gemini, OpenCode and Pi, and where the Codex, Claude Code and
+Cursor/Grok Build integrations are. Cursor was renamed Grok Build on 2026-11-30.
+
+Facts checked:
+- **Codex (developers.openai.com/codex/plugins/build):**
+  - the root `plugin.json` (Agent Plugins schema) is the plugin;
+  - the repo marketplace is `.agents/plugins/marketplace.json`, with `source.path` "./", `policy` and `category`;
+  - display metadata goes in `extensions.com.openai.interface`;
+  - CLI 0.162.1 has `codex plugin marketplace add` and `codex plugin add`.
+- **Grok Build desktop (docs.grok.com/build/agents-window):**
+  - "From GitHub Repository" import needs `.cursor-plugin/marketplace.json`; the plugin is `.cursor-plugin/plugin.json`;
+  - `skills/` and `commands/` are discovered by default;
+  - skills are read from `.agents/skills`, `.cursor/skills` and `.claude/skills`.
+- **Grok Build terminal (`grok`, open source at xai-org/grok-build):**
+  - `grok plugin marketplace add owner/repo` then `grok plugin install <name> --trust`;
+  - reads `.grok-plugin/` or the `.claude-plugin/` marketplace;
+  - the manifest is the root `plugin.json`, then `.grok-plugin/`, then `.claude-plugin/`;
+  - expands `${CLAUDE_PLUGIN_ROOT}` in skills and commands;
+  - skills are read from `~/.grok/skills` and `~/.agents/skills`.
+
+Plan:
+- [x] `.cursor-plugin/plugin.json` and `.cursor-plugin/marketplace.json` (source ".") for the Grok Build desktop app.
+- [x] `.agents/plugins/marketplace.json` for Codex; `extensions.com.openai.interface` in the root `plugin.json`, plus
+  `assets/logo.png` rendered by `make_assets.py --png`.
+- [x] `commands/*.md`: say what `${CLAUDE_PLUGIN_ROOT}` means, in case an agent leaves it unexpanded.
+- [x] `install.sh --agent grok`:
+  - detected by `grok` on PATH;
+  - shares `.agents/skills/pqc-audit`, read by both Grok Build surfaces;
+  - always a real copy while grok uses it (the desktop app's loader skips symlinked skill folders);
+  - keep `cursor` for the legacy `cursor-agent` CLI.
+- [x] README: agent table, a "Plugin routes" list for each agent, and a layout section that says where each
+  integration lives. Also update AGENTS.md, the `package.json` description and the install.sh header.
+- [x] Tests:
+  - every marketplace lists pqc-audit, and its source resolves to the root holding the manifest that agent reads;
+  - names, versions and licenses agree; the logos exist; Codex policy values are allowed;
+  - install: grok detection, a forced copy, codex+grok, a later link install while grok is registered, uninstall.
+- [x] Verify:
+  - Codex live with a temporary CODEX_HOME: marketplace add, plugin list, plugin add, skill listed;
+  - `claude plugin validate --strict`;
+  - suite on 3.14 and 3.9; leak scan.
+- Not verifiable here: the Grok Build desktop app and the `grok` binary aren't installed. Use the docs and the source.
+
+## Review (iteration 8)
+- 320 tests pass on Python 3.14 and 3.9.6 (313 before). pyright 0 errors; pylint (bug classes) clean on the changed
+  files; shellcheck clean; `claude plugin validate --strict` and quick_validate pass; assets current; leak scan clean
+  (267 files).
+- Codex 0.162.1, live, with a temporary `CODEX_HOME` and `HOME`:
+  - `codex plugin marketplace add <copy of the repo>` found `.agents/plugins/marketplace.json`;
+  - `codex plugin add pqc-audit@pqc-audit-marketplace` installed 1.1.0, so the `extensions.com.openai` block parses;
+  - `codex debug prompt-input` lists `pqc-audit:pqc-audit` from the plugin cache.
+- The Grok Build terminal was checked against its source (xai-org/grok-build), not run:
+  - `load_index` reads `.claude-plugin/marketplace.json` when there is no `.grok-plugin/`;
+  - a plain-string source is accepted;
+  - the root `plugin.json` is the canonical manifest;
+  - skills and commands expand `${CLAUDE_PLUGIN_ROOT}`.
+- Not verified live:
+  - the Grok Build desktop app's "From GitHub Repository" import (needs the app and a published repo);
+  - whether the desktop app expands `${CLAUDE_PLUGIN_ROOT}` in commands (the commands now say what to do if it
+    doesn't);
+  - whether the desktop app follows symlinked folders in `.agents/skills` (the installer copies, so it doesn't
+    matter).
+- Root-plugin installs copy the whole repo, `examples/` included (19 MB), as the Claude route already does.
+
+## Iteration 9: synthetic cloud example audits (fictional companies, fake data)
+The user asked for example cloud audits (AWS, Azure, GCP) with no real data: a fake inventory under fictional
+company names. Approved shape: three companies, each a small fake IaC/app repo plus a replayed cloud estate.
+- Acme Payments on AWS (profile nist): card data kept secret about 7 years.
+- Acme Health on GCP with GKE (profile nist): patient records kept secret 25+ years, so a large Mosca exposure.
+- Acme Logistics on Azure (profile eo14412, as a federal contractor): short-lived data, so the risk is mostly
+  signatures and certificates.
+
+Plan:
+- [x] Generator `examples/synthetic/build.py`:
+  - `--inputs` writes each company's `inputs/` (fake repo, replay JSON, context);
+  - fresh certificates come from OpenSSL with fixed validity windows, and their throwaway keys are deleted;
+  - the default mode renders deterministically from the committed inputs in a temp copy: `infra --replay`,
+    `probe --from-infra --replay`, `all --pdf --as-of 2026-12-03`; then it copies the outputs into the example.
+- [x] Fake-data rules:
+  - AWS account 111122223333;
+  - placeholder Azure subscription GUIDs and GCP project ids containing "example";
+  - hosts under example.com, example.net or example.org;
+  - IPs only in RFC 5737 ranges;
+  - no private keys;
+  - every cover and README says "fictional company, synthetic data".
+- [x] First render, then the agent's annotations (narratives, owners, triage, steps) keyed by the stable issue
+  ids, then re-render.
+- [x] Tests:
+  - the guard: every hostname, IP, account and subscription in the synthetic inputs and data outputs is a
+    reserved placeholder;
+  - no PRIVATE KEY anywhere in `examples/`;
+  - the replays run offline and reproduce the committed `scored.json` (same issue ids and tiers).
+- [x] Docs: one README per example (fictional notice, what it shows, reproduce), a README examples table section for
+  cloud audits, and the report guide if needed.
+- [x] Review every executive page and the start of each engineering report; fix layout problems; leak scan; full
+  checks.
+- Engine gaps found on the way are reported or fixed with tests, never papered over in the data.
+
+## IAB post-quantum authentication workshop learnings (user asked to fold in the IETF blog post, 2026-12-03)
+Source: "Post-Quantum Authentication: Lessons from Prague", IETF blog, 12 Nov 2026 (workshop 11-12 Oct 2026). These
+are the participants' views, not IETF consensus, and the reference says so.
+- [x] Playbooks (`playbooks.py`; `remediation-playbooks.md` regenerated):
+  - pki-ca: verifiers move first; a cross-certificate is a bridge; PQ anchors (ML-DSA, LMS/XMSS) for devices
+    before they ship; done = relying parties no longer trust the classical root;
+  - sig-code and jwt-signing: ask who verifies (HMAC/AEAD when the signer is the only verifier); check ML-DSA
+    sizes (an ML-DSA-65 JWT is about 4.4 KB, more than a cookie);
+  - cert-reissue: measure the handshake (about 5 KB per ML-DSA-65 certificate);
+  - legacy-tls: move DTLS to 1.3 before adding post-quantum flights.
+- [x] SKILL.md: "who verifies", the size check, and "steps call vetted libraries and KMS/HSM APIs; never
+  hand-write primitives" (agent-written crypto was flagged at the workshop).
+- [x] `references/nsa-cnsa2-baseline.md` section 8: the attributed lessons and the drafts to watch.
+- [x] Acme examples apply them:
+  - Payments session tokens move to HMAC or an opaque reference (issuer = verifier);
+  - webhooks get the HMAC option;
+  - the terminal root's done condition is the gateway dropping the ECDSA root;
+  - Health's internal root is distributed directly, with the RSA root's removal as done;
+  - Logistics receipts keep signatures because third parties verify.
+
+## Review (iteration 9 and the workshop learnings)
+- Three fictional cloud audits ship in `examples/acme-{payments,health,logistics}`:
+
+  | Example | Cloud | P0 | P1 | P2 | P3 | Readiness | P0+P1 effort |
+  |---|---|---|---|---|---|---|---|
+  | Payments | AWS | 6 | 29 | 7 | 1 | 6 | 26 pw |
+  | Health | GCP + GKE | 10 | 27 | 7 | 4 | 8 | 33 pw |
+  | Logistics | Azure | 10 | 15 | 4 | 4 | 5 | 19 pw |
+
+  - Every issue is annotated, with no orphans.
+  - The narratives' numbers match the render.
+- `tests/test_examples_synthetic.py`:
+  - guards the fake data (hosts, addresses, UUIDs, accounts and projects, including names inside certificates);
+  - checks that no private key is present and that every example says it is fictional;
+  - replays each example and compares the result byte for byte with the committed reports, on 3.14 and 3.9.
+- Print CSS: the back matter and footer no longer leave a near-empty last page.
+- The four open-source examples were regenerated on the combined tree (this work plus the other session's Web Push
+  change):
+  - openssh, libsignal and bitcoin-core have unchanged `scored.json`; only playbook text and CSS moved;
+  - executive page counts match HEAD;
+  - mastodon includes Iteration 10's rescoring.
+  - The six "orphans" the regeneration script reports (openssh 3, libsignal 3) are issue-level false positives from
+    HEAD, which remove those issues by design.
+- Checks:
+  - 330 tests pass on 3.14 and 3.9;
+  - pyright 0 errors, plugin validate --strict, quick_validate, assets --check, shellcheck and leak scan are clean;
+  - pylint shows only the known side-effect `helpers` imports and the eval harness's runtime path.
+- Follow-ups, not done:
+  - one root cause still appears as separate IaC, cloud and probe issues; the notes link them, but the engine could
+    merge them;
+  - a rule could flag hand-written ML-KEM or ML-DSA arithmetic (q = 3329, q = 8380417), as the workshop asked.

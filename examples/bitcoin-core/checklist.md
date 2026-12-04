@@ -1,0 +1,154 @@
+# PQC Remediation Checklist
+
+`github.com/bitcoin/bitcoin @ 2f3f6397bb92` | NIST FIPS 203/204/205 + NIST IR 8547 transition (commercial / general) | as of 2026-12-03
+
+## Phase 0 - Program setup
+
+- [ ] Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates
+- [ ] Confirm the compliance profile and regulatory scope in .pqc/context.json
+- [ ] Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component
+- [ ] Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score
+- [ ] Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)
+- [ ] Publish the CBOM (cbom.cdx.json) and regenerate it in CI
+- [ ] Run pqc-audit in CI with SARIF upload to block new classical-only crypto
+- [ ] Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)
+- [ ] Open a POA&M register for anything that cannot meet its deadline (NSA action 6)
+- [ ] Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and signing keys, and turn off classical-only key exchange? Measure it once
+- [ ] Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent 'rotate now' requests as possible phishing that uses the PQC headlines as a pretext
+- [ ] Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys
+- [ ] Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it
+
+## P0 - Act now (0-90 days) (1 issues, ~1.0 person-weeks)
+
+- [ ] **PQC-2511F8** libsecp256k1 ECDH - `keys-signatures-transport` | P2P transport maintainers (BIP324) | target 2027-03-03 | playbook `kex-code`
+  - Locations: `src/key.cpp:336`
+  - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
+  - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+  - [ ] Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers
+  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+  - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+  - [ ] Remove the classical path once all peers are upgraded
+  - [ ] src/key.cpp:336 CKey::ComputeBIP324ECDHSecret is the node's only key exchange. src/bip324.cpp derives every v2 session key from it, so recorded v2 P2P traffic is the harvest-now-decrypt-later exposure. It reveals transaction-relay metadata (which peer sent what), not keys or funds
+  - [ ] Draft a BIP for a hybrid v2 handshake: keep the ElligatorSwift ECDH and add ML-KEM-768 (FIPS 203), feeding both shared secrets into the HKDF in src/bip324.cpp
+  - [ ] Preserve BIP324's property that the handshake looks like random bytes: plain ML-KEM public keys and ciphertexts are distinguishable from random, so evaluate an obfuscated encoding (for example Kemeleon) before fixing the wire format
+  - [ ] Negotiate the hybrid version next to v2 and fall back for old peers; measure the handshake growth (ML-KEM-768 adds a 1184-byte key and a 1088-byte ciphertext) on low-bandwidth and Tor links
+  - [ ] Verify: `Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library`
+  - [ ] Accept: All key establishment in this component uses ML-KEM-1024 (CNSA) / ML-KEM-768+ (NIST)
+  - [ ] Accept: Algorithm identifier in wire format; classical path removed or scheduled
+
+## P1 - Next 12 months (6 issues, ~5.3 person-weeks)
+
+- [ ] **PQC-26533C** CA certificate with RSA key (2 locations) - `release-signing` | Release maintainers | target 2027-12-03 | playbook `pki-ca`
+  - Locations: `contrib/windeploy/win-codesign.cert:43`, `contrib/windeploy/win-codesign.cert:81`
+  - [ ] Design: separate ML-DSA-87 root + issuing CA (parallel to the classical hierarchy); decide whether composite or dual certificates are needed for mixed relying parties. Composites hedge against a flaw in either algorithm; they do not finish the migration
+  - [ ] Key ceremony: generate the root key in the HSM, sign the root certificate, publish CRL/OCSP
+  - [ ] Issue the subordinate CA; update ACME / cert-manager / internal CA tooling profiles
+  - [ ] Distribute the new root to trust stores (OS images, JVM cacerts, containers, devices) as a root in its own right. A cross-certificate from the classical root is only a bridge: chains through it still rest on the classical algorithm
+  - [ ] Devices that keep one trust anchor for decades: provision the PQ anchor (ML-DSA, or LMS/XMSS for firmware) before they ship, and check their memory and handshake limits against ML-DSA sizes
+  - [ ] Pilot ML-DSA leaf certificates on internal services with PQ-capable clients
+  - [ ] Keep the classical CA until all relying parties validate ML-DSA, then remove the classical root from their trust stores, with a date per relying party
+  - [ ] Any classical root or issuing CA you create or re-key meanwhile: RSA-3072+ or P-384 (NSA PP-26-4956 base size for roots; RSA-2048 only where legacy relying parties require it). This meets the advisory; it does not make the root quantum-resistant
+  - [ ] contrib/windeploy/win-codesign.cert: the Authenticode leaf (CN=Bitcoin Core Code Signing LLC) is RSA-4096 and expires 2027-05-31. At renewal the CA/Browser Forum code-signing rules require RSA-3072 or stronger, a classical minimum rather than a quantum fix; keep the key in an HSM or cloud KMS
+  - [ ] Post-quantum Authenticode depends on Microsoft and the CA; track it, no repository change is possible yet
+  - [ ] Release integrity also rests on Guix reproducible builds and PGP-signed SHA256SUMS attestations kept in the separate guix.sigs repository. Audit those builder keys separately; they are outside this scan
+  - [ ] Verify: `openssl x509 -in root.crt -noout -text | grep -E 'ML-DSA-87|Public Key Algorithm'`
+  - [ ] Accept: PQ root and issuing CA operational in HSM
+  - [ ] Accept: Root distributed to all managed trust stores
+- [ ] **PQC-0C2C98** libsecp256k1 ECDSA (7 locations) - `keys-signatures-transport` | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | target 2027-12-03 | playbook `sig-code`
+  - Locations: `src/key.cpp:219`, `src/key.cpp:224`, `src/key.cpp:233`, `src/key.cpp:257`, `src/key.cpp:267`, `src/pubkey.cpp:297`, `src/pubkey.cpp:310`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Consensus-bound: ECDSA (legacy and SegWit v0) and BIP-340 Schnorr (Taproot) are verified in src/pubkey.cpp and produced in src/key.cpp. They cannot change without a soft fork, and no post-quantum signature is specified for Bitcoin yet
+  - [ ] Track BIP-360 Pay-to-Merkle-Root (Draft): a Taproot-like output type without the key-path spend. It resists long-exposure attacks only; post-quantum signatures would need a separate, later BIP
+  - [ ] Measure the long-exposure population: P2PK and P2TR key-path outputs and reused addresses publish the public key on-chain for as long as coins sit there, while P2PKH/P2WPKH reveal it only when spent. Report exposure per wallet output type (src/wallet/)
+  - [ ] Keep CKey/CPubKey (src/key.h, src/pubkey.h) the single place where the signature scheme is chosen, so a future post-quantum scheme does not touch callers
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-F5F2F5** libsecp256k1 Schnorr (BIP-340 / MuSig2) (6 locations) - `keys-signatures-transport` | Bitcoin protocol (BIP process) / libsecp256k1 maintainers | target 2027-12-03 | playbook `sig-code`
+  - Locations: `src/key.cpp:426`, `src/key.cpp:431`, `src/musig.cpp:234`, `src/musig.cpp:241`, `src/musig.cpp:325`, `src/pubkey.cpp:241`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Consensus-bound: ECDSA (legacy and SegWit v0) and BIP-340 Schnorr (Taproot) are verified in src/pubkey.cpp and produced in src/key.cpp. They cannot change without a soft fork, and no post-quantum signature is specified for Bitcoin yet
+  - [ ] Track BIP-360 Pay-to-Merkle-Root (Draft): a Taproot-like output type without the key-path spend. It resists long-exposure attacks only; post-quantum signatures would need a separate, later BIP
+  - [ ] Measure the long-exposure population: P2PK and P2TR key-path outputs and reused addresses publish the public key on-chain for as long as coins sit there, while P2PKH/P2WPKH reveal it only when spent. Report exposure per wallet output type (src/wallet/)
+  - [ ] Keep CKey/CPubKey (src/key.h, src/pubkey.h) the single place where the signature scheme is chosen, so a future post-quantum scheme does not touch callers
+  - [ ] MuSig2 (src/musig.cpp) has no standardised post-quantum equivalent; list the wallet features that depend on it before any migration design
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-0556EC** Certificate with RSA key - `release-signing` | Release maintainers | target 2027-12-03 | playbook `cert-reissue`
+  - Locations: `contrib/windeploy/win-codesign.cert:1`
+  - [ ] Automate issuance and renewal for every listed certificate; update ACME clients and TLS stacks so a fleet-wide re-issue is a routine job, not a project
+  - [ ] Shorten lifetimes (90 days or less) so algorithm changes roll out with normal renewal
+  - [ ] Public WebPKI: do not run a re-issue campaign only to change the classical key type or size; it adds no quantum resistance. Keep automating and track CA and browser support for PQ certificates
+  - [ ] Private PKI and internal mTLS: issue ML-DSA leaves from the PQ CA (pki-ca) where clients validate them (OpenSSL 3.5+; Chrome 150+ accepts ML-DSA trust anchors in private PKI)
+  - [ ] NSS (CNSA 2.0 profile): until ML-DSA-87 certificates are accepted, CNSA 1.0 sizes (P-384, RSA-3072+, SHA-384) are the NSS interim rule. Move P-256 / Ed25519 certificates first (named by NSA PP-26-4956)
+  - [ ] Before moving a service to ML-DSA certificates, measure the handshake: each ML-DSA-65 certificate adds about 5 KB (1,952-byte key, 3,309-byte signature). Test middleboxes, embedded clients and DTLS (see legacy-tls)
+  - [ ] Remove expired / unused certificates from the repository
+  - [ ] contrib/windeploy/win-codesign.cert: the Authenticode leaf (CN=Bitcoin Core Code Signing LLC) is RSA-4096 and expires 2027-05-31. At renewal the CA/Browser Forum code-signing rules require RSA-3072 or stronger, a classical minimum rather than a quantum fix; keep the key in an HSM or cloud KMS
+  - [ ] Post-quantum Authenticode depends on Microsoft and the CA; track it, no repository change is possible yet
+  - [ ] Release integrity also rests on Guix reproducible builds and PGP-signed SHA256SUMS attestations kept in the separate guix.sigs repository. Audit those builder keys separately; they are outside this scan
+  - [ ] Verify: `openssl x509 -in cert.pem -noout -text | grep -E 'Public Key Algorithm|NIST CURVE|Signature Algorithm|Not After'`
+  - [ ] Accept: Every listed certificate renews automatically, with a lifetime of 90 days or less
+  - [ ] Accept: ML-DSA leaves issued where relying parties validate them
+- [ ] **PQC-533FBA** Tor v3 onion service key (Ed25519) (2 locations) - `anonymity-networks` | P2P maintainers (depends on Tor) | target 2027-12-03 | playbook `sig-code`
+  - Locations: `src/torcontrol.cpp:72`, `src/torcontrol.cpp:73`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] src/torcontrol.cpp:72 requests NEW:ED25519-V3, the only onion-service key type Tor offers. Keep it in this one constant so a future post-quantum type is a one-line change, and track Tor's onion-service plans. Tor circuit key exchange happens inside Tor, outside this repository
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-CC58DE** I2P destination key (Ed25519) (2 locations) - `anonymity-networks` | P2P maintainers (depends on I2P) | target 2027-12-03 | playbook `sig-code`
+  - Locations: `src/i2p.cpp:359`, `src/i2p.cpp:427`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] src/i2p.cpp:359 and :427 request SIGNATURE_TYPE=7 (Ed25519). Track the I2P router project's post-quantum roadmap; the exposure is forgery of the node's I2P identity, not of funds
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+
+## P3 - Backlog, before the deadline (2 issues, ~0.4 person-weeks)
+
+- [ ] **PQC-8B5A69** Tor v3 onion service key (Ed25519) (6 locations) - `test` | Application engineering | target 2030-12-31 | playbook `sig-code`
+  - Locations: `test/functional/feature_torcontrol.py:17`, `test/functional/feature_torcontrol.py:187`, `test/functional/feature_torcontrol.py:367`, `test/functional/feature_torcontrol.py:411`, `test/functional/feature_torcontrol.py:412`, `test/functional/feature_torcontrol.py:413`
+  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+  - [ ] Add algorithm identifiers / key IDs to signed formats
+  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
+  - [ ] Re-sign long-lived artefacts
+  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
+  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+- [ ] **PQC-D02448** Weak hash (MD5/SHA-1) - `test` | Application engineering | target 2027-03-03 | playbook `weak-hash`
+  - Locations: `test/functional/feature_taproot.py:1409`
+  - [ ] Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384
+  - [ ] Passwords: use a password hash (Argon2id / scrypt / PBKDF2-SHA-512), not a bare digest
+  - [ ] Store algorithm identifiers alongside stored digests for migration
+  - [ ] Non-security uses: annotate as accepted (pqc.py annotate ... --triage accepted_risk)
+  - [ ] Verify: `Unit tests updated; scan shows no MD5/SHA-1 in security paths`
+  - [ ] Accept: No MD5/SHA-1 in security-relevant code

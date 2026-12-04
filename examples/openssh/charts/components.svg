@@ -1,0 +1,30 @@
+<svg class="pq-chart" viewBox="0 0 520 186" width="100%" role="img" aria-label="Open issues by component and tier" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet" style="max-width:520px"><style>
+.pq-chart { font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; }
+.pq-chart text { fill: #0F172A; font-size: 12px; }
+.pq-chart .ink2 { fill: #475569; }
+.pq-chart .title { font-size: 13px; font-weight: 600; }
+.pq-chart .strong { font-weight: 700; }
+.pq-chart .inv { fill: #ffffff; }
+.pq-chart .grid { stroke: #E2E8F0; stroke-width: 1; }
+.pq-chart .axis { stroke: #CBD5E1; stroke-width: 1; }
+.pq-chart .today { stroke: #0F172A; stroke-width: 1.5; }
+.pq-chart .ms { stroke: #64748B; stroke-width: 1; }
+.pq-chart .s1 { fill: #257de0; }
+.pq-chart .t0 { fill: #7a1718; } .pq-chart .t1 { fill: #b52a2b; }
+.pq-chart .t2 { fill: #e05253; } .pq-chart .t3 { fill: #f0999a; }
+.pq-chart .empty { fill: #F1F5F9; }
+.pq-chart .track { fill: #E2E8F0; }
+.pq-chart .ribbon { fill: #257de0; opacity: .26; }
+.pq-chart g:hover > .ribbon { opacity: .5; }
+.pq-chart .node { fill: #0F172A; }
+.pq-dark text { fill: #E2E8F0; }
+.pq-dark .ink2 { fill: #94A3B8; }
+.pq-dark .ink-on { fill: #0B1426; font-weight: 700; }
+.pq-dark .grid { stroke: #22406A; }
+.pq-dark .axis { stroke: #3B5B8A; }
+.pq-dark .bg { fill: #0B1426; }
+.pq-dark .panel { fill: #13233D; stroke: #22406A; }
+.pq-chart .d1 { fill: #338ced; } .pq-chart .d2 { fill: #d28e05; } .pq-chart .d3 { fill: #00a888; }
+.pq-chart .crit { fill: #eb6263; } .pq-chart .good { fill: #0aac23; }
+.pq-chart .hatch { fill: url(#pq-hatch); }
+</style><rect width="100%" height="100%" fill="#ffffff"/><rect class="t0" x="170" y="2" width="10" height="10" rx="2"/><text class="ink2" x="184" y="11">P0</text><rect class="t1" x="206" y="2" width="10" height="10" rx="2"/><text class="ink2" x="220" y="11">P1</text><rect class="t2" x="242" y="2" width="10" height="10" rx="2"/><text class="ink2" x="256" y="11">P2</text><rect class="t3" x="278" y="2" width="10" height="10" rx="2"/><text class="ink2" x="292" y="11">P3</text><line class="axis" x1="170" y1="22" x2="170" y2="182"/><text x="162" y="36" text-anchor="end">key-exchange</text><g><title>key-exchange: 6 P0 issue(s)</title><path class="t0" d="M170.0,24h101.3v16h-101.3z"/><text class="inv" x="220.7" y="36" text-anchor="middle">6</text></g><g><title>key-exchange: 2 P1 issue(s)</title><path class="t1" d="M273.3,24h32.4v16h-32.4z"/><text class="inv" x="289.6" y="36" text-anchor="middle">2</text></g><g><title>key-exchange: 1 P2 issue(s)</title><path class="t2" d="M307.8,24.0h13.2a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-13.2z"/></g><text class="ink2" x="331.0" y="36">9</text><text x="162" y="62" text-anchor="end">regress</text><g><title>regress: 18 P3 issue(s)</title><path class="t3" d="M170.0,50.0h306.0a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-306.0z"/><text class="" x="325.0" y="62" text-anchor="middle">18</text></g><text class="ink2" x="486.0" y="62">18</text><text x="162" y="88" text-anchor="end">host-and-user-keys</text><g><title>host-and-user-keys: 6 P1 issue(s)</title><path class="t1" d="M170.0,76.0h99.3a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-99.3z"/><text class="inv" x="221.7" y="88" text-anchor="middle">6</text></g><text class="ink2" x="279.3" y="88">6</text><text x="162" y="114" text-anchor="end">commit-signing</text><g><title>commit-signing: 3 P1 issue(s)</title><path class="t1" d="M170.0,102.0h47.7a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-47.7z"/><text class="inv" x="195.8" y="114" text-anchor="middle">3</text></g><text class="ink2" x="227.7" y="114">3</text><text x="162" y="140" text-anchor="end">fido-security-keys</text><g><title>fido-security-keys: 3 P1 issue(s)</title><path class="t1" d="M170.0,128.0h47.7a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-47.7z"/><text class="inv" x="195.8" y="140" text-anchor="middle">3</text></g><text class="ink2" x="227.7" y="140">3</text><text x="162" y="166" text-anchor="end">pkcs11-tokens</text><g><title>pkcs11-tokens: 3 P1 issue(s)</title><path class="t1" d="M170.0,154.0h47.7a4.0,4.0 0 0 1 4.0,4.0v8.0a4.0,4.0 0 0 1 -4.0,4.0h-47.7z"/><text class="inv" x="195.8" y="166" text-anchor="middle">3</text></g><text class="ink2" x="227.7" y="166">3</text></svg>

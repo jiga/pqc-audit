@@ -1,0 +1,1308 @@
+{
+ "collector": "probe",
+ "recorded_on": "2026-12-01",
+ "note": "Synthetic CLI answers for a fictional company (examples/synthetic/build.py)",
+ "commands": [
+  {
+   "argv": [
+    "openssl",
+    "version"
+   ],
+   "rc": 0,
+   "stdout": "OpenSSL 3.6.0 1 Oct 2025 (Library: OpenSSL 3.6.0 1 Oct 2025)\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.10:443",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=portal.health.example.org\n   i:CN=Example Public ECC CA 1\n   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA384\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIB8TCCAXagAwIBAgICEAcwCgYIKoZIzj0EAwMwIjEgMB4GA1UEAwwXRXhhbXBs\nZSBQdWJsaWMgRUNDIENBIDEwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAwMDAw\nWjAkMSIwIAYDVQQDDBlwb3J0YWwuaGVhbHRoLmV4YW1wbGUub3JnMFkwEwYHKoZI\nzj0CAQYIKoZIzj0DAQcDQgAETwVeHZek/SafLRFL2qwRrCjEcR7wt+NaOi/yucfk\ncJS6yIi4Ud5mvvR+Xa/yIPam+Mpw0rpC9fA47BR5GYUk8qOBmTCBljAJBgNVHRME\nAjAAMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDATAkBgNVHREE\nHTAbghlwb3J0YWwuaGVhbHRoLmV4YW1wbGUub3JnMB0GA1UdDgQWBBRwAtDsFpR0\nJXD1Ta88pLNkk3T3bDAfBgNVHSMEGDAWgBQ6YRnr1WMwVi3+HukpdBIbjqrpxTAK\nBggqhkjOPQQDAwNpADBmAjEArN1w0zy8M14ZRAHPq8RFgyzVhN2DSNb3ARd5IBNT\nsz9/IhISa5GwkaWKXK/1CYz3AjEAuy5GP1cOtx2j3n1GumB5Rn0jcoXR2fgXVqc4\nXJwPuXn2F9hzsEipdgc/GttO2usm\n-----END CERTIFICATE-----\n 1 s:CN=Example Public ECC CA 1\n   i:CN=Example Root CA E1\n   a:PKEY: EC, (secp384r1); sigalg: ecdsa-with-SHA384\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIB0jCCAVigAwIBAgICEAIwCgYIKoZIzj0EAwMwHTEbMBkGA1UEAwwSRXhhbXBs\nZSBSb290IENBIEUxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFowIjEg\nMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgRUNDIENBIDEwdjAQBgcqhkjOPQIBBgUr\ngQQAIgNiAAQRJvB7/XJH25REAJUcPDSmFawkqwp8b4OnjiTanZBa95xHQSr/WoM4\nhXy3xRJ/TczddveNKL2S7frqaB5JTvqnDXU0rrGeAITwOP4G1/RLK0DFaaXGXjmP\nag8RxC4DaSujZjBkMBIGA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEG\nMB0GA1UdDgQWBBQ6YRnr1WMwVi3+HukpdBIbjqrpxTAfBgNVHSMEGDAWgBTFtm47\nnYDiF5KCY2iAKUmeawUajzAKBggqhkjOPQQDAwNoADBlAjA/vz+y7EcuFmpUczxW\nQNdodiPCFZI/YU1ETT0lpwoq+wS+aqpbfV/oWJ/AAFDIBvoCMQDYtFV4ufCArRBp\n9C5DAMfA4/ms9BdA6ofIx7+hcgX/67UUTHh5ekoWO4Et4T5wTCA=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=portal.health.example.org\nissuer=CN=Example Public ECC CA 1\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: ecdsa_secp256r1_sha256\nNegotiated TLS1.3 group: X25519MLKEM768\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 256 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 203.0.113.10\ndepth=0 CN=portal.health.example.org\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.10:443",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.10:443",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.10:443",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=portal.health.example.org\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.10:443",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.10:443",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=portal.health.example.org\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.10:443",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-ECDSA-AES128-GCM-SHA256\nPeer certificate: CN=portal.health.example.org\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.10:443",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.10:443",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.11:443",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=fhir.health.example.org\n   i:CN=Example Public RSA CA 2\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDWDCCAkCgAwIBAgICEAgwDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjAiMSAwHgYDVQQDDBdmaGlyLmhlYWx0aC5leGFtcGxlLm9yZzCCASIwDQYJ\nKoZIhvcNAQEBBQADggEPADCCAQoCggEBAIZbY/TaFgwWQOVBFsurLPcw+bjE0FUt\neHp+4s7JUoo5/6HP0gE2KCQNdKTsWS8j5bsRRNGQwVXoEM6O4zlroQmjlhxcrUrn\ng8Kspst5NfZwD2jS9mBeilNr65BGodGkF2htCrVq+E+geNPtkmtOr7l+61qwNYac\nIDVDYlnWMKireKHoW86JtkWoiVcZ7smeJBVje/ZUoindZJT+K3/UNWhRun5OlJVy\nFo5Sx8/w9UdjDoOvS0PMxmDBxQ3Gezba0P73Zynf10pSGjQ9+TLp5yBqCIv0M+n8\nEKWKoHxmqHITkd9h6qjToH0GUhnMSBW9W+gapt+2/DLaTWr5gj4ISvECAwEAAaOB\nlzCBlDAJBgNVHRMEAjAAMA4GA1UdDwEB/wQEAwIFoDATBgNVHSUEDDAKBggrBgEF\nBQcDATAiBgNVHREEGzAZghdmaGlyLmhlYWx0aC5leGFtcGxlLm9yZzAdBgNVHQ4E\nFgQUGs1B3BT8Pq1vcKp1WBhb6HM50lIwHwYDVR0jBBgwFoAUAR2hcFJByigweirN\nhF4jx5UuAwAwDQYJKoZIhvcNAQELBQADggEBAKPsOx3Rsm4odKniaDlHfOSTS4Nf\nvay4H3xbkmNfAz94DDeTmRnai/Epe9n4x7UlAT8YCFvbMGBzko8jBJ/3L1mN/g4R\nzTpTIityrdpQFSEHsWzTMGw2pJ8gD7C+V+FA2QMyvfjuLh6imjx0196/Q606GvMy\nDDdKk894iWK7FMod02L7aa384yZwWDHItXhPE00Vs36guI9oz6i+YH6nwyxQRYxo\ns2m6zIoomY0mt8eEgfJwMgRh+iyAPrXGc/WmCUmiAqegQDkA20NaCGZbBz7fF/Js\nEstlhyglAaeTjVjQdWca1293i/Li3t7e8mky0afTAW6sXXmXytTLmIljHg0=\n-----END CERTIFICATE-----\n 1 s:CN=Example Public RSA CA 2\n   i:CN=Example Root CA R1\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=fhir.health.example.org\nissuer=CN=Example Public RSA CA 2\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519MLKEM768\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 203.0.113.11\ndepth=0 CN=fhir.health.example.org\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.11:443",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.11:443",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.11:443",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=fhir.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.11:443",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.11:443",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=fhir.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.11:443",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=fhir.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.11:443",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=fhir.health.example.org\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.11:443",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\nCONNECTION ESTABLISHED\nProtocol version: TLSv1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=fhir.health.example.org\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.12:443",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=lab-results.health.example.org\n   i:CN=Example Public RSA CA 2\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDZjCCAk6gAwIBAgICEAkwDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjApMScwJQYDVQQDDB5sYWItcmVzdWx0cy5oZWFsdGguZXhhbXBsZS5vcmcw\nggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCqdEPt8/2cDo99kLpQwXMW\naozg4CgtRr5mUy1FipHsvbF5YtiIx5qCAP6DOOqfTdBrp+VkN1FQOdPE+72q3GWA\nLDNpinvGrLQwKk7R6Ma+QkSwAFkPJC7A6S6WR+Yc/8+KO8lqBX9Gc1jfRydgsB0I\nnqbPY64sul8I5+UmkTlr7nWRHMFgLr8TPi9cRjyK662+2KFoOIFvTKX0d8zIDJrT\n53t/VI0EhwtifkGc8bht714J70x34J2kMvkUNzaucAI6KabsHlJwPAbNxTBIgxrn\nawBaceAmfSto8p7RMkHikM8eXqzKHN34tvI3qCrG5a8FxDUCAswCOkgCyq2zhXVX\nAgMBAAGjgZ4wgZswCQYDVR0TBAIwADAOBgNVHQ8BAf8EBAMCBaAwEwYDVR0lBAww\nCgYIKwYBBQUHAwEwKQYDVR0RBCIwIIIebGFiLXJlc3VsdHMuaGVhbHRoLmV4YW1w\nbGUub3JnMB0GA1UdDgQWBBSPcjIHZCDO6jqcHLVLIbl81/asYDAfBgNVHSMEGDAW\ngBQBHaFwUkHKKDB6Ks2EXiPHlS4DADANBgkqhkiG9w0BAQsFAAOCAQEAKI+dmr4n\nkNE1XOEZQp9McIwg7jkaSf1xoryxtDtTtlpkPUlX1p/88+QN5nw/5PrcZN/KcAkk\n5wUUQ/JZ1ccYMhtKuFBA/r+FxojbM9rji/YgbGnaFyt3F0RNctBdDMLOBdt+SYtZ\n0Lmj7pvDKQV2ZLb8gxoRQAIBDIzw+1HpmGd/H9eIOV3TzGcwAEa77D6AnkCIUgTq\n42lLF7bZykTaI8g68GAafjxV9yRYQsDtqoU55t9WWIZHCWFck6WAL0xkKhxcDUVb\n/y5gBYcZhrutD2vNnU5d9c0Y88r3a/Sgs6cVj0qtvsPXZ74Azy5AgqX8vRz8S89f\nCcBkoochdgBbHQ==\n-----END CERTIFICATE-----\n 1 s:CN=Example Public RSA CA 2\n   i:CN=Example Root CA R1\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=lab-results.health.example.org\nissuer=CN=Example Public RSA CA 2\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 203.0.113.12\ndepth=0 CN=lab-results.health.example.org\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.12:443",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.12:443",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.12:443",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.12:443",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.12:443",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=lab-results.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.12:443",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=lab-results.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.12:443",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=lab-results.health.example.org\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.12:443",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\nCONNECTION ESTABLISHED\nProtocol version: TLSv1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=lab-results.health.example.org\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "ehr.internal.health.example.org:443",
+    "-servername",
+    "ehr.internal.health.example.org",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 10.20.0.15\n40A7C2F801000000:error:8000003C:system library:BIO_connect:Operation timed out:crypto/bio/bio_sock2.c:178:calling connect()\n40A7C2F801000000:error:10000067:BIO routines:BIO_connect:connect error:crypto/bio/bio_sock2.c:180:\nconnect:errno=60\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "fhir.health.example.org:443",
+    "-servername",
+    "fhir.health.example.org",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=fhir.health.example.org\n   i:CN=Example Public RSA CA 2\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDWDCCAkCgAwIBAgICEAgwDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjAiMSAwHgYDVQQDDBdmaGlyLmhlYWx0aC5leGFtcGxlLm9yZzCCASIwDQYJ\nKoZIhvcNAQEBBQADggEPADCCAQoCggEBAIZbY/TaFgwWQOVBFsurLPcw+bjE0FUt\neHp+4s7JUoo5/6HP0gE2KCQNdKTsWS8j5bsRRNGQwVXoEM6O4zlroQmjlhxcrUrn\ng8Kspst5NfZwD2jS9mBeilNr65BGodGkF2htCrVq+E+geNPtkmtOr7l+61qwNYac\nIDVDYlnWMKireKHoW86JtkWoiVcZ7smeJBVje/ZUoindZJT+K3/UNWhRun5OlJVy\nFo5Sx8/w9UdjDoOvS0PMxmDBxQ3Gezba0P73Zynf10pSGjQ9+TLp5yBqCIv0M+n8\nEKWKoHxmqHITkd9h6qjToH0GUhnMSBW9W+gapt+2/DLaTWr5gj4ISvECAwEAAaOB\nlzCBlDAJBgNVHRMEAjAAMA4GA1UdDwEB/wQEAwIFoDATBgNVHSUEDDAKBggrBgEF\nBQcDATAiBgNVHREEGzAZghdmaGlyLmhlYWx0aC5leGFtcGxlLm9yZzAdBgNVHQ4E\nFgQUGs1B3BT8Pq1vcKp1WBhb6HM50lIwHwYDVR0jBBgwFoAUAR2hcFJByigweirN\nhF4jx5UuAwAwDQYJKoZIhvcNAQELBQADggEBAKPsOx3Rsm4odKniaDlHfOSTS4Nf\nvay4H3xbkmNfAz94DDeTmRnai/Epe9n4x7UlAT8YCFvbMGBzko8jBJ/3L1mN/g4R\nzTpTIityrdpQFSEHsWzTMGw2pJ8gD7C+V+FA2QMyvfjuLh6imjx0196/Q606GvMy\nDDdKk894iWK7FMod02L7aa384yZwWDHItXhPE00Vs36guI9oz6i+YH6nwyxQRYxo\ns2m6zIoomY0mt8eEgfJwMgRh+iyAPrXGc/WmCUmiAqegQDkA20NaCGZbBz7fF/Js\nEstlhyglAaeTjVjQdWca1293i/Li3t7e8mky0afTAW6sXXmXytTLmIljHg0=\n-----END CERTIFICATE-----\n 1 s:CN=Example Public RSA CA 2\n   i:CN=Example Root CA R1\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=fhir.health.example.org\nissuer=CN=Example Public RSA CA 2\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519MLKEM768\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 203.0.113.11\ndepth=0 CN=fhir.health.example.org\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "fhir.health.example.org:443",
+    "-servername",
+    "fhir.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "fhir.health.example.org:443",
+    "-servername",
+    "fhir.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "fhir.health.example.org:443",
+    "-servername",
+    "fhir.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=fhir.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "fhir.health.example.org:443",
+    "-servername",
+    "fhir.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "fhir.health.example.org:443",
+    "-servername",
+    "fhir.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=fhir.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "fhir.health.example.org:443",
+    "-servername",
+    "fhir.health.example.org",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=fhir.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "fhir.health.example.org:443",
+    "-servername",
+    "fhir.health.example.org",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=fhir.health.example.org\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "fhir.health.example.org:443",
+    "-servername",
+    "fhir.health.example.org",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.11\nCONNECTION ESTABLISHED\nProtocol version: TLSv1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=fhir.health.example.org\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "lab-results.health.example.org:443",
+    "-servername",
+    "lab-results.health.example.org",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=lab-results.health.example.org\n   i:CN=Example Public RSA CA 2\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDZjCCAk6gAwIBAgICEAkwDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjApMScwJQYDVQQDDB5sYWItcmVzdWx0cy5oZWFsdGguZXhhbXBsZS5vcmcw\nggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCqdEPt8/2cDo99kLpQwXMW\naozg4CgtRr5mUy1FipHsvbF5YtiIx5qCAP6DOOqfTdBrp+VkN1FQOdPE+72q3GWA\nLDNpinvGrLQwKk7R6Ma+QkSwAFkPJC7A6S6WR+Yc/8+KO8lqBX9Gc1jfRydgsB0I\nnqbPY64sul8I5+UmkTlr7nWRHMFgLr8TPi9cRjyK662+2KFoOIFvTKX0d8zIDJrT\n53t/VI0EhwtifkGc8bht714J70x34J2kMvkUNzaucAI6KabsHlJwPAbNxTBIgxrn\nawBaceAmfSto8p7RMkHikM8eXqzKHN34tvI3qCrG5a8FxDUCAswCOkgCyq2zhXVX\nAgMBAAGjgZ4wgZswCQYDVR0TBAIwADAOBgNVHQ8BAf8EBAMCBaAwEwYDVR0lBAww\nCgYIKwYBBQUHAwEwKQYDVR0RBCIwIIIebGFiLXJlc3VsdHMuaGVhbHRoLmV4YW1w\nbGUub3JnMB0GA1UdDgQWBBSPcjIHZCDO6jqcHLVLIbl81/asYDAfBgNVHSMEGDAW\ngBQBHaFwUkHKKDB6Ks2EXiPHlS4DADANBgkqhkiG9w0BAQsFAAOCAQEAKI+dmr4n\nkNE1XOEZQp9McIwg7jkaSf1xoryxtDtTtlpkPUlX1p/88+QN5nw/5PrcZN/KcAkk\n5wUUQ/JZ1ccYMhtKuFBA/r+FxojbM9rji/YgbGnaFyt3F0RNctBdDMLOBdt+SYtZ\n0Lmj7pvDKQV2ZLb8gxoRQAIBDIzw+1HpmGd/H9eIOV3TzGcwAEa77D6AnkCIUgTq\n42lLF7bZykTaI8g68GAafjxV9yRYQsDtqoU55t9WWIZHCWFck6WAL0xkKhxcDUVb\n/y5gBYcZhrutD2vNnU5d9c0Y88r3a/Sgs6cVj0qtvsPXZ74Azy5AgqX8vRz8S89f\nCcBkoochdgBbHQ==\n-----END CERTIFICATE-----\n 1 s:CN=Example Public RSA CA 2\n   i:CN=Example Root CA R1\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=lab-results.health.example.org\nissuer=CN=Example Public RSA CA 2\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 203.0.113.12\ndepth=0 CN=lab-results.health.example.org\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "lab-results.health.example.org:443",
+    "-servername",
+    "lab-results.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "lab-results.health.example.org:443",
+    "-servername",
+    "lab-results.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "lab-results.health.example.org:443",
+    "-servername",
+    "lab-results.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "lab-results.health.example.org:443",
+    "-servername",
+    "lab-results.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "lab-results.health.example.org:443",
+    "-servername",
+    "lab-results.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=lab-results.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "lab-results.health.example.org:443",
+    "-servername",
+    "lab-results.health.example.org",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=lab-results.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "lab-results.health.example.org:443",
+    "-servername",
+    "lab-results.health.example.org",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=lab-results.health.example.org\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "lab-results.health.example.org:443",
+    "-servername",
+    "lab-results.health.example.org",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.12\nCONNECTION ESTABLISHED\nProtocol version: TLSv1\nCiphersuite: ECDHE-RSA-AES128-SHA\nPeer certificate: CN=lab-results.health.example.org\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "portal.health.example.org:443",
+    "-servername",
+    "portal.health.example.org",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=portal.health.example.org\n   i:CN=Example Public ECC CA 1\n   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA384\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIB8TCCAXagAwIBAgICEAcwCgYIKoZIzj0EAwMwIjEgMB4GA1UEAwwXRXhhbXBs\nZSBQdWJsaWMgRUNDIENBIDEwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAwMDAw\nWjAkMSIwIAYDVQQDDBlwb3J0YWwuaGVhbHRoLmV4YW1wbGUub3JnMFkwEwYHKoZI\nzj0CAQYIKoZIzj0DAQcDQgAETwVeHZek/SafLRFL2qwRrCjEcR7wt+NaOi/yucfk\ncJS6yIi4Ud5mvvR+Xa/yIPam+Mpw0rpC9fA47BR5GYUk8qOBmTCBljAJBgNVHRME\nAjAAMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDATAkBgNVHREE\nHTAbghlwb3J0YWwuaGVhbHRoLmV4YW1wbGUub3JnMB0GA1UdDgQWBBRwAtDsFpR0\nJXD1Ta88pLNkk3T3bDAfBgNVHSMEGDAWgBQ6YRnr1WMwVi3+HukpdBIbjqrpxTAK\nBggqhkjOPQQDAwNpADBmAjEArN1w0zy8M14ZRAHPq8RFgyzVhN2DSNb3ARd5IBNT\nsz9/IhISa5GwkaWKXK/1CYz3AjEAuy5GP1cOtx2j3n1GumB5Rn0jcoXR2fgXVqc4\nXJwPuXn2F9hzsEipdgc/GttO2usm\n-----END CERTIFICATE-----\n 1 s:CN=Example Public ECC CA 1\n   i:CN=Example Root CA E1\n   a:PKEY: EC, (secp384r1); sigalg: ecdsa-with-SHA384\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIB0jCCAVigAwIBAgICEAIwCgYIKoZIzj0EAwMwHTEbMBkGA1UEAwwSRXhhbXBs\nZSBSb290IENBIEUxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFowIjEg\nMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgRUNDIENBIDEwdjAQBgcqhkjOPQIBBgUr\ngQQAIgNiAAQRJvB7/XJH25REAJUcPDSmFawkqwp8b4OnjiTanZBa95xHQSr/WoM4\nhXy3xRJ/TczddveNKL2S7frqaB5JTvqnDXU0rrGeAITwOP4G1/RLK0DFaaXGXjmP\nag8RxC4DaSujZjBkMBIGA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEG\nMB0GA1UdDgQWBBQ6YRnr1WMwVi3+HukpdBIbjqrpxTAfBgNVHSMEGDAWgBTFtm47\nnYDiF5KCY2iAKUmeawUajzAKBggqhkjOPQQDAwNoADBlAjA/vz+y7EcuFmpUczxW\nQNdodiPCFZI/YU1ETT0lpwoq+wS+aqpbfV/oWJ/AAFDIBvoCMQDYtFV4ufCArRBp\n9C5DAMfA4/ms9BdA6ofIx7+hcgX/67UUTHh5ekoWO4Et4T5wTCA=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=portal.health.example.org\nissuer=CN=Example Public ECC CA 1\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: ecdsa_secp256r1_sha256\nNegotiated TLS1.3 group: X25519MLKEM768\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 256 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 203.0.113.10\ndepth=0 CN=portal.health.example.org\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "portal.health.example.org:443",
+    "-servername",
+    "portal.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "portal.health.example.org:443",
+    "-servername",
+    "portal.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "portal.health.example.org:443",
+    "-servername",
+    "portal.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=portal.health.example.org\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "portal.health.example.org:443",
+    "-servername",
+    "portal.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "portal.health.example.org:443",
+    "-servername",
+    "portal.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=portal.health.example.org\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "portal.health.example.org:443",
+    "-servername",
+    "portal.health.example.org",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-ECDSA-AES128-GCM-SHA256\nPeer certificate: CN=portal.health.example.org\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "portal.health.example.org:443",
+    "-servername",
+    "portal.health.example.org",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "portal.health.example.org:443",
+    "-servername",
+    "portal.health.example.org",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.10\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.20:443",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=kube-apiserver\n   i:CN=Example GKE Cluster CA\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Jan  1 00:00:00 2025 GMT; NotAfter: Jan  1 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDUzCCAjugAwIBAgICEA0wDQYJKoZIhvcNAQELBQAwITEfMB0GA1UEAwwWRXhh\nbXBsZSBHS0UgQ2x1c3RlciBDQTAeFw0yNTAxMDEwMDAwMDBaFw0yNzAxMDEwMDAw\nMDBaMBkxFzAVBgNVBAMMDmt1YmUtYXBpc2VydmVyMIIBIjANBgkqhkiG9w0BAQEF\nAAOCAQ8AMIIBCgKCAQEAxX62mrjEd+/FF0SJPDCIRCGmx+eT8G+VB8gHclyACvbs\n8psnmVNLen1FUROze8U48ML6BcoVYyCZ1j5ghp0t3rfjI8ag+hE/wlySfmWPsEhG\nNi9Q0i/yBqm1LYAs6gGMh7Diegb8vR/4+a56KxoLvR/8m/ZQGX8T9TLs3jjeFBEN\nzvDjCZaYAK2giJjK6X5OGUuXVIO+dZJgHfFljkK29tOxx/nhywbAeH3J+8RYJeTV\nBbbL41JWkG7+SUvCsRH8gbv55iEdKoUbFVoz65dD4PXyuPbSVxyvm4fmTZQ37sBx\nQJaw/aTEDPIHa/uW/9Njuo5F+WDUdmFy0QwYtVXoHQIDAQABo4GcMIGZMAkGA1Ud\nEwQCMAAwDgYDVR0PAQH/BAQDAgWgMBMGA1UdJQQMMAoGCCsGAQUFBwMBMCcGA1Ud\nEQQgMB6CFmt1YmVybmV0ZXMuZGVmYXVsdC5zdmOHBMsAcRQwHQYDVR0OBBYEFJUz\nKm2Asub+77Dip2EzDJMQfT6SMB8GA1UdIwQYMBaAFOb9ZiAdIM+1ZniTk6SGr30p\npSC5MA0GCSqGSIb3DQEBCwUAA4IBAQAsdHKF6Mw8isbyVnPGQoFWCenZqZKL02Eh\nPZ3pig6Gk51mPJpstiBr7QRovvZTF7h8sg1nlH00JfEbClWh2j1v/PvRF/E34xhV\nVZ8etfm9uP2zGkGZschMpXv2G69tpNHkQJmKpz9rSTZ8pILGSfHDe8yfwIvpy9Ay\ntJZYlwZhlfN9E+/JDzwSiVhNvARcl9SIBmXbqeHZAE26q2kFxlN/EnNIfQGon6xe\nI54GFmQsybaZTK4K90BCf/MVaPew5no5gTrBfKPKxkLqtBDDK1It9zx+hgdYlA0r\n9t0Ok3xLaSmsES9q5/OdorX0bS9lU1X2uvjHqiYwqfVLsC29Xp2+\n-----END CERTIFICATE-----\n 1 s:CN=Example GKE Cluster CA\n   i:CN=Example GKE Cluster CA\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Jan  1 00:00:00 2025 GMT; NotAfter: Jan  1 00:00:00 2030 GMT\n-----BEGIN CERTIFICATE-----\nMIIDEjCCAfqgAwIBAgIUbckthK/tRnBw1abuxUBCgbIOgZ8wDQYJKoZIhvcNAQEL\nBQAwITEfMB0GA1UEAwwWRXhhbXBsZSBHS0UgQ2x1c3RlciBDQTAeFw0yNTAxMDEw\nMDAwMDBaFw0zMDAxMDEwMDAwMDBaMCExHzAdBgNVBAMMFkV4YW1wbGUgR0tFIENs\ndXN0ZXIgQ0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDTPB9OYYC2\nTpln3lJXFV5v1lMo/xMTwC+qB8npflBUM8RQCoq5kIpMXW1pWCpYyqbE8AnxVHC+\nCQbCIcET0pHYv3EnwE66QMaHlfBVtdT7Rb1AJMIGbLOM3qIBrMejUxYXgqq+l39R\n6z6fJXyriQCG/12tBRg44VN8XM7sH2c7Pa8GFAXjkRe6e4AI1jNwP+tHj+YVRdAu\nfVdFdqCXMF/3zow4Cwlpi22/IM3EGIGpzZ8/xPtlt8C8pxaW3o53VSSmb44gxj7D\nfOqfjSK90ozBKee+Ktn0X9Kzl9LMp61qbr2smmePWEIHcLyoWoZvEhATgY15EJm1\nM6ZeyQWzhfH9AgMBAAGjQjBAMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQD\nAgEGMB0GA1UdDgQWBBTm/WYgHSDPtWZ4k5Okhq99KaUguTANBgkqhkiG9w0BAQsF\nAAOCAQEAR1OCySGIbVA26Piq77QFwkdi9TBVX/P2Hghu5nBYzOEKQl/Ytf/GKSWi\nkcTnwFtEU+p9ZVrhuYeiw44aJU8gH5WWTQ79BurQRmp+eegT+4An3AFlSM039mi9\n3m2QETNMxys75F/Y1gVWhpWODBR3RApAxZA27+k4tVYZjvB36HJzfRb3HmDJraOo\nPb0+tvgPYwiLNftQ/gJ+AqGPHiRfS4RAqR1DchQ7y/V8PhzCDu9AQ2d7xsIaO3vf\nVa8P09zTS1GGxykieFH1KBuR7KKd5LtihrQ/qXujV2T8Qz3SC9Qv7p/P3Z214WHU\nzWtviIEUW+nKxe8L3SxBWyr0oeALAA==\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=kube-apiserver\nissuer=CN=Example GKE Cluster CA\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 203.0.113.20\ndepth=0 CN=kube-apiserver\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.20:443",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.20\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.20:443",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.20\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.20:443",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.20\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.20:443",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.20\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.20:443",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.20\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=kube-apiserver\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.20:443",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.20\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=kube-apiserver\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.20:443",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.20\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.20:443",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.20\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.21:443",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=app.health.example.org\n   i:CN=Example Public RSA CA 2\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDVjCCAj6gAwIBAgICEAswDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjAhMR8wHQYDVQQDDBZhcHAuaGVhbHRoLmV4YW1wbGUub3JnMIIBIjANBgkq\nhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA25I43qlG5Ke6fB1Lb4Lap3DdvCfwmtlI\nBudXB+35k4w5b6ZNYagJ/zaSGZ4r2poA/vzCgyN2gtW4FhIQ1vRb7W4f++U2A6mK\nio45HeYXskItDqQBTnHsSjJv4iWXcKP+TqC85wQmpZTE5+roDEfmZs45oNmycUef\n2a/QpfWj+v7bgHlULnSFp7YvMsm5qSEhv/gWvZy6rfkAfM8l7ICWIN+CCoY+kvzh\nwJKZ36xu9P8V+zLi/XVbuuarS2acD9Ng/Y6wOUKFiKwWpzWtQs4dtDyutTfdlM9S\nEpovS8xFf52G0bMSbAdWWkoJE6XhxgJ+KojjUak0SjP6stXOHtNNiQIDAQABo4GW\nMIGTMAkGA1UdEwQCMAAwDgYDVR0PAQH/BAQDAgWgMBMGA1UdJQQMMAoGCCsGAQUF\nBwMBMCEGA1UdEQQaMBiCFmFwcC5oZWFsdGguZXhhbXBsZS5vcmcwHQYDVR0OBBYE\nFCoiTXYsFJAfLoqscU5LjRx7zHNvMB8GA1UdIwQYMBaAFAEdoXBSQcooMHoqzYRe\nI8eVLgMAMA0GCSqGSIb3DQEBCwUAA4IBAQCY/T24VLzJMSEDr4la5UP7DvjwWdoU\n22uvEs6XksxNlDI4Fax8qIfGBAw6ruZCyoc+rVkHE/jcUcZKeZX4LQHMXhhef0ws\nvlBRmezLDLWJ7wV5yjwjpveG0B+WbvknBpsBGL6Ot8CdXUXlz8eoSkZpg5rADhGu\n2teoIQb2TkbMYb+lUcwiLubA990xN4yOzc6HKbIyggeCD9nEWYjdKHIJjJz576R9\nykUjSOfIJ9qI2w9djLbtCQt+wncYmrLUHkwLmv/Q3jj4N/899mMnjrTgOzKPyECi\nJMTmCEvHn8GZcg8qymKpzusYSNoL4WsliFHI0qISq8FjS3kY8mHGCRFc\n-----END CERTIFICATE-----\n 1 s:CN=Example Public RSA CA 2\n   i:CN=Example Root CA R1\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=app.health.example.org\nissuer=CN=Example Public RSA CA 2\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519MLKEM768\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 203.0.113.21\ndepth=0 CN=app.health.example.org\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.21:443",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.21:443",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.21:443",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=app.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.21:443",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.21:443",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=app.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.21:443",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=app.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.21:443",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "203.0.113.21:443",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "app.health.example.org:443",
+    "-servername",
+    "app.health.example.org",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 0,
+   "stdout": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:CN=app.health.example.org\n   i:CN=Example Public RSA CA 2\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Sep 15 00:00:00 2026 GMT; NotAfter: Apr  3 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDVjCCAj6gAwIBAgICEAswDQYJKoZIhvcNAQELBQAwIjEgMB4GA1UEAwwXRXhh\nbXBsZSBQdWJsaWMgUlNBIENBIDIwHhcNMjYwOTE1MDAwMDAwWhcNMjcwNDAzMDAw\nMDAwWjAhMR8wHQYDVQQDDBZhcHAuaGVhbHRoLmV4YW1wbGUub3JnMIIBIjANBgkq\nhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA25I43qlG5Ke6fB1Lb4Lap3DdvCfwmtlI\nBudXB+35k4w5b6ZNYagJ/zaSGZ4r2poA/vzCgyN2gtW4FhIQ1vRb7W4f++U2A6mK\nio45HeYXskItDqQBTnHsSjJv4iWXcKP+TqC85wQmpZTE5+roDEfmZs45oNmycUef\n2a/QpfWj+v7bgHlULnSFp7YvMsm5qSEhv/gWvZy6rfkAfM8l7ICWIN+CCoY+kvzh\nwJKZ36xu9P8V+zLi/XVbuuarS2acD9Ng/Y6wOUKFiKwWpzWtQs4dtDyutTfdlM9S\nEpovS8xFf52G0bMSbAdWWkoJE6XhxgJ+KojjUak0SjP6stXOHtNNiQIDAQABo4GW\nMIGTMAkGA1UdEwQCMAAwDgYDVR0PAQH/BAQDAgWgMBMGA1UdJQQMMAoGCCsGAQUF\nBwMBMCEGA1UdEQQaMBiCFmFwcC5oZWFsdGguZXhhbXBsZS5vcmcwHQYDVR0OBBYE\nFCoiTXYsFJAfLoqscU5LjRx7zHNvMB8GA1UdIwQYMBaAFAEdoXBSQcooMHoqzYRe\nI8eVLgMAMA0GCSqGSIb3DQEBCwUAA4IBAQCY/T24VLzJMSEDr4la5UP7DvjwWdoU\n22uvEs6XksxNlDI4Fax8qIfGBAw6ruZCyoc+rVkHE/jcUcZKeZX4LQHMXhhef0ws\nvlBRmezLDLWJ7wV5yjwjpveG0B+WbvknBpsBGL6Ot8CdXUXlz8eoSkZpg5rADhGu\n2teoIQb2TkbMYb+lUcwiLubA990xN4yOzc6HKbIyggeCD9nEWYjdKHIJjJz576R9\nykUjSOfIJ9qI2w9djLbtCQt+wncYmrLUHkwLmv/Q3jj4N/899mMnjrTgOzKPyECi\nJMTmCEvHn8GZcg8qymKpzusYSNoL4WsliFHI0qISq8FjS3kY8mHGCRFc\n-----END CERTIFICATE-----\n 1 s:CN=Example Public RSA CA 2\n   i:CN=Example Root CA R1\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 00:00:00 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIEITCCAgmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRXhh\nbXBsZSBSb290IENBIFIxMB4XDTI0MDMxMzAwMDAwMFoXDTI3MDMxMjAwMDAwMFow\nIjEgMB4GA1UEAwwXRXhhbXBsZSBQdWJsaWMgUlNBIENBIDIwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQCxTKDc726JrTxNdwLxYDfGmbU58G3Qo0fAyYnl\n4TW3WtL4vIJ7D1gRa11AXjPrHrYBQFyfBC02i1S2TDf23BomGn4fhZtMlG0VsckC\nAwVU63uCCXHtZujqDcH96/wWm2v3KmVuj8BmrrsrNMoTJxbCn9JgGWfto6mU5CLu\n665mq6F0L2lf6r4g0OSDnuOubEm8OSHZEVVCiwjA6Mra9nZMGkzaXUetu7AwHL9y\n+nOwRg9rE0UsQrLLYoU3X/mC7klBC0BNGa6anrYeQaLPd99Q5IfIuZrablywHxnq\n5TmpoQVlQ8M7Mm0etJ5vKeCAO/puMMCXZVJvtVrL3mO4vZFDAgMBAAGjZjBkMBIG\nA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBQBHaFw\nUkHKKDB6Ks2EXiPHlS4DADAfBgNVHSMEGDAWgBQUfaUnW+dmNv3jNMyeweK3bUN1\ndDANBgkqhkiG9w0BAQsFAAOCAgEAWOpnrfl3aQGLBDEA4MgurNscdLNR2GucM+/O\n32vRyXllYrEs397IKNsXTc9MqCkeCgzEZ3P1A0CmRbVxxOdWOFPfqdz9hTLGywDK\n9kMQjEUeruB+XriUiX+ma2GSURU9bAnY0MlTXkz9vmxxf4ESO3RaVM+gRgMw5y1u\nJg0P8V08/gbysln10t24fMorcTrl1ICmxqlQQuT5lJWpBH4iQE56r+BmxLU3Spcz\nVmMgU7JqemdofbkHtZe1pEL2kBzMh3uFNeJCOzBB17f0unjE9b/hVloFwmXcz8PV\nipAfqkHvbz07lA5LFU3c5mhbqc6lbPAIGh7ijUSvM+AMJ47kZwdV5a5208WRROt+\nzVwS24z4V/fItMKjGdZn3JAQyL+Qr9DCdYi01FfqLHes3whry2fJtz6gO+YKN+mE\nlnDdQEN7WTPhXJx4BrlHjW1QGLkTfG1o8SsivXU5Mpij4DrGWfrmhB4GhimN75oZ\nuY8juWkzmL/Q3xO/HMqmkAnDezbPwVZpAK3oKLTXCfHvIr1+3uDoR4bL5Xnh4Cc0\n1v2Fgf0+6H1+5UEJ0txsrMLfWbY1BMhBdj6LspYgtKqHL7n6ejW4Zbpg/P3tDvDe\nbnE82fdPKEYmZiBaF/uFjokPzfOOK1n0N8sQf/SEs2GsYIct4lFQc6zApr35NcIx\nkhEiw5s=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=app.health.example.org\nissuer=CN=Example Public RSA CA 2\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519MLKEM768\n---\nSSL handshake has read 4127 bytes and written 1598 bytes\nVerification: OK\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nVerify return code: 0 (ok)\n---\n",
+   "stderr": "Connecting to 203.0.113.21\ndepth=0 CN=app.health.example.org\nverify return:1\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "app.health.example.org:443",
+    "-servername",
+    "app.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "SecP384r1MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "app.health.example.org:443",
+    "-servername",
+    "app.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "MLKEM1024",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "app.health.example.org:443",
+    "-servername",
+    "app.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "X25519MLKEM768",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=app.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "app.health.example.org:443",
+    "-servername",
+    "app.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "SecP256r1MLKEM768",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\n40A7C2F801000000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "app.health.example.org:443",
+    "-servername",
+    "app.health.example.org",
+    "-tls1_3",
+    "-groups",
+    "X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=app.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "app.health.example.org:443",
+    "-servername",
+    "app.health.example.org",
+    "-tls1_2",
+    "-brief"
+   ],
+   "rc": 0,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.2\nCiphersuite: ECDHE-RSA-AES128-GCM-SHA256\nPeer certificate: CN=app.health.example.org\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "app.health.example.org:443",
+    "-servername",
+    "app.health.example.org",
+    "-tls1_1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "app.health.example.org:443",
+    "-servername",
+    "app.health.example.org",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-brief"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 203.0.113.21\n40A7C2F801000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70\n40A7C2F801000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:\n"
+  },
+  {
+   "argv": [
+    "openssl",
+    "s_client",
+    "-connect",
+    "fhir-int.health.example.org:443",
+    "-servername",
+    "fhir-int.health.example.org",
+    "-showcerts",
+    "-groups",
+    "SecP384r1MLKEM1024:MLKEM1024:X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1:secp384r1:secp521r1:x448:ffdhe2048:ffdhe3072"
+   ],
+   "rc": 1,
+   "stdout": "",
+   "stderr": "Connecting to 10.20.0.30\n40A7C2F801000000:error:8000003C:system library:BIO_connect:Operation timed out:crypto/bio/bio_sock2.c:178:calling connect()\n40A7C2F801000000:error:10000067:BIO routines:BIO_connect:connect error:crypto/bio/bio_sock2.c:180:\nconnect:errno=60\n"
+  }
+ ]
+}

@@ -1,0 +1,130 @@
+{
+  "organization": {
+    "name": "Acme Logistics (fictional example)",
+    "sector": "freight and logistics; federal contractor (fictional)",
+    "regulatory": [
+      "federal-high-impact"
+    ],
+    "_note": "Fictional company: every name, host, account and resource in this context is invented."
+  },
+  "profile": "eo14412",
+  "assumptions": {
+    "crqc_planning_year": 2030,
+    "note": "Tool default, kept for comparability with the other examples."
+  },
+  "defaults": {
+    "exposure": "unknown",
+    "criticality": "moderate",
+    "data_secrecy_years": 1,
+    "asset_lifetime_years": 5,
+    "upgradeability": "software"
+  },
+  "components": [
+    {
+      "name": "shipment-tracking",
+      "resources": [
+        "azure:*:*:application-gateway:agw-tracking"
+      ],
+      "hosts": [
+        "track.logistics.example.net"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 1,
+      "owner": "Tracking platform team",
+      "_evidence": [
+        "Tracking events are public to whoever holds the tracking number and stale within days"
+      ]
+    },
+    {
+      "name": "carrier-edi",
+      "paths": [
+        "src/EdiGateway"
+      ],
+      "resources": [
+        "azure:*:*:application-gateway:agw-carrier-edi",
+        "azure:*:*:keyvault-certificate:*/edi-partner-mtls"
+      ],
+      "hosts": [
+        "edi.logistics.example.net"
+      ],
+      "exposure": "partner",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 2,
+      "upgradeability": "vendor-dependent",
+      "owner": "Carrier integrations team",
+      "_evidence": [
+        "Carriers' EDI software sets the TLS versions the gateway must accept"
+      ]
+    },
+    {
+      "name": "public-web",
+      "resources": [
+        "azure:*:*:afd-custom-domain:*",
+        "azure:*:*:keyvault-certificate:*/shipper-portal-tls"
+      ],
+      "hosts": [
+        "www.logistics.example.net",
+        "shipper.logistics.example.net"
+      ],
+      "exposure": "internet",
+      "criticality": "moderate",
+      "data_secrecy_years": 1,
+      "owner": "Web team"
+    },
+    {
+      "name": "receipts",
+      "paths": [
+        "src/Receipts"
+      ],
+      "resources": [
+        "azure:*:*:keyvault-key:*/receipt-signing"
+      ],
+      "exposure": "internal",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 7,
+      "owner": "Proof-of-delivery team",
+      "_evidence": [
+        "Signed proof-of-delivery receipts are evidence in billing disputes for seven years"
+      ]
+    },
+    {
+      "name": "customs-manifests",
+      "paths": [
+        "src/Manifests"
+      ],
+      "resources": [
+        "azure:*:*:keyvault-key:*/manifest-encryption",
+        "azure:*:*:keyvault-key:*/customs-filing-signing"
+      ],
+      "exposure": "partner",
+      "criticality": "high",
+      "data_secrecy_years": 2,
+      "owner": "Customs team"
+    },
+    {
+      "name": "data-platform",
+      "resources": [
+        "azure:*:*:storage-account:*",
+        "azure:*:*:sql-server:*"
+      ],
+      "criticality": "high",
+      "data_secrecy_years": 3,
+      "owner": "Data platform team"
+    },
+    {
+      "name": "ops-tools",
+      "resources": [
+        "azure:*:*:application-gateway:agw-ops-internal"
+      ],
+      "hosts": [
+        "ops.internal.logistics.example.net"
+      ],
+      "exposure": "internal",
+      "criticality": "moderate",
+      "data_secrecy_years": 1,
+      "owner": "Operations tooling team"
+    }
+  ]
+}

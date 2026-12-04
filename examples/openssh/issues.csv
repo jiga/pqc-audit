@@ -1,0 +1,1133 @@
+ID,Summary,Priority,Tier,Score,Component,Owner role,Due date,Deadline,Estimate (person-weeks),Labels,Playbook,Description
+PQC-79961D,[PQC P0] SSH key exchange (classical) named in code (6 locations) (key-exchange),Highest,P0,85.9,key-exchange,OpenSSH developers (key exchange),2027-03-03,2030-12-31,1.1,"pqc,pqc-p0,nsa-action-5,code",ssh-kex,"SSH key exchange (classical) named in code (6 locations)
+
+Why: Quantum-vulnerable ECDH (key-agreement, key-establishment); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P0; Mosca: data secrecy 10y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Detection confidence medium - verify
+
+Locations:
+- kex.h:53
+- myproposal.h:33
+- kex.h:54
+- kex.h:55
+- myproposal.h:34
+- myproposal.h:35
+
+Steps:
+1. Upgrade OpenSSH (or vendor SSH) on bastions and servers
+2. Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
+3. For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
+4. Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
+5. Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
+6. Reload sshd (keep an existing session open while testing)
+
+Verify:
+ssh -Q kex | grep -Ei 'mlkem|sntrup'
+ssh -vv HOST exit 2>&1 | grep 'kex: algorithm'
+python3 scripts/pqc.py probe --ssh HOST:22
+
+Playbook: ssh-kex (PQC_REMEDIATION_PLAN.md)"
+PQC-66392E,[PQC P0] libsodium X25519 (box/kx) (4 locations) (key-exchange),Highest,P0,85.0,key-exchange,OpenSSH developers (key exchange),2027-03-03,2030-12-31,1.1,"pqc,pqc-p0,nsa-action-5,code",kex-code,"libsodium X25519 (box/kx) (4 locations)
+
+Why: Quantum-vulnerable X25519 (key-agreement, key-establishment); NSA PP-26-4956 names X25519/X448 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P0; Mosca: data secrecy 10y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- kexc25519.c:55
+- kexc25519.c:66
+- smult_curve25519_ref.c:9
+- smult_curve25519_ref.c:247
+
+Steps:
+1. Introduce an algorithm identifier in the message/key format (crypto agility)
+2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+4. Receiver: decapsulate; reject unknown algorithm identifiers
+5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+7. Remove the classical path once all peers are upgraded
+
+Verify:
+Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library
+Interop test against a second implementation (e.g. OpenSSL 3.5 CLI)
+python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+
+Playbook: kex-code (PQC_REMEDIATION_PLAN.md)"
+PQC-8D9AB0,[PQC P0] SSH key exchange (classical) named in code (4 locations) (key-exchange),Highest,P0,85.0,key-exchange,OpenSSH developers (key exchange),2027-03-03,2030-12-31,1.1,"pqc,pqc-p0,nsa-action-5,code",ssh-kex,"SSH key exchange (classical) named in code (4 locations)
+
+Why: Quantum-vulnerable X25519 (key-agreement, key-establishment); NSA PP-26-4956 names X25519/X448 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P0; Mosca: data secrecy 10y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Detection confidence medium - verify
+
+Locations:
+- kex.h:56
+- kex.h:57
+- myproposal.h:31
+- myproposal.h:32
+
+Steps:
+1. Upgrade OpenSSH (or vendor SSH) on bastions and servers
+2. Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
+3. For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
+4. Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
+5. Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
+6. Reload sshd (keep an existing session open while testing)
+
+Verify:
+ssh -Q kex | grep -Ei 'mlkem|sntrup'
+ssh -vv HOST exit 2>&1 | grep 'kex: algorithm'
+python3 scripts/pqc.py probe --ssh HOST:22
+
+Playbook: ssh-kex (PQC_REMEDIATION_PLAN.md)"
+PQC-75AD27,[PQC P0] OpenSSL EC key for ECDH (4 locations) (key-exchange),Highest,P0,84.0,key-exchange,OpenSSH developers (key exchange),2027-03-03,2030-12-31,1.0,"pqc,pqc-p0,nsa-action-5,code",kex-code,"OpenSSL EC key for ECDH (4 locations)
+
+Why: Quantum-vulnerable ECDH (key-agreement, key-establishment); Mosca: data secrecy 10y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- kexecdh.c:53
+- kexecdh.c:57
+- kexecdh.c:99
+- kexecdh.c:103
+
+Steps:
+1. Introduce an algorithm identifier in the message/key format (crypto agility)
+2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+4. Receiver: decapsulate; reject unknown algorithm identifiers
+5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+7. Remove the classical path once all peers are upgraded
+
+Verify:
+Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library
+Interop test against a second implementation (e.g. OpenSSL 3.5 CLI)
+python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+
+Playbook: kex-code (PQC_REMEDIATION_PLAN.md)"
+PQC-8FC5F2,[PQC P0] OpenSSL finite-field DH (4 locations) (key-exchange),Highest,P0,84.0,key-exchange,OpenSSH developers (key exchange),2027-03-03,2030-12-31,1.1,"pqc,pqc-p0,nsa-action-5,code",kex-code,"OpenSSL finite-field DH (4 locations)
+
+Why: Quantum-vulnerable DH (key-agreement, key-establishment); Mosca: data secrecy 10y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- dh.c:303
+- dh.c:317
+- dh.c:341
+- kexdh.c:97
+
+Steps:
+1. Introduce an algorithm identifier in the message/key format (crypto agility)
+2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+4. Receiver: decapsulate; reject unknown algorithm identifiers
+5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+7. Remove the classical path once all peers are upgraded
+
+Verify:
+Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library
+Interop test against a second implementation (e.g. OpenSSL 3.5 CLI)
+python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+
+Playbook: kex-code (PQC_REMEDIATION_PLAN.md)"
+PQC-A627BE,[PQC P0] OpenSSL ECDH (key-exchange),Highest,P0,81.0,key-exchange,OpenSSH developers (key exchange),2027-03-03,2030-12-31,1.0,"pqc,pqc-p0,nsa-action-5,code",kex-code,"OpenSSL ECDH
+
+Why: Quantum-vulnerable ECDH (key-agreement, key-establishment); Mosca: data secrecy 10y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- kexecdh.c:173
+
+Steps:
+1. Introduce an algorithm identifier in the message/key format (crypto agility)
+2. Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
+3. Sender: encapsulate -> shared secret -> HKDF-SHA-384 -> AES-256-GCM key
+4. Receiver: decapsulate; reject unknown algorithm identifiers
+5. Optional hybrid: combine ECDH P-384 and ML-KEM-1024 secrets in the KDF during transition
+6. Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
+7. Remove the classical path once all peers are upgraded
+
+Verify:
+Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library
+Interop test against a second implementation (e.g. OpenSSL 3.5 CLI)
+python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+
+Playbook: kex-code (PQC_REMEDIATION_PLAN.md)"
+PQC-65724A,[PQC P1] SSH key exchange (classical) named in code (8 locations) (key-exchange),High,P1,73.4,key-exchange,OpenSSH developers (key exchange),2027-12-03,2030-12-31,1.1,"pqc,pqc-p1,nsa-action-5,code",ssh-kex,"SSH key exchange (classical) named in code (8 locations)
+
+Why: Quantum-vulnerable DH (key-agreement, key-establishment); Mosca: data secrecy 10y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Detection confidence medium - verify
+
+Locations:
+- kex.h:48
+- kex.h:49
+- kex.h:50
+- kex.h:52
+- myproposal.h:38
+- myproposal.h:39
+- myproposal.h:40
+- myproposal.h:41
+
+Steps:
+1. Upgrade OpenSSH (or vendor SSH) on bastions and servers
+2. Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
+3. For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
+4. Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
+5. Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
+6. Reload sshd (keep an existing session open while testing)
+
+Verify:
+ssh -Q kex | grep -Ei 'mlkem|sntrup'
+ssh -vv HOST exit 2>&1 | grep 'kex: algorithm'
+python3 scripts/pqc.py probe --ssh HOST:22
+
+Playbook: ssh-kex (PQC_REMEDIATION_PLAN.md)"
+PQC-89BCE4,[PQC P1] libsodium Ed25519 signature (12 locations) (host-and-user-keys),High,P1,72.1,host-and-user-keys,OpenSSH developers (keys and authentication),2027-12-03,2030-12-31,1.2,"pqc,pqc-p1,nsa-action-5,code",sig-code,"libsodium Ed25519 signature (12 locations)
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- ed25519-openssl.c:46
+- ed25519-openssl.c:99
+- ed25519-openssl.c:131
+- ed25519-openssl.c:177
+- ed25519.c:4487
+- ed25519.c:4507
+- ed25519.c:4513
+- ed25519.c:4608
+- ed25519.c:4670
+- ssh-ed25519.c:88
+- ssh-ed25519.c:167
+- ssh-ed25519.c:259
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-ED2BB2,[PQC P1] OpenSSL Curve25519/448 key (6 locations) (host-and-user-keys),High,P1,71.0,host-and-user-keys,OpenSSH developers (keys and authentication),2027-12-03,2030-12-31,1.1,"pqc,pqc-p1,nsa-action-5,code",sig-code,"OpenSSL Curve25519/448 key (6 locations)
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- ed25519-openssl.c:53
+- ed25519-openssl.c:106
+- ed25519-openssl.c:141
+- ed25519-openssl.c:191
+- sshkey.c:3379
+- sshkey.c:3647
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-AD0908,"[PQC P1] OpenPGP signature (RSA, SHA-512) (commit-signing)",High,P1,70.7,commit-signing,OpenSSH developers (commit signing),2027-12-03,2030-12-31,0.5,"pqc,pqc-p1,nsa-action-4,key",release-signing,"OpenPGP signature (RSA, SHA-512)
+
+Why: Quantum-vulnerable RSA (signature, code-signing); Signatures/trust must outlive 10y asset life + 0.5y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- .git_allowed_signers.asc:1
+
+Steps:
+1. Move private signing keys into hardware (HSM, cloud KMS or a hardware security key); none in the repository or plaintext CI variables
+2. Long-lived artifacts (firmware, installers, OS images): LMS/XMSS or ML-DSA-87 signatures (see firmware-signing), dual-signed with the classical key during transition
+3. OpenPGP: create RFC 9980 keys (ML-DSA-87+Ed448 for signing, ML-KEM-1024+X448 for encryption) where verifiers support them (GnuPG >= 2.5.24 with --allow-9980) and publish them next to the classical key; sign releases with both
+4. Sigstore/cosign: no generally available ML-DSA signing as of 2026-11 - keep keys in KMS (cosign generate-key-pair --kms ...) or use keyless signing with transparency-log monitoring, and track the project's PQ work
+5. minisign/signify are Ed25519-only: plan a second, PQ signature for the same artifacts
+6. Publish key fingerprints and rotations through a second channel, and verify rotation requests out of band - attackers will use PQC urgency as a phishing pretext
+
+Verify:
+python3 scripts/pqc.py scan .   # PGP-KEY / SIGN-* findings show the algorithms in use
+gpg --verify release.tar.gz.asc release.tar.gz
+
+Playbook: release-signing (PQC_REMEDIATION_PLAN.md)"
+PQC-A0E5AC,[PQC P1] OpenSSL RSA (4 locations) (host-and-user-keys),High,P1,70.1,host-and-user-keys,OpenSSH developers (keys and authentication),2027-12-03,2030-12-31,1.1,"pqc,pqc-p1,nsa-action-5,code",sig-code,"OpenSSL RSA (4 locations)
+
+Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- ssh-keygen.c:575
+- ssh-rsa.c:166
+- ssh-rsa.c:202
+- ssh-rsa.c:252
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-01207C,[PQC P1] OpenSSL EVP RSA key type (3 locations) (host-and-user-keys),High,P1,69.5,host-and-user-keys,OpenSSH developers (keys and authentication),2027-12-03,2030-12-31,1.2,"pqc,pqc-p1,nsa-action-5,code",sig-code,"OpenSSL EVP RSA key type (3 locations)
+
+Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- ssh-keygen.c:704
+- ssh-rsa.c:132
+- sshkey.c:3584
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-9BEAA2,[PQC P1] OpenSSL EC / ECDSA (3 locations) (host-and-user-keys),High,P1,69.5,host-and-user-keys,OpenSSH developers (keys and authentication),2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-5,code",sig-code,"OpenSSL EC / ECDSA (3 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- ssh-ecdsa.c:76
+- ssh-ecdsa.c:205
+- ssh-ecdsa.c:244
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-D90C5F,[PQC P1] OpenSSL EC / ECDSA (2 locations) (fido-security-keys),High,P1,65.9,fido-security-keys,OpenSSH developers (FIDO support) / authenticator vendors,2027-12-03,2030-12-31,1.1,"pqc,pqc-p1,nsa-action-5,code",sig-code,"OpenSSL EC / ECDSA (2 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- sk-usbhid.c:609
+- ssh-sk.c:212
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-265926,[PQC P1] SSH public key (sk-ecdsa-sha2-nistp256@openssh.com) (5 locations) (commit-signing),High,P1,65.1,commit-signing,OpenSSH developers (commit signing),2027-12-03,2030-12-31,0.5,"pqc,pqc-p1,nsa-action-5,key",ssh-keys,"SSH public key (sk-ecdsa-sha2-nistp256@openssh.com) (5 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 0.25y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- .git_allowed_signers:2
+- .git_allowed_signers:5
+- .git_allowed_signers:6
+- .git_allowed_signers:7
+- .git_allowed_signers:8
+
+Steps:
+1. Revoke ssh-dss and RSA < 3072 keys
+2. Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
+3. Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
+4. Move to short-lived SSH certificates from a central SSH CA
+5. Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+
+Verify:
+ssh-keygen -lf ~/.ssh/authorized_keys
+
+Playbook: ssh-keys (PQC_REMEDIATION_PLAN.md)"
+PQC-A32C59,[PQC P1] OpenSSL named curve (18 locations) (host-and-user-keys),High,P1,65.0,host-and-user-keys,OpenSSH developers (keys and authentication),2027-12-03,2030-12-31,1.1,"pqc,pqc-p1,nsa-action-5,code",sig-code,"OpenSSL named curve (18 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Detection confidence medium - verify
+
+Locations:
+- ssh-ecdsa.c:50
+- ssh-ecdsa.c:103
+- sshkey.c:573
+- sshkey.c:586
+- sshkey.c:602
+- sshkey.c:616
+- ssh-ecdsa.c:51
+- ssh-ecdsa.c:52
+- ssh-ecdsa.c:105
+- ssh-ecdsa.c:107
+- sshkey.c:575
+- sshkey.c:577
+- sshkey.c:588
+- sshkey.c:590
+- sshkey.c:604
+- sshkey.c:606
+- sshkey.c:618
+- sshkey.c:620
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-044909,[PQC P1] libsodium Ed25519 signature (fido-security-keys),High,P1,64.4,fido-security-keys,OpenSSH developers (FIDO support) / authenticator vendors,2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-5,code",sig-code,"libsodium Ed25519 signature
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- ssh-ed25519-sk.c:213
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-28F918,[PQC P1] OpenSSL EVP RSA key type (pkcs11-tokens),High,P1,64.4,pkcs11-tokens,OpenSSH developers (PKCS#11) / token and HSM vendors,2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-5,code",sig-code,"OpenSSL EVP RSA key type
+
+Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- ssh-pkcs11.c:1281
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-343C1B,[PQC P1] OpenSSL Curve25519/448 key (pkcs11-tokens),High,P1,64.4,pkcs11-tokens,OpenSSH developers (PKCS#11) / token and HSM vendors,2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-5,code",sig-code,"OpenSSL Curve25519/448 key
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- ssh-pkcs11.c:1357
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-ABFC79,[PQC P1] OpenSSL RSA (pkcs11-tokens),High,P1,64.4,pkcs11-tokens,OpenSSH developers (PKCS#11) / token and HSM vendors,2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-5,code",sig-code,"OpenSSL RSA
+
+Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- ssh-pkcs11.c:1040
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-15F7B4,[PQC P1] SSH public key (ssh-ed25519) (3 locations) (commit-signing),High,P1,64.0,commit-signing,OpenSSH developers (commit signing),2027-12-03,2030-12-31,0.5,"pqc,pqc-p1,nsa-action-5,key",ssh-keys,"SSH public key (ssh-ed25519) (3 locations)
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 0.25y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- .git_allowed_signers:1
+- .git_allowed_signers:3
+- .git_allowed_signers:10
+
+Steps:
+1. Revoke ssh-dss and RSA < 3072 keys
+2. Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
+3. Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
+4. Move to short-lived SSH certificates from a central SSH CA
+5. Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+
+Verify:
+ssh-keygen -lf ~/.ssh/authorized_keys
+
+Playbook: ssh-keys (PQC_REMEDIATION_PLAN.md)"
+PQC-5D0A8A,[PQC P1] OpenSSL named curve (3 locations) (fido-security-keys),High,P1,62.4,fido-security-keys,OpenSSH developers (FIDO support) / authenticator vendors,2027-12-03,2030-12-31,1.2,"pqc,pqc-p1,nsa-action-5,code",sig-code,"OpenSSL named curve (3 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Detection confidence medium - verify
+
+Locations:
+- sk-usbhid.c:609
+- ssh-ecdsa-sk.c:248
+- ssh-sk.c:211
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-9BB164,[PQC P1] OpenSSL named curve (3 locations) (key-exchange),High,P1,62.4,key-exchange,OpenSSH developers (key exchange),2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-5,code",sig-code,"OpenSSL named curve (3 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Detection confidence medium - verify
+
+Locations:
+- kex-names.c:65
+- kex-names.c:66
+- kex-names.c:68
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-89C614,[PQC P2] SSH key exchange (classical) named in code (3 locations) (key-exchange),Medium,P2,84.4,key-exchange,OpenSSH developers (key exchange),2027-03-03,2027-03-03,1.0,"pqc,pqc-p2,nsa-action-5,code",ssh-kex,"SSH key exchange (classical) named in code (3 locations)
+
+Why: Classically broken today - exploitable without a quantum computer; Mosca: data secrecy 10y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: mission-critical; Deadline 2027-03-03: Immediately - classically broken today; Detection confidence medium - verify; Tier set to P2 by annotation (scored P0)
+
+Locations:
+- kex.h:46
+- kex.h:47
+- kex.h:51
+
+Steps:
+1. Upgrade OpenSSH (or vendor SSH) on bastions and servers
+2. Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
+3. For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
+4. Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
+5. Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
+6. Reload sshd (keep an existing session open while testing)
+
+Verify:
+ssh -Q kex | grep -Ei 'mlkem|sntrup'
+ssh -vv HOST exit 2>&1 | grep 'kex: algorithm'
+python3 scripts/pqc.py probe --ssh HOST:22
+
+Playbook: ssh-kex (PQC_REMEDIATION_PLAN.md)"
+PQC-4ECEF0,[PQC P2] Weak hash (MD5/SHA-1) (host-and-user-keys),Medium,P2,47.0,host-and-user-keys,OpenSSH developers (keys and authentication),2027-03-03,2027-03-03,1.0,"pqc,pqc-p2,nsa-action-5,code",weak-hash,"Weak hash (MD5/SHA-1)
+
+Why: Classically broken today - exploitable without a quantum computer; Security use not confirmed - floored at P2; `annotate --triage confirmed` raises it to P0; Exposure: internet; Criticality: mission-critical; Deadline 2027-03-03: Immediately - classically broken today; Detection confidence medium - verify; Risk accepted (track in POA&M; re-review before deadline)
+
+Locations:
+- sshkey.c:481
+
+Steps:
+1. Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384
+2. Passwords: use a password hash (Argon2id / scrypt / PBKDF2-SHA-512), not a bare digest
+3. Store algorithm identifiers alongside stored digests for migration
+4. Non-security uses: annotate as accepted (pqc.py annotate ... --triage accepted_risk)
+
+Verify:
+Unit tests updated; scan shows no MD5/SHA-1 in security paths
+
+Playbook: weak-hash (PQC_REMEDIATION_PLAN.md)"
+PQC-FDA9C5,"[PQC P3] Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (10 locations) (key-exchange)",Low,P3,39.9,key-exchange,OpenSSH developers (key exchange),2030-12-31,2030-12-31,1.3,"pqc,pqc-p3,nsa-action-5,code",pre-standard-pq,"Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (10 locations)
+
+Why: SNTRUP761X25519-SHA512 is a pre-standard PQ draft - not interoperable with FIPS 203/204; Pre-standard post-quantum algorithm: not harvest-now-decrypt-later exposed; move to the FIPS version; Exposure: internet; Criticality: mission-critical; Deadline 2030-12-31: Replace the pre-standard draft with FIPS 203/204 before the NIST IR 8547 2030 milestone; Detection confidence medium - verify; Risk accepted (track in POA&M; re-review before deadline)
+
+Locations:
+- kex.h:58
+- kex.h:59
+- kexgen.c:259
+- kexgen.c:260
+- kexsntrup761x25519.c:59
+- kexsntrup761x25519.c:61
+- kexsntrup761x25519.c:101
+- kexsntrup761x25519.c:197
+- myproposal.h:29
+- myproposal.h:30
+
+Steps:
+1. Upgrade liboqs / BouncyCastle / CIRCL to versions with ML-KEM and ML-DSA
+2. Rename algorithms: Kyber1024 -> ML-KEM-1024, Dilithium5 -> ML-DSA-87
+3. TLS: X25519Kyber768Draft00 (0x6399) -> X25519MLKEM768 (0x11EC) / SecP384r1MLKEM1024
+4. Re-generate keys (formats differ) and re-run interop tests
+
+Verify:
+python3 scripts/pqc.py scan .  # no pq-prestandard findings
+
+Playbook: pre-standard-pq (PQC_REMEDIATION_PLAN.md)"
+PQC-9B3551,[PQC P3] SSH key exchange (classical) named in code (10 locations) (regress),Low,P3,33.7,regress,Infrastructure / SRE,2030-12-31,2030-12-31,0.4,"pqc,pqc-p3,nsa-action-5,code",ssh-kex,"SSH key exchange (classical) named in code (10 locations)
+
+Why: Quantum-vulnerable X25519 (key-agreement, key-establishment); NSA PP-26-4956 names X25519/X448 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P0; Mosca: data secrecy 5y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Detection confidence medium - verify; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/misc/fuzz-harness/kex_fuzz.cc:363
+- regress/misc/fuzz-harness/kex_fuzz.cc:464
+- regress/misc/fuzz-harness/kex_fuzz.cc:490
+- regress/misc/fuzz-harness/mux_fuzz_helper.c:365
+- regress/misc/fuzz-harness/session_channel_req_fuzz_helper.c:364
+- regress/misc/fuzz-harness/ssh_channels_fuzz.cc:249
+- regress/misc/fuzz-harness/ssh_client_session_fuzz_helper.c:244
+- regress/misc/fuzz-harness/sshd_auth_session_fuzz_helper.c:321
+- regress/unittests/kex/test_kex.c:228
+- regress/unittests/kex/test_proposal.c:31
+
+Steps:
+1. Upgrade OpenSSH (or vendor SSH) on bastions and servers
+2. Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
+3. For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
+4. Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
+5. Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
+6. Reload sshd (keep an existing session open while testing)
+
+Verify:
+ssh -Q kex | grep -Ei 'mlkem|sntrup'
+ssh -vv HOST exit 2>&1 | grep 'kex: algorithm'
+python3 scripts/pqc.py probe --ssh HOST:22
+
+Playbook: ssh-kex (PQC_REMEDIATION_PLAN.md)"
+PQC-D0AEF7,[PQC P3] SSH public key (ssh-rsa) (19 locations) (regress),Low,P3,33.7,regress,Infrastructure / IAM,2027-03-03,2027-03-03,0.5,"pqc,pqc-p3,nsa-action-5,key",ssh-keys,"SSH public key (ssh-rsa) (19 locations)
+
+Why: Classically broken today - exploitable without a quantum computer; Signatures/trust must outlive 10y asset life + 0.25y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2027-03-03: Immediately - classically broken today; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/brokenkeys.sh:13
+- regress/rsa_openssh.pub:1
+- regress/unittests/hostkeys/testdata/known_hosts:4
+- regress/unittests/hostkeys/testdata/known_hosts:9
+- regress/unittests/hostkeys/testdata/known_hosts:14
+- regress/unittests/hostkeys/testdata/known_hosts:19
+- regress/unittests/hostkeys/testdata/known_hosts:27
+- regress/unittests/hostkeys/testdata/known_hosts:28
+- regress/unittests/hostkeys/testdata/known_hosts:29
+- regress/unittests/hostkeys/testdata/known_hosts:37
+- regress/unittests/hostkeys/testdata/rsa_1.pub:1
+- regress/unittests/hostkeys/testdata/rsa_2.pub:1
+- regress/unittests/hostkeys/testdata/rsa_3.pub:1
+- regress/unittests/hostkeys/testdata/rsa_4.pub:1
+- regress/unittests/hostkeys/testdata/rsa_5.pub:1
+- regress/unittests/hostkeys/testdata/rsa_6.pub:1
+- regress/unittests/sshkey/testdata/rsa_1.pub:1
+- regress/unittests/sshkey/testdata/rsa_1_sha1.pub:1
+- regress/unittests/sshkey/testdata/rsa_1_sha512.pub:1
+
+Steps:
+1. Revoke ssh-dss and RSA < 3072 keys
+2. Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
+3. Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
+4. Move to short-lived SSH certificates from a central SSH CA
+5. Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+
+Verify:
+ssh-keygen -lf ~/.ssh/authorized_keys
+
+Playbook: ssh-keys (PQC_REMEDIATION_PLAN.md)"
+PQC-DDEA44,[PQC P3] Private key committed to repository (RSA) (6 locations) (regress),Low,P3,32.6,regress,OpenSSH developers (regression tests),2027-03-03,2027-03-03,0.4,"pqc,pqc-p3,nsa-action-5,key",private-key-in-repo,"Private key committed to repository (RSA) (6 locations)
+
+Why: Classically broken today - exploitable without a quantum computer; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2027-03-03: Immediately - classically broken today; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/rsa_openssh.prv:1
+- regress/unittests/sshkey/testdata/rsa_1:1
+- regress/unittests/sshkey/testdata/rsa_1_sha1:1
+- regress/unittests/sshkey/testdata/rsa_1_sha512:1
+- regress/unittests/sshkey/testdata/rsa_n:1
+- regress/unittests/sshkey/testdata/rsa_n_pw:1
+
+Steps:
+1. Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
+2. Re-issue the certificate / rotate the SSH key and deploy
+3. Revoke the old certificate / remove the old public key from authorized_keys
+4. Delete the file and purge it from git history (coordinate a force-push)
+5. Add secret scanning (pre-commit + CI) to block re-introduction
+6. Test fixtures: generate keys at test time instead of committing them
+
+Verify:
+git log --all -- path/to/key.pem  # empty after purge
+python3 scripts/pqc.py scan . --only material
+
+Playbook: private-key-in-repo (PQC_REMEDIATION_PLAN.md)"
+PQC-9EC3B5,[PQC P3] SSH key exchange (classical) named in code (5 locations) (regress),Low,P3,32.2,regress,Infrastructure / SRE,2030-12-31,2030-12-31,0.3,"pqc,pqc-p3,nsa-action-5,code",ssh-kex,"SSH key exchange (classical) named in code (5 locations)
+
+Why: Quantum-vulnerable ECDH (key-agreement, key-establishment); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P0; Mosca: data secrecy 5y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Detection confidence medium - verify; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/misc/fuzz-harness/kex_fuzz.cc:364
+- regress/misc/fuzz-harness/kex_fuzz.cc:491
+- regress/unittests/kex/test_kex.c:230
+- regress/unittests/kex/test_kex.c:231
+- regress/unittests/kex/test_kex.c:232
+
+Steps:
+1. Upgrade OpenSSH (or vendor SSH) on bastions and servers
+2. Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
+3. For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
+4. Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
+5. Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
+6. Reload sshd (keep an existing session open while testing)
+
+Verify:
+ssh -Q kex | grep -Ei 'mlkem|sntrup'
+ssh -vv HOST exit 2>&1 | grep 'kex: algorithm'
+python3 scripts/pqc.py probe --ssh HOST:22
+
+Playbook: ssh-kex (PQC_REMEDIATION_PLAN.md)"
+PQC-79A788,[PQC P3] Private key committed to repository (EdDSA) (11 locations) (regress),Low,P3,29.1,regress,OpenSSH developers (regression tests),2027-03-03,2027-03-03,0.5,"pqc,pqc-p3,nsa-action-5,key",private-key-in-repo,"Private key committed to repository (EdDSA) (11 locations)
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2027-03-03: Immediately - key material exposed in source control; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/ed25519_openssh.prv:1
+- regress/misc/fuzz-harness/testdata/id_ed25519:1
+- regress/misc/fuzz-harness/testdata/id_ed25519_sk:1
+- regress/unittests/sshkey/testdata/ed25519_1:1
+- regress/unittests/sshkey/testdata/ed25519_1_pw:1
+- regress/unittests/sshkey/testdata/ed25519_2:1
+- regress/unittests/sshkey/testdata/ed25519_sk1:1
+- regress/unittests/sshkey/testdata/ed25519_sk1_pw:1
+- regress/unittests/sshkey/testdata/ed25519_sk2:1
+- regress/unittests/sshsig/testdata/ed25519:1
+- regress/unittests/sshsig/testdata/ed25519_sk:1
+
+Steps:
+1. Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
+2. Re-issue the certificate / rotate the SSH key and deploy
+3. Revoke the old certificate / remove the old public key from authorized_keys
+4. Delete the file and purge it from git history (coordinate a force-push)
+5. Add secret scanning (pre-commit + CI) to block re-introduction
+6. Test fixtures: generate keys at test time instead of committing them
+
+Verify:
+git log --all -- path/to/key.pem  # empty after purge
+python3 scripts/pqc.py scan . --only material
+
+Playbook: private-key-in-repo (PQC_REMEDIATION_PLAN.md)"
+PQC-9B0C9A,[PQC P3] SSH key exchange (classical) named in code (8 locations) (regress),Low,P3,29.1,regress,Infrastructure / SRE,2027-03-03,2027-03-03,0.3,"pqc,pqc-p3,nsa-action-5,code",ssh-kex,"SSH key exchange (classical) named in code (8 locations)
+
+Why: Classically broken today - exploitable without a quantum computer; Security use not confirmed - floored at P2; `annotate --triage confirmed` raises it to P0; Mosca: data secrecy 5y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: high; Deadline 2027-03-03: Immediately - classically broken today; Detection confidence medium - verify; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/misc/fuzz-harness/kex_fuzz.cc:365
+- regress/misc/fuzz-harness/kex_fuzz.cc:366
+- regress/misc/fuzz-harness/kex_fuzz.cc:492
+- regress/misc/fuzz-harness/kex_fuzz.cc:493
+- regress/unittests/kex/test_kex.c:234
+- regress/unittests/kex/test_kex.c:235
+- regress/unittests/kex/test_kex.c:236
+- regress/unittests/kex/test_proposal.c:32
+
+Steps:
+1. Upgrade OpenSSH (or vendor SSH) on bastions and servers
+2. Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
+3. For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
+4. Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
+5. Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
+6. Reload sshd (keep an existing session open while testing)
+
+Verify:
+ssh -Q kex | grep -Ei 'mlkem|sntrup'
+ssh -vv HOST exit 2>&1 | grep 'kex: algorithm'
+python3 scripts/pqc.py probe --ssh HOST:22
+
+Playbook: ssh-kex (PQC_REMEDIATION_PLAN.md)"
+PQC-E843EC,[PQC P3] Private key committed to repository (ECDSA) (15 locations) (regress),Low,P3,29.1,regress,OpenSSH developers (regression tests),2027-03-03,2027-03-03,0.6,"pqc,pqc-p3,nsa-action-5,key",private-key-in-repo,"Private key committed to repository (ECDSA) (15 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2027-03-03: Immediately - key material exposed in source control; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/ecdsa256_openssh.prv:1
+- regress/ecdsa384_openssh.prv:1
+- regress/ecdsa521_openssh.prv:1
+- regress/misc/fuzz-harness/testdata/id_ecdsa:1
+- regress/misc/fuzz-harness/testdata/id_ecdsa_sk:1
+- regress/unittests/sshkey/testdata/ecdsa_1:1
+- regress/unittests/sshkey/testdata/ecdsa_1_pw:1
+- regress/unittests/sshkey/testdata/ecdsa_2:1
+- regress/unittests/sshkey/testdata/ecdsa_n:1
+- regress/unittests/sshkey/testdata/ecdsa_n_pw:1
+- regress/unittests/sshkey/testdata/ecdsa_sk1:1
+- regress/unittests/sshkey/testdata/ecdsa_sk1_pw:1
+- regress/unittests/sshkey/testdata/ecdsa_sk2:1
+- regress/unittests/sshsig/testdata/ecdsa:1
+- regress/unittests/sshsig/testdata/ecdsa_sk:1
+
+Steps:
+1. Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
+2. Re-issue the certificate / rotate the SSH key and deploy
+3. Revoke the old certificate / remove the old public key from authorized_keys
+4. Delete the file and purge it from git history (coordinate a force-push)
+5. Add secret scanning (pre-commit + CI) to block re-introduction
+6. Test fixtures: generate keys at test time instead of committing them
+
+Verify:
+git log --all -- path/to/key.pem  # empty after purge
+python3 scripts/pqc.py scan . --only material
+
+Playbook: private-key-in-repo (PQC_REMEDIATION_PLAN.md)"
+PQC-58042B,[PQC P3] Private key committed to repository (DSA) (regress),Low,P3,28.7,regress,OpenSSH developers (regression tests),2027-03-03,2027-03-03,0.2,"pqc,pqc-p3,nsa-action-5,key",private-key-in-repo,"Private key committed to repository (DSA)
+
+Why: Classically broken today - exploitable without a quantum computer; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2027-03-03: Immediately - classically broken today; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/misc/fuzz-harness/testdata/id_dsa:1
+
+Steps:
+1. Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
+2. Re-issue the certificate / rotate the SSH key and deploy
+3. Revoke the old certificate / remove the old public key from authorized_keys
+4. Delete the file and purge it from git history (coordinate a force-push)
+5. Add secret scanning (pre-commit + CI) to block re-introduction
+6. Test fixtures: generate keys at test time instead of committing them
+
+Verify:
+git log --all -- path/to/key.pem  # empty after purge
+python3 scripts/pqc.py scan . --only material
+
+Playbook: private-key-in-repo (PQC_REMEDIATION_PLAN.md)"
+PQC-884758,[PQC P3] SSH public key (ssh-dss) (regress),Low,P3,28.7,regress,Infrastructure / IAM,2027-03-03,2027-03-03,0.2,"pqc,pqc-p3,nsa-action-5,key",ssh-keys,"SSH public key (ssh-dss)
+
+Why: Classically broken today - exploitable without a quantum computer; Signatures/trust must outlive 10y asset life + 0.25y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2027-03-03: Immediately - classically broken today; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/misc/fuzz-harness/testdata/id_dsa.pub:1
+
+Steps:
+1. Revoke ssh-dss and RSA < 3072 keys
+2. Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
+3. Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
+4. Move to short-lived SSH certificates from a central SSH CA
+5. Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+
+Verify:
+ssh-keygen -lf ~/.ssh/authorized_keys
+
+Playbook: ssh-keys (PQC_REMEDIATION_PLAN.md)"
+PQC-5748B3,[PQC P3] Private key committed to repository (RSA) (4 locations) (regress),Low,P3,27.1,regress,OpenSSH developers (regression tests),2027-03-03,2027-03-03,0.3,"pqc,pqc-p3,nsa-action-5,key",private-key-in-repo,"Private key committed to repository (RSA) (4 locations)
+
+Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2027-03-03: Immediately - key material exposed in source control; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/misc/fuzz-harness/testdata/id_rsa:1
+- regress/unittests/sshkey/testdata/rsa_1_pw:1
+- regress/unittests/sshkey/testdata/rsa_2:1
+- regress/unittests/sshsig/testdata/rsa:1
+
+Steps:
+1. Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
+2. Re-issue the certificate / rotate the SSH key and deploy
+3. Revoke the old certificate / remove the old public key from authorized_keys
+4. Delete the file and purge it from git history (coordinate a force-push)
+5. Add secret scanning (pre-commit + CI) to block re-introduction
+6. Test fixtures: generate keys at test time instead of committing them
+
+Verify:
+git log --all -- path/to/key.pem  # empty after purge
+python3 scripts/pqc.py scan . --only material
+
+Playbook: private-key-in-repo (PQC_REMEDIATION_PLAN.md)"
+PQC-41C3BB,[PQC P3] OpenSSL EC / ECDSA (8 locations) (regress),Low,P3,27.0,regress,Application engineering,2030-12-31,2030-12-31,0.3,"pqc,pqc-p3,nsa-action-5,code",sig-code,"OpenSSL EC / ECDSA (8 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/misc/sk-dummy/sk-dummy.c:106
+- regress/misc/sk-dummy/sk-dummy.c:110
+- regress/misc/sk-dummy/sk-dummy.c:367
+- regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:148
+- regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:217
+- regress/unittests/sshbuf/test_sshbuf_getput_crypto.c:220
+- regress/unittests/sshbuf/test_sshbuf_getput_crypto.c:243
+- regress/unittests/sshbuf/test_sshbuf_getput_fuzz.c:58
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-508095,[PQC P3] SSH key exchange (classical) named in code (5 locations) (regress),Low,P3,26.8,regress,Infrastructure / SRE,2030-12-31,2030-12-31,0.3,"pqc,pqc-p3,nsa-action-5,code",ssh-kex,"SSH key exchange (classical) named in code (5 locations)
+
+Why: Quantum-vulnerable DH (key-agreement, key-establishment); Mosca: data secrecy 5y + migration 1y > 3.1y to CRQC planning year 2030 - traffic recorded today is at risk (harvest-now-decrypt-later); Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Detection confidence medium - verify; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/unittests/kex/test_kex.c:233
+- regress/unittests/kex/test_kex.c:238
+- regress/unittests/kex/test_kex.c:239
+- regress/unittests/kex/test_kex.c:240
+- regress/unittests/kex/test_proposal.c:33
+
+Steps:
+1. Upgrade OpenSSH (or vendor SSH) on bastions and servers
+2. Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
+3. For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
+4. Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
+5. Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
+6. Reload sshd (keep an existing session open while testing)
+
+Verify:
+ssh -Q kex | grep -Ei 'mlkem|sntrup'
+ssh -vv HOST exit 2>&1 | grep 'kex: algorithm'
+python3 scripts/pqc.py probe --ssh HOST:22
+
+Playbook: ssh-kex (PQC_REMEDIATION_PLAN.md)"
+PQC-4C2A44,[PQC P3] SSH public key (ssh-ed25519) (27 locations) (regress),Low,P3,26.6,regress,Infrastructure / IAM,2030-12-31,2030-12-31,0.7,"pqc,pqc-p3,nsa-action-5,key",ssh-keys,"SSH public key (ssh-ed25519) (27 locations)
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 0.25y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/ed25519_openssh.pub:1
+- regress/misc/fuzz-harness/authkeys_fuzz.cc:17
+- regress/misc/fuzz-harness/fixed-keys.h:59
+- regress/misc/fuzz-harness/fixed-keys.h:91
+- regress/misc/fuzz-harness/testdata/id_ed25519.pub:1
+- regress/misc/fuzz-harness/testdata/id_ed25519_sk.pub:1
+- regress/unittests/hostkeys/testdata/ed25519_1.pub:1
+- regress/unittests/hostkeys/testdata/ed25519_2.pub:1
+- regress/unittests/hostkeys/testdata/ed25519_3.pub:1
+- regress/unittests/hostkeys/testdata/ed25519_4.pub:1
+- regress/unittests/hostkeys/testdata/ed25519_5.pub:1
+- regress/unittests/hostkeys/testdata/ed25519_6.pub:1
+- regress/unittests/hostkeys/testdata/known_hosts:3
+- regress/unittests/hostkeys/testdata/known_hosts:8
+- regress/unittests/hostkeys/testdata/known_hosts:13
+- regress/unittests/hostkeys/testdata/known_hosts:18
+- regress/unittests/hostkeys/testdata/known_hosts:24
+- regress/unittests/hostkeys/testdata/known_hosts:25
+- regress/unittests/hostkeys/testdata/known_hosts:26
+- regress/unittests/hostkeys/testdata/known_hosts:33
+- regress/unittests/hostkeys/testdata/known_hosts:43
+- regress/unittests/sshkey/testdata/ed25519_1.pub:1
+- regress/unittests/sshkey/testdata/ed25519_2.pub:1
+- regress/unittests/sshkey/testdata/ed25519_sk1.pub:1
+- regress/unittests/sshkey/testdata/ed25519_sk2.pub:1
+(+2 more)
+
+Steps:
+1. Revoke ssh-dss and RSA < 3072 keys
+2. Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
+3. Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
+4. Move to short-lived SSH certificates from a central SSH CA
+5. Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+
+Verify:
+ssh-keygen -lf ~/.ssh/authorized_keys
+
+Playbook: ssh-keys (PQC_REMEDIATION_PLAN.md)"
+PQC-771311,[PQC P3] SSH public key (ecdsa-sha2-nistp256) (28 locations) (regress),Low,P3,26.6,regress,Infrastructure / IAM,2030-12-31,2030-12-31,0.7,"pqc,pqc-p3,nsa-action-5,key",ssh-keys,"SSH public key (ecdsa-sha2-nistp256) (28 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 0.25y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/ecdsa256_openssh.pub:1
+- regress/ecdsa384_openssh.pub:1
+- regress/ecdsa521_openssh.pub:1
+- regress/misc/fuzz-harness/fixed-keys.h:47
+- regress/misc/fuzz-harness/fixed-keys.h:78
+- regress/misc/fuzz-harness/testdata/id_ecdsa.pub:1
+- regress/misc/fuzz-harness/testdata/id_ecdsa_sk.pub:1
+- regress/unittests/hostkeys/testdata/ecdsa_1.pub:1
+- regress/unittests/hostkeys/testdata/ecdsa_2.pub:1
+- regress/unittests/hostkeys/testdata/ecdsa_3.pub:1
+- regress/unittests/hostkeys/testdata/ecdsa_4.pub:1
+- regress/unittests/hostkeys/testdata/ecdsa_5.pub:1
+- regress/unittests/hostkeys/testdata/ecdsa_6.pub:1
+- regress/unittests/hostkeys/testdata/known_hosts:2
+- regress/unittests/hostkeys/testdata/known_hosts:7
+- regress/unittests/hostkeys/testdata/known_hosts:12
+- regress/unittests/hostkeys/testdata/known_hosts:17
+- regress/unittests/hostkeys/testdata/known_hosts:21
+- regress/unittests/hostkeys/testdata/known_hosts:22
+- regress/unittests/hostkeys/testdata/known_hosts:23
+- regress/unittests/hostkeys/testdata/known_hosts:34
+- regress/unittests/sshkey/testdata/ecdsa_1.pub:1
+- regress/unittests/sshkey/testdata/ecdsa_2.pub:1
+- regress/unittests/sshkey/testdata/ecdsa_sk1.pub:1
+- regress/unittests/sshkey/testdata/ecdsa_sk2.pub:1
+(+3 more)
+
+Steps:
+1. Revoke ssh-dss and RSA < 3072 keys
+2. Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
+3. Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
+4. Move to short-lived SSH certificates from a central SSH CA
+5. Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+
+Verify:
+ssh-keygen -lf ~/.ssh/authorized_keys
+
+Playbook: ssh-keys (PQC_REMEDIATION_PLAN.md)"
+PQC-9E7BC4,[PQC P3] libsodium Ed25519 signature (5 locations) (regress),Low,P3,26.0,regress,Application engineering,2030-12-31,2030-12-31,0.3,"pqc,pqc-p3,nsa-action-5,code",sig-code,"libsodium Ed25519 signature (5 locations)
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/misc/sk-dummy/sk-dummy.c:191
+- regress/misc/sk-dummy/sk-dummy.c:449
+- regress/unittests/crypto/test_ed25519.c:79
+- regress/unittests/crypto/test_ed25519.c:89
+- regress/unittests/crypto/test_ed25519.c:94
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-66E31D,[PQC P3] OpenSSL named curve (7 locations) (regress),Low,P3,25.2,regress,Application engineering,2030-12-31,2030-12-31,0.3,"pqc,pqc-p3,nsa-action-5,code",sig-code,"OpenSSL named curve (7 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Detection confidence medium - verify; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/misc/sk-dummy/sk-dummy.c:106
+- regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:148
+- regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:215
+- regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:312
+- regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:392
+- regress/unittests/sshbuf/test_sshbuf_getput_crypto.c:48
+- regress/unittests/sshbuf/test_sshbuf_getput_fuzz.c:58
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-D9E1E9,[PQC P3] SSH public key (ssh-rsa) (4 locations) (regress),Low,P3,24.6,regress,Infrastructure / IAM,2030-12-31,2030-12-31,0.3,"pqc,pqc-p3,nsa-action-5,key",ssh-keys,"SSH public key (ssh-rsa) (4 locations)
+
+Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 10y asset life + 0.25y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/misc/fuzz-harness/fixed-keys.h:34
+- regress/misc/fuzz-harness/testdata/id_rsa.pub:1
+- regress/unittests/sshkey/testdata/rsa_2.pub:1
+- regress/unittests/sshsig/testdata/rsa.pub:1
+
+Steps:
+1. Revoke ssh-dss and RSA < 3072 keys
+2. Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
+3. Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
+4. Move to short-lived SSH certificates from a central SSH CA
+5. Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+
+Verify:
+ssh-keygen -lf ~/.ssh/authorized_keys
+
+Playbook: ssh-keys (PQC_REMEDIATION_PLAN.md)"
+PQC-A34E31,"[PQC P3] Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (14 locations) (regress)",Low,P3,16.7,regress,Application engineering,2030-12-31,2030-12-31,0.3,"pqc,pqc-p3,nsa-action-5,code",pre-standard-pq,"Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (14 locations)
+
+Why: SNTRUP761X25519-SHA512 is a pre-standard PQ draft - not interoperable with FIPS 203/204; Pre-standard post-quantum algorithm: not harvest-now-decrypt-later exposed; move to the FIPS version; Exposure: internet; Criticality: high; Deadline 2030-12-31: Replace the pre-standard draft with FIPS 203/204 before the NIST IR 8547 2030 milestone; Detection confidence medium - verify; Test, fixture or documentation path - capped at P3
+
+Locations:
+- regress/misc/fuzz-harness/kex_fuzz.cc:362
+- regress/misc/fuzz-harness/kex_fuzz.cc:489
+- regress/misc/fuzz-harness/mkcorpus_sntrup761.c:25
+- regress/misc/fuzz-harness/mkcorpus_sntrup761.c:62
+- regress/misc/fuzz-harness/mkcorpus_sntrup761.c:63
+- regress/misc/fuzz-harness/mkcorpus_sntrup761.c:64
+- regress/misc/fuzz-harness/mkcorpus_sntrup761.c:65
+- regress/misc/fuzz-harness/mkcorpus_sntrup761.c:72
+- regress/misc/fuzz-harness/mkcorpus_sntrup761.c:75
+- regress/misc/fuzz-harness/sntrup761_dec_fuzz.cc:18
+- regress/misc/fuzz-harness/sntrup761_dec_fuzz.cc:25
+- regress/misc/fuzz-harness/sntrup761_enc_fuzz.cc:18
+- regress/misc/fuzz-harness/sntrup761_enc_fuzz.cc:25
+- regress/unittests/kex/test_kex.c:246
+
+Steps:
+1. Upgrade liboqs / BouncyCastle / CIRCL to versions with ML-KEM and ML-DSA
+2. Rename algorithms: Kyber1024 -> ML-KEM-1024, Dilithium5 -> ML-DSA-87
+3. TLS: X25519Kyber768Draft00 (0x6399) -> X25519MLKEM768 (0x11EC) / SecP384r1MLKEM1024
+4. Re-generate keys (formats differ) and re-run interop tests
+
+Verify:
+python3 scripts/pqc.py scan .  # no pq-prestandard findings
+
+Playbook: pre-standard-pq (PQC_REMEDIATION_PLAN.md)"

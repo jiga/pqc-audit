@@ -1,0 +1,310 @@
+ID,Summary,Priority,Tier,Score,Component,Owner role,Due date,Deadline,Estimate (person-weeks),Labels,Playbook,Description
+PQC-7C0049,"[PQC P1] Web Push payload encryption (RFC 8291, ECDH P-256) (3 locations) (web-push)",High,P1,71.7,web-push,Mastodon notifications maintainers (depends on browsers and push services),2027-12-03,2030-12-31,1.1,"pqc,pqc-p1,nsa-action-5,code",web-push,"Web Push payload encryption (RFC 8291, ECDH P-256) (3 locations)
+
+Why: Quantum-vulnerable ECDH (key-agreement, key-establishment); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1, not P0: recorded traffic also needs a second secret (below); Not harvest-now-decrypt-later exposed on its own: the key also depends on the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key (PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only to the application server over a confidential channel; the push service never sees it. Breaking the key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy 10y + migration 1y vs 3.1y to 2030) is halved; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- app/lib/web_push_request.rb:38
+- app/lib/web_push_request.rb:46
+- app/validators/web_push_key_validator.rb:6
+
+Steps:
+1. Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds
+2. Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control
+3. Keep any text that must stay in the payload short and non-sensitive (no private message bodies)
+4. Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties
+5. Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions
+6. VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads
+
+Verify:
+In a test environment, decrypt one captured push payload: it carries no token and no message text
+End-to-end test: the client still shows the notification after fetching it over TLS
+python3 scripts/pqc.py scan . --only code  # Web Push findings stay until HPKE push ships; the payload review is the evidence for this workstream
+
+Playbook: web-push (PQC_REMEDIATION_PLAN.md)"
+PQC-589913,[PQC P1] Ruby OpenSSL RSA (5 locations) (federation-signatures),High,P1,67.9,federation-signatures,Mastodon federation maintainers (with the wider fediverse),2027-12-03,2030-12-31,1.4,"pqc,pqc-p1,nsa-action-5,code",sig-code,"Ruby OpenSSL RSA (5 locations)
+
+Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- app/lib/multibase.rb:56
+- app/models/account.rb:565
+- app/models/keypair.rb:62
+- db/migrate/20190715164535_add_instance_actor.rb:13
+- lib/mastodon/cli/accounts.rb:575
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-81E39F,"[PQC P1] Web Push VAPID key (RFC 8292, ES256) (2 locations) (web-push)",High,P1,65.9,web-push,Mastodon notifications maintainers (depends on browsers and push services),2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-5,code",web-push,"Web Push VAPID key (RFC 8292, ES256) (2 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 10y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: high; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Risk accepted (track in POA&M; re-review before deadline)
+
+Locations:
+- lib/tasks/mastodon.rake:60
+- lib/tasks/mastodon.rake:593
+
+Steps:
+1. Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds
+2. Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control
+3. Keep any text that must stay in the payload short and non-sensitive (no private message bodies)
+4. Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties
+5. Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions
+6. VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads
+
+Verify:
+In a test environment, decrypt one captured push payload: it carries no token and no message text
+End-to-end test: the client still shows the notification after fetching it over TLS
+python3 scripts/pqc.py scan . --only code  # Web Push findings stay until HPKE push ships; the payload review is the evidence for this workstream
+
+Playbook: web-push (PQC_REMEDIATION_PLAN.md)"
+PQC-65B7AE,[PQC P1] Ruby OpenSSL PKey (generic API) (fasp-experimental),High,P1,60.0,fasp-experimental,"Mastodon maintainers (FASP, experimental)",2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-5,code",sig-code,"Ruby OpenSSL PKey (generic API)
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: low; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)
+
+Locations:
+- app/models/fasp/provider.rb:129
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-AB56F5,[PQC P3] Ruby OpenSSL RSA (spec),Low,P3,28.7,spec,Application engineering,2027-03-03,2027-03-03,0.2,"pqc,pqc-p3,nsa-action-5,code",sig-code,"Ruby OpenSSL RSA
+
+Why: Classically broken today - exploitable without a quantum computer; Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: moderate; Deadline 2027-03-03: Immediately - classically broken today; Test, fixture or documentation path - capped at P3
+
+Locations:
+- spec/models/account_spec.rb:782
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-A47ACF,[PQC P3] Private key committed to repository (RSA) (2 locations) (spec),Low,P3,24.4,spec,Security engineering,2027-03-03,2027-03-03,0.3,"pqc,pqc-p3,nsa-action-5,key",private-key-in-repo,"Private key committed to repository (RSA) (2 locations)
+
+Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: moderate; Deadline 2027-03-03: Immediately - key material exposed in source control; Test, fixture or documentation path - capped at P3
+
+Locations:
+- spec/requests/signature_verification_spec.rb:18
+- spec/support/signing_keys_helpers.rb:17
+
+Steps:
+1. Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
+2. Re-issue the certificate / rotate the SSH key and deploy
+3. Revoke the old certificate / remove the old public key from authorized_keys
+4. Delete the file and purge it from git history (coordinate a force-push)
+5. Add secret scanning (pre-commit + CI) to block re-introduction
+6. Test fixtures: generate keys at test time instead of committing them
+
+Verify:
+git log --all -- path/to/key.pem  # empty after purge
+python3 scripts/pqc.py scan . --only material
+
+Playbook: private-key-in-repo (PQC_REMEDIATION_PLAN.md)"
+PQC-04E996,[PQC P3] Public key (RSA) (4 locations) (spec),Low,P3,24.3,spec,Application engineering,2030-12-31,2030-12-31,0.3,"pqc,pqc-p3,nsa-action-5,key",sig-code,"Public key (RSA) (4 locations)
+
+Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: moderate; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3
+
+Locations:
+- spec/services/activitypub/fetch_remote_key_service_spec.rb:12
+- spec/services/activitypub/fetch_remote_key_service_spec.rb:150
+- spec/services/activitypub/process_activity_service_spec.rb:288
+- spec/support/signing_keys_helpers.rb:5
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-5C383D,[PQC P3] Ruby OpenSSL PKey (generic API) (3 locations) (spec),Low,P3,23.7,spec,Application engineering,2030-12-31,2030-12-31,0.3,"pqc,pqc-p3,nsa-action-5,code",sig-code,"Ruby OpenSSL PKey (generic API) (3 locations)
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: moderate; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3
+
+Locations:
+- spec/lib/activitypub/object_integrity_proof_spec.rb:62
+- spec/lib/activitypub/object_integrity_proof_spec.rb:213
+- spec/support/fasp/provider_request_helper.rb:53
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-7265BA,[PQC P3] Private key committed to repository (EdDSA) (spec),Low,P3,22.9,spec,Security engineering,2027-03-03,2027-03-03,0.2,"pqc,pqc-p3,nsa-action-5,key",private-key-in-repo,"Private key committed to repository (EdDSA)
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: moderate; Deadline 2027-03-03: Immediately - key material exposed in source control; Test, fixture or documentation path - capped at P3
+
+Locations:
+- spec/requests/signature_verification_spec.rb:700
+
+Steps:
+1. Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
+2. Re-issue the certificate / rotate the SSH key and deploy
+3. Revoke the old certificate / remove the old public key from authorized_keys
+4. Delete the file and purge it from git history (coordinate a force-push)
+5. Add secret scanning (pre-commit + CI) to block re-introduction
+6. Test fixtures: generate keys at test time instead of committing them
+
+Verify:
+git log --all -- path/to/key.pem  # empty after purge
+python3 scripts/pqc.py scan . --only material
+
+Playbook: private-key-in-repo (PQC_REMEDIATION_PLAN.md)"
+PQC-36EDF5,[PQC P3] Ruby OpenSSL EC (2 locations) (spec),Low,P3,22.8,spec,Application engineering,2030-12-31,2030-12-31,0.3,"pqc,pqc-p3,nsa-action-5,code",sig-code,"Ruby OpenSSL EC (2 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: moderate; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3
+
+Locations:
+- spec/fabricators/web_push_subscription_fabricator.rb:6
+- spec/fabricators/webauthn_credential_fabricator.rb:6
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-76F236,"[PQC P3] Web Push VAPID key (RFC 8292, ES256) (2 locations) (dev-and-test-tooling)",Low,P3,22.5,dev-and-test-tooling,Mastodon maintainers (development and CI setup),2030-12-31,2030-12-31,0.3,"pqc,pqc-p3,nsa-action-5,code",web-push,"Web Push VAPID key (RFC 8292, ES256) (2 locations)
+
+Why: Quantum-vulnerable ECDSA (signature, authentication); NSA PP-26-4956 names P-256 (curves other than P-384/P-521): treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 1y asset life + 1y migration vs 3.1y to 2030; Exposure: internal; Criticality: low; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3
+
+Locations:
+- config/environments/development.rb:44
+- config/environments/test.rb:52
+
+Steps:
+1. Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds
+2. Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control
+3. Keep any text that must stay in the payload short and non-sensitive (no private message bodies)
+4. Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties
+5. Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions
+6. VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads
+
+Verify:
+In a test environment, decrypt one captured push payload: it carries no token and no message text
+End-to-end test: the client still shows the notification after fetching it over TLS
+python3 scripts/pqc.py scan . --only code  # Web Push findings stay until HPKE push ships; the payload review is the evidence for this workstream
+
+Playbook: web-push (PQC_REMEDIATION_PLAN.md)"
+PQC-A7B9B8,[PQC P3] Public key (EdDSA) (spec),Low,P3,21.3,spec,Application engineering,2030-12-31,2030-12-31,0.2,"pqc,pqc-p3,nsa-action-5,key",sig-code,"Public key (EdDSA)
+
+Why: Quantum-vulnerable EdDSA (signature, authentication); NSA PP-26-4956 names EdDSA: treated as at risk now, not only after a quantum computer - floored at P1; Signatures/trust must outlive 5y asset life + 1y migration vs 3.1y to 2030 - forgery window opens before replacement; Exposure: internet; Criticality: moderate; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3
+
+Locations:
+- spec/services/activitypub/fetch_remote_key_service_spec.rb:132
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-ED4DE7,[PQC P3] Ruby OpenSSL RSA (6 locations) (dev-and-test-tooling),Low,P3,19.6,dev-and-test-tooling,Mastodon maintainers (development and CI setup),2030-12-31,2030-12-31,0.2,"pqc,pqc-p3,nsa-action-5,code",sig-code,"Ruby OpenSSL RSA (6 locations)
+
+Why: Quantum-vulnerable RSA (signature, authentication); Signatures/trust must outlive 1y asset life + 1y migration vs 3.1y to 2030; Exposure: internal; Criticality: low; Deadline 2030-12-31: NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035); Test, fixture or documentation path - capped at P3
+
+Locations:
+- lib/tasks/tests.rake:192
+- lib/tasks/tests.rake:249
+- lib/tasks/tests.rake:350
+- lib/tasks/tests.rake:352
+- lib/tasks/tests.rake:353
+- lib/tasks/tests.rake:354
+
+Steps:
+1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
+2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
+3. Add algorithm identifiers / key IDs to signed formats
+4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
+5. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
+6. Switch verifiers to require ML-DSA; then stop classical signing
+7. Re-sign long-lived artefacts
+
+Verify:
+Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)
+Verifier rejects classical-only signatures after cut-over date
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-FBB76C,[PQC P3] Weak hash (MD5/SHA-1) (2 locations) (spec),Low,P3,16.2,spec,Application engineering,2027-03-03,2027-03-03,0.2,"pqc,pqc-p3,nsa-action-5,code",weak-hash,"Weak hash (MD5/SHA-1) (2 locations)
+
+Why: Classically broken today - exploitable without a quantum computer; Security use not confirmed - floored at P2; `annotate --triage confirmed` raises it to P0; Exposure: internet; Criticality: moderate; Deadline 2027-03-03: Immediately - classically broken today; Detection confidence medium - verify; Test, fixture or documentation path - capped at P3
+
+Locations:
+- spec/workers/fasp/account_search_worker_spec.rb:38
+- spec/workers/fasp/account_search_worker_spec.rb:46
+
+Steps:
+1. Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384
+2. Passwords: use a password hash (Argon2id / scrypt / PBKDF2-SHA-512), not a bare digest
+3. Store algorithm identifiers alongside stored digests for migration
+4. Non-security uses: annotate as accepted (pqc.py annotate ... --triage accepted_risk)
+
+Verify:
+Unit tests updated; scan shows no MD5/SHA-1 in security paths
+
+Playbook: weak-hash (PQC_REMEDIATION_PLAN.md)"
