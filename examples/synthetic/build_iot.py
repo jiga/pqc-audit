@@ -2,12 +2,13 @@
 """Rebuild the fictional embedded IoT audit and its migration-time comparison offline.
 
     python3 examples/synthetic/build_iot.py
+    python3 examples/synthetic/build_iot.py --no-pdf
     python3 examples/synthetic/build_iot.py --check
-    python3 examples/synthetic/build_iot.py --pdf
 
 The committed fixtures are the source of truth. Each scenario runs the real CLI in a fresh copy of that
 repository. The software scenario changes only component upgradeability. The asset inventory stays identical.
-PDFs are optional and are excluded from byte-for-byte checks because renderers add variable metadata.
+The build renders PDFs by default, like build.py. The byte-for-byte check skips them, because renderers add
+variable metadata.
 """
 from __future__ import annotations
 
@@ -344,15 +345,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--out", type=Path, default=EXAMPLE, help="output directory (default: examples/acme-iot)")
     parser.add_argument("--check", action="store_true", help="compare fresh non-PDF artifacts without changing outputs")
     formats = parser.add_mutually_exclusive_group()
-    formats.add_argument("--pdf", action="store_true", help="also try the installed PDF renderer (optional)")
-    formats.add_argument("--no-pdf", action="store_true", help="produce HTML and data only (the default)")
+    formats.add_argument("--pdf", action="store_true", help="render the PDFs (the default)")
+    formats.add_argument("--no-pdf", action="store_true", help="skip the PDFs and remove earlier ones (faster)")
     args = parser.parse_args(argv)
     if args.check and args.pdf:
         parser.error("--check compares non-PDF artifacts. Omit --pdf.")
     try:
         if args.check:
             return 0 if check(args.out) else 1
-        render(args.out, pdf=args.pdf)
+        render(args.out, pdf=not args.no_pdf)
     except (OSError, ValueError, RuntimeError, KeyError) as exc:
         print(f"acme-iot: {exc}", file=sys.stderr)
         return 1
