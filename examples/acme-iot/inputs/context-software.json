@@ -1,0 +1,111 @@
+{
+  "organization": {
+    "name": "Acme IoT (fictional example)",
+    "sector": "Commercial industrial telemetry",
+    "regulatory": [
+      "commercial"
+    ],
+    "_note": "Acme IoT does not exist. Each vendor, device and deployment assumption is synthetic."
+  },
+  "profile": "nist",
+  "assumptions": {
+    "crqc_planning_year": 2030,
+    "note": "The 2030 horizon is a scenario assumption. It is not a forecast."
+  },
+  "defaults": {
+    "exposure": "internal",
+    "criticality": "moderate",
+    "data_secrecy_years": 1,
+    "asset_lifetime_years": 10,
+    "upgradeability": "software"
+  },
+  "assets_csv": ".pqc/assets.csv",
+  "components": [
+    {
+      "name": "sensor-telemetry",
+      "paths": [
+        "firmware/telemetry",
+        "firmware/config"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 2,
+      "asset_lifetime_years": 8,
+      "upgradeability": "software",
+      "owner": "Sensor firmware team",
+      "_evidence": [
+        "The S1 cohort has 6000 devices, 96 KiB RAM and 512 KiB flash.",
+        "Firmware qualification and fleet rollout require two years in this scenario."
+      ]
+    },
+    {
+      "name": "legacy-controller",
+      "paths": [
+        "firmware/legacy",
+        "boards"
+      ],
+      "exposure": "partner",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 1,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "Hardware lifecycle team",
+      "_evidence": [
+        "The L0 cohort has 2500 devices, 32 KiB RAM and 128 KiB flash.",
+        "The installed ROM cannot change. Board replacement and site visits require four years."
+      ]
+    },
+    {
+      "name": "vendor-radio",
+      "paths": [
+        "modules/radio"
+      ],
+      "exposure": "partner",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 2,
+      "asset_lifetime_years": 8,
+      "upgradeability": "software",
+      "owner": "Radio supplier management",
+      "_evidence": [
+        "The R2 cohort has 1500 gateways and a vendor-controlled radio module.",
+        "Vendor firmware, integration and radio certification require two years in this scenario."
+      ]
+    },
+    {
+      "name": "secure-boot",
+      "paths": [
+        "firmware/boot"
+      ],
+      "exposure": "internal",
+      "criticality": "mission-critical",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 10,
+      "upgradeability": "software",
+      "owner": "Boot trust team"
+    },
+    {
+      "name": "signed-ota",
+      "paths": [
+        "firmware/ota"
+      ],
+      "exposure": "internet",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 8,
+      "upgradeability": "software",
+      "owner": "Firmware release team"
+    },
+    {
+      "name": "device-identity",
+      "paths": [
+        "firmware/identity"
+      ],
+      "exposure": "partner",
+      "criticality": "high",
+      "data_secrecy_years": 0,
+      "asset_lifetime_years": 8,
+      "upgradeability": "software",
+      "owner": "Device identity team"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "engine_baseline": "23e9dc997da19bfa1e86fdd9626fcb318713e96b",
+  "description": "Isolated scanner probes. These sources stay outside the audited firmware and do not affect fleet scores.",
+  "cases": [
+    {
+      "id": "mbedtls-rsa-oaep-purpose",
+      "limitation": "The scanner labels RSA OAEP encryption as a signature. It does not preserve the encryption purpose.",
+      "files": {
+        "src/wrap_key.c": "#include <mbedtls/rsa.h>\n\nint wrap_key(mbedtls_rsa_context *key,\n             int (*rng)(void *, unsigned char *, size_t), void *rng_context,\n             const unsigned char *label, size_t label_length,\n             const unsigned char *plaintext, size_t plaintext_length,\n             unsigned char *ciphertext)\n{\n    return mbedtls_rsa_rsaes_oaep_encrypt(key, rng, rng_context, label, label_length, plaintext_length, plaintext, ciphertext);\n}\n"
+      },
+      "expected": [
+        {
+          "path": "src/wrap_key.c",
+          "rule_id": "C-MBEDTLS",
+          "algorithm": "RSA",
+          "primitive": "signature",
+          "function": "authentication",
+          "remediation": "sig-code"
+        }
+      ]
+    },
+    {
+      "id": "mbedtls-lifecycle-overcount",
+      "limitation": "Initialization and cleanup each count as an ECDSA finding. This case performs no signature operation.",
+      "files": {
+        "src/lifecycle.c": "#include <mbedtls/ecdsa.h>\n\nvoid lifecycle_only(void)\n{\n    mbedtls_ecdsa_context context;\n    mbedtls_ecdsa_init(&context);\n    mbedtls_ecdsa_free(&context);\n}\n"
+      },
+      "expected": [
+        {
+          "path": "src/lifecycle.c",
+          "rule_id": "C-MBEDTLS",
+          "algorithm": "ECDSA",
+          "primitive": "signature",
+          "function": "authentication",
+          "remediation": "sig-code"
+        },
+        {
+          "path": "src/lifecycle.c",
+          "rule_id": "C-MBEDTLS",
+          "algorithm": "ECDSA",
+          "primitive": "signature",
+          "function": "authentication",
+          "remediation": "sig-code"
+        }
+      ]
+    },
+    {
+      "id": "mbedtls-generic-sign",
+      "limitation": "The generic public-key signature API produces no finding.",
+      "files": {
+        "src/sign_challenge.c": "#include <mbedtls/pk.h>\n\nint sign_challenge(mbedtls_pk_context *key,\n                   const unsigned char *digest, size_t digest_length,\n                   unsigned char *signature, size_t signature_capacity,\n                   size_t *signature_length,\n                   int (*rng)(void *, unsigned char *, size_t), void *rng_context)\n{\n    return mbedtls_pk_sign(key, MBEDTLS_MD_SHA256, digest, digest_length,\n                          signature, signature_capacity, signature_length, rng, rng_context);\n}\n"
+      },
+      "expected": []
+    },
+    {
+      "id": "wolfcrypt-rsa-verify",
+      "limitation": "The RSA verification API produces no finding. Its output contains the recovered digest information.",
+      "files": {
+        "src/recover_digest_info.c": "#include <wolfssl/options.h>\n#include <wolfssl/wolfcrypt/rsa.h>\n\nint recover_digest_info(RsaKey *key, const unsigned char *signature,\n                        word32 signature_length, unsigned char *digest_info,\n                        word32 digest_info_capacity)\n{\n    return wc_RsaSSL_Verify(signature, signature_length, digest_info, digest_info_capacity, key);\n}\n"
+      },
+      "expected": []
+    },
+    {
+      "id": "mbedtls-ecp-key-generation",
+      "limitation": "The EC key generation API produces no finding, even with an explicit P-256 group.",
+      "files": {
+        "src/create_device_key.c": "#include <mbedtls/ecp.h>\n\nint create_device_key(mbedtls_ecp_keypair *key,\n                      int (*rng)(void *, unsigned char *, size_t), void *rng_context)\n{\n    return mbedtls_ecp_gen_key(MBEDTLS_ECP_DP_SECP256R1, key, rng, rng_context);\n}\n"
+      },
+      "expected": []
+    },
+    {
+      "id": "west-dependency-manifest",
+      "limitation": "The scanner does not read west dependency manifests. This synthetic manifest requires no network access.",
+      "files": {
+        "west.yml": "manifest:\n  remotes:\n    - name: synthetic\n      url-base: https://source.iot.example.org\n  defaults:\n    remote: synthetic\n  projects:\n    - name: mbedtls\n      revision: mbedtls-3.6.3\n      path: modules/mbedtls\n"
+      },
+      "expected": []
+    }
+  ]
+}

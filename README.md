@@ -173,6 +173,13 @@ Microsoft or Google. The answers do not describe how those services behave.
 | [Acme Health](examples/acme-health/) | Google Cloud, GKE | 25-year patient records: RSA-wrapped record keys raised to P0, a curve pin that blocks Go's default hybrid, Kubernetes certificates | [`executive.pdf`](examples/acme-health/executive.pdf) |
 | [Acme Logistics](examples/acme-logistics/) | Azure | A federal contractor under EO 14412: short-lived data, but a 2030 deadline, legacy TLS on public data stores and a carrier gateway | [`executive.pdf`](examples/acme-logistics/executive.pdf) |
 
+An embedded fleet example uses source fixtures and declared assets. It needs no cloud replay or network access.
+[`examples/synthetic/build_iot.py`](examples/synthetic/build_iot.py) rebuilds its reports and checks a controlled migration comparison.
+
+| Example | Estate | What it shows | Start with |
+|---|---|---|---|
+| [Acme IoT](examples/acme-iot/) | 10000 synthetic devices | Secure boot, signed OTA, device identity and radio modules. Two-year firmware/vendor and four-year hardware assumptions move three issues from P1 to P0 | [`comparison.md`](examples/acme-iot/comparison.md) |
+
 ## Use
 
 Ask your agent, for example *"audit this repo for post-quantum readiness"*, or use these commands:

@@ -1,0 +1,109 @@
+{
+  "tool": "pqc-audit",
+  "version": "1.2.0",
+  "baseline_as_of": "2026-12-03",
+  "kind": "plan",
+  "generated": "2026-12-03",
+  "target": "acme-iot",
+  "profile": "nist",
+  "workstreams": [
+    {
+      "key": "asset-vendor",
+      "title": "Vendor-dependent assets: obtain PQ roadmap, CBOM and upgrade path",
+      "short": "Vendor PQ roadmaps",
+      "action": 5,
+      "issues": [
+        "PQC-532FC8",
+        "PQC-8549B7",
+        "PQC-C32393",
+        "PQC-8B99BC"
+      ],
+      "effort_weeks": 16.0,
+      "owners": [
+        "Device identity team",
+        "Firmware release team",
+        "Radio supplier management"
+      ],
+      "platforms": [
+        "procurement"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "kex-code",
+      "title": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)",
+      "short": "ML-KEM in application code",
+      "action": 5,
+      "issues": [
+        "PQC-EEC0ED",
+        "PQC-D982B9",
+        "PQC-D39C98"
+      ],
+      "effort_weeks": 3.0,
+      "owners": [
+        "Hardware lifecycle team",
+        "Radio supplier management",
+        "Sensor firmware team"
+      ],
+      "platforms": [
+        "c"
+      ],
+      "tier": "P0",
+      "accepted": 0
+    },
+    {
+      "key": "sig-code",
+      "title": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)",
+      "short": "ML-DSA in application code",
+      "action": 5,
+      "issues": [
+        "PQC-D78C9B",
+        "PQC-2AA80B"
+      ],
+      "effort_weeks": 2.0,
+      "owners": [
+        "Device identity team",
+        "Firmware release team"
+      ],
+      "platforms": [
+        "c"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "asset-isolate",
+      "title": "Isolate and monitor systems that cannot be upgraded (POA&M)",
+      "short": "Isolate & monitor (POA&M)",
+      "action": 6,
+      "issues": [
+        "PQC-923593"
+      ],
+      "effort_weeks": 12.0,
+      "owners": [
+        "Boot trust team"
+      ],
+      "platforms": [
+        "procurement"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    }
+  ],
+  "phase0": [
+    "Name an executive sponsor and a post-quantum migration lead. Agree on the tiers and the dates of this plan.",
+    "Confirm the compliance profile and the regulatory scope in .pqc/context.json.",
+    "Complete the deployment context for each component: exposure, criticality, data-secrecy years and owner.",
+    "Export the cryptography inventory of hardware, appliances, HSMs and SaaS products to .pqc/assets.csv. Then run the score step again.",
+    "Add the CNSA 2.0 requirements (FIPS 203 and FIPS 204) to procurement. They apply to new NSS acquisitions from 2027-01-01.",
+    "Publish the CBOM (cbom.cdx.json). Generate it again in CI.",
+    "Run pqc-audit in CI and upload the SARIF file. This blocks new cryptography that is classical only.",
+    "Set up a test environment for post-quantum interoperability. Use an OpenSSL 3.5 or later client and server. Use browsers that support post-quantum key exchange.",
+    "Open a POA&M register for each item that cannot meet its deadline (NSA action 6).",
+    "Write a cryptography contingency runbook and do a rehearsal. The runbook is for the case that attacks on ECC and RSA improve faster than planned. NSA PP-26-4956 cites undisclosed 'Frontier SI' results. The runbook tells you how to issue each certificate again, rotate SSH keys and signing keys, and turn off classical-only key exchange. Measure one time how long these actions take.",
+    "Require dual control and out-of-band verification for each change to a CA, a signing key, a KMS or a secret. Treat an urgent 'rotate now' request as possible phishing. An attacker can use the post-quantum news as a pretext.",
+    "Map the recovery path and the break-glass path of each root. The roots are the CA keys, the signing keys, KMS and HSM administration, the IdP and the secrets manager. Post-quantum cryptography on the main path does not help if a classical key, a shared password or an SMS reset opens the recovery path. Keep backup keys and recovery codes outside the system that they unlock. Protect administrator access to each root with phishing-resistant hardware keys.",
+    "Use one key for each service and each environment. Then a leak or an emergency rotation affects one key, not each system that shares it."
+  ]
+}
