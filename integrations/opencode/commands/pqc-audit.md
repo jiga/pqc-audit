@@ -2,26 +2,35 @@
 description: "Full post-quantum (PQC) readiness audit of a repository: inventory, triage, risk ranking, remediation plan, exec and engineering reports"
 ---
 
-Run a post-quantum cryptography readiness audit. Load the **pqc-audit** skill if it isn't loaded yet. Its `SKILL.md` is in `~/.agents/skills/pqc-audit/`, or in `.agents/skills/pqc-audit/` for a project install. Follow its workflow. The engine is `python3 <skill-dir>/scripts/pqc.py`, called `PQC` below.
+Run a post-quantum cryptography readiness audit with the **pqc-audit** skill. If the skill is not loaded, load it.
+Its `SKILL.md` is in `~/.agents/skills/pqc-audit/`. For a project install, it is in `.agents/skills/pqc-audit/`.
+Follow its workflow.
 
-Arguments: `$ARGUMENTS`
-- The first argument that isn't a flag is the repository path. Default: the current directory.
-- Pass `--profile` through. If none is given, use `.pqc/context.json`, else `cnsa2`.
-- If `--pdf` is given, render PDFs as well.
+The arguments are `$ARGUMENTS`.
+- The first argument that is not a flag is the repository path. The default is the current directory.
+- Pass `--profile` to `score` or `all`. If the arguments do not include a profile, use the profile in
+  `.pqc/context.json`. If that file has no profile, use `cnsa2`.
+- If the arguments include `--pdf`, also render the PDF files.
 
-Steps:
-1. `PQC init-context <repo>`. Ask the user the few open context questions in one batch, then carry on with defaults
-   while you wait.
-2. `PQC scan <repo>`, `PQC score <repo>`, then `PQC summary <repo> --top 30`.
-3. Triage every P0/P1 finding and any low/medium-confidence finding by reading the code. Record each decision with
-   `PQC annotate`.
-4. **Don't run infrastructure collectors or probes here.** If the repo shows deployed endpoints or cloud resources,
-   suggest `/pqc-infra`.
-5. `PQC plan <repo>`. Deepen the top P0/P1 workstreams with repo-specific `annotate --issue … --step` items.
-6. Write the executive narrative, then `PQC report <repo>` (with `--pdf` if requested).
-7. Answer briefly:
-   - readiness and profile
-   - tier counts and how many issues are HNDL-exposed
+The engine is `python3 <skill-dir>/scripts/pqc.py`. The text below calls it `PQC`.
+
+Do these steps:
+1. Run `PQC init-context <repo>`. Ask the user the few open context questions in one batch. Continue with the
+   defaults while you wait for the answers.
+2. Run `PQC scan <repo>`. Then run `PQC score <repo>`. Then run `PQC summary <repo> --top 30`.
+3. Read the code to triage each P0 or P1 finding and each finding with low or medium confidence. Record each
+   decision with `PQC annotate`.
+4. **Do not run infrastructure collectors or probes in this command.** If the repository shows deployed endpoints or
+   cloud resources, tell the user that `/pqc-infra` can add the deployed view.
+5. Run `PQC plan <repo>`. For the top P0 and P1 workstreams, add steps that are specific to the repository. Use
+   `annotate --issue … --step`.
+6. Write the executive narrative. Then run `PQC report <repo>`. If the arguments include `--pdf`, add `--pdf`.
+7. Give the user a short answer. In your answer, follow the "Writing rules" section of `references/report-guide.md`
+   in the skill directory. Include these items:
+   - the readiness score and the profile
+   - the number of issues in each tier
+   - the number of issues with harvest-now-decrypt-later exposure (an attacker records data today and decrypts it
+     later)
    - the top 5 risks
-   - what wasn't assessed
-   - report paths and the next 3 dated actions
+   - what the audit did not assess
+   - the report paths and the next 3 actions, each with a date

@@ -137,7 +137,7 @@ class AwsCollector(Collector):
     def _apigw_policy(pol: str) -> List[Dict[str, Any]]:
         if pol.upper() == "TLS_1_0":
             return [dict(algorithm="TLS1.0", primitive="protocol", function="transport", remediation="legacy-tls",
-                         evidence=f"API Gateway security policy {pol} permits TLS 1.0/1.1",
+                         evidence=f"API Gateway security policy {pol} permits TLS 1.0 and 1.1",
                          title="API Gateway domain allows legacy TLS")]
         return _aws_policy_findings(pol, "API Gateway")
 
@@ -154,7 +154,7 @@ class AwsCollector(Collector):
             for h, port in self.cert_users.get(str(c.get("CertificateArn", "")), []):
                 self.serves(res, h, port)
             for d in _acm_key_findings(alg):
-                d["evidence"] += f"; {name}; type {c.get('Type', '?')}; in use {c.get('InUse', '?')}; " \
+                d["evidence"] += f", {name}, type {c.get('Type', '?')}, in use {c.get('InUse', '?')}, " \
                                  f"expires {str(c.get('NotAfter', ''))[:10]}"
                 self.add("AWS-ACM-CERT-KEY", d, res, self.comp(r),
                          action=4, snippet=f"{name} KeyAlgorithm={alg}", host=name)
@@ -172,7 +172,7 @@ class AwsCollector(Collector):
             for d in ds:
                 d.update(function="pki-ca", remediation="pki-ca", fix_type="cert-reissue", nsa_action=3,
                          title=f"Private CA {cn} key ({d['algorithm']})",
-                         evidence=f"{d['evidence']}; signing {sa}; type {ca.get('Type')}; status {ca.get('Status')}")
+                         evidence=f"{d['evidence']}, signing {sa}, type {ca.get('Type')}, status {ca.get('Status')}")
                 self.add("AWS-PCA-KEY", d, self.res("acm-pca", f"ca/{cn}", r), self.comp(r), action=3,
                          snippet=f"KeyAlgorithm={ka} SigningAlgorithm={sa}")
 
@@ -180,7 +180,7 @@ class AwsCollector(Collector):
         r = self.region
         keys = (self.aws(["kms", "list-keys"], r) or {}).get("Keys", [])
         if len(keys) > MAX_KMS_KEYS:
-            self.notes.append(f"{r}: {len(keys)} KMS keys, only the first {MAX_KMS_KEYS} described")
+            self.notes.append(f"{r}: {len(keys)} KMS keys. The collector described only the first {MAX_KMS_KEYS}")
         for k in keys[:MAX_KMS_KEYS]:
             md = (self.aws(["kms", "describe-key", "--key-id", k["KeyId"]], r, quiet=True) or {}).get("KeyMetadata") or {}
             if not md or md.get("KeyState") == "PendingDeletion":
@@ -188,7 +188,7 @@ class AwsCollector(Collector):
             self.stats["kms_keys"] += 1
             spec = md.get("KeySpec") or md.get("CustomerMasterKeySpec") or ""
             for d in _kms_spec_findings(spec, "AWS KMS"):
-                d["evidence"] += f"; usage {md.get('KeyUsage')}; manager {md.get('KeyManager')}"
+                d["evidence"] += f", usage {md.get('KeyUsage')}, manager {md.get('KeyManager')}"
                 self.add("AWS-KMS-KEY-SPEC", d, self.res("kms", f"key/{k['KeyId']}", r), self.comp(r), action=5,
                          snippet=f"KeySpec={spec} KeyUsage={md.get('KeyUsage')}")
 

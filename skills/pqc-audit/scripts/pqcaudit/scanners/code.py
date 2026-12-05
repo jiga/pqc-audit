@@ -140,8 +140,8 @@ def _build(rule: CodeRule, m, rel: str, lineno: int, line: str, lang: str) -> Op
         label = _label(m)
         weak = _BROKEN_DIGEST.search(label)
         if weak:
-            note = ("MD2/MD4/MD5 signature digest - collisions practical" if weak.group(0)[:2].lower() == "md"
-                    else "SHA-1 based / small-group DH")
+            note = ("MD2, MD4 or MD5 signature digest. Collisions are practical" if weak.group(0)[:2].lower() == "md"
+                    else "SHA-1-based or small-group DH")
             override = {"status": CLASSICALLY_BROKEN, "nist_pq_safe": False, "cnsa2_compliant": False, "note": note}
         t = infer(label) or infer(m.group(0))
         if not t:
@@ -262,8 +262,8 @@ def _handwritten_pq(text: str, rel: str, lang: str) -> List[Finding]:
             continue
         idx, m = hit
         named = "" if re.sub(r"[_']", "", m.group(0)).startswith(spec["q"]) else f" ({m.group(0)})"   # KYBER_Q, 0xD01
-        note = (f"{alg} implemented in this code, not called from a vetted library: unreviewed for side channels, "
-                "and the algorithm is fixed in application code (no crypto agility)")
+        note = (f"This code implements {alg} itself and does not call a vetted library. It has no review for side "
+                "channels. The algorithm is fixed in application code (no cryptographic agility)")
         out.append(make_finding(
             rule_id=HANDWRITTEN_PQ_RULE, category="code", title=f"Hand-written {alg} arithmetic (not a vetted library)",
             algorithm=alg, primitive=spec["primitive"], function=spec["function"], path=rel, line=idx,

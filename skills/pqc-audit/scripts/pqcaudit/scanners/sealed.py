@@ -61,7 +61,7 @@ def _recipient_finding(rule_id: str, title: str, entries: List[Dict[str, Any]], 
     names = ", ".join(sorted({e["label"] for e in entries}))
     pq_only = all(e["cls"]["status"] not in (QUANTUM_VULNERABLE, "unknown") for e in entries)
     ev = (f"recipients: {names}" + ("" if pq_only else
-          " - any classical recipient can unwrap the data key; the ciphertext is already in git history"))
+          ". Any classical recipient can unwrap the data key. The ciphertext is already in git history"))
     f = make_finding(rule_id=rule_id, category=category, title=title, algorithm=w["alg"], primitive="pke",
                      function="data-at-rest", path=rel, line=line, snippet=snippet, evidence=ev,
                      key_size=w.get("key_size"), curve=w.get("curve"), fix_type="process",
@@ -85,13 +85,13 @@ def _sops_entries(text: str) -> List[Dict[str, Any]]:
     if SOPS_PGP_RE.search(text):
         out.append(_entry("OpenPGP (RSA/ECC)", "PGP", 1, confidence="medium",
                           cls={"status": QUANTUM_VULNERABLE, "nist_pq_safe": False, "cnsa2_compliant": False,
-                               "note": "OpenPGP recipient - algorithm not recorded in the file (check the key)"}))
+                               "note": "OpenPGP recipient. The file does not record the algorithm (check the key)"}))
     if SOPS_AZURE_RE.search(text):
         out.append(_entry("RSA", "Azure Key Vault (RSA key wrap)", 2, confidence="medium"))
     if AGE_PQ_RE.search(text):
         out.append(_entry("ML-KEM-768", "age post-quantum (ML-KEM-768 + X25519)", 3))
     if SOPS_SYMMETRIC_RE.search(text):
-        out.append(_entry("AES-256", "cloud KMS / Vault (symmetric)", 4))
+        out.append(_entry("AES-256", "cloud KMS or Vault (symmetric)", 4))
     return out
 
 
@@ -126,7 +126,7 @@ def _scan_sealed_secrets(text: str, rel: str) -> List[Finding]:
             snippet="kind: SealedSecret", key_size=4096, fix_type="process", remediation="committed-ciphertext",
             confidence="medium", nsa_action=5,
             evidence="Sealed Secrets wraps each AES-256-GCM session key with the controller's RSA key (RSA-OAEP, "
-                     "4096-bit by default); the ciphertext is already in git history",
+                     "4096-bit by default). The ciphertext is already in git history",
             extra={"platform": "k8s"}))
     return out
 
@@ -139,14 +139,14 @@ def _age_entries(header: str) -> List[Dict[str, Any]]:
         if st == "scrypt":
             out.append(_entry("AES-256", "passphrase (scrypt)", i,
                               cls={"status": PQ_SAFE, "nist_pq_safe": True, "cnsa2_compliant": False,
-                                   "note": "Passphrase-wrapped file key - no public-key exposure"}))
+                                   "note": "Passphrase-wrapped file key, with no public-key exposure"}))
         elif st in AGE_STANZAS:
             alg, label = AGE_STANZAS[st]
             out.append(_entry(alg, label, i, curve="P-256" if st == "p256tag" else None))
         else:
             out.append(_entry(st, f"age plugin stanza {st}", i, confidence="low",
                               cls={"status": "unknown", "nist_pq_safe": False, "cnsa2_compliant": False,
-                                   "note": "age plugin recipient - inspect the plugin's algorithm"}))
+                                   "note": "age plugin recipient. Inspect the algorithm of the plugin"}))
     return out
 
 

@@ -80,7 +80,7 @@ def _lib_finding(eco: str, name: str, version: str, rel: str, text: str) -> Opti
     override = {"status": INFO, "nist_pq_safe": False, "cnsa2_compliant": False, "note": note}
     f = make_finding(rule_id="DEP-CRYPTO-LIB", category="dependency", title=title, algorithm=algs, primitive="library",
                      function="capability", path=rel, line=line, snippet=f"{name} {version}".strip(),
-                     evidence=f"{note} ({kind}); usage sites are reported by code rules", fix_type="library-upgrade",
+                     evidence=f"{note} ({kind}). The code rules report the usage sites", fix_type="library-upgrade",
                      remediation="inventory", confidence="low", status_override=override, nsa_action=1)
     f.extra.update({"ecosystem": eco, "package": name, "version": version, "library_kind": kind})
     return f
@@ -327,7 +327,8 @@ def _docker(text: str, rel: str) -> List[Finding]:
                     f.title = (f"Base image {image} ships OpenSSL ~{vs} " +
                                ("(PQ-capable)" if f.status == PQ_SAFE else "(no ML-KEM / hybrid TLS)"))
                     f.extra.update({"image": image, "approximate": True, "verify": True})
-                    f.evidence += " - approximate mapping; verify with `docker run --rm <image> openssl version`"
+                    f.evidence += (". The mapping is approximate. Verify it with "
+                                   "`docker run --rm <image> openssl version`")
                     out.append(f)
                 break
     return out

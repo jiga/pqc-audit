@@ -120,7 +120,7 @@ class Merge(unittest.TestCase):
                          "the probe's confirmation is the same location: it adds no effort")
         self.assertEqual(merged["summary"]["effort_weeks_total"], alone["effort_weeks"])
         self.assertGreaterEqual(issue["score"], alone["score"])
-        self.assertTrue(any("also reported by the live TLS probe" in r and f"(merged from {own_id(PROBE)})" in r
+        self.assertTrue(any("The live TLS probe also reports" in r and f"(merged from {own_id(PROBE)})" in r
                             for r in issue["rationale"]), issue["rationale"])
 
     def test_the_fix_location_receives(self):
@@ -136,7 +136,7 @@ class Merge(unittest.TestCase):
         self.assertEqual(set(issues), {own_id(AWS), own_id(rest)})
         self.assertEqual(issues[own_id(AWS)]["merged_ids"], [], "the probe issue still exists")
         self.assertEqual([f["path"] for f in issues[own_id(rest)]["findings"]], ["endpoint:legacy"])
-        self.assertTrue(any(f"its other locations stay in {own_id(rest)}" in r
+        self.assertTrue(any(f"Its other locations stay in {own_id(rest)}" in r
                             for r in issues[own_id(AWS)]["rationale"]))
 
     def test_an_annotation_on_a_merged_issue_still_applies(self):

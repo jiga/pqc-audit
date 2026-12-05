@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from datetime import date
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from .charts import _e, _fit, _svg, _trunc
+from .charts import _count, _e, _fit, _svg, _trunc
 
 # reference categorical slots 1-6 (validated on white, see charts.py); identity only, every card is also numbered
 STEP_HUES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
@@ -261,7 +261,7 @@ def quantum_impact(profile: str, *, label: str = "What a quantum computer breaks
          ["RSA encryption and signatures", "Diffie-Hellman, ECDH, X25519", "ECDSA, EdDSA, DSA"],
          "Replace with ML-KEM, ML-DSA, SLH-DSA"),
         ("good", "✓", "Not broken by Grover's search", "Symmetric ciphers and hashes",
-         ["AES (Grover can't run in parallel)", "SHA-2 and SHA-3 hashes", "HMAC and KDFs built on them"],
+         ["AES (Grover cannot run in parallel)", "SHA-2 and SHA-3 hashes", "HMAC and KDFs built on them"],
          f"Keep: {keep}"),
     ]
     b: List[str] = [f'<rect class="bg" width="{w}" height="{h}"/>']
@@ -410,16 +410,19 @@ def migration_map(issues: Sequence[Dict[str, Any]], workstreams: Sequence[Dict[s
         x1, x2, mx = lx + bar, rx, (lx + bar + rx) / 2
         d = (f"M{x1},{ya:.1f} C{mx},{ya:.1f} {mx},{yb:.1f} {x2},{yb:.1f} V{yb + t:.1f} "
              f"C{mx},{yb + t:.1f} {mx},{ya + t:.1f} {x1},{ya + t:.1f} Z")
-        b.append(f'<g><title>{_e(f"{a} → {r}: {c} issue(s)")}</title><path class="ribbon" d="{d}"/></g>')
+        tip = f"{a} → {r}: {_count(c, 'issue')}"
+        b.append(f'<g><title>{_e(tip)}</title><path class="ribbon" d="{d}"/></g>')
     for k, v in left_n:
         y_t, y_b, _ = L[k]
-        b.append(f'<g><title>{_e(f"{k}: {v} issue(s)")}</title><rect class="s1" x="{lx}" y="{y_t:.1f}" width="{bar}" '
+        tip = f"{k}: {_count(v, 'issue')}"
+        b.append(f'<g><title>{_e(tip)}</title><rect class="s1" x="{lx}" y="{y_t:.1f}" width="{bar}" '
                  f'height="{max(2.0, y_b - y_t):.1f}" rx="2"/>'
                  f'<text x="{lx - 8}" y="{(y_t + y_b) / 2 + 4:.1f}" text-anchor="end">'
                  f'{_e(_trunc(k, _fit(lx - 40)))} <tspan class="ink2">{v}</tspan></text></g>')
     for k, v in right_n:
         y_t, y_b, _ = R[k]
-        b.append(f'<g><title>{_e(f"{k}: {v} issue(s)")}</title><rect class="node" x="{rx}" y="{y_t:.1f}" '
+        tip = f"{k}: {_count(v, 'issue')}"
+        b.append(f'<g><title>{_e(tip)}</title><rect class="node" x="{rx}" y="{y_t:.1f}" '
                  f'width="{bar}" height="{max(2.0, y_b - y_t):.1f}" rx="2"/>'
                  f'<text x="{rx + bar + 8}" y="{(y_t + y_b) / 2 + 4:.1f}">'
                  f'{_e(_trunc(k, _fit(w - rx - bar - 40)))} <tspan class="ink2">{v}</tspan></text></g>')

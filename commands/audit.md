@@ -4,31 +4,36 @@ argument-hint: "[repo-path] [--profile cnsa2|nist|eo14412] [--pdf]"
 allowed-tools: Read, Grep, Glob, Bash(python3:*)
 ---
 
-Run a PQC readiness audit using the **pqc-audit** skill. Read
-`${CLAUDE_PLUGIN_ROOT}/skills/pqc-audit/SKILL.md` first if it is not already loaded, and follow its workflow.
+Run a post-quantum cryptography readiness audit with the **pqc-audit** skill. If the skill is not loaded, read
+`${CLAUDE_PLUGIN_ROOT}/skills/pqc-audit/SKILL.md` first. Follow its workflow.
 
-Arguments: `$ARGUMENTS`
-- The first argument that isn't a flag is the repository path. Default: the current directory.
-- Pass `--profile` through to `score`/`all`. If no profile is given, use the one in `.pqc/context.json`, else `cnsa2`.
-- If `--pdf` is given, render PDFs as well.
+The arguments are `$ARGUMENTS`.
+- The first argument that is not a flag is the repository path. The default is the current directory.
+- Pass `--profile` to `score` or `all`. If the arguments do not include a profile, use the profile in
+  `.pqc/context.json`. If that file has no profile, use `cnsa2`.
+- If the arguments include `--pdf`, also render the PDF files.
 
-Engine: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/pqc-audit/scripts/pqc.py`
-If a path here still starts with an unexpanded plugin-root variable (agents other than Claude Code may not
-expand it), use this plugin's folder instead: the one that holds `skills/pqc-audit/SKILL.md`.
+The engine is `python3 ${CLAUDE_PLUGIN_ROOT}/skills/pqc-audit/scripts/pqc.py`. It is possible that an agent other
+than Claude Code does not expand the plugin-root variable. If a path in this command still starts with that variable,
+use the directory of this plugin instead. That directory holds `skills/pqc-audit/SKILL.md`.
 
-Do this:
-1. `init-context <repo>`. Ask the user the few open context questions in one batch, then carry on with defaults while
-   you wait.
-2. `scan <repo>`, `score <repo>`, then `summary <repo> --top 30`.
-3. Triage every P0/P1 finding and any low/medium-confidence finding by reading the code. Record each decision with
-   `annotate`.
-4. **Don't run infrastructure collectors or probes here.** If the repo shows deployed endpoints or cloud resources,
-   say that `/pqc-audit:infra` would add the deployed view.
-5. `plan <repo>`. Deepen the top P0/P1 workstreams with repo-specific `annotate --issue … --step` items.
-6. Write the executive narrative, then `report <repo>` (with `--pdf` if requested).
-7. Answer briefly:
-   - readiness and profile
-   - tier counts and how many issues are HNDL-exposed
+Do these steps:
+1. Run `init-context <repo>`. Ask the user the few open context questions in one batch. Continue with the defaults
+   while you wait for the answers.
+2. Run `scan <repo>`. Then run `score <repo>`. Then run `summary <repo> --top 30`.
+3. Read the code to triage each P0 or P1 finding and each finding with low or medium confidence. Record each
+   decision with `annotate`.
+4. **Do not run infrastructure collectors or probes in this command.** If the repository shows deployed endpoints or
+   cloud resources, tell the user that `/pqc-audit:infra` can add the deployed view.
+5. Run `plan <repo>`. For the top P0 and P1 workstreams, add steps that are specific to the repository. Use
+   `annotate --issue … --step`.
+6. Write the executive narrative. Then run `report <repo>`. If the arguments include `--pdf`, add `--pdf`.
+7. Give the user a short answer. In your answer, follow the "Writing rules" section of
+   `${CLAUDE_PLUGIN_ROOT}/skills/pqc-audit/references/report-guide.md`. Include these items:
+   - the readiness score and the profile
+   - the number of issues in each tier
+   - the number of issues with harvest-now-decrypt-later exposure (an attacker records data today and decrypts it
+     later)
    - the top 5 risks
-   - what wasn't assessed
-   - report paths and the next 3 dated actions
+   - what the audit did not assess
+   - the report paths and the next 3 actions, each with a date

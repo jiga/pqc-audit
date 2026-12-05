@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "pqc-audit",
-          "version": "1.1.0",
+          "version": "1.2.0",
           "rules": [
             {
               "id": "RB-RSA",
@@ -15,11 +15,11 @@
                 "text": "Ruby OpenSSL RSA"
               },
               "fullDescription": {
-                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+                "text": "After a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority."
               },
               "help": {
-                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it; Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3); FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement; BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
-                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it\n6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)\n8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work\n10. Switch verifiers to require ML-DSA; then stop classical signing\n11. Re-sign long-lived artefacts"
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0). First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes. Add algorithm identifiers and key IDs to the signed formats. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers). Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3). FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work. Change the verifiers so that they require ML-DSA. Then stop classical signing. Sign the long-lived artifacts again.",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nAfter a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority.\n\n1. First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.\n2. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.\n3. Add algorithm identifiers and key IDs to the signed formats.\n4. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).\n5. Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.\n6. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.\n7. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).\n8. FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.\n10. Change the verifiers so that they require ML-DSA. Then stop classical signing.\n11. Sign the long-lived artifacts again."
               },
               "properties": {
                 "tags": [
@@ -39,11 +39,11 @@
                 "text": "Web Push payload encryption (RFC 8291, ECDH P-256)"
               },
               "fullDescription": {
-                "text": "RFC 8291 encrypts every push payload with ECDH on P-256, a classical key exchange on a curve NSA PP-26-4956 names, and the ciphertext passes through the browser vendor's push service (for example FCM, Mozilla autopush, Apple). The content key also depends on the subscription's 16-byte auth secret (RFC 8291 section 3.3), which the browser gives only to the application server. The push service, or anyone who records push traffic, cannot decrypt a payload by breaking ECDH alone, so Web Push is not a harvest-now-decrypt-later exposure on its own. What else protects a payload is that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone: browsers and push services must support a post-quantum scheme first, so the work within reach is defence in depth: put less in the payload."
+                "text": "RFC 8291 encrypts each push payload with ECDH on P-256. This is a classical key exchange on a curve that NSA PP-26-4956 names. The ciphertext goes through the push service of the browser vendor (for example FCM, Mozilla autopush, Apple). The content key also depends on the 16-byte auth secret of the subscription (RFC 8291 section 3.3). The browser gives this secret only to the application server.\n\nThe push service, or anyone who records push traffic, cannot decrypt a payload if they break only ECDH. Thus Web Push alone is not a harvest-now-decrypt-later exposure (data that an attacker records today and decrypts later). The other protections of a payload are that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone, because browsers and push services must support a post-quantum scheme first. Thus the work that you can do now is defense in depth, which means less data in the payload."
               },
               "help": {
-                "text": "Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it: Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds; Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control; Keep any text that must stay in the payload short and non-sensitive (no private message bodies); Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties; Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions; VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads",
-                "markdown": "**Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it**\n\nRFC 8291 encrypts every push payload with ECDH on P-256, a classical key exchange on a curve NSA PP-26-4956 names, and the ciphertext passes through the browser vendor's push service (for example FCM, Mozilla autopush, Apple). The content key also depends on the subscription's 16-byte auth secret (RFC 8291 section 3.3), which the browser gives only to the application server. The push service, or anyone who records push traffic, cannot decrypt a payload by breaking ECDH alone, so Web Push is not a harvest-now-decrypt-later exposure on its own. What else protects a payload is that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone: browsers and push services must support a post-quantum scheme first, so the work within reach is defence in depth: put less in the payload.\n\n1. Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds\n2. Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control\n3. Keep any text that must stay in the payload short and non-sensitive (no private message bodies)\n4. Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties\n5. Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions\n6. VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads"
+                "text": "Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it. Remove credentials from the payload. Send no access tokens and no session secrets through a push service. The client uses the session or the token that it already holds. Send a content-free push (a notification ID or a 'fetch now' signal). The client fetches the content over TLS, where you control post-quantum key exchange. If text must stay in the payload, keep it short and non-sensitive (no private message bodies). Treat the auth secret of each subscription as a credential, because it keeps recorded payloads unreadable. It arrives with the subscription over the TLS of your API (use hybrid ML-KEM there, see tls-config). The application stores it with the subscription. Never log it. Never give it to third parties. Track draft-thomson-webpush-hpke (individual draft, July 2026). It replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. After browsers and push services support it, add it behind a capability check. Keep RFC 8291 for older subscriptions. VAPID supports only ES256. Keep the private key in a secrets manager or a KMS. Document a rotation. With a forged VAPID token, an attacker can push to subscriptions that the attacker already knows, but cannot read payloads.",
+                "markdown": "**Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it**\n\nRFC 8291 encrypts each push payload with ECDH on P-256. This is a classical key exchange on a curve that NSA PP-26-4956 names. The ciphertext goes through the push service of the browser vendor (for example FCM, Mozilla autopush, Apple). The content key also depends on the 16-byte auth secret of the subscription (RFC 8291 section 3.3). The browser gives this secret only to the application server.\n\nThe push service, or anyone who records push traffic, cannot decrypt a payload if they break only ECDH. Thus Web Push alone is not a harvest-now-decrypt-later exposure (data that an attacker records today and decrypts later). The other protections of a payload are that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone, because browsers and push services must support a post-quantum scheme first. Thus the work that you can do now is defense in depth, which means less data in the payload.\n\n1. Remove credentials from the payload. Send no access tokens and no session secrets through a push service. The client uses the session or the token that it already holds.\n2. Send a content-free push (a notification ID or a 'fetch now' signal). The client fetches the content over TLS, where you control post-quantum key exchange.\n3. If text must stay in the payload, keep it short and non-sensitive (no private message bodies).\n4. Treat the auth secret of each subscription as a credential, because it keeps recorded payloads unreadable. It arrives with the subscription over the TLS of your API (use hybrid ML-KEM there, see tls-config). The application stores it with the subscription. Never log it. Never give it to third parties.\n5. Track draft-thomson-webpush-hpke (individual draft, July 2026). It replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. After browsers and push services support it, add it behind a capability check. Keep RFC 8291 for older subscriptions.\n6. VAPID supports only ES256. Keep the private key in a secrets manager or a KMS. Document a rotation. With a forged VAPID token, an attacker can push to subscriptions that the attacker already knows, but cannot read payloads."
               },
               "properties": {
                 "tags": [
@@ -63,11 +63,11 @@
                 "text": "Ruby OpenSSL PKey (generic API)"
               },
               "fullDescription": {
-                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+                "text": "After a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority."
               },
               "help": {
-                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it; Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3); FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement; BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
-                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it\n6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)\n8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work\n10. Switch verifiers to require ML-DSA; then stop classical signing\n11. Re-sign long-lived artefacts"
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0). First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes. Add algorithm identifiers and key IDs to the signed formats. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers). Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3). FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work. Change the verifiers so that they require ML-DSA. Then stop classical signing. Sign the long-lived artifacts again.",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nAfter a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority.\n\n1. First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.\n2. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.\n3. Add algorithm identifiers and key IDs to the signed formats.\n4. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).\n5. Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.\n6. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.\n7. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).\n8. FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.\n10. Change the verifiers so that they require ML-DSA. Then stop classical signing.\n11. Sign the long-lived artifacts again."
               },
               "properties": {
                 "tags": [
@@ -87,11 +87,11 @@
                 "text": "Web Push VAPID key (RFC 8292, ES256)"
               },
               "fullDescription": {
-                "text": "RFC 8291 encrypts every push payload with ECDH on P-256, a classical key exchange on a curve NSA PP-26-4956 names, and the ciphertext passes through the browser vendor's push service (for example FCM, Mozilla autopush, Apple). The content key also depends on the subscription's 16-byte auth secret (RFC 8291 section 3.3), which the browser gives only to the application server. The push service, or anyone who records push traffic, cannot decrypt a payload by breaking ECDH alone, so Web Push is not a harvest-now-decrypt-later exposure on its own. What else protects a payload is that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone: browsers and push services must support a post-quantum scheme first, so the work within reach is defence in depth: put less in the payload."
+                "text": "RFC 8291 encrypts each push payload with ECDH on P-256. This is a classical key exchange on a curve that NSA PP-26-4956 names. The ciphertext goes through the push service of the browser vendor (for example FCM, Mozilla autopush, Apple). The content key also depends on the 16-byte auth secret of the subscription (RFC 8291 section 3.3). The browser gives this secret only to the application server.\n\nThe push service, or anyone who records push traffic, cannot decrypt a payload if they break only ECDH. Thus Web Push alone is not a harvest-now-decrypt-later exposure (data that an attacker records today and decrypts later). The other protections of a payload are that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone, because browsers and push services must support a post-quantum scheme first. Thus the work that you can do now is defense in depth, which means less data in the payload."
               },
               "help": {
-                "text": "Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it: Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds; Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control; Keep any text that must stay in the payload short and non-sensitive (no private message bodies); Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties; Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions; VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads",
-                "markdown": "**Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it**\n\nRFC 8291 encrypts every push payload with ECDH on P-256, a classical key exchange on a curve NSA PP-26-4956 names, and the ciphertext passes through the browser vendor's push service (for example FCM, Mozilla autopush, Apple). The content key also depends on the subscription's 16-byte auth secret (RFC 8291 section 3.3), which the browser gives only to the application server. The push service, or anyone who records push traffic, cannot decrypt a payload by breaking ECDH alone, so Web Push is not a harvest-now-decrypt-later exposure on its own. What else protects a payload is that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone: browsers and push services must support a post-quantum scheme first, so the work within reach is defence in depth: put less in the payload.\n\n1. Take credentials out of the payload: no access tokens or session secrets through a push service. The client uses the session or token it already holds\n2. Send a content-free push (a notification ID or a 'fetch now' signal); the client fetches the content over TLS, where post-quantum key exchange is under your control\n3. Keep any text that must stay in the payload short and non-sensitive (no private message bodies)\n4. Treat each subscription's auth secret as a credential: it keeps recorded payloads unreadable. It arrives with the subscription over your API's TLS (hybrid ML-KEM there: tls-config) and is stored with the subscription; never log it or pass it to third parties\n5. Track draft-thomson-webpush-hpke (individual draft, July 2026): it replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. Add it behind a capability check once browsers and push services support it; keep RFC 8291 for older subscriptions\n6. VAPID is ES256 only: keep the private key in a secrets manager or KMS and document a rotation. A forged VAPID token lets an attacker push to subscriptions it already knows, not read payloads"
+                "text": "Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it. Remove credentials from the payload. Send no access tokens and no session secrets through a push service. The client uses the session or the token that it already holds. Send a content-free push (a notification ID or a 'fetch now' signal). The client fetches the content over TLS, where you control post-quantum key exchange. If text must stay in the payload, keep it short and non-sensitive (no private message bodies). Treat the auth secret of each subscription as a credential, because it keeps recorded payloads unreadable. It arrives with the subscription over the TLS of your API (use hybrid ML-KEM there, see tls-config). The application stores it with the subscription. Never log it. Never give it to third parties. Track draft-thomson-webpush-hpke (individual draft, July 2026). It replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. After browsers and push services support it, add it behind a capability check. Keep RFC 8291 for older subscriptions. VAPID supports only ES256. Keep the private key in a secrets manager or a KMS. Document a rotation. With a forged VAPID token, an attacker can push to subscriptions that the attacker already knows, but cannot read payloads.",
+                "markdown": "**Web Push: keep secrets out of push payloads; adopt HPKE with ML-KEM when browsers ship it**\n\nRFC 8291 encrypts each push payload with ECDH on P-256. This is a classical key exchange on a curve that NSA PP-26-4956 names. The ciphertext goes through the push service of the browser vendor (for example FCM, Mozilla autopush, Apple). The content key also depends on the 16-byte auth secret of the subscription (RFC 8291 section 3.3). The browser gives this secret only to the application server.\n\nThe push service, or anyone who records push traffic, cannot decrypt a payload if they break only ECDH. Thus Web Push alone is not a harvest-now-decrypt-later exposure (data that an attacker records today and decrypts later). The other protections of a payload are that auth secret and how little the payload carries. RFC 8292 VAPID keys are ES256. The application cannot change the algorithm alone, because browsers and push services must support a post-quantum scheme first. Thus the work that you can do now is defense in depth, which means less data in the payload.\n\n1. Remove credentials from the payload. Send no access tokens and no session secrets through a push service. The client uses the session or the token that it already holds.\n2. Send a content-free push (a notification ID or a 'fetch now' signal). The client fetches the content over TLS, where you control post-quantum key exchange.\n3. If text must stay in the payload, keep it short and non-sensitive (no private message bodies).\n4. Treat the auth secret of each subscription as a credential, because it keeps recorded payloads unreadable. It arrives with the subscription over the TLS of your API (use hybrid ML-KEM there, see tls-config). The application stores it with the subscription. Never log it. Never give it to third parties.\n5. Track draft-thomson-webpush-hpke (individual draft, July 2026). It replaces RFC 8291 with HPKE and makes the MLKEM768-X25519 hybrid mandatory to implement. After browsers and push services support it, add it behind a capability check. Keep RFC 8291 for older subscriptions.\n6. VAPID supports only ES256. Keep the private key in a secrets manager or a KMS. Document a rotation. With a forged VAPID token, an attacker can push to subscriptions that the attacker already knows, but cannot read payloads."
               },
               "properties": {
                 "tags": [
@@ -111,11 +111,11 @@
                 "text": "Ruby OpenSSL EC"
               },
               "fullDescription": {
-                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+                "text": "After a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority."
               },
               "help": {
-                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it; Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3); FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement; BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
-                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it\n6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)\n8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work\n10. Switch verifiers to require ML-DSA; then stop classical signing\n11. Re-sign long-lived artefacts"
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0). First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes. Add algorithm identifiers and key IDs to the signed formats. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers). Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3). FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work. Change the verifiers so that they require ML-DSA. Then stop classical signing. Sign the long-lived artifacts again.",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nAfter a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority.\n\n1. First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.\n2. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.\n3. Add algorithm identifiers and key IDs to the signed formats.\n4. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).\n5. Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.\n6. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.\n7. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).\n8. FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.\n10. Change the verifiers so that they require ML-DSA. Then stop classical signing.\n11. Sign the long-lived artifacts again."
               },
               "properties": {
                 "tags": [
@@ -135,11 +135,11 @@
                 "text": "Private key committed to repository (RSA)"
               },
               "fullDescription": {
-                "text": "Anyone with repository access (or a leaked clone) holds the key. This is a present-day compromise regardless of algorithm; rotation is also the moment to move to CNSA-strength keys."
+                "text": "Each person with access to the repository, or to a leaked clone, holds the key. The key is compromised today, and the algorithm does not change that. The rotation is also the time to move to keys of CNSA strength."
               },
               "help": {
-                "text": "Remove private keys from source control, rotate, and purge history: Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported); Re-issue the certificate / rotate the SSH key and deploy; Revoke the old certificate / remove the old public key from authorized_keys; Delete the file and purge it from git history (coordinate a force-push); Add secret scanning (pre-commit + CI) to block re-introduction; Test fixtures: generate keys at test time instead of committing them",
-                "markdown": "**Remove private keys from source control, rotate, and purge history**\n\nAnyone with repository access (or a leaked clone) holds the key. This is a present-day compromise regardless of algorithm; rotation is also the moment to move to CNSA-strength keys.\n\n1. Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)\n2. Re-issue the certificate / rotate the SSH key and deploy\n3. Revoke the old certificate / remove the old public key from authorized_keys\n4. Delete the file and purge it from git history (coordinate a force-push)\n5. Add secret scanning (pre-commit + CI) to block re-introduction\n6. Test fixtures: generate keys at test time instead of committing them"
+                "text": "Remove private keys from source control, rotate, and purge history. Generate a replacement key in a KMS, an HSM or a secrets manager (P-384 now, ML-DSA-87 where supported). Issue the certificate again or rotate the SSH key. Then deploy it. Revoke the old certificate, or remove the old public key from authorized_keys. Delete the file. Purge it from the git history (coordinate a force-push). Add secret scanning (pre-commit and CI) so that no key comes back into the repository. For test fixtures, generate the keys at test time and do not commit them.",
+                "markdown": "**Remove private keys from source control, rotate, and purge history**\n\nEach person with access to the repository, or to a leaked clone, holds the key. The key is compromised today, and the algorithm does not change that. The rotation is also the time to move to keys of CNSA strength.\n\n1. Generate a replacement key in a KMS, an HSM or a secrets manager (P-384 now, ML-DSA-87 where supported).\n2. Issue the certificate again or rotate the SSH key. Then deploy it.\n3. Revoke the old certificate, or remove the old public key from authorized_keys.\n4. Delete the file. Purge it from the git history (coordinate a force-push).\n5. Add secret scanning (pre-commit and CI) so that no key comes back into the repository.\n6. For test fixtures, generate the keys at test time and do not commit them."
               },
               "properties": {
                 "tags": [
@@ -159,11 +159,11 @@
                 "text": "Public key (RSA)"
               },
               "fullDescription": {
-                "text": "Signatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority."
+                "text": "After a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority."
               },
               "help": {
-                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0): First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify; Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519; Add algorithm identifiers / key IDs to signed formats; Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check); Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it; Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA; Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3); FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement; BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work; Switch verifiers to require ML-DSA; then stop classical signing; Re-sign long-lived artefacts",
-                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nSignatures (RSA, ECDSA, EdDSA) can be forged once a CRQC exists. Long-lived signatures (documents, artefacts, licences, firmware) and trust anchors are the priority.\n\n1. First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify\n2. Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519\n3. Add algorithm identifiers / key IDs to signed formats\n4. Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)\n5. Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it\n6. Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA\n7. Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)\n8. FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work\n10. Switch verifiers to require ML-DSA; then stop classical signing\n11. Re-sign long-lived artefacts"
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0). First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes. Add algorithm identifiers and key IDs to the signed formats. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers). Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3). FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work. Change the verifiers so that they require ML-DSA. Then stop classical signing. Sign the long-lived artifacts again.",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nAfter a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority.\n\n1. First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.\n2. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.\n3. Add algorithm identifiers and key IDs to the signed formats.\n4. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).\n5. Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.\n6. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.\n7. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).\n8. FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.\n10. Change the verifiers so that they require ML-DSA. Then stop classical signing.\n11. Sign the long-lived artifacts again."
               },
               "properties": {
                 "tags": [
@@ -183,11 +183,11 @@
                 "text": "Weak hash (MD5/SHA-1)"
               },
               "fullDescription": {
-                "text": "MD5 and SHA-1 are collision-broken today. CNSA 2.0 requires SHA-384 or SHA-512."
+                "text": "Collision attacks on MD5 and SHA-1 work today. CNSA 2.0 requires SHA-384 or SHA-512."
               },
               "help": {
-                "text": "Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses: Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384; Passwords: use a password hash (Argon2id / scrypt / PBKDF2-SHA-512), not a bare digest; Store algorithm identifiers alongside stored digests for migration; Non-security uses: annotate as accepted (pqc.py annotate ... --triage accepted_risk)",
-                "markdown": "**Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses**\n\nMD5 and SHA-1 are collision-broken today. CNSA 2.0 requires SHA-384 or SHA-512.\n\n1. Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384\n2. Passwords: use a password hash (Argon2id / scrypt / PBKDF2-SHA-512), not a bare digest\n3. Store algorithm identifiers alongside stored digests for migration\n4. Non-security uses: annotate as accepted (pqc.py annotate ... --triage accepted_risk)"
+                "text": "Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses. For security uses, change to SHA-384 or SHA-512 (or SHA3-384 or SHA3-512). For an HMAC, use HMAC-SHA-384. For passwords, use a password hash (Argon2id, scrypt or PBKDF2-SHA-512) and not a bare digest. Store an algorithm identifier next to each stored digest, for the migration. For non-security uses, annotate them as accepted (pqc.py annotate ... --triage accepted_risk).",
+                "markdown": "**Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses**\n\nCollision attacks on MD5 and SHA-1 work today. CNSA 2.0 requires SHA-384 or SHA-512.\n\n1. For security uses, change to SHA-384 or SHA-512 (or SHA3-384 or SHA3-512). For an HMAC, use HMAC-SHA-384.\n2. For passwords, use a password hash (Argon2id, scrypt or PBKDF2-SHA-512) and not a bare digest.\n3. Store an algorithm identifier next to each stored digest, for the migration.\n4. For non-security uses, annotate them as accepted (pqc.py annotate ... --triage accepted_risk)."
               },
               "properties": {
                 "tags": [
@@ -215,7 +215,7 @@
           "ruleId": "RB-RSA",
           "level": "error",
           "message": {
-            "text": "Ruby OpenSSL RSA [RSA] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL RSA [RSA] - P1 (Next 12 months). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -246,7 +246,7 @@
           "ruleId": "WEBPUSH-ECDH",
           "level": "error",
           "message": {
-            "text": "Web Push payload encryption (RFC 8291, ECDH P-256) [ECDH] - P1 (Next 12 months); Quantum-vulnerable ECDH (key-agreement, key-establishment). Playbook: web-push"
+            "text": "Web Push payload encryption (RFC 8291, ECDH P-256) [ECDH] - P1 (Next 12 months). A quantum computer can break ECDH (key-agreement, key-establishment). Playbook: web-push"
           },
           "locations": [
             {
@@ -277,7 +277,7 @@
           "ruleId": "WEBPUSH-ECDH",
           "level": "error",
           "message": {
-            "text": "Web Push payload encryption (RFC 8291, ECDH P-256) [ECDH] - P1 (Next 12 months); Quantum-vulnerable ECDH (key-agreement, key-establishment). Playbook: web-push"
+            "text": "Web Push payload encryption (RFC 8291, ECDH P-256) [ECDH] - P1 (Next 12 months). A quantum computer can break ECDH (key-agreement, key-establishment). Playbook: web-push"
           },
           "locations": [
             {
@@ -308,7 +308,7 @@
           "ruleId": "RB-RSA",
           "level": "error",
           "message": {
-            "text": "Ruby OpenSSL RSA [RSA-2048] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P1 (Next 12 months). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -339,7 +339,7 @@
           "ruleId": "RB-RSA",
           "level": "error",
           "message": {
-            "text": "Ruby OpenSSL RSA [RSA] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL RSA [RSA] - P1 (Next 12 months). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -370,7 +370,7 @@
           "ruleId": "RB-PKEY-GENERIC",
           "level": "error",
           "message": {
-            "text": "Ruby OpenSSL PKey (generic API) [EdDSA] - P1 (Next 12 months); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL PKey (generic API) [EdDSA] - P1 (Next 12 months). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -401,7 +401,7 @@
           "ruleId": "WEBPUSH-ECDH",
           "level": "error",
           "message": {
-            "text": "Web Push payload encryption (RFC 8291, ECDH P-256) [ECDH] - P1 (Next 12 months); Quantum-vulnerable ECDH (key-agreement, key-establishment). Playbook: web-push"
+            "text": "Web Push payload encryption (RFC 8291, ECDH P-256) [ECDH] - P1 (Next 12 months). A quantum computer can break ECDH (key-agreement, key-establishment). Playbook: web-push"
           },
           "locations": [
             {
@@ -432,7 +432,7 @@
           "ruleId": "WEBPUSH-VAPID",
           "level": "note",
           "message": {
-            "text": "Web Push VAPID key (RFC 8292, ES256) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: web-push"
+            "text": "Web Push VAPID key (RFC 8292, ES256) [ECDSA] - P3 (Backlog, before the deadline). A quantum computer can break ECDSA (signature, authentication). Playbook: web-push"
           },
           "locations": [
             {
@@ -463,7 +463,7 @@
           "ruleId": "WEBPUSH-VAPID",
           "level": "note",
           "message": {
-            "text": "Web Push VAPID key (RFC 8292, ES256) [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: web-push"
+            "text": "Web Push VAPID key (RFC 8292, ES256) [ECDSA] - P3 (Backlog, before the deadline). A quantum computer can break ECDSA (signature, authentication). Playbook: web-push"
           },
           "locations": [
             {
@@ -494,7 +494,7 @@
           "ruleId": "RB-RSA",
           "level": "error",
           "message": {
-            "text": "Ruby OpenSSL RSA [RSA-2048] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P1 (Next 12 months). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -525,7 +525,7 @@
           "ruleId": "RB-RSA",
           "level": "error",
           "message": {
-            "text": "Ruby OpenSSL RSA [RSA-2048] - P1 (Next 12 months); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P1 (Next 12 months). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -556,7 +556,7 @@
           "ruleId": "WEBPUSH-VAPID",
           "level": "error",
           "message": {
-            "text": "Web Push VAPID key (RFC 8292, ES256) [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: web-push"
+            "text": "Web Push VAPID key (RFC 8292, ES256) [ECDSA] - P1 (Next 12 months). A quantum computer can break ECDSA (signature, authentication). Playbook: web-push"
           },
           "locations": [
             {
@@ -594,7 +594,7 @@
           "ruleId": "WEBPUSH-VAPID",
           "level": "error",
           "message": {
-            "text": "Web Push VAPID key (RFC 8292, ES256) [ECDSA] - P1 (Next 12 months); Quantum-vulnerable ECDSA (signature, authentication). Playbook: web-push"
+            "text": "Web Push VAPID key (RFC 8292, ES256) [ECDSA] - P1 (Next 12 months). A quantum computer can break ECDSA (signature, authentication). Playbook: web-push"
           },
           "locations": [
             {
@@ -632,7 +632,7 @@
           "ruleId": "RB-RSA",
           "level": "note",
           "message": {
-            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -663,7 +663,7 @@
           "ruleId": "RB-RSA",
           "level": "note",
           "message": {
-            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -694,7 +694,7 @@
           "ruleId": "RB-RSA",
           "level": "note",
           "message": {
-            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -725,7 +725,7 @@
           "ruleId": "RB-RSA",
           "level": "note",
           "message": {
-            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -756,7 +756,7 @@
           "ruleId": "RB-RSA",
           "level": "note",
           "message": {
-            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -787,7 +787,7 @@
           "ruleId": "RB-RSA",
           "level": "note",
           "message": {
-            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL RSA [RSA-2048] - P3 (Backlog, before the deadline). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -818,7 +818,7 @@
           "ruleId": "RB-EC",
           "level": "note",
           "message": {
-            "text": "Ruby OpenSSL EC [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL EC [ECDSA] - P3 (Backlog, before the deadline). A quantum computer can break ECDSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -849,7 +849,7 @@
           "ruleId": "RB-EC",
           "level": "note",
           "message": {
-            "text": "Ruby OpenSSL EC [ECDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable ECDSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL EC [ECDSA] - P3 (Backlog, before the deadline). A quantum computer can break ECDSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -880,7 +880,7 @@
           "ruleId": "RB-PKEY-GENERIC",
           "level": "note",
           "message": {
-            "text": "Ruby OpenSSL PKey (generic API) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL PKey (generic API) [EdDSA] - P3 (Backlog, before the deadline). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -911,7 +911,7 @@
           "ruleId": "RB-PKEY-GENERIC",
           "level": "note",
           "message": {
-            "text": "Ruby OpenSSL PKey (generic API) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL PKey (generic API) [EdDSA] - P3 (Backlog, before the deadline). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -942,7 +942,7 @@
           "ruleId": "RB-RSA",
           "level": "note",
           "message": {
-            "text": "Ruby OpenSSL RSA [RSA-1024] - P3 (Backlog, before the deadline); Classically broken today - exploitable without a quantum computer. Playbook: sig-code"
+            "text": "Ruby OpenSSL RSA [RSA-1024] - P3 (Backlog, before the deadline). A classical attack breaks this today. The attack needs no quantum computer. Playbook: sig-code"
           },
           "locations": [
             {
@@ -973,7 +973,7 @@
           "ruleId": "KEY-PRIVATE-IN-REPO",
           "level": "note",
           "message": {
-            "text": "Private key committed to repository (RSA) [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: private-key-in-repo"
+            "text": "Private key committed to repository (RSA) [RSA-2048] - P3 (Backlog, before the deadline). A quantum computer can break RSA (signature, authentication). Playbook: private-key-in-repo"
           },
           "locations": [
             {
@@ -1004,7 +1004,7 @@
           "ruleId": "KEY-PRIVATE-IN-REPO",
           "level": "note",
           "message": {
-            "text": "Private key committed to repository (EdDSA) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: private-key-in-repo"
+            "text": "Private key committed to repository (EdDSA) [EdDSA] - P3 (Backlog, before the deadline). A quantum computer can break EdDSA (signature, authentication). Playbook: private-key-in-repo"
           },
           "locations": [
             {
@@ -1035,7 +1035,7 @@
           "ruleId": "KEY-PUBLIC",
           "level": "note",
           "message": {
-            "text": "Public key (RSA) [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Public key (RSA) [RSA-2048] - P3 (Backlog, before the deadline). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -1066,7 +1066,7 @@
           "ruleId": "KEY-PUBLIC",
           "level": "note",
           "message": {
-            "text": "Public key (EdDSA) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+            "text": "Public key (EdDSA) [EdDSA] - P3 (Backlog, before the deadline). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -1097,7 +1097,7 @@
           "ruleId": "KEY-PUBLIC",
           "level": "note",
           "message": {
-            "text": "Public key (RSA) [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Public key (RSA) [RSA-2048] - P3 (Backlog, before the deadline). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -1128,7 +1128,7 @@
           "ruleId": "KEY-PUBLIC",
           "level": "note",
           "message": {
-            "text": "Public key (RSA) [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Public key (RSA) [RSA-2048] - P3 (Backlog, before the deadline). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -1159,7 +1159,7 @@
           "ruleId": "KEY-PUBLIC",
           "level": "note",
           "message": {
-            "text": "Public key (RSA) [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: sig-code"
+            "text": "Public key (RSA) [RSA-2048] - P3 (Backlog, before the deadline). A quantum computer can break RSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -1190,7 +1190,7 @@
           "ruleId": "KEY-PRIVATE-IN-REPO",
           "level": "note",
           "message": {
-            "text": "Private key committed to repository (RSA) [RSA-2048] - P3 (Backlog, before the deadline); Quantum-vulnerable RSA (signature, authentication). Playbook: private-key-in-repo"
+            "text": "Private key committed to repository (RSA) [RSA-2048] - P3 (Backlog, before the deadline). A quantum computer can break RSA (signature, authentication). Playbook: private-key-in-repo"
           },
           "locations": [
             {
@@ -1221,7 +1221,7 @@
           "ruleId": "RB-PKEY-GENERIC",
           "level": "note",
           "message": {
-            "text": "Ruby OpenSSL PKey (generic API) [EdDSA] - P3 (Backlog, before the deadline); Quantum-vulnerable EdDSA (signature, authentication). Playbook: sig-code"
+            "text": "Ruby OpenSSL PKey (generic API) [EdDSA] - P3 (Backlog, before the deadline). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
           },
           "locations": [
             {
@@ -1252,7 +1252,7 @@
           "ruleId": "RB-WEAK-HASH",
           "level": "note",
           "message": {
-            "text": "Weak hash (MD5/SHA-1) [MD5] - P3 (Backlog, before the deadline); Classically broken today - exploitable without a quantum computer. Playbook: weak-hash"
+            "text": "Weak hash (MD5/SHA-1) [MD5] - P3 (Backlog, before the deadline). A classical attack breaks this today. The attack needs no quantum computer. Playbook: weak-hash"
           },
           "locations": [
             {
@@ -1283,7 +1283,7 @@
           "ruleId": "RB-WEAK-HASH",
           "level": "note",
           "message": {
-            "text": "Weak hash (MD5/SHA-1) [MD5] - P3 (Backlog, before the deadline); Classically broken today - exploitable without a quantum computer. Playbook: weak-hash"
+            "text": "Weak hash (MD5/SHA-1) [MD5] - P3 (Backlog, before the deadline). A classical attack breaks this today. The attack needs no quantum computer. Playbook: weak-hash"
           },
           "locations": [
             {

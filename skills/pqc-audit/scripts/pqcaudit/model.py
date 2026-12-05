@@ -14,7 +14,7 @@ from datetime import date
 from typing import Any, Dict, List, Optional
 
 TOOL_NAME = "pqc-audit"
-TOOL_VERSION = "1.1.0"
+TOOL_VERSION = "1.2.0"
 BASELINE_AS_OF = "2026-12-03"
 
 # Status vocabulary (ordered worst -> best)

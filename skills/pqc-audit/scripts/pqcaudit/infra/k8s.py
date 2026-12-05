@@ -52,7 +52,8 @@ class K8sCollector(Collector):
             self._ingress_nginx(sc)
             self._cert_manager(sc)
         if namespaces and "istio-system" not in namespaces:
-            self.notes.append(f"Istio mesh config (istio-system) not read: outside --namespace {', '.join(namespaces)}")
+            self.notes.append(f"The collector did not read the Istio mesh config (istio-system). It is outside "
+                              f"--namespace {', '.join(namespaces)}")
         else:
             self._istio()
 
@@ -104,7 +105,7 @@ class K8sCollector(Collector):
                 algorithm="TLS", primitive="protocol", function="transport", remediation="tls-config",
                 title="Ingress terminates TLS", confidence="medium",
                 evidence=f"hosts {', '.join(tls_hosts)[:120]}; class {cls or '(default)'}; secret {', '.join(secrets)}",
-                status_override=info("TLS endpoint inventory - probe the hosts to see the negotiated group")),
+                status_override=info("TLS endpoint inventory. Probe the hosts to see the negotiated group")),
                 self.res(ns, "ingress", name), self.comp(ns), host=tls_hosts[0])
             for key, fn in (("nginx.ingress.kubernetes.io/ssl-protocols", _proto_findings),):
                 if ann.get(key):
@@ -157,8 +158,9 @@ class K8sCollector(Collector):
                 self.add("K8S-NGINX-GROUPS", dict(
                     algorithm="ECDH", primitive="key-agreement", function="key-establishment", remediation="tls-config",
                     title="ingress-nginx uses library-default key-exchange groups", confidence="low",
-                    evidence="ssl-ecdh-curve not set: groups depend on the controller image's OpenSSL (PQ only if >= 3.5)",
-                    status_override=unknown("group list not pinned - probe an ingress host to confirm")),
+                    evidence="ssl-ecdh-curve is not set. The groups depend on the OpenSSL of the controller image "
+                             "(post-quantum only if >= 3.5)",
+                    status_override=unknown("The group list is not pinned. Probe an ingress host to confirm")),
                     res, self.comp(ns), snippet="ssl-ecdh-curve: (unset)")
 
     def _cert_manager(self, sc: List[str]) -> None:
@@ -193,8 +195,9 @@ class K8sCollector(Collector):
             self.add("K8S-ISTIO-GROUPS", dict(
                 algorithm="ECDH", primitive="key-agreement", function="key-establishment", remediation="tls-config",
                 title="Istio mTLS uses default key-exchange groups", confidence="low",
-                evidence="meshConfig.tlsDefaults.ecdhCurves not set: mesh mTLS follows the proxy's defaults",
-                status_override=unknown("pin ecdhCurves (X25519MLKEM768 / SecP384r1MLKEM1024) after verifying proxy support")),
+                evidence="meshConfig.tlsDefaults.ecdhCurves is not set. Mesh mTLS follows the defaults of the proxy",
+                status_override=unknown("Pin ecdhCurves (X25519MLKEM768 or SecP384r1MLKEM1024) after you verify "
+                                        "that the proxy supports them")),
                 res, self.comp("istio-system"), snippet="tlsDefaults.ecdhCurves: (unset)")
         m = re.search(r"minProtocolVersion:\s*(\S+)", mesh)
         if m:

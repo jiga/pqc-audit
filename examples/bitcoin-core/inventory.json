@@ -1,6 +1,6 @@
 {
   "tool": "pqc-audit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "baseline_as_of": "2026-12-03",
   "kind": "inventory",
   "generated": "2026-12-03",
@@ -30,7 +30,7 @@
       "path": "contrib/windeploy/win-codesign.cert",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE----- (Bitcoin Core Code Signing LLC)",
-      "evidence": "CN=Bitcoin Core Code Signing LLC; issuer=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1; key=RSA-4096; sig=sha256WithRSA; expires=2027-05-31",
+      "evidence": "CN=Bitcoin Core Code Signing LLC, issuer=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, key=RSA-4096, sig=sha256WithRSA, expires=2027-05-31",
       "key_size": 4096,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -55,7 +55,7 @@
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-bb4a883240"
     },
@@ -69,7 +69,7 @@
       "path": "contrib/windeploy/win-codesign.cert",
       "line": 43,
       "snippet": "-----BEGIN CERTIFICATE----- (DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1)",
-      "evidence": "CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1; issuer=DigiCert Trusted Root G4; key=RSA-4096; sig=sha384WithRSA; expires=2036-04-28; CA",
+      "evidence": "CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, issuer=DigiCert Trusted Root G4, key=RSA-4096, sig=sha384WithRSA, expires=2036-04-28, CA",
       "key_size": 4096,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -94,7 +94,7 @@
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-807e8456cb"
     },
@@ -108,7 +108,7 @@
       "path": "contrib/windeploy/win-codesign.cert",
       "line": 81,
       "snippet": "-----BEGIN CERTIFICATE----- (DigiCert Trusted Root G4)",
-      "evidence": "CN=DigiCert Trusted Root G4; issuer=DigiCert Trusted Root G4; key=RSA-4096; sig=sha384WithRSA; expires=2038-01-15; CA",
+      "evidence": "CN=DigiCert Trusted Root G4, issuer=DigiCert Trusted Root G4, key=RSA-4096, sig=sha384WithRSA, expires=2038-01-15, CA",
       "key_size": 4096,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -133,7 +133,7 @@
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-18874b8e48"
     },
@@ -147,7 +147,7 @@
       "path": "doc/descriptors.md",
       "line": 42,
       "snippet": "xpub661M...",
-      "evidence": "9 extended public keys (6 distinct), mainnet, depths 0 (master) to 4, 4 under a hardened step. Published test key (BIP-32 or BIP-39 specification): it protects nothing. Lines 42, 43, 44 ...",
+      "evidence": "9 extended public keys (6 distinct), mainnet, depths 0 (master) to 4, 4 under a hardened step. Published test key (BIP-32 or BIP-39 specification). It protects nothing. Lines 42, 43, 44 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -172,8 +172,8 @@
           4
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "published_test_key": true
       },
       "id": "F-fbd1ce3ba1"
@@ -188,7 +188,7 @@
       "path": "doc/descriptors.md",
       "line": 49,
       "snippet": "tpubDDjs...",
-      "evidence": "7 extended public keys (7 distinct), testnet, depth 3, 7 under a hardened step. Testnet coins have no value; confirm the seed is not used on mainnet. Lines 49, 49, 49 ...",
+      "evidence": "7 extended public keys (7 distinct), testnet, depth 3, 7 under a hardened step. Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 49, 49, 49 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -211,8 +211,8 @@
           3
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a3f5c224df"
     },
@@ -226,7 +226,7 @@
       "path": "doc/offline-signing-tutorial.md",
       "line": 98,
       "snippet": "tpubDCJn...",
-      "evidence": "1 extended public key (1 distinct), testnet, depth 3, 1 under a hardened step. Testnet coins have no value; confirm the seed is not used on mainnet. Line 98",
+      "evidence": "1 extended public key (1 distinct), testnet, depth 3, 1 under a hardened step. Testnet coins have no value. Confirm that the seed is not used on mainnet. Line 98",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -249,8 +249,8 @@
           3
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f519962361"
     },
@@ -279,7 +279,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-594f3d421e"
     },
@@ -308,7 +308,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-36cc0750e1"
     },
@@ -336,8 +336,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-037484e24d"
     },
@@ -365,8 +365,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8f09cb55c3"
     },
@@ -394,8 +394,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ebc8846da5"
     },
@@ -423,8 +423,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7499f4c8c8"
     },
@@ -452,8 +452,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-3faca6b9da"
     },
@@ -481,8 +481,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-6dae0db7e2"
     },
@@ -510,8 +510,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7843df95df"
     },
@@ -539,8 +539,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d24f788974"
     },
@@ -568,8 +568,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f3a2774e6f"
     },
@@ -597,8 +597,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-176495a908"
     },
@@ -626,8 +626,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-66501fdfb6"
     },
@@ -655,8 +655,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1ffec21a41"
     },
@@ -684,8 +684,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-fff2c9bd00"
     },
@@ -713,8 +713,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-641972a815"
     },
@@ -742,8 +742,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0d0138ad39"
     },
@@ -771,8 +771,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-94c3282268"
     },
@@ -801,7 +801,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0e7a297883"
     },
@@ -830,7 +830,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e489072849"
     },
@@ -867,8 +867,8 @@
           3
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-42086579a2"
     },
@@ -905,8 +905,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c47a188f29"
     },
@@ -920,7 +920,7 @@
       "path": "src/test/bip32_tests.cpp",
       "line": 45,
       "snippet": "xpub661M...",
-      "evidence": "17 extended public keys (17 distinct), mainnet, depths 0 (master) to 5, 7 under a hardened step. Published test key (BIP-32 or BIP-39 specification): it protects nothing. Lines 45, 48, 51 ...",
+      "evidence": "17 extended public keys (17 distinct), mainnet, depths 0 (master) to 5, 7 under a hardened step. Published test key (BIP-32 or BIP-39 specification). It protects nothing. Lines 45, 48, 51 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -948,8 +948,8 @@
           5
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "published_test_key": true
       },
       "id": "F-b875e2a25c"
@@ -964,7 +964,7 @@
       "path": "src/test/bip32_tests.cpp",
       "line": 46,
       "snippet": "xprv9s21...",
-      "evidence": "17 extended private keys (17 distinct), mainnet, depths 0 (master) to 5, 7 under a hardened step. Published test key (BIP-32 or BIP-39 specification): it protects nothing. Lines 46, 49, 52 ...",
+      "evidence": "17 extended private keys (17 distinct), mainnet, depths 0 (master) to 5, 7 under a hardened step. Published test key (BIP-32 or BIP-39 specification). It protects nothing. Lines 46, 49, 52 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -992,8 +992,8 @@
           5
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "published_test_key": true
       },
       "id": "F-de512ee883"
@@ -1008,7 +1008,7 @@
       "path": "src/test/descriptor_tests.cpp",
       "line": 656,
       "snippet": "xprvA1Rp...",
-      "evidence": "184 extended private keys (6 distinct), mainnet, depths 0 (master) to 4, 127 under a hardened step. Published test key (BIP-32 or BIP-39 specification): it protects nothing. Lines 656, 657, 658 ...",
+      "evidence": "184 extended private keys (6 distinct), mainnet, depths 0 (master) to 4, 127 under a hardened step. Published test key (BIP-32 or BIP-39 specification). It protects nothing. Lines 656, 657, 658 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1033,8 +1033,8 @@
           4
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "published_test_key": true
       },
       "id": "F-6c58167d68"
@@ -1049,7 +1049,7 @@
       "path": "src/test/descriptor_tests.cpp",
       "line": 656,
       "snippet": "xpub6ERA...",
-      "evidence": "316 extended public keys (6 distinct), mainnet, depths 0 (master) to 4, 242 under a hardened step. Published test key (BIP-32 or BIP-39 specification): it protects nothing. Lines 656, 656, 657 ...",
+      "evidence": "316 extended public keys (6 distinct), mainnet, depths 0 (master) to 4, 242 under a hardened step. Published test key (BIP-32 or BIP-39 specification). It protects nothing. Lines 656, 656, 657 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1074,8 +1074,8 @@
           4
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "published_test_key": true
       },
       "id": "F-db032e5d04"
@@ -1118,8 +1118,8 @@
           5
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0c9aaeef10"
     },
@@ -1159,8 +1159,8 @@
           4
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ceb2f081a4"
     },
@@ -1188,8 +1188,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e432076f26"
     },
@@ -1217,8 +1217,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1390b82e5b"
     },
@@ -1246,8 +1246,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-bf9e92ac5e"
     },
@@ -1275,8 +1275,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ffb0d8cda1"
     },
@@ -1313,8 +1313,8 @@
           0
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-38acc09500"
     },
@@ -1328,7 +1328,7 @@
       "path": "src/wallet/test/walletload_tests.cpp",
       "line": 58,
       "snippet": "tpubD6Nz...",
-      "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Line 58",
+      "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Line 58",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1351,8 +1351,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c786f2ead2"
     },
@@ -1389,8 +1389,8 @@
           3
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-da8c94a1ef"
     },
@@ -1404,7 +1404,7 @@
       "path": "src/wallet/test/fuzz/spend.cpp",
       "line": 37,
       "snippet": "tprv8Zgx...",
-      "evidence": "1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Line 37",
+      "evidence": "1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Line 37",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1427,8 +1427,8 @@
           0
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a98ebd7c14"
     },
@@ -1456,7 +1456,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Collisions practical (SHAttered)"
+        "classification_note": "Collisions are practical (SHAttered)"
       },
       "id": "F-5c5a47c671"
     },
@@ -1485,7 +1485,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-178420c7b3"
     },
@@ -1514,7 +1514,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e89582ee21"
     },
@@ -1543,7 +1543,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-85743407d5"
     },
@@ -1572,7 +1572,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-977b13ef93"
     },
@@ -1601,7 +1601,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ca5b5022a8"
     },
@@ -1630,7 +1630,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-afe5e11109"
     },
@@ -1644,7 +1644,7 @@
       "path": "test/functional/rpc_deriveaddresses.py",
       "line": 17,
       "snippet": "tprv8Zgx...",
-      "evidence": "13 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Lines 17, 28, 32 ...",
+      "evidence": "13 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 17, 28, 32 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1667,8 +1667,8 @@
           0
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f507747921"
     },
@@ -1682,7 +1682,7 @@
       "path": "test/functional/rpc_deriveaddresses.py",
       "line": 24,
       "snippet": "tpubD6Nz...",
-      "evidence": "4 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Lines 24, 61, 64 ...",
+      "evidence": "4 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 24, 61, 64 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1705,8 +1705,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-33600afa5f"
     },
@@ -1720,7 +1720,7 @@
       "path": "test/functional/rpc_generate.py",
       "line": 115,
       "snippet": "tpubD6Nz...",
-      "evidence": "2 extended public keys (1 distinct), testnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification): it protects nothing. Lines 115, 119",
+      "evidence": "2 extended public keys (1 distinct), testnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification). It protects nothing. Lines 115, 119",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1743,8 +1743,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "published_test_key": true
       },
       "id": "F-b6aebc6daa"
@@ -1759,7 +1759,7 @@
       "path": "test/functional/rpc_getdescriptorinfo.py",
       "line": 70,
       "snippet": "tpubD6Nz...",
-      "evidence": "14 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Lines 70, 72, 74 ...",
+      "evidence": "14 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 70, 72, 74 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1782,8 +1782,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-be4258c3a4"
     },
@@ -1797,7 +1797,7 @@
       "path": "test/functional/rpc_psbt.py",
       "line": 422,
       "snippet": "tpubD6Nz...",
-      "evidence": "2 extended public keys (1 distinct), testnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification): it protects nothing. Lines 422, 1465",
+      "evidence": "2 extended public keys (1 distinct), testnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification). It protects nothing. Lines 422, 1465",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1820,8 +1820,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "published_test_key": true
       },
       "id": "F-c1f79901c7"
@@ -1836,7 +1836,7 @@
       "path": "test/functional/rpc_psbt.py",
       "line": 1467,
       "snippet": "tpubD6Nz...",
-      "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Line 1467",
+      "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Line 1467",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1859,8 +1859,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-9d6362c21b"
     },
@@ -1874,7 +1874,7 @@
       "path": "test/functional/rpc_scanblocks.py",
       "line": 36,
       "snippet": "tpubD6Nz...",
-      "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Line 36",
+      "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Line 36",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1897,8 +1897,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d99af9f519"
     },
@@ -1912,7 +1912,7 @@
       "path": "test/functional/rpc_scantxoutset.py",
       "line": 46,
       "snippet": "tprv8Zgx...",
-      "evidence": "24 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Lines 46, 84, 89 ...",
+      "evidence": "24 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 46, 84, 89 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1935,8 +1935,8 @@
           0
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c8e7f02c53"
     },
@@ -1950,7 +1950,7 @@
       "path": "test/functional/rpc_scantxoutset.py",
       "line": 105,
       "snippet": "tpubD6Nz...",
-      "evidence": "8 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Lines 105, 106, 107 ...",
+      "evidence": "8 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 105, 106, 107 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -1973,8 +1973,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5570bc7567"
     },
@@ -1988,7 +1988,7 @@
       "path": "test/functional/wallet_backwards_compatibility.py",
       "line": 335,
       "snippet": "tprv8Zgx...",
-      "evidence": "1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Line 335",
+      "evidence": "1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Line 335",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -2011,8 +2011,8 @@
           0
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-cb6f2ba068"
     },
@@ -2026,7 +2026,7 @@
       "path": "test/functional/wallet_backwards_compatibility.py",
       "line": 335,
       "snippet": "tpubD6Nz...",
-      "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Line 335",
+      "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Line 335",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -2049,8 +2049,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-4fdeaf5b01"
     },
@@ -2064,7 +2064,7 @@
       "path": "test/functional/wallet_basic.py",
       "line": 597,
       "snippet": "tpubD6Nz...",
-      "evidence": "4 extended public keys (3 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Lines 597, 597, 598 ...",
+      "evidence": "4 extended public keys (3 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 597, 597, 598 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -2087,8 +2087,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-b579825fa6"
     },
@@ -2116,8 +2116,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-749022226c"
     },
@@ -2145,8 +2145,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-87e1625730"
     },
@@ -2174,8 +2174,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-4b42fb204c"
     },
@@ -2203,8 +2203,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a8d8286068"
     },
@@ -2232,8 +2232,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-cc16f429af"
     },
@@ -2261,8 +2261,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c57b08811c"
     },
@@ -2290,8 +2290,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ba4956efc2"
     },
@@ -2319,8 +2319,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-547ae7d9c6"
     },
@@ -2348,8 +2348,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a69d844131"
     },
@@ -2377,8 +2377,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8f4db50e6b"
     },
@@ -2406,8 +2406,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-9a6a2cafdc"
     },
@@ -2435,8 +2435,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-9ed3b8c91d"
     },
@@ -2464,8 +2464,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d106b8cc40"
     },
@@ -2493,8 +2493,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-6ec6b24503"
     },
@@ -2522,8 +2522,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-b60f2698f9"
     },
@@ -2551,8 +2551,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-121930c4ca"
     },
@@ -2580,8 +2580,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-451a040f1c"
     },
@@ -2609,8 +2609,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-112fb7a328"
     },
@@ -2638,8 +2638,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f430f840cb"
     },
@@ -2667,8 +2667,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-dee93f7df9"
     },
@@ -2696,8 +2696,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-18e38cd81d"
     },
@@ -2725,8 +2725,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8fced941cc"
     },
@@ -2754,8 +2754,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f3657c9f7b"
     },
@@ -2783,8 +2783,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e40abfe992"
     },
@@ -2798,7 +2798,7 @@
       "path": "test/functional/wallet_exported_watchonly.py",
       "line": 172,
       "snippet": "tprv8Zgx...",
-      "evidence": "4 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Lines 172, 174, 176 ...",
+      "evidence": "4 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 172, 174, 176 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -2821,8 +2821,8 @@
           0
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e5be4db04a"
     },
@@ -2836,7 +2836,7 @@
       "path": "test/functional/wallet_exported_watchonly.py",
       "line": 174,
       "snippet": "tpubD6Nz...",
-      "evidence": "3 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Lines 174, 176, 178",
+      "evidence": "3 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 174, 176, 178",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -2859,8 +2859,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a868022b17"
     },
@@ -2874,7 +2874,7 @@
       "path": "test/functional/wallet_fundrawtransaction.py",
       "line": 779,
       "snippet": "tpubD6Nz...",
-      "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Line 779",
+      "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Line 779",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -2897,8 +2897,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-07b98b5572"
     },
@@ -2926,8 +2926,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8d411df628"
     },
@@ -2955,8 +2955,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-00afdd3557"
     },
@@ -2984,8 +2984,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-35ddc108dc"
     },
@@ -3013,8 +3013,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-2c38478d76"
     },
@@ -3042,8 +3042,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f63f5a4412"
     },
@@ -3071,8 +3071,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-87fe6b926c"
     },
@@ -3100,8 +3100,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1f96165eaa"
     },
@@ -3115,7 +3115,7 @@
       "path": "test/functional/wallet_importdescriptors.py",
       "line": 182,
       "snippet": "tprv8Zgx...",
-      "evidence": "1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Line 182",
+      "evidence": "1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Line 182",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -3138,8 +3138,8 @@
           0
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-39417c2557"
     },
@@ -3167,8 +3167,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-07051b0e26"
     },
@@ -3196,8 +3196,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5f925679df"
     },
@@ -3225,8 +3225,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1c30a288a1"
     },
@@ -3254,8 +3254,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-af7e57066c"
     },
@@ -3269,7 +3269,7 @@
       "path": "test/functional/wallet_listsinceblock.py",
       "line": 421,
       "snippet": "tpubD6Nz...",
-      "evidence": "4 extended public keys (3 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Lines 421, 421, 422 ...",
+      "evidence": "4 extended public keys (3 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 421, 421, 422 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -3292,8 +3292,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-69fb03735a"
     },
@@ -3321,8 +3321,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-915a7c0b17"
     },
@@ -3336,7 +3336,7 @@
       "path": "test/functional/wallet_miniscript.py",
       "line": 14,
       "snippet": "tprv8Zgx...",
-      "evidence": "3 extended private keys (3 distinct), testnet, depths 0 (master) to 4. Testnet coins have no value; confirm the seed is not used on mainnet. Lines 14, 15, 16",
+      "evidence": "3 extended private keys (3 distinct), testnet, depths 0 (master) to 4. Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 14, 15, 16",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -3360,8 +3360,8 @@
           4
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-dd7750cce1"
     },
@@ -3375,7 +3375,7 @@
       "path": "test/functional/wallet_miniscript.py",
       "line": 19,
       "snippet": "tpubD6Nz...",
-      "evidence": "7 extended public keys (7 distinct), testnet, depths 0 (master) to 4. Testnet coins have no value; confirm the seed is not used on mainnet. Lines 19, 20, 21 ...",
+      "evidence": "7 extended public keys (7 distinct), testnet, depths 0 (master) to 4. Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 19, 20, 21 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -3399,8 +3399,8 @@
           4
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-416a2437f2"
     },
@@ -3428,8 +3428,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f81de26830"
     },
@@ -3457,8 +3457,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a6e1bd2947"
     },
@@ -3486,8 +3486,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d3112f97f8"
     },
@@ -3515,8 +3515,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a9c8bdc717"
     },
@@ -3544,8 +3544,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a9caa2b413"
     },
@@ -3559,7 +3559,7 @@
       "path": "test/functional/wallet_signer.py",
       "line": 163,
       "snippet": "tprv8Zgx...",
-      "evidence": "2 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Lines 163, 170",
+      "evidence": "2 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Lines 163, 170",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -3582,8 +3582,8 @@
           0
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-592dee4157"
     },
@@ -3597,7 +3597,7 @@
       "path": "test/functional/data/README.md",
       "line": 33,
       "snippet": "xprv9s21...",
-      "evidence": "1 extended private key (1 distinct), mainnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification): it protects nothing. Line 33",
+      "evidence": "1 extended private key (1 distinct), mainnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification). It protects nothing. Line 33",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -3620,8 +3620,8 @@
           0
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "published_test_key": true
       },
       "id": "F-b456938ec7"
@@ -3659,8 +3659,8 @@
           3
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-9c8c635d36"
     },
@@ -3674,7 +3674,7 @@
       "path": "test/functional/mocks/signer.py",
       "line": 24,
       "snippet": "tpubD6Nz...",
-      "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used on mainnet. Line 24",
+      "evidence": "1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not used on mainnet. Line 24",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -3697,8 +3697,8 @@
           0
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1b42804c5e"
     },
@@ -3726,8 +3726,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-92244ee3b6"
     },
@@ -3741,7 +3741,7 @@
       "path": "test/functional/test_framework/extendedkey.py",
       "line": 167,
       "snippet": "xprv9s21...",
-      "evidence": "12 extended private keys (12 distinct), mainnet, depths 0 (master) to 5, 4 under a hardened step. Published test key (BIP-32 or BIP-39 specification): it protects nothing. Lines 167, 168, 169 ...",
+      "evidence": "12 extended private keys (12 distinct), mainnet, depths 0 (master) to 5, 4 under a hardened step. Published test key (BIP-32 or BIP-39 specification). It protects nothing. Lines 167, 168, 169 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -3769,8 +3769,8 @@
           5
         ],
         "platform": "git",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "published_test_key": true
       },
       "id": "F-fa5ab3f506"
@@ -3785,7 +3785,7 @@
       "path": "test/functional/test_framework/extendedkey.py",
       "line": 167,
       "snippet": "xpub661M...",
-      "evidence": "12 extended public keys (12 distinct), mainnet, depths 0 (master) to 5, 4 under a hardened step. Published test key (BIP-32 or BIP-39 specification): it protects nothing. Lines 167, 168, 169 ...",
+      "evidence": "12 extended public keys (12 distinct), mainnet, depths 0 (master) to 5, 4 under a hardened step. Published test key (BIP-32 or BIP-39 specification). It protects nothing. Lines 167, 168, 169 ...",
       "key_size": null,
       "curve": "secp256k1",
       "status": "quantum-vulnerable",
@@ -3813,8 +3813,8 @@
           5
         ],
         "platform": "wallet",
-        "nsa_flagged": "secp256k1 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "secp256k1 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "published_test_key": true
       },
       "id": "F-1c192a7a95"

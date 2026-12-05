@@ -1,13 +1,13 @@
 # Example: OpenSSH
 
-A complete pqc-audit run on [OpenSSH portable](https://github.com/openssh/openssh-portable) at commit
-`7eb0ba1cbe23449ea2c52d8117f214a571b3af0c` (2026-11-30, `version.h` says OpenSSH_10.6p2). It shows the reports for a
-project that already uses post-quantum key exchange by default, once the agent has added deployment context, triage,
+This example is a complete pqc-audit run on [OpenSSH portable](https://github.com/openssh/openssh-portable) at commit
+`7eb0ba1cbe23449ea2c52d8117f214a571b3af0c` (2026-11-30, `version.h` says OpenSSH_10.6p2). OpenSSH already uses
+post-quantum key exchange by default. The example shows the reports after the agent added deployment context, triage,
 owners and repository-specific steps.
 
-**This is an example of the tool's output, not a security review.** It is not produced or endorsed by the OpenSSH
-project. The findings describe where public-key cryptography sits in the code; most of them are the classical
-algorithms every SSH implementation still has to offer for compatibility.
+**This is an example of the tool's output, not a security review.** The OpenSSH project did not produce it and does
+not endorse it. The findings show where the code uses public-key cryptography. Most of them are the classical
+algorithms that each SSH implementation must still offer for compatibility.
 
 | Start here | For |
 |---|---|
@@ -19,8 +19,8 @@ algorithms every SSH implementation still has to offer for compatibility.
 
 ## What it found
 
-Already post-quantum: `mlkem768x25519-sha256` (ML-KEM-768 + X25519) is first in both default key exchange lists,
-with `sntrup761x25519-sha512` second, and an ML-DSA-44 + Ed25519 composite host key exists.
+Some parts are already post-quantum. `mlkem768x25519-sha256` (ML-KEM-768 + X25519) is first in both default key
+exchange lists, and `sntrup761x25519-sha512` is second. An ML-DSA-44 + Ed25519 composite host key exists.
 
 | Tier | Issue | Where |
 |---|---|---|
@@ -28,26 +28,31 @@ with `sntrup761x25519-sha512` second, and an ML-DSA-44 + Ed25519 composite host 
 | P1 | Host, user and certificate keys: Ed25519, ECDSA and RSA. The composite ML-DSA key comes last in the default order | `ssh-ed25519.c`, `ssh-ecdsa.c`, `ssh-rsa.c`, `sshkey.c` |
 | P1 | FIDO security keys (P-256, Ed25519) and PKCS#11 tokens, which depend on authenticator and token vendors | `ssh-sk.c`, `sk-usbhid.c`, `ssh-ed25519-sk.c`, `ssh-pkcs11.c` |
 | P1 | The developers' commit-signing keys (SSH and OpenPGP) | `.git_allowed_signers`, `.git_allowed_signers.asc` |
-| P2 | SHA-1 key exchange methods (`diffie-hellman-group1-sha1`, `group14-sha1`, `group-exchange-sha1`): compiled in, in no default list | `kex.h:46-51`, `kex-names.c:55-60` |
-| P2 | Legacy `ssh-rsa` (SHA-1) signatures, off by default: accepted risk | `sshkey.c:481` |
+| P2 | SHA-1 key exchange methods (`diffie-hellman-group1-sha1`, `group14-sha1`, `group-exchange-sha1`). They are compiled in but are in no default list | `kex.h:46-51`, `kex-names.c:55-60` |
+| P2 | Legacy `ssh-rsa` (SHA-1) signatures, off by default. This issue is an accepted risk | `sshkey.c:481` |
 | P3 | `sntrup761x25519`, the pre-standard second-choice hybrid (accepted risk), and the test keys and fixtures under `regress/` | `kex.h`, `regress/` |
 
-Under the strict `cnsa2` profile the defaults would also be gaps: there is no ML-KEM-1024 key exchange, and the
-ML-DSA key is ML-DSA-44 rather than ML-DSA-87.
+Under the strict `cnsa2` profile, the defaults are also gaps. OpenSSH has no ML-KEM-1024 key exchange, and the
+ML-DSA key is ML-DSA-44 and not ML-DSA-87.
 
 ## How it was produced
 
-1. Shallow clone of the repository, read-only. No code from it was built or run, and no hosts were contacted.
-2. `init-context` and a first scan, then deployment context in [`inputs/context.json`](inputs/context.json):
-   - key exchange and host and user keys are internet-facing and mission-critical, with 10 years of secrecy for
-     session contents and a 10-year life for host keys, which `ssh-keygen -A` never replaces;
-   - FIDO security keys are hardware-fixed and PKCS#11 tokens vendor-dependent;
-   - profile `nist`, as for an open-source project. The strict `cnsa2` profile is for US National Security Systems.
-3. Triage after reading each P0, P1 and P2 location, with owners, repository-specific steps and narratives, all in
-   [`inputs/annotations.json`](inputs/annotations.json). Halves of post-quantum hybrids, and `compat.c`, which only
-   removes method names for buggy peers, are marked false positive.
-4. `libcrux_*`, the ML-KEM and ML-DSA code extracted from the separate libcrux project, is excluded. The scan covers
-   OpenSSH's calls into it.
+1. The agent made a shallow, read-only clone of the repository. It did not build or run code from the clone, and it
+   contacted no hosts.
+2. The agent ran `init-context` and a first scan. Then it wrote the deployment context in
+   [`inputs/context.json`](inputs/context.json):
+   - Key exchange, host keys and user keys are internet-facing and mission-critical.
+   - Session contents must stay secret for 10 years. Host keys have a 10-year life, because `ssh-keygen -A` never
+     replaces an existing host key.
+   - FIDO security keys are hardware-fixed, and PKCS#11 tokens are vendor-dependent.
+   - The profile is `nist`, as for an open-source project. The strict `cnsa2` profile is for US National Security
+     Systems.
+3. The agent read each P0, P1 and P2 location and then did the triage. The triage, the owners, the
+   repository-specific steps and the narratives are all in [`inputs/annotations.json`](inputs/annotations.json). The
+   agent marked each half of a post-quantum hybrid as a false positive. It also marked the `compat.c` findings as
+   false positives, because `compat.c` only removes method names for peers with known bugs.
+4. The scan excludes `libcrux_*`, the ML-KEM and ML-DSA code extracted from the separate libcrux project. The scan
+   covers the calls from OpenSSH into that code.
 
 ## Reproduce
 
@@ -66,5 +71,5 @@ Run the pipeline:
 ```bash
 python3 PQC_AUDIT/skills/pqc-audit/scripts/pqc.py all . --profile nist --as-of 2026-12-03 --pdf --exclude 'libcrux*'
 ```
-The reports land in `pqc-audit-report/`. Issue IDs, scores and tiers are deterministic for the same commit, inputs
-and `--as-of` date.
+The command writes the reports to `pqc-audit-report/`. Issue IDs, scores and tiers are deterministic for the same
+commit, inputs and `--as-of` date.

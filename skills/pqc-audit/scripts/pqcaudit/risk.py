@@ -142,34 +142,34 @@ def _is_ke(f: Finding) -> bool:
 def deadline_for(f: Finding, profile: str, as_of: date) -> Tuple[str, str]:
     soon = (as_of + timedelta(days=90)).isoformat()
     if f.status == CLASSICALLY_BROKEN:
-        return soon, "Immediately - classically broken today"
+        return soon, "Immediately (classically broken today)"
     if f.rule_id in HYGIENE_RULES:
-        return soon, "Immediately - key material exposed in source control"
+        return soon, "Immediately (key material in source control)"
     if f.rule_id in HANDWRITTEN_RULES:
-        return soon, "Review now - unvetted implementation; replace it with a vetted library or KMS/HSM API"
+        return soon, "Review now (unvetted implementation, to replace with a vetted library or a KMS or HSM API)"
     if f.rule_id in STORAGE_RULES:
-        return "2030-12-31", "Before the post-quantum change that needs it, at the latest the first migration deadline"
+        return "2030-12-31", "Before the post-quantum change that needs it, and by the first migration deadline"
     if f.status == UNKNOWN:
         return soon, "Inventory now (NSA action 1)"
     ke = _is_ke(f)
     if profile == "eo14412":
         if ke:
-            return "2030-12-31", "EO 14412: PQC key establishment by 2030-12-31"
-        return "2031-12-31", "EO 14412: PQC digital signatures by 2031-12-31"
+            return "2030-12-31", "EO 14412: post-quantum key establishment by 2030-12-31"
+        return "2031-12-31", "EO 14412: post-quantum digital signatures by 2031-12-31"
     if profile == "nist":
         if f.primitive in ("hash", "symmetric", "mac"):
             return "2035-12-31", "NIST IR 8547 transition horizon"
         if f.status == PQ_PRESTANDARD:
-            return "2030-12-31", "Replace the pre-standard draft with FIPS 203/204 before the NIST IR 8547 2030 milestone"
+            return "2030-12-31", "Replace the pre-standard draft with FIPS 203 or FIPS 204 before the 2030 milestone"
         # IR 8547 final (2026-10-27): RSA, ECDSA, EdDSA, ECDH and DH at 112 bits or more alike - no 128-bit carve-out
-        return "2030-12-31", "NIST IR 8547: quantum-vulnerable public key deprecated after 2030 (disallowed after 2035)"
+        return "2030-12-31", "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035"
     # cnsa2
     if f.function in ("firmware-signing", "code-signing"):
-        return "2030-12-31", "CNSA 2.0: software/firmware signing; legacy equipment phased out by 2030-12-31"
+        return "2030-12-31", "CNSA 2.0: software and firmware signing, legacy equipment phased out by 2030-12-31"
     if (f.category == "asset" or f.fix_type in ("vendor", "hardware") or f.remediation in NETWORK_REMEDIATIONS
             or (ke and f.category in ("config", "endpoint", "infra"))):
         return "2030-12-31", "CNSA 2.0: non-CNSA 2.0 equipment and services phased out by 2030-12-31"
-    return "2031-12-31", "CNSA 2.0 in use across NSS by end of 2031"
+    return "2031-12-31", "CNSA 2.0 in use across NSS by the end of 2031"
 
 
 def second_secret_in(scored: Dict[str, Any]) -> bool:
@@ -202,39 +202,46 @@ def lead_fix(fix_type: str, upgradeability: Optional[str]) -> str:
     return fix_type
 
 
+def _years(v: float) -> str:
+    return f"{v:g} year" + ("" if v == 1 else "s")
+
+
 def _harvest(f: Finding, attrs: Dict[str, Any], as_of: date, crqc_year: int) -> Tuple[float, bool, str]:
     ytc = max(0.5, (date(crqc_year, 1, 1) - as_of).days / 365.25)
     lead = lead_fix(f.fix_type, attrs.get("upgradeability"))
     mig = MIGRATION_YEARS.get(lead, 1.0)
-    migw = f"{mig:g}y" + (f" ({attrs['upgradeability']} component)" if lead != f.fix_type else "")
+    migw = _years(mig) + (f" ({attrs['upgradeability']} component)" if lead != f.fix_type else "")
     if f.primitive in ("hash", "symmetric", "mac"):
         return 0.2, False, ""
     if f.status == PQ_PRESTANDARD:
-        return 0.3, False, ("Pre-standard post-quantum algorithm: not harvest-now-decrypt-later exposed; "
-                            "move to the FIPS version")
+        return 0.3, False, ("This pre-standard post-quantum algorithm has no harvest-now-decrypt-later exposure. "
+                            "Move to the FIPS version.")
     if f.rule_id in HANDWRITTEN_RULES:
-        return 0.3, False, ("Post-quantum algorithm: not harvest-now-decrypt-later exposed; the risk is the "
-                            "implementation")
+        return 0.3, False, ("This post-quantum algorithm has no harvest-now-decrypt-later exposure. The risk is "
+                            "in the implementation.")
     if f.rule_id in STORAGE_RULES:
-        return 0.3, False, "Not harvest-now-decrypt-later exposed"
+        return 0.3, False, "This finding has no harvest-now-decrypt-later exposure."
     if _is_ke(f):
         x = attrs["data_secrecy_years"]
         needs = f.extra.get("hndl_also_needs")
         if needs:
             return (min(1.0, (x + mig) / ytc) * SECOND_SECRET_W, False,
-                    f"Not harvest-now-decrypt-later exposed on its own: the key also depends on {needs}. Breaking the "
-                    f"key exchange alone does not read recorded traffic, so the Mosca pressure (data secrecy {x:g}y + "
-                    f"migration {migw} vs {ytc:.1f}y to {crqc_year}) is halved")
+                    "This key exchange alone has no harvest-now-decrypt-later exposure. The key also depends on "
+                    f"{needs}. An attacker who breaks only the key exchange cannot read recorded traffic. So the "
+                    f"audit uses half of the Mosca pressure (data secrecy {_years(x)} plus migration {migw}, "
+                    f"against {ytc:.1f} years to {crqc_year}).")
         hndl = x + mig > ytc
-        why = (f"Mosca: data secrecy {x:g}y + migration {migw} {'>' if hndl else '<='} "
-               f"{ytc:.1f}y to CRQC planning year {crqc_year} - "
-               + ("traffic recorded today is at risk (harvest-now-decrypt-later)" if hndl else "within margin"))
+        why = (f"Data secrecy {_years(x)} plus migration {migw} is {'more than' if hndl else 'not more than'} the "
+               f"{ytc:.1f} years to the CRQC planning year {crqc_year} (Mosca). "
+               + ("An attacker can record traffic today and decrypt it later (harvest-now-decrypt-later)."
+                  if hndl else "The data is within the margin."))
         return min(1.0, (x + mig) / ytc), hndl, why
     y = attrs["asset_lifetime_years"]
     weight = 1.0 if f.function in ("firmware-signing", "pki-ca") else 0.8 if f.function == "code-signing" else 0.6
     late = y + mig > ytc
-    why = (f"Signatures/trust must outlive {y:g}y asset life + {migw} migration vs {ytc:.1f}y to {crqc_year}"
-           + (" - forgery window opens before replacement" if late else ""))
+    why = (f"The signatures must stay trusted for the asset life of {_years(y)} plus migration {migw}. That is "
+           f"{'more than' if late else 'not more than'} the {ytc:.1f} years to {crqc_year}."
+           + (" An attacker can forge signatures before the replacement is complete." if late else ""))
     return min(1.0, (y + mig) / ytc) * weight, False, why
 
 
@@ -278,15 +285,16 @@ def score_finding(f: Finding, attrs: Dict[str, Any], profile: str, as_of: date, 
     score = 100.0 * q * base * conf * reg
     why: List[str] = []
     if f.status == CLASSICALLY_BROKEN:
-        why.append("Classically broken today - exploitable without a quantum computer")
+        why.append("A classical attack breaks this today. The attack needs no quantum computer.")
         if (f.confidence == "high" and f.function != "integrity") or triage == "confirmed":
             score = max(score, 82.0)
         else:
             # MD5/SHA-1 is often a cache key or ETag: keep it visible (P2) until triage confirms a security use
             score = max(score, TIER_MIN["P2"])
-            why.append("Security use not confirmed - floored at P2; `annotate --triage confirmed` raises it to P0")
+            why.append("The security use is not confirmed, so the minimum tier is P2. "
+                       "`annotate --triage confirmed` raises it to P0.")
     elif f.status == QUANTUM_VULNERABLE:
-        why.append(f"Quantum-vulnerable {f.algorithm} ({f.primitive}, {f.function})")
+        why.append(f"A quantum computer can break {f.algorithm} ({f.primitive}, {f.function}).")
         flag = f.extra.get("nsa_flagged")
         if flag:
             # NSA PP-26-4956 names these for inventory alongside undisclosed "Frontier SI" results: at risk now.
@@ -298,49 +306,54 @@ def score_finding(f: Finding, attrs: Dict[str, Any], profile: str, as_of: date, 
             if f.confidence == "low" and triage != "confirmed":
                 floor = TIER_MIN["P2"]
             score = max(score, floor)
-            why.append(f"NSA PP-26-4956 names {flag}: treated as at risk now, not only after a quantum computer "
-                       f"- floored at {_tier(floor)}"
-                       + (", not P0: recorded traffic also needs a second secret (below)" if second else ""))
+            why.append(f"NSA PP-26-4956 names {flag}. The audit treats it as a risk today, not only after a quantum "
+                       f"computer exists. The minimum tier is {_tier(floor)}."
+                       + (" It is not P0, because the recorded traffic also needs a second secret (see below)."
+                          if second else ""))
         if (f.function == "pki-ca" and f.algorithm.upper() == "RSA" and f.key_size and f.key_size < 3072):
             score = max(score, TIER_MIN["P1"])
-            why.append(f"RSA-{f.key_size} CA: NSA PP-26-4956 asks for RSA-3072 or P-384 as the base size for roots "
-                       "(RSA-2048 only where legacy requires it) - floored at P1")
+            why.append(f"The CA key is RSA-{f.key_size}. NSA PP-26-4956 asks for RSA-3072 or P-384 as the base size "
+                       "for roots (RSA-2048 only where legacy systems require it). The minimum tier is P1.")
     elif f.status == PQ_NONCOMPLIANT:
-        why.append(f"{f.algorithm} is NIST post-quantum but not CNSA 2.0 parameters")
+        why.append(f"{f.algorithm} is a NIST post-quantum algorithm, but its parameters are not CNSA 2.0 "
+                   "parameters.")
     elif f.status == PQ_PRESTANDARD:
-        why.append(f"{f.algorithm} is a pre-standard PQ draft - not interoperable with FIPS 203/204")
+        why.append(f"{f.algorithm} is a pre-standard post-quantum draft. It does not interoperate with FIPS 203 or "
+                   "FIPS 204.")
     elif f.status == WEAK_SYMMETRIC:
-        why.append(f"{f.algorithm} below CNSA 2.0 strength (AES-256 / SHA-384+ required)")
+        why.append(f"{f.algorithm} is below CNSA 2.0 strength. CNSA 2.0 requires AES-256 and SHA-384 or larger.")
     elif f.status == UNKNOWN and f.rule_id in HANDWRITTEN_RULES:
         # like an unconfirmed weak hash: keep it visible until someone has reviewed and replaced it
         score = max(score, TIER_MIN["P2"])
-        why.append(f"Hand-written {f.algorithm} arithmetic, not a vetted library: unreviewed for side channels and "
-                   "fixed in application code (no crypto agility) - floored at P2")
+        why.append(f"Hand-written {f.algorithm} arithmetic is in the application code, not in a vetted library. "
+                   "Nobody reviewed it for side channels, and it has no cryptographic agility. The minimum tier is "
+                   "P2.")
     elif f.status == UNKNOWN:
-        why.append("Cryptography undetermined - must be inventoried")
+        why.append("The audit cannot identify the cryptography. Add it to the inventory.")
     elif prereq:
-        why.append("Storage sized for classical keys or signatures: widen it before the post-quantum change that "
-                   "needs it (it exposes nothing itself)")
+        why.append("The storage is sized for classical keys or signatures. Widen it before the post-quantum change "
+                   "that needs it. The storage itself exposes nothing.")
     if hygiene:
         score = max(score, 75.0)
-        why.insert(0, "Private key committed to source control - rotate and purge regardless of algorithm")
+        why.insert(0, "A private key is committed to source control. Rotate the key and purge it, whatever the "
+                      "algorithm.")
     if hwhy:
         why.append(hwhy)
     if attrs["exposure"] != "unknown":
-        why.append(f"Exposure: {attrs['exposure']}")
+        why.append(f"Exposure: {attrs['exposure']}.")
     else:
-        why.append("Exposure unknown (scored as 0.6) - set it in .pqc/context.json")
+        why.append("The exposure is unknown, so the score uses 0.6. Set the exposure in .pqc/context.json.")
     if attrs["criticality"] != "unknown":
-        why.append(f"Criticality: {attrs['criticality']}")
-    why.append(f"Deadline {deadline}: {dlabel}")
+        why.append(f"Criticality: {attrs['criticality']}.")
+    why.append(f"Deadline {deadline}: {dlabel}.")
     if f.confidence != "high":
-        why.append(f"Detection confidence {f.confidence} - verify")
+        why.append(f"The detection confidence is {f.confidence}. Verify the finding.")
     if f.in_test or triage == "test_only":
         score = min(score * 0.35, TIER_MIN["P2"] - 1)
         hndl = False                                   # test keys protect no recorded production traffic
-        why.append("Test, fixture or documentation path - capped at P3")
+        why.append("The path holds test, fixture or documentation code. The maximum tier is P3.")
     if triage == "accepted_risk":
-        why.append("Risk accepted (track in POA&M; re-review before deadline)")
+        why.append("The risk is accepted. Track it in the POA&M and review it again before the deadline.")
     score = round(min(100.0, score), 1)
     out.update(score=score, tier=_tier(score), hndl=hndl, rationale=why,
                factors={k: round(v, 3) for k, v in
@@ -378,8 +391,9 @@ def _receiving_keys(findings: Sequence[Finding]) -> List[GroupKey]:
 def _merged_note(old: GroupKey, moved: List[Finding], survives: bool) -> str:
     locs = sorted({f.path for f in moved})
     shown = ", ".join(locs[:3]) + (f" (+{len(locs) - 3} more)" if len(locs) > 3 else "")
-    return (f"Same resource and problem also reported by {source_label(source_of(moved[0]))}: {old[0]} at {shown}"
-            + (f"; its other locations stay in {_iid(old)}" if survives else f" (merged from {_iid(old)})"))
+    by = source_label(source_of(moved[0]))
+    return (f"{by[:1].upper() + by[1:]} also reports the same resource and problem: {old[0]} at {shown}"
+            + (f". Its other locations stay in {_iid(old)}." if survives else f" (merged from {_iid(old)})."))
 
 
 def _recorded_issue(by_finding: Dict[str, Dict[str, Any]], items: Sequence[Tuple[Any, ...]]) -> Dict[str, Any]:
@@ -398,10 +412,12 @@ def _annotated_target(value: Any, planned: str, deadline: str, rationale: List[s
     try:
         wanted = date.fromisoformat(str(value)).isoformat()
     except ValueError:
-        rationale.append(f"Annotated target date {str(value)[:20]!r} is not YYYY-MM-DD - ignored")
+        rationale.append(f"The annotated target date {str(value)[:20]!r} is not in the YYYY-MM-DD format. The audit "
+                         "ignores it.")
         return planned
     if wanted > deadline:
-        rationale.append(f"Annotated target date {wanted} is after the {deadline} deadline - planned for the deadline")
+        rationale.append(f"The annotated target date {wanted} is after the {deadline} deadline. The plan uses the "
+                         "deadline.")
         return deadline
     return wanted
 
@@ -490,7 +506,7 @@ def score_all(target: str, inventories: Sequence[Dict[str, Any]], profile: Optio
         rationale += [_merged_note(k, [x[0] for x in items if x[3] == k], k in groups) for k in moved]
         tier = _tier(score)
         if ia.get("tier") in TIERS and ia["tier"] != tier:
-            rationale.append(f"Tier set to {ia['tier']} by annotation (scored {tier})")
+            rationale.append(f"An annotation sets the tier to {ia['tier']}. The score gives {tier}.")
             tier = ia["tier"]
             for _f, r, _a, _k in items:                # exports and SARIF read the finding's tier
                 r["tier"] = tier

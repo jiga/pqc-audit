@@ -93,9 +93,9 @@ def _cert_findings(info: Dict[str, Any], rel: str, line: int, label: str,
     exp = info.get("not_after", "")
     expired = bool(exp) and exp < (as_of or date.today().isoformat())
     size = info.get("key_size")
-    ev = (f"CN={subj}; issuer={issuer}; key={alg}{'-' + str(size) if size and alg == 'RSA' else ''}"
-          f"{' ' + str(info.get('curve')) if info.get('curve') else ''}; sig={info.get('signature_algorithm')}; "
-          f"expires={exp}{' (EXPIRED)' if expired else ''}{'; CA' if is_ca else ''}")
+    ev = (f"CN={subj}, issuer={issuer}, key={alg}{'-' + str(size) if size and alg == 'RSA' else ''}"
+          f"{' ' + str(info.get('curve')) if info.get('curve') else ''}, sig={info.get('signature_algorithm')}, "
+          f"expires={exp}{' (EXPIRED)' if expired else ''}{', CA' if is_ca else ''}")
     extra = {k: info.get(k) for k in ("subject_cn", "issuer_cn", "not_before", "not_after", "is_ca", "self_signed",
                                       "signature_algorithm", "fingerprint_sha256", "key_oid") if info.get(k) is not None}
     extra["expired"] = expired
@@ -132,7 +132,7 @@ def _key_findings(info: Dict[str, Any], rel: str, line: int, label: str, functio
     override = None
     if alg in ("unknown", "", "RSA/ECC"):
         override = {"status": UNKNOWN, "nist_pq_safe": False, "cnsa2_compliant": False,
-                    "note": "Encrypted or unrecognised key - inspect manually"}
+                    "note": "Encrypted or unrecognized key. Inspect it manually"}
     f = make_finding(rule_id="KEY-PRIVATE-IN-REPO" if private else ("CSR-KEY" if ktype == "csr" else "KEY-PUBLIC"),
                      category="key", title=title, algorithm=alg, primitive=prim, function=func, path=rel, line=line,
                      snippet=f"-----BEGIN {label}-----", key_size=size, curve=info.get("curve"),
@@ -223,10 +223,10 @@ def _xkey_findings(text: str, rel: str) -> List[Finding]:
                     + (f"depth {low}" if len(depths) == 1 else f"depths {low} to {high}")
                     + (f", {hardened} under a hardened step" if hardened else "") + ". ")
         if published:
-            evidence += "Published test key (BIP-32 or BIP-39 specification): it protects nothing. "
+            evidence += "Published test key (BIP-32 or BIP-39 specification). It protects nothing. "
         elif testnet:
             # the coins are worthless, but a testnet key is the mainnet key with four other version bytes
-            evidence += "Testnet coins have no value; confirm the seed is not used on mainnet. "
+            evidence += "Testnet coins have no value. Confirm that the seed is not used on mainnet. "
         evidence += (f"Line{'' if len(lines) == 1 else 's'} {', '.join(map(str, lines))}"
                      + (" ..." if n > len(lines) else ""))
         f = make_finding(
@@ -293,7 +293,7 @@ def scan_material(text: str, rel: str) -> List[Finding]:
             evidence=f"{m.group(1)} SHA256:{info.get('fingerprint_sha256', '')[:16]}...", fix_type="config",
             remediation="ssh-keys", nsa_action=5,
             status_override={"status": CLASSICALLY_BROKEN, "nist_pq_safe": False, "cnsa2_compliant": False,
-                             "note": "DSA-1024 / RSA < 2048"} if broken else None,
+                             "note": "DSA-1024 or RSA below 2048 bits"} if broken else None,
             extra={"fingerprint_sha256": info.get("fingerprint_sha256")}))
     for m, crv, jalg in _jwk_keys(text):
         line = text.count("\n", 0, m.start()) + 1
@@ -334,7 +334,7 @@ def scan_binary_material(data: bytes, rel: str) -> List[Finding]:
             rule_id="KEYSTORE-OPAQUE", category="key", title=f"{kind} keystore (contents not inspected)",
             algorithm="unknown", primitive="signature", function="authentication", path=rel, line=1,
             snippet=rel.rsplit("/", 1)[-1], fix_type="cert-reissue", remediation="keystore-inventory", nsa_action=1,
-            evidence="Password-protected container - list entries with keytool -list -v / openssl pkcs12 -info",
+            evidence="Password-protected container. List the entries with keytool -list -v or openssl pkcs12 -info",
             status_override={"status": UNKNOWN, "nist_pq_safe": False, "cnsa2_compliant": False,
-                             "note": "Opaque keystore - inventory required"}, confidence="medium")]
+                             "note": "Opaque keystore. Make an inventory of its entries"}, confidence="medium")]
     return []

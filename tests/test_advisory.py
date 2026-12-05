@@ -215,7 +215,8 @@ class Floors(unittest.TestCase):
                 self.assertEqual((p["tier"], p["hndl"]), ("P1", False))
                 self.assertEqual((c["tier"], c["hndl"]), ("P0", True))
                 self.assertTrue(any("not P0" in w for w in p["rationale"]))
-                self.assertTrue(any(w.startswith("Not harvest-now-decrypt-later exposed") and "auth secret" in w
+                self.assertTrue(any(w.startswith("This key exchange alone has no harvest-now-decrypt-later exposure")
+                                    and "auth secret" in w
                                     for w in p["rationale"]))
                 self.assertLess(p["factors"]["H"], c["factors"]["H"])
 

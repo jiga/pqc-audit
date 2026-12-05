@@ -8,9 +8,15 @@
 
 ## Summary
 
-OpenSSH already uses post-quantum key exchange by default: mlkem768x25519-sha256 (ML-KEM-768, the NIST FIPS 203 standard, combined with classical X25519) comes first in both the client and the server lists, and sntrup761x25519 second. Readiness under the NIST profile is still 14/100, because most of OpenSSH's public-key code is authentication, and that is still classical: host, user and certificate keys, FIDO security keys, PKCS#11 tokens and the developers' commit-signing keys all use Ed25519, ECDSA or RSA. The one act-now item is the classical fallback: a peer that supports neither post-quantum method gets curve25519, ECDH or, on the client side, finite-field Diffie-Hellman, and traffic recorded from those sessions could be decrypted by a future quantum computer. Post-quantum authentication is available but not yet preferred: ssh-keygen -A and sshd already create and load an ML-DSA-44 + Ed25519 host key, yet it comes last in the default order and its format follows an Internet-Draft. Security keys cannot follow in software: FIDO authenticators offer only P-256 and Ed25519, so moving them needs new hardware. Under CNSA 2.0, which applies to US national security systems, none of the defaults qualify: OpenSSH has no ML-KEM-1024 key exchange, and its ML-DSA key is ML-DSA-44 rather than ML-DSA-87. Decisions to take: the fallback rate, measured with the existing non-post-quantum warning, at which classical key exchange leaves the defaults; when ML-DSA-44 + Ed25519 moves ahead of Ed25519 and becomes ssh-keygen's default; and whether to add CNSA-grade methods for national-security users. This is a migration plan, not a vulnerability report: the effort figures cover this repository only, and the deployed base of older clients and servers is the long pole.
+OpenSSH already uses post-quantum key exchange by default. The method mlkem768x25519-sha256 (ML-KEM-768, the NIST FIPS 203 standard, combined with classical X25519) is first in the client list and the server list, and sntrup761x25519 is second. Readiness under the NIST profile is still 14/100, because most of the public-key code in OpenSSH is authentication, and that code is still classical. Host, user and certificate keys, FIDO security keys, PKCS#11 tokens and the developers' commit-signing keys all use Ed25519, ECDSA or RSA. The six P0 issues (due by 2027-03-03) are one problem, the classical fallback for a peer that supports neither post-quantum method. That peer gets curve25519, ECDH or, on the client side, finite-field Diffie-Hellman, and a future quantum computer can decrypt traffic recorded from those sessions.
 
-**What is at risk.** Symmetric encryption at AES-256 and SHA-2/SHA-3 hashing are not at risk from quantum computers. The exposure is in public-key cryptography: key exchange, where recorded traffic can be decrypted later, and long-lived signatures and trust anchors (CAs, code and firmware signing, SSH keys).
+- Decide the fallback rate at which classical key exchange leaves the defaults. Measure that rate with the existing non-post-quantum warning.
+- Decide when ML-DSA-44 + Ed25519 moves ahead of Ed25519 and becomes the default of ssh-keygen. Post-quantum authentication is available, because ssh-keygen -A and sshd already create and load an ML-DSA-44 + Ed25519 host key. That key is last in the default order, so it is not yet preferred, and its format follows an Internet-Draft.
+- Security keys cannot move with a software change. FIDO authenticators offer only P-256 and Ed25519, so the move needs new hardware.
+- Decide whether to add CNSA-grade methods for national-security users. Under CNSA 2.0, which applies to US national security systems, no default qualifies. OpenSSH has no ML-KEM-1024 key exchange, and its ML-DSA key is ML-DSA-44 and not ML-DSA-87.
+- This is a migration plan and not a vulnerability report. The effort of about 30.9 person-weeks covers this repository only. The deployed base of older clients and servers is the slowest part of the migration.
+
+**What is at risk.** A quantum computer does not break AES-256, SHA-2 or SHA-3. It breaks public-key cryptography. The first risk is key exchange. An attacker can record traffic today and decrypt it later. The second risk is signatures and trust anchors that stay in use for years. Examples are CA certificates, code-signing keys, firmware-signing keys and SSH keys.
 
 ## Top risks
 
@@ -27,10 +33,10 @@ OpenSSH already uses post-quantum key exchange by default: mlkem768x25519-sha256
 
 ## Decisions needed
 
-1. Authorise change windows for the 6 P0 issue(s) in the next 90 days.
-2. Approve the programme: about 30.9 person-weeks, with owners named for each workstream and tier targets as plan dates.
-3. Commission an inventory of hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report covers code, configuration and any infrastructure scanned, not vendor equipment.
-4. Review and sign the 2 accepted-risk POA&M entries.
+1. Approve change windows for the 6 P0 issues in the next 90 days.
+2. Approve the program of about 30.9 person-weeks. Name an owner for each workstream.
+3. Start an inventory of the hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report does not cover them.
+4. Review and sign the 2 accepted-risk entries in the POA&M.
 
 ## Key dates
 
@@ -39,4 +45,4 @@ OpenSSH already uses post-quantum key exchange by default: mlkem768x25519-sha256
 - 2030-12-31: NIST IR 8547: quantum-vulnerable public key (RSA, ECDSA, EdDSA, ECDH, DH) deprecated
 - 2035-12-31: NIST IR 8547: quantum-vulnerable public key disallowed
 
-Full detail: `executive.html` / `engineering.html` / `PQC_REMEDIATION_PLAN.md`.
+The full detail is in `executive.html`, `engineering.html` and `PQC_REMEDIATION_PLAN.md`.

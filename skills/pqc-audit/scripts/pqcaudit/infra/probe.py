@@ -249,9 +249,9 @@ class ProbeCollector(Collector):
         rejected = [g for g in PQ_GROUPS if not rec["groups"].get(g)]
         classical = bool(rec["groups"].get("classical"))
         cls = classify_group_list(" ".join(accepted))
-        detail = (f"accepts {', '.join(accepted) or 'no ML-KEM group'}; rejects {', '.join(rejected) or 'none'}; "
-                  f"classical groups {'accepted' if classical else 'refused'}"
-                  + (f"; server prefers {rec['preferred_group']}" if rec.get("preferred_group") else ""))
+        detail = (f"Accepts {', '.join(accepted) or 'no ML-KEM group'}. Rejects {', '.join(rejected) or 'none'}. "
+                  f"Classical groups {'accepted' if classical else 'refused'}"
+                  + (f". Server prefers {rec['preferred_group']}" if rec.get("preferred_group") else ""))
         if rec["versions"].get("TLSv1.3") or rec["versions"].get("TLSv1.2"):
             alg = accepted[0] if accepted else "ECDHE (classical)"
             self.add("PROBE-TLS-KEX", dict(
@@ -306,7 +306,8 @@ class ProbeCollector(Collector):
         res, comp = f"endpoint:{host}:{port}", f"endpoint:{host}"
         kex = ",".join(rec["kex"])
         for d in _ssh_kex_findings(kex):
-            d["evidence"] = f"server offers KEX {kex[:160]}" + (f" ({rec['software']})" if rec.get("software") else "")
+            d["evidence"] = (f"server offers key exchange {kex[:160]}"
+                             + (f" ({rec['software']})" if rec.get("software") else ""))
             self.add("PROBE-SSH-KEX", d, res, comp, category="endpoint", action=5, host=host,
                      snippet=f"{host}:{port} ssh kex", extra={"software": rec.get("software")})
         for d in _ssh_hostkey_findings(",".join(rec["hostkeys"])):

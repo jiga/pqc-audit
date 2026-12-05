@@ -58,7 +58,7 @@ class Tiers(unittest.TestCase):
     def test_committed_private_key_at_least_p1(self):
         i = next(i for i in self.scored["issues"] if any(f["path"] == "certs/server.key" for f in i["findings"]))
         self.assertIn(i["tier"], ("P0", "P1"))
-        self.assertTrue(any("Private key committed" in r for r in i["rationale"]))
+        self.assertTrue(any("private key is committed" in r for r in i["rationale"]))
 
     def test_every_issue_has_plan_fields(self):
         for i in self.scored["issues"]:
@@ -206,7 +206,7 @@ class TriageSemantics(unittest.TestCase):
         after = score(self.repo.path)
         i = issue(after, "PY-WEAK-HASH")
         self.assertEqual(i["tier"], "P3")
-        self.assertTrue(any("by annotation" in r for r in i["rationale"]))
+        self.assertTrue(any("An annotation sets the tier" in r for r in i["rationale"]))
         ids = {f["id"] for f in i["findings"]}
         self.assertEqual({f["extra"]["risk"]["tier"] for f in after["findings"] if f["id"] in ids}, {"P3"})
         self.assertEqual(after["summary"]["issues_by_tier"]["P3"], scored["summary"]["issues_by_tier"]["P3"] + 1)
@@ -235,7 +235,7 @@ class TriageSemantics(unittest.TestCase):
         self.assertEqual(after[b["id"]]["target_date"], b["deadline"])
         self.assertTrue(any("after the" in r for r in after[b["id"]]["rationale"]))
         self.assertEqual(after[c["id"]]["target_date"], c["target_date"])
-        self.assertTrue(any("not YYYY-MM-DD" in r for r in after[c["id"]]["rationale"]))
+        self.assertTrue(any("not in the YYYY-MM-DD format" in r for r in after[c["id"]]["rationale"]))
 
     def test_test_material_is_not_hndl_exposed(self):
         src = os.path.join(self.repo.path, "py", "crypto_util.py")

@@ -74,7 +74,8 @@ class LeadTime(unittest.TestCase):
                 self.assertGreater(i["score"], prev["score"])
                 self.assertEqual(i["fix_type"], fix)                    # the work itself is unchanged
                 self.assertEqual(i["target_date"], base["target_date"])
-                self.assertTrue(any(f"migration {MIGRATION_YEARS[lead]:g}y ({upg} component)" in r
+                years = f"{MIGRATION_YEARS[lead]:g} year" + ("" if MIGRATION_YEARS[lead] == 1 else "s")
+                self.assertTrue(any(f"migration {years} ({upg} component)" in r
                                     for r in i["rationale"]), i["rationale"])
                 prev = i
         firmware = self.nginx("firmware-updatable")
@@ -90,7 +91,7 @@ class LeadTime(unittest.TestCase):
         self.assertIsNotNone(mv["issue"])
         self.assertEqual(mv["issue"]["context"]["upgradeability"], "hardware-fixed")
         self.assertEqual(mv["y"], MIGRATION_YEARS["hardware"])
-        self.assertTrue(any(f"migration {mv['y']:g}y (hardware-fixed component)" in r
+        self.assertTrue(any(f"migration {mv['y']:g} years (hardware-fixed component)" in r
                             for r in mv["issue"]["rationale"]))
 
 

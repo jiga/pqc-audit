@@ -253,6 +253,13 @@
   one. Pin runner images where a version matrix depends on them. Treat a plugin-root CLAUDE.md as unsupported: keep
   contributor context in `.claude/CLAUDE.md`, with imports relative to that file.
 
+## 2026-12-03 — A graphic about someone else's project leads with dates and actions, not the score
+- Pattern: the first Bitcoin Core infographic set "0/100" in display type in the header. The user said not to
+  highlight the audit score.
+- Rule: in a graphic about a third-party project, lead with what to do and by when, and keep the score out of the
+  headline and out of display type. Tier counts are enough. My reading of why, not the user's words: a large low
+  score reads as a verdict on the project, and for Bitcoin Core the number says less than the dates do.
+
 ## 2026-12-03 — When the source names a check the scanner could run, plan the rule, not a follow-up
 - Pattern: my first plan for the pqc101.com learnings put "storage sized for classical keys" into docs and deferred the
   detection rule as a follow-up. The user rejected the plan: "include storage sized for classical keys".
@@ -267,3 +274,51 @@
 - Rule: CSS beats SVG presentation attributes. Give charts their default font size on the `<svg>`, where text
   inherits it, never on `text`. After changing a report, read the rendered PDF pages and check that the headline
   numbers really are large.
+
+## 2026-12-04 — A reply under someone else's post is one joke, "free" and the link, not a pitch
+- Pattern: asked for a humorous reply to a large account's post that plugs the repo, I wrote replies that carried the
+  licence tiers ("free for personal use, OSS and companies under $10M") and feature claims (read-only, deadlines,
+  NSA mapping). The user: "don't try to sell, just say OSS and free also make this witty".
+- Rule: a reply has room for one idea. Lead with the joke, say it is free in two or three words, give the link, stop.
+  No feature list, no licence terms, no "second opinion" framing. Save the detail for the repo's README.
+- My interpretation: the short form of the licence must still be true. The LICENSE says "source-available ... not an
+  open-source license", so the short form is "free, source on GitHub" or "free for open source", and I flag it once
+  if asked to write "OSS" as a description of the tool.
+
+## 2026-12-04 — Slogan copy reads as AI slop; write the way the source wrote
+- Pattern: the Bitcoin block-tower infographic led with "Right plan. Wrong block." and "Six blocks to swap, with the
+  tower standing." The user: "full copy looks like AI slop, make it so it looks like satoshi is explaining it".
+- Rule: no two-beat slogans, no "X, with Y" kickers, no "here's what". Write flat statements and conditionals in the
+  register of the person being discussed (for Satoshi: "if it happens gradually, we can still transition"), and let a
+  primary source carry the argument when one exists. Here the July 2010 "Major Meltdown" reply answers the quantum
+  question directly, so the graphic is built on it.
+- My interpretation: "looks like Satoshi is explaining it" means his real words and his plain register. Never invent
+  words and present them as his: one short real quote with its date and thread, everything else visibly ours.
+
+## 2026-12-04 — An attack path in a diagram states what the attacker must already hold
+- Pattern: the xpub explainer showed "another way in": break a spent child key, then subtract its offset to get the
+  parent. The user: "not possible as I_L(i) not public?" The offset needs the chain code, so the path only works for
+  someone holding the xpub, and that person can attack the parent key directly. The box was true but redundant, and
+  it read as if anyone watching the chain could do it.
+- Rule: for every attack step, name the input it needs and who has it. Drop a path that adds nothing under the
+  diagram's own assumption, or show the case where it does matter (here the classical one: a leaked child private
+  key plus the xpub gives the parent, with no quantum computer).
+
+## 2026-12-04 — A claim corrected in one artifact is corrected at its source too
+- Pattern: the user caught a redundant attack path in the xpub diagram. The diagram had inherited it from the skill:
+  the `hd-wallet` playbook, `SKILL.md`, the baseline reference and the Bitcoin Core example all said "an xpub and one
+  broken key under it". I fixed the image only, and the user had to ask "skill to analyze needs fix right?" The
+  example also called derivation "consensus-bound", which is wrong: BIP-32 is a wallet standard.
+- Rule: when a claim turns out to be wrong or imprecise, grep the repo for the same sentence before closing the
+  thread, and name every place it lives (engine text, references, tests, generated examples). Report them in the
+  same turn as the first fix.
+
+## 2026-12-05 — Rewritten text grows: check page fit after each change to shared engine text
+- Pattern: the controlled-English rewrite turned one long sentence into two or three short ones. The text grew,
+  and three times a section moved to a new page: the Bitcoin Core "Why now" page (8 to 9 pages), and the "Where we
+  stand" table in acme-health, acme-payments and tailscale. I found it only after a full rebuild of all 8 examples.
+- Rule: engine sentences that every report shares (deks, captions, the Mosca text, the decisions) decide the page
+  breaks. After a change to one of them, rebuild the smallest and the largest example and compare the page count
+  of each PDF with `git show HEAD:<pdf>` before the next change. Shorten the engine sentence, not the layout.
+- Short sentences are not the same as more words. In controlled English, cut the extra clause before you split
+  the sentence.

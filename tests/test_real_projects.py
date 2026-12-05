@@ -203,7 +203,7 @@ class Scoring(unittest.TestCase):
         f = scan_code('"sntrup761x25519-sha512"\n', "kex.c", ["c"])[0]
         r = score_finding(f, self.ATTRS, "nist", date.fromisoformat(AS_OF), 2030)
         self.assertFalse(r["hndl"])
-        self.assertTrue(any("not harvest-now-decrypt-later" in w for w in r["rationale"]), r["rationale"])
+        self.assertTrue(any("no harvest-now-decrypt-later exposure" in w for w in r["rationale"]), r["rationale"])
 
     def test_nist_profile_counts_ml_kem_768_as_pq_safe(self):
         f = make_finding(rule_id="T", category="code", title="t", algorithm="ML-KEM-768", primitive="kem",
@@ -263,12 +263,12 @@ class Narratives(unittest.TestCase):
             s, plan = self.build("nist", narrative)
             html = render_executive(s, plan, build_charts(s, plan))
             md = summary_md(s, plan)
-            self.assertEqual(html.count("AES-256 and SHA-2/SHA-3 hashing are not at risk"), 1, narrative)
+            self.assertEqual(html.count("A quantum computer does not break AES-256, SHA-2 or SHA-3"), 1, narrative)
             self.assertEqual(md.count(RISK_CONTEXT), 1, narrative)
             self.assertLess(md.index(RISK_CONTEXT), md.index("## Top risks"))
 
     def test_procurement_decision_follows_the_profile(self):
-        for profile, want, unwanted in (("nist", "FIPS 203/204 support", "CNSA"),
+        for profile, want, unwanted in (("nist", "support for FIPS 203 and FIPS 204", "CNSA"),
                                         ("cnsa2", "CNSA 2.0", None), ("eo14412", "EO 14412", "CNSA")):
             s, plan = self.build(profile, {}, remediation="runtime-upgrade")  # a runtime to buy or upgrade
             text = " ".join(decisions(s, plan))
@@ -286,8 +286,8 @@ class Narratives(unittest.TestCase):
                                ("engineering", render_engineering(s, plan, ch)),
                                ("plan", render_plan_md(s, plan))):
                 with self.subTest(extra=bool(extra), output=name):
-                    self.assertEqual(text.count("Web Push's auth secret"), want)
-                    self.assertEqual(text.count("for their key exchange on internet"), 1)
+                    self.assertEqual(text.count("the Web Push auth secret"), want)
+                    self.assertEqual(text.count("key exchange on an internet-facing or partner-facing component"), 1)
 
     def test_engineering_notes_render_escaped_markdown(self):
         s, plan = self.build("nist", {"engineering": "Scope: **libssh** only.\n\n- read `kex.c`\n- <script>x</script>"})
@@ -296,6 +296,28 @@ class Narratives(unittest.TestCase):
         self.assertIn("<li>read <code>kex.c</code></li>", html)
         self.assertIn("&lt;script&gt;", html)
         self.assertNotIn("<script>x", html)
+
+    @staticmethod
+    def lede(html):
+        start = html.index('<div class="lede">')
+        return html[start:html.index("</div>", start)]
+
+    def test_executive_lede_renders_a_list_of_decisions(self):
+        """The report guide asks for a lead paragraph, then one list of decisions: the lede must show the list."""
+        s, plan = self.build("nist", {"executive": "Readiness is **12/100**.\n\n- Fund the PKI work.\n- Accept `x`."})
+        lede = self.lede(render_executive(s, plan, build_charts(s, plan)))
+        self.assertIn("<p>Readiness is <strong>12/100</strong>.</p>", lede)
+        self.assertIn("<ul><li>Fund the PKI work.</li><li>Accept <code>x</code>.</li></ul>", lede)
+        self.assertNotIn("<p><ul>", lede)
+        self.assertNotIn("<p><p>", lede)
+
+    def test_executive_lede_without_a_narrative_keeps_the_engine_text(self):
+        s, plan = self.build("nist", {})
+        lede = self.lede(render_executive(s, plan, build_charts(s, plan)))
+        self.assertTrue(lede.startswith('<div class="lede"><p>We made an inventory'), lede[:120])
+        self.assertIn("<b>", lede)                     # the engine's own HTML is not escaped again
+        self.assertNotIn("&lt;b&gt;", lede)
+        self.assertNotIn("(s)", lede)
 
 
 @unittest.skipUnless(HAS_OPENSSL, "openssl not available")

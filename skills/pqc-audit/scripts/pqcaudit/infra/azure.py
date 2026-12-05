@@ -78,8 +78,9 @@ class AzureCollector(Collector):
             else:
                 ds = [dict(algorithm="TLS1.0", primitive="protocol", function="transport", remediation="legacy-tls",
                            title="App Gateway has no explicit SSL policy", confidence="medium",
-                           evidence="no sslPolicy: older gateways default to AppGwSslPolicy20150501 (TLS 1.0+)",
-                           status_override=unknown("default policy depends on API version - set an explicit policy"))]
+                           evidence="No sslPolicy. Older gateways default to AppGwSslPolicy20150501 (TLS 1.0+)",
+                           status_override=unknown("The default policy depends on the API version. Set an explicit "
+                                                   "policy"))]
             for d in ds:
                 self.add("AZURE-APPGW-TLS-POLICY", d, res, self.comp(rg), snippet=f"sslPolicy={pname or json.dumps(pol)[:80]}",
                          exposure=exp)
@@ -115,9 +116,9 @@ class AzureCollector(Collector):
             return dict(algorithm="ECDH", primitive="key-agreement", function="key-establishment",
                         remediation="cloud-tls-policy", confidence="low",
                         title="Front Door domain key exchange not confirmed post-quantum",
-                        evidence=f"tlsSettings: {shown} - probe to confirm",
-                        status_override=unknown("key-exchange policy not readable - probe the domain to confirm the "
-                                                "negotiated group"))
+                        evidence=f"tlsSettings: {shown}. Probe the domain to confirm",
+                        status_override=unknown("The key-exchange policy is not readable. Probe the domain to confirm "
+                                                "the negotiated group"))
         d = _groups_findings(groups)[0]
         d.update(title=f"Front Door key-exchange policy {pol}", remediation="cloud-tls-policy",
                  evidence=f"serverTlsGroupPolicy={pol}: {groups}"[:200])

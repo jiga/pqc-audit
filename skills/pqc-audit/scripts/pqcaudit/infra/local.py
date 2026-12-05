@@ -20,21 +20,24 @@ V = Tuple[int, ...]
 # name, argv, version regex, NIST-PQ minimum, CNSA-2.0 minimum (None = never), what the minimum brings
 RUNTIMES: List[Tuple[str, List[str], str, V, Optional[V], str]] = [
     ("OpenSSL", ["openssl", "version"], r"OpenSSL (\d+)\.(\d+)\.(\d+)", (3, 5, 0), (3, 5, 0),
-     "OpenSSL 3.5+: ML-KEM/ML-DSA/SLH-DSA, hybrid TLS groups incl. SecP384r1MLKEM1024 (X25519MLKEM768 default)"),
+     "OpenSSL 3.5+ has ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups, including SecP384r1MLKEM1024 "
+     "(X25519MLKEM768 is the default)"),
     ("OpenSSH", ["ssh", "-V"], r"OpenSSH_(\d+)\.(\d+)", (9, 9), None,
-     "OpenSSH 9.9+: mlkem768x25519-sha256 (default from 10.0); 10.6+: ssh-mldsa44-ed25519 PQ host/user keys; "
-     "upstream OpenSSH has no ML-KEM-1024 (CNSA 2.0) KEX"),
+     "OpenSSH 9.9+ has mlkem768x25519-sha256 (the default from 10.0). OpenSSH 10.6+ has ssh-mldsa44-ed25519 "
+     "post-quantum host and user keys. Upstream OpenSSH has no ML-KEM-1024 (CNSA 2.0) key exchange"),
     ("Go", ["go", "version"], r"go(\d+)\.(\d+)(?:\.(\d+))?", (1, 24), (1, 26),
-     "Go 1.24+: crypto/mlkem + X25519MLKEM768 default; 1.26+: SecP384r1MLKEM1024; 1.27+: crypto/mldsa"),
+     "Go 1.24+ has crypto/mlkem and X25519MLKEM768 as the default. Go 1.26+ adds SecP384r1MLKEM1024. "
+     "Go 1.27+ adds crypto/mldsa"),
     ("Java", ["java", "-version"], r'version "(\d+)(?:\.(\d+))?', (27,), (27,),
-     "JDK 24+: ML-KEM/ML-DSA APIs (JEP 496/497); JDK 27+: hybrid TLS groups (JEP 527)"),
+     "JDK 24+ has ML-KEM and ML-DSA APIs (JEP 496 and 497). JDK 27+ adds hybrid TLS groups (JEP 527)"),
     ("Node.js", ["node", "--version"], r"v(\d+)\.(\d+)\.(\d+)", (24, 7, 0), (24, 7, 0),
-     "Node 24.7+: ML-KEM/ML-DSA in node:crypto; TLS groups via bundled OpenSSL 3.5"),
+     "Node 24.7+ has ML-KEM and ML-DSA in node:crypto. Its TLS groups come from the bundled OpenSSL 3.5"),
     ("Python ssl", ["python3", "-c", "import ssl,sys;print(sys.version.split()[0], ssl.OPENSSL_VERSION)"],
      r"OpenSSL (\d+)\.(\d+)\.(\d+)", (3, 5, 0), (3, 5, 0),
-     "Python linked to OpenSSL 3.5+ gets PQ groups by default; SSLContext.set_groups() needs Python 3.15"),
+     "Python linked to OpenSSL 3.5+ gets post-quantum groups by default. SSLContext.set_groups() needs Python "
+     "3.15"),
     (".NET", ["dotnet", "--version"], r"^(\d+)\.(\d+)", (10,), (10,),
-     ".NET 10+: System.Security.Cryptography.MLKem / MLDsa (platform crypto must support them)"),
+     ".NET 10+ has System.Security.Cryptography.MLKem and MLDsa (the platform cryptography must support them)"),
 ]
 
 TRUST_STORES = ("/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/cert.pem")
@@ -78,8 +81,9 @@ class LocalCollector(Collector):
                 self.add("HOST-RUNTIME", dict(
                     algorithm=first[:40], primitive="library", function="capability", fix_type="library-upgrade",
                     remediation="runtime-upgrade", title="LibreSSL is the default openssl",
-                    evidence=f"{first}: LibreSSL PQ support differs from OpenSSL - check release notes for ML-KEM groups",
-                    status_override=unknown("LibreSSL: verify ML-KEM hybrid group support")),
+                    evidence=f"{first}. The post-quantum support of LibreSSL differs from OpenSSL. Check the release notes "
+                             "for ML-KEM groups",
+                    status_override=unknown("Verify that LibreSSL supports ML-KEM hybrid groups")),
                     self.res(argv[0]), self.comp, action=5, snippet=first)
                 continue
             v = version_tuple(out, rx)
@@ -90,19 +94,21 @@ class LocalCollector(Collector):
             label = f"Python {first.split()[0]} (OpenSSL {_fmt(v)})" if name == "Python ssl" else f"{name} {_fmt(v)}"
             if v < nist_min:
                 st = {"status": QUANTUM_VULNERABLE, "nist_pq_safe": False, "cnsa2_compliant": False,
-                      "note": f"below {name} {_fmt(nist_min)} - no standard PQ key exchange"}
+                      "note": f"Below {name} {_fmt(nist_min)}, so no standard post-quantum key exchange"}
                 title = f"{label} cannot negotiate post-quantum key exchange"
             elif cnsa_min is None or v < cnsa_min:
+                cnsa = (f"CNSA 2.0 parameters need {name} {_fmt(cnsa_min)}" if cnsa_min else
+                        f"No {name} version has CNSA 2.0 parameters")
                 st = {"status": PQ_NONCOMPLIANT, "nist_pq_safe": True, "cnsa2_compliant": False,
-                      "note": f"NIST PQ capable; CNSA 2.0 parameters need {name} {_fmt(cnsa_min) if cnsa_min else '(not available)'}"}
+                      "note": f"Post-quantum capable (NIST). {cnsa}"}
                 title = f"{label} is PQ-capable but not at CNSA 2.0 parameters"
             else:
-                st = info(f"{name} {_fmt(v)} supports CNSA 2.0 PQ algorithms")
+                st = info(f"{name} {_fmt(v)} supports CNSA 2.0 post-quantum algorithms")
                 title = f"{label} supports post-quantum algorithms"
             self.add("HOST-RUNTIME", dict(
                 algorithm=label, primitive="library", function="capability", fix_type="library-upgrade",
                 remediation="ssh-kex" if name == "OpenSSH" else "runtime-upgrade", title=title,
-                evidence=f"{first[:120]} - {what}", status_override=st),
+                evidence=f"{first[:120]}. {what}", status_override=st),
                 self.res(argv[0]), self.comp, action=5, snippet=first[:120], extra={"runtime": name, "version": _fmt(v)})
 
     # ----------------------------------------------------------------- configs
@@ -197,9 +203,9 @@ class LocalCollector(Collector):
             n = sum(algs.values())
             pq = sum(c for a, c in algs.items() if a.startswith(("ML-DSA", "SLH-DSA")))
             summary = ", ".join(f"{a} {c}" for a, c in algs.most_common())
-            st = info(f"{pq} PQ roots present") if pq else \
+            st = info(f"Post-quantum roots: {pq}") if pq else \
                 {"status": QUANTUM_VULNERABLE, "nist_pq_safe": False, "cnsa2_compliant": False,
-                 "note": "no ML-DSA roots of trust yet"}
+                 "note": "No ML-DSA roots of trust yet"}
             self.add("HOST-TRUST-STORE", dict(
                 algorithm="RSA/ECDSA" if not pq else "ML-DSA", primitive="signature", function="pki-ca",
                 fix_type="vendor", remediation="pki-ca", confidence="medium",

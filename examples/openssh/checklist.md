@@ -4,631 +4,631 @@
 
 ## Phase 0 - Program setup
 
-- [ ] Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates
-- [ ] Confirm the compliance profile and regulatory scope in .pqc/context.json
-- [ ] Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component
-- [ ] Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score
-- [ ] Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)
-- [ ] Publish the CBOM (cbom.cdx.json) and regenerate it in CI
-- [ ] Run pqc-audit in CI with SARIF upload to block new classical-only crypto
-- [ ] Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)
-- [ ] Open a POA&M register for anything that cannot meet its deadline (NSA action 6)
-- [ ] Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and signing keys, and turn off classical-only key exchange? Measure it once
-- [ ] Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent 'rotate now' requests as possible phishing that uses the PQC headlines as a pretext
-- [ ] Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys
-- [ ] Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it
+- [ ] Name an executive sponsor and a post-quantum migration lead. Agree on the tiers and the dates of this plan.
+- [ ] Confirm the compliance profile and the regulatory scope in .pqc/context.json.
+- [ ] Complete the deployment context for each component: exposure, criticality, data-secrecy years and owner.
+- [ ] Export the cryptography inventory of hardware, appliances, HSMs and SaaS products to .pqc/assets.csv. Then run the score step again.
+- [ ] Add the CNSA 2.0 requirements (FIPS 203 and FIPS 204) to procurement. They apply to new NSS acquisitions from 2027-01-01.
+- [ ] Publish the CBOM (cbom.cdx.json). Generate it again in CI.
+- [ ] Run pqc-audit in CI and upload the SARIF file. This blocks new cryptography that is classical only.
+- [ ] Set up a test environment for post-quantum interoperability. Use an OpenSSL 3.5 or later client and server. Use browsers that support post-quantum key exchange.
+- [ ] Open a POA&M register for each item that cannot meet its deadline (NSA action 6).
+- [ ] Write a cryptography contingency runbook and do a rehearsal. The runbook is for the case that attacks on ECC and RSA improve faster than planned. NSA PP-26-4956 cites undisclosed 'Frontier SI' results. The runbook tells you how to issue each certificate again, rotate SSH keys and signing keys, and turn off classical-only key exchange. Measure one time how long these actions take.
+- [ ] Require dual control and out-of-band verification for each change to a CA, a signing key, a KMS or a secret. Treat an urgent 'rotate now' request as possible phishing. An attacker can use the post-quantum news as a pretext.
+- [ ] Map the recovery path and the break-glass path of each root. The roots are the CA keys, the signing keys, KMS and HSM administration, the IdP and the secrets manager. Post-quantum cryptography on the main path does not help if a classical key, a shared password or an SMS reset opens the recovery path. Keep backup keys and recovery codes outside the system that they unlock. Protect administrator access to each root with phishing-resistant hardware keys.
+- [ ] Use one key for each service and each environment. Then a leak or an emergency rotation affects one key, not each system that shares it.
 
-## P0 - Act now (0-90 days) (6 issues, ~6.4 person-weeks)
+## P0 - Act now (0-90 days) (6 issues, about 6.4 person-weeks)
 
 - [ ] **PQC-79961D** SSH key exchange (classical) named in code (6 locations) - `key-exchange` | OpenSSH developers (key exchange) | target 2027-03-03 | playbook `ssh-kex`
   - Locations: `kex.h:53`, `myproposal.h:33`, `kex.h:54`, `kex.h:55`, `myproposal.h:34`, `myproposal.h:35`
-  - [ ] Upgrade OpenSSH (or vendor SSH) on bastions and servers
-  - [ ] Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
-  - [ ] For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
-  - [ ] Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
-  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
-  - [ ] Reload sshd (keep an existing session open while testing)
+  - [ ] Upgrade OpenSSH (or the vendor SSH) on the bastions and the servers.
+  - [ ] Set KexAlgorithms with the post-quantum algorithms first. Keep curve25519-sha256 only as a fallback for the transition.
+  - [ ] For NSS and CNSA, upstream OpenSSH does not have mlkem1024nistp384-sha384 (RFC 10042). RHEL and AlmaLinux carry it as a downstream patch. Use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item.
+  - [ ] Enable logging of key exchanges that are not post-quantum (OpenSSH 10.6 sshd WarnWeakCrypto, on by default). Use this log to find the clients that still need an upgrade.
+  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1.
+  - [ ] Reload sshd. Keep an existing session open while you test.
   - [ ] Verify: `ssh -Q kex | grep -Ei 'mlkem|sntrup'`
-  - [ ] Accept: All servers negotiate an ML-KEM (or sntrup761) hybrid KEX with current clients
-  - [ ] Accept: No SHA-1 / group1 KEX offered
+  - [ ] Accept: With current clients, all servers negotiate an ML-KEM (or sntrup761) hybrid key exchange.
+  - [ ] Accept: No server offers a SHA-1 or group1 key exchange.
 - [ ] **PQC-66392E** libsodium X25519 (box/kx) (4 locations) - `key-exchange` | OpenSSH developers (key exchange) | target 2027-03-03 | playbook `kex-code`
   - Locations: `kexc25519.c:55`, `kexc25519.c:66`, `smult_curve25519_ref.c:9`, `smult_curve25519_ref.c:247`
-  - [ ] First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
-  - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
-  - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
-  - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-  - [ ] Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
-  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
-  - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-  - [ ] Remove the classical path once all peers are upgraded
-  - [ ] Verify: `Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library`
-  - [ ] Accept: All key establishment in this component uses ML-KEM-1024 (CNSA) / ML-KEM-768+ (NIST)
-  - [ ] Accept: Algorithm identifier in wire format; classical path removed or scheduled
+  - [ ] First examine how the code uses keys. A KEM is not a direct replacement for Diffie-Hellman. One KEM exchange is authenticated, which needs a round trip, or it is non-interactive. It is never both (RFC 9958 section 9.1). Some code combines two static keys without a round trip. Examples are crypto_box (NaCl, libsodium), Noise patterns with static-static DH, X3DH, HPKE Auth modes and the static-DH methods of EDHOC. Such code needs one of three protocol changes. The first is a round trip in which each side encapsulates to the key of the other side. The second is an ephemeral KEM exchange that you sign with ML-DSA. The third is a KEM next to the static DH, as in PQXDH and the hfs patterns of Noise. The third change gives post-quantum confidentiality, but authentication stays classical. HPKE with ML-KEM has no Auth mode. Use Base mode. Sign the message.
+  - [ ] Add an algorithm identifier to the message format or the key format (cryptographic agility).
+  - [ ] Compare the sizes with each limit on the path (stored-key columns, length fields, packets, device memory). An ML-KEM-768 encapsulation key is 1,184 bytes and a ciphertext is 1,088 bytes. An ML-KEM-1024 encapsulation key is 1,568 bytes and a ciphertext is 1,568 bytes. An X25519 public key is 32 bytes. Widen the database columns first (pq-storage).
+  - [ ] Generate ML-KEM-1024 key pairs. Publish the encapsulation keys in the places where you published the RSA or EC public keys.
+  - [ ] On the sender, encapsulate. Then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and all the data that the exchange must bind. That data is the ciphertext, the public key of the recipient and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, no replay protection and no freshness. Several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5).
+  - [ ] On the receiver, decapsulate. Reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext, because implicit rejection returns an unrelated secret. Thus a failure shows when the derived key fails to authenticate. Treat that failure as a transport error. Start a new encapsulation.
+  - [ ] A hybrid is optional. For a hybrid, combine ECDH P-384 and ML-KEM-1024 with a standard combiner. Standard combiners are the TLS 1.3 hybrid groups, X-Wing, draft-irtf-cfrg-hybrid-kems and RFC 9370 for IKEv2. Never use XOR or an ad hoc concatenation. A hybrid protects against a flaw in one of its two halves, but not against a quantum attack on lattices. The algorithm identifier lets you add a second post-quantum KEM later (HQC, after it becomes a standard).
+  - [ ] Migrate the stored data that is encrypted under keys wrapped with RSA or ECDH (wrap the keys again).
+  - [ ] After all peers are upgraded, remove the classical path.
+  - [ ] Run a round-trip unit test (encapsulate, then decapsulate) and a known-answer test from the library.
+  - [ ] Accept: All key exchange in this component uses ML-KEM-1024 (CNSA), or ML-KEM-768 or higher (NIST).
+  - [ ] Accept: The wire format has an algorithm identifier. The classical path is removed, or its removal has a date.
 - [ ] **PQC-8D9AB0** SSH key exchange (classical) named in code (4 locations) - `key-exchange` | OpenSSH developers (key exchange) | target 2027-03-03 | playbook `ssh-kex`
   - Locations: `kex.h:56`, `kex.h:57`, `myproposal.h:31`, `myproposal.h:32`
-  - [ ] Upgrade OpenSSH (or vendor SSH) on bastions and servers
-  - [ ] Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
-  - [ ] For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
-  - [ ] Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
-  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
-  - [ ] Reload sshd (keep an existing session open while testing)
+  - [ ] Upgrade OpenSSH (or the vendor SSH) on the bastions and the servers.
+  - [ ] Set KexAlgorithms with the post-quantum algorithms first. Keep curve25519-sha256 only as a fallback for the transition.
+  - [ ] For NSS and CNSA, upstream OpenSSH does not have mlkem1024nistp384-sha384 (RFC 10042). RHEL and AlmaLinux carry it as a downstream patch. Use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item.
+  - [ ] Enable logging of key exchanges that are not post-quantum (OpenSSH 10.6 sshd WarnWeakCrypto, on by default). Use this log to find the clients that still need an upgrade.
+  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1.
+  - [ ] Reload sshd. Keep an existing session open while you test.
   - [ ] Verify: `ssh -Q kex | grep -Ei 'mlkem|sntrup'`
-  - [ ] Accept: All servers negotiate an ML-KEM (or sntrup761) hybrid KEX with current clients
-  - [ ] Accept: No SHA-1 / group1 KEX offered
+  - [ ] Accept: With current clients, all servers negotiate an ML-KEM (or sntrup761) hybrid key exchange.
+  - [ ] Accept: No server offers a SHA-1 or group1 key exchange.
 - [ ] **PQC-75AD27** OpenSSL EC key for ECDH (4 locations) - `key-exchange` | OpenSSH developers (key exchange) | target 2027-03-03 | playbook `kex-code`
   - Locations: `kexecdh.c:53`, `kexecdh.c:57`, `kexecdh.c:99`, `kexecdh.c:103`
-  - [ ] First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
-  - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
-  - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
-  - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-  - [ ] Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
-  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
-  - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-  - [ ] Remove the classical path once all peers are upgraded
-  - [ ] Same root cause as the ECDH issue (kexecdh.c:173): fixed by taking ecdh-sha2-nistp* out of the default lists (myproposal.h:33-35), not by changing this code
-  - [ ] Verify: `Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library`
-  - [ ] Accept: All key establishment in this component uses ML-KEM-1024 (CNSA) / ML-KEM-768+ (NIST)
-  - [ ] Accept: Algorithm identifier in wire format; classical path removed or scheduled
+  - [ ] First examine how the code uses keys. A KEM is not a direct replacement for Diffie-Hellman. One KEM exchange is authenticated, which needs a round trip, or it is non-interactive. It is never both (RFC 9958 section 9.1). Some code combines two static keys without a round trip. Examples are crypto_box (NaCl, libsodium), Noise patterns with static-static DH, X3DH, HPKE Auth modes and the static-DH methods of EDHOC. Such code needs one of three protocol changes. The first is a round trip in which each side encapsulates to the key of the other side. The second is an ephemeral KEM exchange that you sign with ML-DSA. The third is a KEM next to the static DH, as in PQXDH and the hfs patterns of Noise. The third change gives post-quantum confidentiality, but authentication stays classical. HPKE with ML-KEM has no Auth mode. Use Base mode. Sign the message.
+  - [ ] Add an algorithm identifier to the message format or the key format (cryptographic agility).
+  - [ ] Compare the sizes with each limit on the path (stored-key columns, length fields, packets, device memory). An ML-KEM-768 encapsulation key is 1,184 bytes and a ciphertext is 1,088 bytes. An ML-KEM-1024 encapsulation key is 1,568 bytes and a ciphertext is 1,568 bytes. An X25519 public key is 32 bytes. Widen the database columns first (pq-storage).
+  - [ ] Generate ML-KEM-1024 key pairs. Publish the encapsulation keys in the places where you published the RSA or EC public keys.
+  - [ ] On the sender, encapsulate. Then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and all the data that the exchange must bind. That data is the ciphertext, the public key of the recipient and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, no replay protection and no freshness. Several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5).
+  - [ ] On the receiver, decapsulate. Reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext, because implicit rejection returns an unrelated secret. Thus a failure shows when the derived key fails to authenticate. Treat that failure as a transport error. Start a new encapsulation.
+  - [ ] A hybrid is optional. For a hybrid, combine ECDH P-384 and ML-KEM-1024 with a standard combiner. Standard combiners are the TLS 1.3 hybrid groups, X-Wing, draft-irtf-cfrg-hybrid-kems and RFC 9370 for IKEv2. Never use XOR or an ad hoc concatenation. A hybrid protects against a flaw in one of its two halves, but not against a quantum attack on lattices. The algorithm identifier lets you add a second post-quantum KEM later (HQC, after it becomes a standard).
+  - [ ] Migrate the stored data that is encrypted under keys wrapped with RSA or ECDH (wrap the keys again).
+  - [ ] After all peers are upgraded, remove the classical path.
+  - [ ] This issue has the same root cause as the ECDH issue (kexecdh.c:173). The fix is to remove ecdh-sha2-nistp* from the default lists (myproposal.h:33-35). The fix is not a change to this code.
+  - [ ] Run a round-trip unit test (encapsulate, then decapsulate) and a known-answer test from the library.
+  - [ ] Accept: All key exchange in this component uses ML-KEM-1024 (CNSA), or ML-KEM-768 or higher (NIST).
+  - [ ] Accept: The wire format has an algorithm identifier. The classical path is removed, or its removal has a date.
 - [ ] **PQC-8FC5F2** OpenSSL finite-field DH (4 locations) - `key-exchange` | OpenSSH developers (key exchange) | target 2027-03-03 | playbook `kex-code`
   - Locations: `dh.c:303`, `dh.c:317`, `dh.c:341`, `kexdh.c:97`
-  - [ ] First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
-  - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
-  - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
-  - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-  - [ ] Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
-  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
-  - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-  - [ ] Remove the classical path once all peers are upgraded
-  - [ ] myproposal.h:37-41: drop diffie-hellman-group-exchange-sha256, group16-sha512, group18-sha512 and group14-sha256 from KEX_CLIENT_KEX, and leave them reachable with KexAlgorithms +... for old servers. A client uses them only with a server that offers no post-quantum hybrid, no curve25519 and no ECDH
-  - [ ] Until then the weakest default is group14-sha256, the 2048-bit RFC 3526 group (dh.c:366-383), which NIST IR 8547 deprecates after 2030. Group exchange can fall back to it too (dh_new_group_fallback, dh.c:471-482; DH_GRP_MIN 2048, dh.h:56)
-  - [ ] Deployers whose peers all support it can set KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512 in ssh_config and sshd_config. The non-post-quantum warning (kex.c:320, sshconnect.c:1742) names the peers that would break
-  - [ ] Verify: `Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library`
-  - [ ] Accept: All key establishment in this component uses ML-KEM-1024 (CNSA) / ML-KEM-768+ (NIST)
-  - [ ] Accept: Algorithm identifier in wire format; classical path removed or scheduled
+  - [ ] First examine how the code uses keys. A KEM is not a direct replacement for Diffie-Hellman. One KEM exchange is authenticated, which needs a round trip, or it is non-interactive. It is never both (RFC 9958 section 9.1). Some code combines two static keys without a round trip. Examples are crypto_box (NaCl, libsodium), Noise patterns with static-static DH, X3DH, HPKE Auth modes and the static-DH methods of EDHOC. Such code needs one of three protocol changes. The first is a round trip in which each side encapsulates to the key of the other side. The second is an ephemeral KEM exchange that you sign with ML-DSA. The third is a KEM next to the static DH, as in PQXDH and the hfs patterns of Noise. The third change gives post-quantum confidentiality, but authentication stays classical. HPKE with ML-KEM has no Auth mode. Use Base mode. Sign the message.
+  - [ ] Add an algorithm identifier to the message format or the key format (cryptographic agility).
+  - [ ] Compare the sizes with each limit on the path (stored-key columns, length fields, packets, device memory). An ML-KEM-768 encapsulation key is 1,184 bytes and a ciphertext is 1,088 bytes. An ML-KEM-1024 encapsulation key is 1,568 bytes and a ciphertext is 1,568 bytes. An X25519 public key is 32 bytes. Widen the database columns first (pq-storage).
+  - [ ] Generate ML-KEM-1024 key pairs. Publish the encapsulation keys in the places where you published the RSA or EC public keys.
+  - [ ] On the sender, encapsulate. Then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and all the data that the exchange must bind. That data is the ciphertext, the public key of the recipient and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, no replay protection and no freshness. Several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5).
+  - [ ] On the receiver, decapsulate. Reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext, because implicit rejection returns an unrelated secret. Thus a failure shows when the derived key fails to authenticate. Treat that failure as a transport error. Start a new encapsulation.
+  - [ ] A hybrid is optional. For a hybrid, combine ECDH P-384 and ML-KEM-1024 with a standard combiner. Standard combiners are the TLS 1.3 hybrid groups, X-Wing, draft-irtf-cfrg-hybrid-kems and RFC 9370 for IKEv2. Never use XOR or an ad hoc concatenation. A hybrid protects against a flaw in one of its two halves, but not against a quantum attack on lattices. The algorithm identifier lets you add a second post-quantum KEM later (HQC, after it becomes a standard).
+  - [ ] Migrate the stored data that is encrypted under keys wrapped with RSA or ECDH (wrap the keys again).
+  - [ ] After all peers are upgraded, remove the classical path.
+  - [ ] Remove diffie-hellman-group-exchange-sha256, group16-sha512, group18-sha512 and group14-sha256 from KEX_CLIENT_KEX (myproposal.h:37-41). Keep them available through KexAlgorithms +... for old servers. A client uses them only with a server that offers no post-quantum hybrid, no curve25519 and no ECDH.
+  - [ ] Until that change, the weakest default is group14-sha256, the 2048-bit RFC 3526 group (dh.c:366-383). NIST IR 8547 deprecates that group after 2030. Group exchange can also fall back to it (dh_new_group_fallback, dh.c:471-482). DH_GRP_MIN is 2048 (dh.h:56).
+  - [ ] A deployer whose peers all support post-quantum key exchange can set KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512 in ssh_config and sshd_config. The non-post-quantum warning (kex.c:320, sshconnect.c:1742) names the peers that this setting breaks.
+  - [ ] Run a round-trip unit test (encapsulate, then decapsulate) and a known-answer test from the library.
+  - [ ] Accept: All key exchange in this component uses ML-KEM-1024 (CNSA), or ML-KEM-768 or higher (NIST).
+  - [ ] Accept: The wire format has an algorithm identifier. The classical path is removed, or its removal has a date.
 - [ ] **PQC-A627BE** OpenSSL ECDH - `key-exchange` | OpenSSH developers (key exchange) | target 2027-03-03 | playbook `kex-code`
   - Locations: `kexecdh.c:173`
-  - [ ] First check how the code uses keys. A KEM is not a drop-in for Diffie-Hellman: one KEM exchange is either authenticated (which needs a round trip) or non-interactive, never both (RFC 9958 section 9.1). Code that combines two static keys without a round trip (NaCl/libsodium crypto_box, Noise patterns with static-static DH, X3DH, HPKE Auth modes, EDHOC's static-DH methods) needs a protocol change: add a round trip in which each side encapsulates to the other's key, sign an ephemeral KEM exchange with ML-DSA, or add a KEM beside the static DH as PQXDH and Noise's hfs patterns do (post-quantum confidentiality; authentication stays classical). HPKE with ML-KEM has no Auth mode: use Base mode and sign the message
-  - [ ] Introduce an algorithm identifier in the message/key format (crypto agility)
-  - [ ] Check sizes against every limit on the path (stored-key columns, length fields, packets, device memory): ML-KEM-768/1024 encapsulation keys are 1,184/1,568 bytes and ciphertexts 1,088/1,568, against 32 for an X25519 public key. Widen database columns first (pq-storage)
-  - [ ] Generate ML-KEM-1024 key pairs; publish encapsulation keys where RSA/EC public keys were published
-  - [ ] Sender: encapsulate, then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and everything the exchange should bind: the ciphertext, the recipient's public key and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, replay protection or freshness, and several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5)
-  - [ ] Receiver: decapsulate; reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext (implicit rejection returns an unrelated secret), so a failure shows up when the derived key fails to authenticate: treat it as a transport error and start a fresh encapsulation
-  - [ ] Optional hybrid: combine ECDH P-384 and ML-KEM-1024 with a standard combiner (the TLS 1.3 hybrid groups, X-Wing or draft-irtf-cfrg-hybrid-kems, RFC 9370 for IKEv2), never XOR or an ad hoc concatenation. It guards against a flaw in either half, not against a quantum break of lattices; the algorithm identifier is what lets a second post-quantum KEM (HQC, once standardized) be added later
-  - [ ] Migrate stored data encrypted under RSA/ECDH-wrapped keys (re-wrap)
-  - [ ] Remove the classical path once all peers are upgraded
-  - [ ] Classical key exchange stays in KEX_SERVER_KEX after the two post-quantum hybrids: curve25519-sha256 (kexc25519.c, not detected by this scan) and ecdh-sha2-nistp256/384/521 (myproposal.h:31-35). A session with a peer that lacks ML-KEM and sntrup761 falls back to them, and its recorded traffic is open to harvest-now-decrypt-later
-  - [ ] Use the existing warning as the metric: sshd logs each connection that is not using a post-quantum key exchange (kex.c:300-325). Decide the fallback rate at which ecdh-sha2-nistp* and then curve25519 leave the default lists
-  - [ ] Under CNSA 2.0 no default method qualifies: every ML-KEM method in kexalgs\[\] (kex-names.c:53-88) is ML-KEM-768, and mlkem_mldsa.sh extracts only libcrux_mlkem768_portable.h. A CNSA method needs ML-KEM-1024 with a P-384 hybrid, which could follow kexmlkem768ecdh.c
-  - [ ] Verify: `Round-trip unit test (encapsulate/decapsulate) plus a known-answer test from the library`
-  - [ ] Accept: All key establishment in this component uses ML-KEM-1024 (CNSA) / ML-KEM-768+ (NIST)
-  - [ ] Accept: Algorithm identifier in wire format; classical path removed or scheduled
+  - [ ] First examine how the code uses keys. A KEM is not a direct replacement for Diffie-Hellman. One KEM exchange is authenticated, which needs a round trip, or it is non-interactive. It is never both (RFC 9958 section 9.1). Some code combines two static keys without a round trip. Examples are crypto_box (NaCl, libsodium), Noise patterns with static-static DH, X3DH, HPKE Auth modes and the static-DH methods of EDHOC. Such code needs one of three protocol changes. The first is a round trip in which each side encapsulates to the key of the other side. The second is an ephemeral KEM exchange that you sign with ML-DSA. The third is a KEM next to the static DH, as in PQXDH and the hfs patterns of Noise. The third change gives post-quantum confidentiality, but authentication stays classical. HPKE with ML-KEM has no Auth mode. Use Base mode. Sign the message.
+  - [ ] Add an algorithm identifier to the message format or the key format (cryptographic agility).
+  - [ ] Compare the sizes with each limit on the path (stored-key columns, length fields, packets, device memory). An ML-KEM-768 encapsulation key is 1,184 bytes and a ciphertext is 1,088 bytes. An ML-KEM-1024 encapsulation key is 1,568 bytes and a ciphertext is 1,568 bytes. An X25519 public key is 32 bytes. Widen the database columns first (pq-storage).
+  - [ ] Generate ML-KEM-1024 key pairs. Publish the encapsulation keys in the places where you published the RSA or EC public keys.
+  - [ ] On the sender, encapsulate. Then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and all the data that the exchange must bind. That data is the ciphertext, the public key of the recipient and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, no replay protection and no freshness. Several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5).
+  - [ ] On the receiver, decapsulate. Reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext, because implicit rejection returns an unrelated secret. Thus a failure shows when the derived key fails to authenticate. Treat that failure as a transport error. Start a new encapsulation.
+  - [ ] A hybrid is optional. For a hybrid, combine ECDH P-384 and ML-KEM-1024 with a standard combiner. Standard combiners are the TLS 1.3 hybrid groups, X-Wing, draft-irtf-cfrg-hybrid-kems and RFC 9370 for IKEv2. Never use XOR or an ad hoc concatenation. A hybrid protects against a flaw in one of its two halves, but not against a quantum attack on lattices. The algorithm identifier lets you add a second post-quantum KEM later (HQC, after it becomes a standard).
+  - [ ] Migrate the stored data that is encrypted under keys wrapped with RSA or ECDH (wrap the keys again).
+  - [ ] After all peers are upgraded, remove the classical path.
+  - [ ] Classical key exchange stays in KEX_SERVER_KEX after the two post-quantum hybrids. The classical methods are curve25519-sha256 (kexc25519.c, not detected by this scan) and ecdh-sha2-nistp256/384/521 (myproposal.h:31-35). A session with a peer that supports neither ML-KEM nor sntrup761 falls back to these methods. An attacker can record this traffic today and decrypt it later.
+  - [ ] Use the existing warning as the metric. sshd logs each connection that does not use a post-quantum key exchange (kex.c:300-325). Decide the fallback rate at which ecdh-sha2-nistp* and then curve25519 leave the default lists.
+  - [ ] Under CNSA 2.0, no default method qualifies. Each ML-KEM method in kexalgs\[\] (kex-names.c:53-88) is ML-KEM-768, and mlkem_mldsa.sh extracts only libcrux_mlkem768_portable.h. A CNSA method needs ML-KEM-1024 with a P-384 hybrid. Such a method can follow the model of kexmlkem768ecdh.c.
+  - [ ] Run a round-trip unit test (encapsulate, then decapsulate) and a known-answer test from the library.
+  - [ ] Accept: All key exchange in this component uses ML-KEM-1024 (CNSA), or ML-KEM-768 or higher (NIST).
+  - [ ] Accept: The wire format has an algorithm identifier. The classical path is removed, or its removal has a date.
 
-## P1 - Next 12 months (17 issues, ~16.6 person-weeks)
+## P1 - Next 12 months (17 issues, about 16.6 person-weeks)
 
 - [ ] **PQC-AD0908** OpenPGP signature (RSA, SHA-512) - `commit-signing` | OpenSSH developers (commit signing) | target 2027-12-03 | playbook `release-signing`
   - Locations: `.git_allowed_signers.asc:1`
-  - [ ] Move private signing keys into hardware (HSM, cloud KMS or a hardware security key); none in the repository or plaintext CI variables
-  - [ ] Long-lived artifacts (firmware, installers, OS images): LMS/XMSS or ML-DSA-87 signatures (see firmware-signing), dual-signed with the classical key during transition. Hash-based signatures (LMS/XMSS, or SLH-DSA outside NSS) keep the longest-lived artifacts independent of lattices
-  - [ ] OpenPGP: create RFC 9980 keys (ML-DSA-87+Ed448 for signing, ML-KEM-1024+X448 for encryption) where verifiers support them (GnuPG >= 2.5.24 with --allow-9980) and publish them next to the classical key; sign releases with both
-  - [ ] Sigstore/cosign: no generally available ML-DSA signing as of 2026-11 - keep keys in KMS (cosign generate-key-pair --kms ...) or use keyless signing with transparency-log monitoring, and track the project's PQ work
-  - [ ] minisign/signify are Ed25519-only: plan a second, PQ signature for the same artifacts
-  - [ ] Publish key fingerprints and rotations through a second channel, and verify rotation requests out of band - attackers will use PQC urgency as a phishing pretext
-  - [ ] Nothing in the tree checks this signature (no reference in .github/ or Makefile.in). Write down which key fingerprint and command verify it, so the check can be repeated after a key change
-  - [ ] When the signing key is renewed, add a second detached signature from a post-quantum OpenPGP key once the tools verifiers use accept one. Keep the RSA signature alongside it until then
-  - [ ] Re-sign after any change to .git_allowed_signers, for example when a key is added or its valid-before date passes (line 1)
+  - [ ] Move the private signing keys into hardware (an HSM, a cloud KMS or a hardware security key). Keep none in the repository or in plaintext CI variables.
+  - [ ] For long-lived artifacts (firmware, installers, OS images), use LMS, XMSS or ML-DSA-87 signatures (see firmware-signing). During the transition, also sign with the classical key. Hash-based signatures (LMS or XMSS, or SLH-DSA outside NSS) make the longest-lived artifacts independent of lattices.
+  - [ ] For OpenPGP, create RFC 9980 keys where verifiers support them (GnuPG 2.5.24 or later with --allow-9980). Use ML-DSA-87+Ed448 for signing and ML-KEM-1024+X448 for encryption. Publish these keys next to the classical key. Sign releases with both keys.
+  - [ ] Sigstore and cosign have no generally available ML-DSA signing as of 2026-11. Keep the keys in a KMS (cosign generate-key-pair --kms ...), or use keyless signing with transparency-log monitoring. Track the post-quantum work of the project.
+  - [ ] minisign and signify support only Ed25519. Plan a second, post-quantum signature for the same artifacts.
+  - [ ] Publish key fingerprints and rotations through a second channel. Verify rotation requests out of band. Attackers will use post-quantum urgency as a pretext for phishing.
+  - [ ] Nothing in the tree checks this signature (no reference in .github/ or Makefile.in). Record the key fingerprint and the command that verify it. Then anyone can repeat the check after a key change.
+  - [ ] When you renew the signing key, add a second detached signature from a post-quantum OpenPGP key. Add it only after the tools that verifiers use accept one. Keep the RSA signature next to it until then.
+  - [ ] After each change to .git_allowed_signers, sign the file again. For example, do this when a developer adds a key or when the valid-before date of a key passes (line 1).
   - [ ] Verify: `python3 scripts/pqc.py scan .   # PGP-KEY / SIGN-* findings show the algorithms in use`
-  - [ ] Accept: Every signing key has an owner and hardware custody
-  - [ ] Accept: Long-lived artifacts carry a PQ (ML-DSA / LMS) signature
+  - [ ] Accept: Each signing key has an owner and is in hardware custody.
+  - [ ] Accept: Long-lived artifacts carry a post-quantum signature (ML-DSA or LMS).
 - [ ] **PQC-65724A** SSH key exchange (classical) named in code (8 locations) - `key-exchange` | OpenSSH developers (key exchange) | target 2027-12-03 | playbook `ssh-kex`
   - Locations: `kex.h:48`, `kex.h:49`, `kex.h:50`, `kex.h:52`, `myproposal.h:38`, `myproposal.h:39`, `myproposal.h:40`, `myproposal.h:41`
-  - [ ] Upgrade OpenSSH (or vendor SSH) on bastions and servers
-  - [ ] Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
-  - [ ] For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
-  - [ ] Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
-  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
-  - [ ] Reload sshd (keep an existing session open while testing)
+  - [ ] Upgrade OpenSSH (or the vendor SSH) on the bastions and the servers.
+  - [ ] Set KexAlgorithms with the post-quantum algorithms first. Keep curve25519-sha256 only as a fallback for the transition.
+  - [ ] For NSS and CNSA, upstream OpenSSH does not have mlkem1024nistp384-sha384 (RFC 10042). RHEL and AlmaLinux carry it as a downstream patch. Use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item.
+  - [ ] Enable logging of key exchanges that are not post-quantum (OpenSSH 10.6 sshd WarnWeakCrypto, on by default). Use this log to find the clients that still need an upgrade.
+  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1.
+  - [ ] Reload sshd. Keep an existing session open while you test.
   - [ ] Verify: `ssh -Q kex | grep -Ei 'mlkem|sntrup'`
-  - [ ] Accept: All servers negotiate an ML-KEM (or sntrup761) hybrid KEX with current clients
-  - [ ] Accept: No SHA-1 / group1 KEX offered
+  - [ ] Accept: With current clients, all servers negotiate an ML-KEM (or sntrup761) hybrid key exchange.
+  - [ ] Accept: No server offers a SHA-1 or group1 key exchange.
 - [ ] **PQC-89BCE4** libsodium Ed25519 signature (12 locations) - `host-and-user-keys` | OpenSSH developers (keys and authentication) | target 2027-12-03 | playbook `sig-code`
   - Locations: `ed25519-openssl.c:46`, `ed25519-openssl.c:99`, `ed25519-openssl.c:131`, `ed25519-openssl.c:177`, `ed25519.c:4487`, `ed25519.c:4507`, `ed25519.c:4513`, `ed25519.c:4608` (+4 more)
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-ED2BB2** OpenSSL Curve25519/448 key (6 locations) - `host-and-user-keys` | OpenSSH developers (keys and authentication) | target 2027-12-03 | playbook `sig-code`
   - Locations: `ed25519-openssl.c:53`, `ed25519-openssl.c:106`, `ed25519-openssl.c:141`, `ed25519-openssl.c:191`, `sshkey.c:3379`, `sshkey.c:3647`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] myproposal.h:43-63 lists ssh-mldsa44-ed25519 and its certificate last. A client that knows both an Ed25519 and an ML-DSA-44+Ed25519 host key still uses Ed25519 (sshconnect2.c:151-157). Move the ML-DSA entries ahead of ssh-ed25519 once enough servers have the key
-  - [ ] Make mldsa44-ed25519 ssh-keygen's default type (DEFAULT_KEY_TYPE_NAME, ssh-keygen.c:70) when peers can verify it. The composite needs both signatures to verify (ssh-mldsa-eddsa.c), so it is no weaker than Ed25519. Its format follows Internet-Drafts (ssh-mldsa-eddsa.c:18, :41-44) and may still change
-  - [ ] Host keys can roll out without user prompts: ssh-keygen -A already creates the ML-DSA host key (ssh-keygen.c:1051-1054), sshd loads it by default (servconf.c:335-336), and clients learn added host keys through UpdateHostKeys, on by default (readconf.c:3006-3013). make host-key-force (Makefile.in:498-503) does not create it yet
-  - [ ] The in-tree Ed25519 (ed25519.c, ssh-ed25519.c), used when OpenSSL lacks Ed25519, is not detected by this scan but is part of the same migration
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] myproposal.h:43-63 lists ssh-mldsa44-ed25519 and its certificate last. A client that knows an Ed25519 host key and an ML-DSA-44+Ed25519 host key still uses Ed25519 (sshconnect2.c:151-157). When enough servers have the key, move the ML-DSA entries ahead of ssh-ed25519.
+  - [ ] When peers can verify it, make mldsa44-ed25519 the default type of ssh-keygen (DEFAULT_KEY_TYPE_NAME, ssh-keygen.c:70). The composite needs both signatures to verify (ssh-mldsa-eddsa.c), so it is no weaker than Ed25519. Its format follows Internet-Drafts (ssh-mldsa-eddsa.c:18, :41-44) and can still change.
+  - [ ] The rollout of host keys does not need user prompts. ssh-keygen -A already creates the ML-DSA host key (ssh-keygen.c:1051-1054), and sshd loads it by default (servconf.c:335-336). Clients learn added host keys through UpdateHostKeys, which is on by default (readconf.c:3006-3013). The command make host-key-force (Makefile.in:498-503) does not create it yet.
+  - [ ] OpenSSH uses the in-tree Ed25519 (ed25519.c, ssh-ed25519.c) when OpenSSL has no Ed25519. PQC-89BCE4 tracks that code. It is part of the same migration.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-265926** SSH public key (sk-ecdsa-sha2-nistp256@openssh.com) (5 locations) - `commit-signing` | OpenSSH developers (commit signing) | target 2027-12-03 | playbook `ssh-keys`
   - Locations: `.git_allowed_signers:2`, `.git_allowed_signers:5`, `.git_allowed_signers:6`, `.git_allowed_signers:7`, `.git_allowed_signers:8`
-  - [ ] Revoke ssh-dss and RSA < 3072 keys
-  - [ ] Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
-  - [ ] Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
-  - [ ] Move to short-lived SSH certificates from a central SSH CA
-  - [ ] Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
-  - [ ] The SSH signature format limits only RSA signature algorithms (sshsig.c:372-384), so an ssh-mldsa44-ed25519 key can sign commits today (ssh-keygen -Y sign). Add one per developer to .git_allowed_signers
-  - [ ] A FIDO authenticator cannot hold an ML-DSA key (sk-api.h:31-32), so the new key gives up hardware custody. Decide per developer between hardware custody (FIDO, classical) and quantum resistance (ML-DSA, software key), or wait for post-quantum authenticators
-  - [ ] Re-sign .git_allowed_signers.asc after editing the list
+  - [ ] Revoke ssh-dss keys and RSA keys smaller than 3072 bits.
+  - [ ] Where each target server runs OpenSSH 10.6 or later, issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519).
+  - [ ] On other servers, use ecdsa-sha2-nistp384 keys. This is a fallback that the advisory does not name, and it is not a post-quantum step. Hardware-backed sk- keys (FIDO2) stop key theft today, but they use Ed25519 or P-256. Use them together with short-lived certificates. Plan the change to post-quantum keys.
+  - [ ] Move to short-lived SSH certificates from a central SSH CA.
+  - [ ] For commit-signing keys (git gpg.format=ssh), rotate them in the same way. Update allowed_signers.
+  - [ ] The SSH signature format limits only RSA signature algorithms (sshsig.c:372-384), so an ssh-mldsa44-ed25519 key can sign commits today (ssh-keygen -Y sign). Add one for each developer to .git_allowed_signers.
+  - [ ] A FIDO authenticator cannot hold an ML-DSA key (sk-api.h:31-32), so the new key has no hardware custody. For each developer, decide between hardware custody (FIDO, classical) and quantum resistance (ML-DSA, software key). The other option is to wait for post-quantum authenticators.
+  - [ ] After you edit the list, sign .git_allowed_signers.asc again.
   - [ ] Verify: `ssh-keygen -lf ~/.ssh/authorized_keys`
-  - [ ] Accept: No DSA / RSA < 3072 user keys
-  - [ ] Accept: ML-DSA keys used wherever servers support them
+  - [ ] Accept: No DSA user key and no RSA user key smaller than 3072 bits remains.
+  - [ ] Accept: ML-DSA keys are in use wherever the servers support them.
 - [ ] **PQC-D90C5F** OpenSSL EC / ECDSA (2 locations) - `fido-security-keys` | OpenSSH developers (FIDO support) / authenticator vendors | target 2027-12-03 | playbook `sig-code`
   - Locations: `sk-usbhid.c:609`, `ssh-sk.c:212`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] sk-api.h:31-32 defines only SSH_SK_ECDSA and SSH_SK_ED25519, mapped to COSE ES256 and EdDSA in sk-usbhid.c:852-863. A post-quantum security key needs a new SSH_SK_* algorithm, a new sk-* key type in sshkey.c, and authenticators whose firmware implements a post-quantum COSE algorithm
-  - [ ] Where forgery by a future quantum attacker matters, require a second key: AuthenticationMethods publickey,publickey makes sshd demand two different public keys (sshd_config.5:249-250), for example a FIDO key and an ssh-mldsa44-ed25519 key
-  - [ ] A key on a token cannot be migrated, only replaced. Ask authenticator vendors about post-quantum support before the next bulk token purchase
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] sk-api.h:31-32 defines only SSH_SK_ECDSA and SSH_SK_ED25519. sk-usbhid.c:852-863 maps them to COSE ES256 and EdDSA. A post-quantum security key needs a new SSH_SK_* algorithm and a new sk-* key type in sshkey.c. It also needs authenticators whose firmware implements a post-quantum COSE algorithm.
+  - [ ] Where forgery by a future quantum attacker matters, require a second key. AuthenticationMethods publickey,publickey makes sshd demand two different public keys (sshd_config.5:249-250). An example is a FIDO key and an ssh-mldsa44-ed25519 key.
+  - [ ] You cannot migrate a key on a token. You can only replace it. Before the next bulk token purchase, ask authenticator vendors about post-quantum support.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-A0E5AC** OpenSSL RSA (4 locations) - `host-and-user-keys` | OpenSSH developers (keys and authentication) | target 2027-12-03 | playbook `sig-code`
   - Locations: `ssh-keygen.c:575`, `ssh-rsa.c:166`, `ssh-rsa.c:202`, `ssh-rsa.c:252`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] ssh-keygen -A still creates an RSA host key (ssh-keygen.c:1047) and sshd loads it by default (servconf.c:329-330). Drop RSA from the default host key set once ML-DSA-44+Ed25519 host keys are common
-  - [ ] RequiredRSASize defaults to 1024 bits (SSH_RSA_MINIMUM_MODULUS_SIZE, sshkey.h:47, used by servconf.h:238 and readconf.c:3091-3092). Raise it to at least 2048: a 1024-bit RSA key is below NIST's 112-bit minimum today, quantum computer or not
-  - [ ] New RSA keys default to 3072 bits (DEFAULT_BITS, ssh-keygen.c:80). That meets today's classical minimum but is not quantum-resistant: NIST IR 8547 deprecates RSA at every size after 2030, so the replacement is ML-DSA-44+Ed25519, not a longer RSA key
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] ssh-keygen -A still creates an RSA host key (ssh-keygen.c:1047), and sshd loads it by default (servconf.c:329-330). When ML-DSA-44+Ed25519 host keys are common, remove RSA from the default host key set.
+  - [ ] RequiredRSASize defaults to 1024 bits (SSH_RSA_MINIMUM_MODULUS_SIZE, sshkey.h:47, used by servconf.h:238 and readconf.c:3091-3092). Raise it to at least 2048. A 1024-bit RSA key is below NIST's 112-bit minimum today, with or without a quantum computer.
+  - [ ] New RSA keys default to 3072 bits (DEFAULT_BITS, ssh-keygen.c:80). That size meets today's classical minimum, but a quantum computer can break RSA at that size. NIST IR 8547 deprecates RSA at each size after 2030. The replacement is therefore ML-DSA-44+Ed25519 and not a longer RSA key.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-01207C** OpenSSL EVP RSA key type (3 locations) - `host-and-user-keys` | OpenSSH developers (keys and authentication) | target 2027-12-03 | playbook `sig-code`
   - Locations: `ssh-keygen.c:704`, `ssh-rsa.c:132`, `sshkey.c:3584`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] Same migration as the RSA issue (ssh-rsa.c): these paths shrink to legacy import and export once RSA leaves the default host key set (ssh-keygen.c:1047, servconf.c:329-330)
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] This issue has the same migration as the RSA issue (ssh-rsa.c). When RSA leaves the default host key set (ssh-keygen.c:1047, servconf.c:329-330), these paths stay only for legacy import and export.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-15F7B4** SSH public key (ssh-ed25519) (3 locations) - `commit-signing` | OpenSSH developers (commit signing) | target 2027-12-03 | playbook `ssh-keys`
   - Locations: `.git_allowed_signers:1`, `.git_allowed_signers:3`, `.git_allowed_signers:10`
-  - [ ] Revoke ssh-dss and RSA < 3072 keys
-  - [ ] Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
-  - [ ] Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
-  - [ ] Move to short-lived SSH certificates from a central SSH CA
-  - [ ] Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
-  - [ ] Same plan as the sk-ecdsa commit keys: add an ssh-mldsa44-ed25519 signing key per developer (sshsig.c:372-384 allows it) and re-sign .git_allowed_signers.asc
-  - [ ] Keep line 1 for verifying old history; its valid-before option already stops it from vouching for new commits
+  - [ ] Revoke ssh-dss keys and RSA keys smaller than 3072 bits.
+  - [ ] Where each target server runs OpenSSH 10.6 or later, issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519).
+  - [ ] On other servers, use ecdsa-sha2-nistp384 keys. This is a fallback that the advisory does not name, and it is not a post-quantum step. Hardware-backed sk- keys (FIDO2) stop key theft today, but they use Ed25519 or P-256. Use them together with short-lived certificates. Plan the change to post-quantum keys.
+  - [ ] Move to short-lived SSH certificates from a central SSH CA.
+  - [ ] For commit-signing keys (git gpg.format=ssh), rotate them in the same way. Update allowed_signers.
+  - [ ] Use the same plan as for the sk-ecdsa commit keys. Add an ssh-mldsa44-ed25519 signing key for each developer (sshsig.c:372-384 allows it). Then sign .git_allowed_signers.asc again.
+  - [ ] Keep line 1 to verify old history. Because of its valid-before option, it already cannot verify new commits.
   - [ ] Verify: `ssh-keygen -lf ~/.ssh/authorized_keys`
-  - [ ] Accept: No DSA / RSA < 3072 user keys
-  - [ ] Accept: ML-DSA keys used wherever servers support them
+  - [ ] Accept: No DSA user key and no RSA user key smaller than 3072 bits remains.
+  - [ ] Accept: ML-DSA keys are in use wherever the servers support them.
 - [ ] **PQC-9BEAA2** OpenSSL EC / ECDSA (3 locations) - `host-and-user-keys` | OpenSSH developers (keys and authentication) | target 2027-12-03 | playbook `sig-code`
   - Locations: `ssh-ecdsa.c:76`, `ssh-ecdsa.c:205`, `ssh-ecdsa.c:244`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] ssh-keygen -A creates an ECDSA host key (ssh-keygen.c:1048) and new ECDSA keys default to P-256 (DEFAULT_BITS_ECDSA, ssh-keygen.c:81). A larger curve is not the fix: NIST IR 8547 deprecates ECDSA on P-384 and P-521 after 2030, the same as P-256
-  - [ ] Replace ECDSA host and user keys with ssh-mldsa44-ed25519 keys; the default-order change is described in the Ed25519 issue (myproposal.h:43-63)
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] ssh-keygen -A creates an ECDSA host key (ssh-keygen.c:1048), and new ECDSA keys default to P-256 (DEFAULT_BITS_ECDSA, ssh-keygen.c:81). A larger curve is not the fix. NIST IR 8547 deprecates ECDSA on P-384 and P-521 after 2030, the same as P-256.
+  - [ ] Replace ECDSA host keys and user keys with ssh-mldsa44-ed25519 keys. The Ed25519 issue describes the change to the default order (myproposal.h:43-63).
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-044909** libsodium Ed25519 signature - `fido-security-keys` | OpenSSH developers (FIDO support) / authenticator vendors | target 2027-12-03 | playbook `sig-code`
   - Locations: `ssh-ed25519-sk.c:213`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-28F918** OpenSSL EVP RSA key type - `pkcs11-tokens` | OpenSSH developers (PKCS#11) / token and HSM vendors | target 2027-12-03 | playbook `sig-code`
   - Locations: `ssh-pkcs11.c:1281`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] ssh-pkcs11.c recognises RSA, ECDSA and Ed25519 token keys only (ssh-pkcs11.c:1040, :1281, :1357). ML-DSA needs PKCS#11 mechanisms for it in the token or HSM, plus a matching key type here
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] ssh-pkcs11.c recognizes only RSA, ECDSA and Ed25519 token keys (ssh-pkcs11.c:1040, :1281, :1357). ML-DSA needs PKCS#11 mechanisms for it in the token or HSM. It also needs a matching key type in this code.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-343C1B** OpenSSL Curve25519/448 key - `pkcs11-tokens` | OpenSSH developers (PKCS#11) / token and HSM vendors | target 2027-12-03 | playbook `sig-code`
   - Locations: `ssh-pkcs11.c:1357`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] ssh-pkcs11.c recognises RSA, ECDSA and Ed25519 token keys only (ssh-pkcs11.c:1040, :1281, :1357). ML-DSA needs PKCS#11 mechanisms for it in the token or HSM, plus a matching key type here
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] ssh-pkcs11.c recognizes only RSA, ECDSA and Ed25519 token keys (ssh-pkcs11.c:1040, :1281, :1357). ML-DSA needs PKCS#11 mechanisms for it in the token or HSM. It also needs a matching key type in this code.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-ABFC79** OpenSSL RSA - `pkcs11-tokens` | OpenSSH developers (PKCS#11) / token and HSM vendors | target 2027-12-03 | playbook `sig-code`
   - Locations: `ssh-pkcs11.c:1040`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] ssh-pkcs11.c recognises RSA, ECDSA and Ed25519 token keys only (ssh-pkcs11.c:1040, :1281, :1357). ML-DSA needs PKCS#11 mechanisms for it in the token or HSM, plus a matching key type here
-  - [ ] Ask token and HSM vendors for ML-DSA support dates; until then these keys follow the same migration as software host and user keys
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] ssh-pkcs11.c recognizes only RSA, ECDSA and Ed25519 token keys (ssh-pkcs11.c:1040, :1281, :1357). ML-DSA needs PKCS#11 mechanisms for it in the token or HSM. It also needs a matching key type in this code.
+  - [ ] Ask token and HSM vendors for ML-DSA support dates. Until those dates, these keys follow the same migration as software host keys and user keys.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-A32C59** OpenSSL named curve (18 locations) - `host-and-user-keys` | OpenSSH developers (keys and authentication) | target 2027-12-03 | playbook `sig-code`
   - Locations: `ssh-ecdsa.c:50`, `ssh-ecdsa.c:103`, `sshkey.c:573`, `sshkey.c:586`, `sshkey.c:602`, `sshkey.c:616`, `ssh-ecdsa.c:51`, `ssh-ecdsa.c:52` (+10 more)
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] Move certificate authorities first: one CA key signs many certificates, and SSH_ALLOWED_CA_SIGALGS already accepts ssh-mldsa44-ed25519 (myproposal.h:87-97). Any plain key type can be a CA (sshkey.c:399-407), so ssh-keygen -s works with an ML-DSA-44+Ed25519 CA key
-  - [ ] P-384 and P-521 are not a post-quantum bridge: NIST IR 8547 deprecates every ECDSA curve after 2030 and disallows them after 2035, so P-256 (sshkey.c:573, :586, :602, :616) and the larger curves move to ML-DSA-44+Ed25519 on the same schedule
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] Move certificate authorities first. One CA key signs many certificates, and SSH_ALLOWED_CA_SIGALGS already accepts ssh-mldsa44-ed25519 (myproposal.h:87-97). Any plain key type can be a CA (sshkey.c:399-407), so ssh-keygen -s works with an ML-DSA-44+Ed25519 CA key.
+  - [ ] P-384 and P-521 are not a post-quantum step. NIST IR 8547 deprecates each ECDSA curve after 2030 and disallows it after 2035. P-256 (sshkey.c:573, :586, :602, :616) and the larger curves therefore move to ML-DSA-44+Ed25519 on the same schedule.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-5D0A8A** OpenSSL named curve (3 locations) - `fido-security-keys` | OpenSSH developers (FIDO support) / authenticator vendors | target 2027-12-03 | playbook `sig-code`
   - Locations: `sk-usbhid.c:609`, `ssh-ecdsa-sk.c:248`, `ssh-sk.c:211`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] Same constraint as the FIDO EC issue: the curve is set by the FIDO standard and the authenticator (sk-api.h:31-32, sk-usbhid.c:852-863), not by OpenSSH. Plan the second-key policy (AuthenticationMethods publickey,publickey) rather than a code change
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] This issue has the same constraint as the FIDO EC issue. The FIDO standard and the authenticator set the curve (sk-api.h:31-32, sk-usbhid.c:852-863). OpenSSH does not set it. Plan the second-key policy (AuthenticationMethods publickey,publickey) and not a code change.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-9BB164** OpenSSL named curve (3 locations) - `key-exchange` | OpenSSH developers (key exchange) | target 2027-12-03 | playbook `sig-code`
   - Locations: `kex-names.c:65`, `kex-names.c:66`, `kex-names.c:68`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] Same root cause as the ECDH issue (kexecdh.c:173): these table entries keep classical ECDH in the default key-exchange lists (myproposal.h:33-35). Remove them from the defaults together; the table entries can stay for explicit configuration
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] This issue has the same root cause as the ECDH issue (kexecdh.c:173). These table entries keep classical ECDH in the default key-exchange lists (myproposal.h:33-35). Remove them from the defaults together. The table entries can stay for explicit configuration.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 
-## P2 - Plan before the deadline (2 issues, ~1.0 person-weeks)
+## P2 - Plan before the deadline (2 issues, about 1.0 person-weeks)
 
 - [ ] **PQC-89C614** SSH key exchange (classical) named in code (3 locations) - `key-exchange` | OpenSSH developers (key exchange) | target 2027-03-03 | playbook `ssh-kex`
   - Locations: `kex.h:46`, `kex.h:47`, `kex.h:51`
-  - [ ] Upgrade OpenSSH (or vendor SSH) on bastions and servers
-  - [ ] Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
-  - [ ] For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
-  - [ ] Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
-  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
-  - [ ] Reload sshd (keep an existing session open while testing)
-  - [ ] Remove diffie-hellman-group1-sha1 (1024-bit group) from kexalgs\[\] (kex-names.c:55), or put it behind a build option off by default; a config that still names it then fails loudly instead of negotiating a broken group
-  - [ ] Log a deprecation warning when group14-sha1 or group-exchange-sha1 is negotiated, as kex.c already does for non-post-quantum methods, and plan their removal
+  - [ ] Upgrade OpenSSH (or the vendor SSH) on the bastions and the servers.
+  - [ ] Set KexAlgorithms with the post-quantum algorithms first. Keep curve25519-sha256 only as a fallback for the transition.
+  - [ ] For NSS and CNSA, upstream OpenSSH does not have mlkem1024nistp384-sha384 (RFC 10042). RHEL and AlmaLinux carry it as a downstream patch. Use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item.
+  - [ ] Enable logging of key exchanges that are not post-quantum (OpenSSH 10.6 sshd WarnWeakCrypto, on by default). Use this log to find the clients that still need an upgrade.
+  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1.
+  - [ ] Reload sshd. Keep an existing session open while you test.
+  - [ ] Remove diffie-hellman-group1-sha1 (1024-bit group) from kexalgs\[\] (kex-names.c:55), or put it behind a build option that is off by default. A configuration that still names it then fails visibly. It does not negotiate a broken group.
+  - [ ] When a session negotiates group14-sha1 or group-exchange-sha1, log a deprecation warning. kex.c already does this for non-post-quantum methods. Plan the removal of these methods.
   - [ ] Verify: `ssh -Q kex | grep -Ei 'mlkem|sntrup'`
-  - [ ] Accept: All servers negotiate an ML-KEM (or sntrup761) hybrid KEX with current clients
-  - [ ] Accept: No SHA-1 / group1 KEX offered
+  - [ ] Accept: With current clients, all servers negotiate an ML-KEM (or sntrup761) hybrid key exchange.
+  - [ ] Accept: No server offers a SHA-1 or group1 key exchange.
 - [ ] **PQC-4ECEF0** Weak hash (MD5/SHA-1) - `host-and-user-keys` | OpenSSH developers (keys and authentication) | target 2027-03-03 | playbook `weak-hash`
   - Locations: `sshkey.c:481`
-  - [ ] Security uses: switch to SHA-384/512 (or SHA3-384/512); HMAC-SHA-384
-  - [ ] Passwords: use a password hash (Argon2id / scrypt / PBKDF2-SHA-512), not a bare digest
-  - [ ] Store algorithm identifiers alongside stored digests for migration
-  - [ ] Non-security uses: annotate as accepted (pqc.py annotate ... --triage accepted_risk)
-  - [ ] Check deployed configurations for HostKeyAlgorithms or PubkeyAcceptedAlgorithms entries that add ssh-rsa; sshd -T prints the effective lists (servconf.c:4419-4421)
-  - [ ] When support for SHA-1-only peers ends, remove the ssh-rsa names (ssh-rsa.c:345-346, :362-363, :383-384) and make ssh_rsa_sign refuse a missing algorithm instead of defaulting to SHA-1 (ssh-rsa.c:448-449)
-  - [ ] Verify: `Unit tests updated; scan shows no MD5/SHA-1 in security paths`
-  - [ ] Accept: No MD5/SHA-1 in security-relevant code
+  - [ ] For security uses, change to SHA-384 or SHA-512 (or SHA3-384 or SHA3-512). For an HMAC, use HMAC-SHA-384.
+  - [ ] For passwords, use a password hash (Argon2id, scrypt or PBKDF2-SHA-512) and not a bare digest.
+  - [ ] Store an algorithm identifier next to each stored digest, for the migration.
+  - [ ] For non-security uses, annotate them as accepted (pqc.py annotate ... --triage accepted_risk).
+  - [ ] Check deployed configurations for HostKeyAlgorithms or PubkeyAcceptedAlgorithms entries that add ssh-rsa. sshd -T prints the effective lists (servconf.c:4419-4421).
+  - [ ] When support for SHA-1-only peers ends, remove the ssh-rsa names (ssh-rsa.c:345-346, :362-363, :383-384). Also make ssh_rsa_sign refuse a missing algorithm (ssh-rsa.c:448-449). Today it defaults to SHA-1 in that case.
+  - [ ] Update the unit tests. Confirm that the scan shows no MD5 or SHA-1 in security paths.
+  - [ ] Accept: No MD5 or SHA-1 is in security-relevant code.
 
-## P3 - Backlog, before the deadline (19 issues, ~6.9 person-weeks)
+## P3 - Backlog, before the deadline (19 issues, about 6.9 person-weeks)
 
 - [ ] **PQC-FDA9C5** Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (10 locations) - `key-exchange` | OpenSSH developers (key exchange) | target 2030-12-31 | playbook `pre-standard-pq`
   - Locations: `kex.h:58`, `kex.h:59`, `kexgen.c:259`, `kexgen.c:260`, `kexsntrup761x25519.c:59`, `kexsntrup761x25519.c:61`, `kexsntrup761x25519.c:101`, `kexsntrup761x25519.c:197` (+2 more)
-  - [ ] Upgrade liboqs / BouncyCastle / CIRCL to versions with ML-KEM and ML-DSA
-  - [ ] Rename algorithms: Kyber1024 -> ML-KEM-1024, Dilithium5 -> ML-DSA-87
-  - [ ] TLS: X25519Kyber768Draft00 (0x6399) -> X25519MLKEM768 (0x11EC) / SecP384r1MLKEM1024
-  - [ ] Re-generate keys (formats differ) and re-run interop tests
-  - [ ] Keep it as the fallback for peers without ML-KEM. Plan its removal from KEX_SERVER_KEX (myproposal.h:29-30) once the non-post-quantum warning (kex.c:320) shows ML-KEM support is near-universal
-  - [ ] Deployments that must use NIST algorithms only can remove it with KexAlgorithms -sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com (the '-' prefix is documented in sshd_config.5:1075-1078)
-  - [ ] defines.h:993-1002 compiles sntrup761, ML-KEM and ML-DSA only when the compiler supports variable-length arrays. A build without them has no post-quantum algorithm at all; make that a loud configure-time warning
+  - [ ] Upgrade liboqs, BouncyCastle or CIRCL to a version with ML-KEM and ML-DSA.
+  - [ ] Rename the algorithms. Kyber1024 becomes ML-KEM-1024. Dilithium5 becomes ML-DSA-87.
+  - [ ] In TLS, replace X25519Kyber768Draft00 (0x6399) with X25519MLKEM768 (0x11EC) or SecP384r1MLKEM1024.
+  - [ ] Generate the keys again, because the formats are different. Run the interoperability tests again.
+  - [ ] Keep it as the fallback for peers without ML-KEM. Plan its removal from KEX_SERVER_KEX (myproposal.h:29-30). When the non-post-quantum warning (kex.c:320) shows that almost all peers support ML-KEM, remove it.
+  - [ ] A deployment that must use only NIST algorithms can remove it with KexAlgorithms -sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com. sshd_config.5:1075-1078 documents the '-' prefix.
+  - [ ] defines.h:993-1002 compiles sntrup761, ML-KEM and ML-DSA only when the compiler supports variable-length arrays. A build without them has no post-quantum algorithm at all. Add a prominent warning at configure time for that case.
   - [ ] Verify: `python3 scripts/pqc.py scan .  # no pq-prestandard findings`
-  - [ ] Accept: No pre-standard algorithm identifiers remain
+  - [ ] Accept: No pre-standard algorithm identifier remains.
 - [ ] **PQC-9B3551** SSH key exchange (classical) named in code (10 locations) - `regress` | Infrastructure / SRE | target 2030-12-31 | playbook `ssh-kex`
   - Locations: `regress/misc/fuzz-harness/kex_fuzz.cc:363`, `regress/misc/fuzz-harness/kex_fuzz.cc:464`, `regress/misc/fuzz-harness/kex_fuzz.cc:490`, `regress/misc/fuzz-harness/mux_fuzz_helper.c:365`, `regress/misc/fuzz-harness/session_channel_req_fuzz_helper.c:364`, `regress/misc/fuzz-harness/ssh_channels_fuzz.cc:249`, `regress/misc/fuzz-harness/ssh_client_session_fuzz_helper.c:244`, `regress/misc/fuzz-harness/sshd_auth_session_fuzz_helper.c:321` (+2 more)
-  - [ ] Upgrade OpenSSH (or vendor SSH) on bastions and servers
-  - [ ] Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
-  - [ ] For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
-  - [ ] Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
-  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
-  - [ ] Reload sshd (keep an existing session open while testing)
+  - [ ] Upgrade OpenSSH (or the vendor SSH) on the bastions and the servers.
+  - [ ] Set KexAlgorithms with the post-quantum algorithms first. Keep curve25519-sha256 only as a fallback for the transition.
+  - [ ] For NSS and CNSA, upstream OpenSSH does not have mlkem1024nistp384-sha384 (RFC 10042). RHEL and AlmaLinux carry it as a downstream patch. Use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item.
+  - [ ] Enable logging of key exchanges that are not post-quantum (OpenSSH 10.6 sshd WarnWeakCrypto, on by default). Use this log to find the clients that still need an upgrade.
+  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1.
+  - [ ] Reload sshd. Keep an existing session open while you test.
   - [ ] Verify: `ssh -Q kex | grep -Ei 'mlkem|sntrup'`
-  - [ ] Accept: All servers negotiate an ML-KEM (or sntrup761) hybrid KEX with current clients
-  - [ ] Accept: No SHA-1 / group1 KEX offered
+  - [ ] Accept: With current clients, all servers negotiate an ML-KEM (or sntrup761) hybrid key exchange.
+  - [ ] Accept: No server offers a SHA-1 or group1 key exchange.
 - [ ] **PQC-D0AEF7** SSH public key (ssh-rsa) (19 locations) - `regress` | Infrastructure / IAM | target 2027-03-03 | playbook `ssh-keys`
   - Locations: `regress/brokenkeys.sh:13`, `regress/rsa_openssh.pub:1`, `regress/unittests/hostkeys/testdata/known_hosts:4`, `regress/unittests/hostkeys/testdata/known_hosts:9`, `regress/unittests/hostkeys/testdata/known_hosts:14`, `regress/unittests/hostkeys/testdata/known_hosts:19`, `regress/unittests/hostkeys/testdata/known_hosts:27`, `regress/unittests/hostkeys/testdata/known_hosts:28` (+11 more)
-  - [ ] Revoke ssh-dss and RSA < 3072 keys
-  - [ ] Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
-  - [ ] Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
-  - [ ] Move to short-lived SSH certificates from a central SSH CA
-  - [ ] Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+  - [ ] Revoke ssh-dss keys and RSA keys smaller than 3072 bits.
+  - [ ] Where each target server runs OpenSSH 10.6 or later, issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519).
+  - [ ] On other servers, use ecdsa-sha2-nistp384 keys. This is a fallback that the advisory does not name, and it is not a post-quantum step. Hardware-backed sk- keys (FIDO2) stop key theft today, but they use Ed25519 or P-256. Use them together with short-lived certificates. Plan the change to post-quantum keys.
+  - [ ] Move to short-lived SSH certificates from a central SSH CA.
+  - [ ] For commit-signing keys (git gpg.format=ssh), rotate them in the same way. Update allowed_signers.
   - [ ] Verify: `ssh-keygen -lf ~/.ssh/authorized_keys`
-  - [ ] Accept: No DSA / RSA < 3072 user keys
-  - [ ] Accept: ML-DSA keys used wherever servers support them
+  - [ ] Accept: No DSA user key and no RSA user key smaller than 3072 bits remains.
+  - [ ] Accept: ML-DSA keys are in use wherever the servers support them.
 - [ ] **PQC-DDEA44** Private key committed to repository (RSA) (6 locations) - `regress` | OpenSSH developers (regression tests) | target 2027-03-03 | playbook `private-key-in-repo`
   - Locations: `regress/rsa_openssh.prv:1`, `regress/unittests/sshkey/testdata/rsa_1:1`, `regress/unittests/sshkey/testdata/rsa_1_sha1:1`, `regress/unittests/sshkey/testdata/rsa_1_sha512:1`, `regress/unittests/sshkey/testdata/rsa_n:1`, `regress/unittests/sshkey/testdata/rsa_n_pw:1`
-  - [ ] Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
-  - [ ] Re-issue the certificate / rotate the SSH key and deploy
-  - [ ] Revoke the old certificate / remove the old public key from authorized_keys
-  - [ ] Delete the file and purge it from git history (coordinate a force-push)
-  - [ ] Add secret scanning (pre-commit + CI) to block re-introduction
-  - [ ] Test fixtures: generate keys at test time instead of committing them
+  - [ ] Generate a replacement key in a KMS, an HSM or a secrets manager (P-384 now, ML-DSA-87 where supported).
+  - [ ] Issue the certificate again or rotate the SSH key. Then deploy it.
+  - [ ] Revoke the old certificate, or remove the old public key from authorized_keys.
+  - [ ] Delete the file. Purge it from the git history (coordinate a force-push).
+  - [ ] Add secret scanning (pre-commit and CI) so that no key comes back into the repository.
+  - [ ] For test fixtures, generate the keys at test time and do not commit them.
   - [ ] Verify: `git log --all -- path/to/key.pem  # empty after purge`
-  - [ ] Accept: No private keys in the repository or its history
-  - [ ] Accept: Old credentials revoked
+  - [ ] Accept: No private key is in the repository or in its history.
+  - [ ] Accept: The old credentials are revoked.
 - [ ] **PQC-9EC3B5** SSH key exchange (classical) named in code (5 locations) - `regress` | Infrastructure / SRE | target 2030-12-31 | playbook `ssh-kex`
   - Locations: `regress/misc/fuzz-harness/kex_fuzz.cc:364`, `regress/misc/fuzz-harness/kex_fuzz.cc:491`, `regress/unittests/kex/test_kex.c:230`, `regress/unittests/kex/test_kex.c:231`, `regress/unittests/kex/test_kex.c:232`
-  - [ ] Upgrade OpenSSH (or vendor SSH) on bastions and servers
-  - [ ] Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
-  - [ ] For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
-  - [ ] Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
-  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
-  - [ ] Reload sshd (keep an existing session open while testing)
+  - [ ] Upgrade OpenSSH (or the vendor SSH) on the bastions and the servers.
+  - [ ] Set KexAlgorithms with the post-quantum algorithms first. Keep curve25519-sha256 only as a fallback for the transition.
+  - [ ] For NSS and CNSA, upstream OpenSSH does not have mlkem1024nistp384-sha384 (RFC 10042). RHEL and AlmaLinux carry it as a downstream patch. Use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item.
+  - [ ] Enable logging of key exchanges that are not post-quantum (OpenSSH 10.6 sshd WarnWeakCrypto, on by default). Use this log to find the clients that still need an upgrade.
+  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1.
+  - [ ] Reload sshd. Keep an existing session open while you test.
   - [ ] Verify: `ssh -Q kex | grep -Ei 'mlkem|sntrup'`
-  - [ ] Accept: All servers negotiate an ML-KEM (or sntrup761) hybrid KEX with current clients
-  - [ ] Accept: No SHA-1 / group1 KEX offered
+  - [ ] Accept: With current clients, all servers negotiate an ML-KEM (or sntrup761) hybrid key exchange.
+  - [ ] Accept: No server offers a SHA-1 or group1 key exchange.
 - [ ] **PQC-79A788** Private key committed to repository (EdDSA) (11 locations) - `regress` | OpenSSH developers (regression tests) | target 2027-03-03 | playbook `private-key-in-repo`
   - Locations: `regress/ed25519_openssh.prv:1`, `regress/misc/fuzz-harness/testdata/id_ed25519:1`, `regress/misc/fuzz-harness/testdata/id_ed25519_sk:1`, `regress/unittests/sshkey/testdata/ed25519_1:1`, `regress/unittests/sshkey/testdata/ed25519_1_pw:1`, `regress/unittests/sshkey/testdata/ed25519_2:1`, `regress/unittests/sshkey/testdata/ed25519_sk1:1`, `regress/unittests/sshkey/testdata/ed25519_sk1_pw:1` (+3 more)
-  - [ ] Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
-  - [ ] Re-issue the certificate / rotate the SSH key and deploy
-  - [ ] Revoke the old certificate / remove the old public key from authorized_keys
-  - [ ] Delete the file and purge it from git history (coordinate a force-push)
-  - [ ] Add secret scanning (pre-commit + CI) to block re-introduction
-  - [ ] Test fixtures: generate keys at test time instead of committing them
+  - [ ] Generate a replacement key in a KMS, an HSM or a secrets manager (P-384 now, ML-DSA-87 where supported).
+  - [ ] Issue the certificate again or rotate the SSH key. Then deploy it.
+  - [ ] Revoke the old certificate, or remove the old public key from authorized_keys.
+  - [ ] Delete the file. Purge it from the git history (coordinate a force-push).
+  - [ ] Add secret scanning (pre-commit and CI) so that no key comes back into the repository.
+  - [ ] For test fixtures, generate the keys at test time and do not commit them.
   - [ ] Verify: `git log --all -- path/to/key.pem  # empty after purge`
-  - [ ] Accept: No private keys in the repository or its history
-  - [ ] Accept: Old credentials revoked
+  - [ ] Accept: No private key is in the repository or in its history.
+  - [ ] Accept: The old credentials are revoked.
 - [ ] **PQC-9B0C9A** SSH key exchange (classical) named in code (8 locations) - `regress` | Infrastructure / SRE | target 2027-03-03 | playbook `ssh-kex`
   - Locations: `regress/misc/fuzz-harness/kex_fuzz.cc:365`, `regress/misc/fuzz-harness/kex_fuzz.cc:366`, `regress/misc/fuzz-harness/kex_fuzz.cc:492`, `regress/misc/fuzz-harness/kex_fuzz.cc:493`, `regress/unittests/kex/test_kex.c:234`, `regress/unittests/kex/test_kex.c:235`, `regress/unittests/kex/test_kex.c:236`, `regress/unittests/kex/test_proposal.c:32`
-  - [ ] Upgrade OpenSSH (or vendor SSH) on bastions and servers
-  - [ ] Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
-  - [ ] For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
-  - [ ] Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
-  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
-  - [ ] Reload sshd (keep an existing session open while testing)
+  - [ ] Upgrade OpenSSH (or the vendor SSH) on the bastions and the servers.
+  - [ ] Set KexAlgorithms with the post-quantum algorithms first. Keep curve25519-sha256 only as a fallback for the transition.
+  - [ ] For NSS and CNSA, upstream OpenSSH does not have mlkem1024nistp384-sha384 (RFC 10042). RHEL and AlmaLinux carry it as a downstream patch. Use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item.
+  - [ ] Enable logging of key exchanges that are not post-quantum (OpenSSH 10.6 sshd WarnWeakCrypto, on by default). Use this log to find the clients that still need an upgrade.
+  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1.
+  - [ ] Reload sshd. Keep an existing session open while you test.
   - [ ] Verify: `ssh -Q kex | grep -Ei 'mlkem|sntrup'`
-  - [ ] Accept: All servers negotiate an ML-KEM (or sntrup761) hybrid KEX with current clients
-  - [ ] Accept: No SHA-1 / group1 KEX offered
+  - [ ] Accept: With current clients, all servers negotiate an ML-KEM (or sntrup761) hybrid key exchange.
+  - [ ] Accept: No server offers a SHA-1 or group1 key exchange.
 - [ ] **PQC-E843EC** Private key committed to repository (ECDSA) (15 locations) - `regress` | OpenSSH developers (regression tests) | target 2027-03-03 | playbook `private-key-in-repo`
   - Locations: `regress/ecdsa256_openssh.prv:1`, `regress/ecdsa384_openssh.prv:1`, `regress/ecdsa521_openssh.prv:1`, `regress/misc/fuzz-harness/testdata/id_ecdsa:1`, `regress/misc/fuzz-harness/testdata/id_ecdsa_sk:1`, `regress/unittests/sshkey/testdata/ecdsa_1:1`, `regress/unittests/sshkey/testdata/ecdsa_1_pw:1`, `regress/unittests/sshkey/testdata/ecdsa_2:1` (+7 more)
-  - [ ] Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
-  - [ ] Re-issue the certificate / rotate the SSH key and deploy
-  - [ ] Revoke the old certificate / remove the old public key from authorized_keys
-  - [ ] Delete the file and purge it from git history (coordinate a force-push)
-  - [ ] Add secret scanning (pre-commit + CI) to block re-introduction
-  - [ ] Test fixtures: generate keys at test time instead of committing them
+  - [ ] Generate a replacement key in a KMS, an HSM or a secrets manager (P-384 now, ML-DSA-87 where supported).
+  - [ ] Issue the certificate again or rotate the SSH key. Then deploy it.
+  - [ ] Revoke the old certificate, or remove the old public key from authorized_keys.
+  - [ ] Delete the file. Purge it from the git history (coordinate a force-push).
+  - [ ] Add secret scanning (pre-commit and CI) so that no key comes back into the repository.
+  - [ ] For test fixtures, generate the keys at test time and do not commit them.
   - [ ] Verify: `git log --all -- path/to/key.pem  # empty after purge`
-  - [ ] Accept: No private keys in the repository or its history
-  - [ ] Accept: Old credentials revoked
+  - [ ] Accept: No private key is in the repository or in its history.
+  - [ ] Accept: The old credentials are revoked.
 - [ ] **PQC-58042B** Private key committed to repository (DSA) - `regress` | OpenSSH developers (regression tests) | target 2027-03-03 | playbook `private-key-in-repo`
   - Locations: `regress/misc/fuzz-harness/testdata/id_dsa:1`
-  - [ ] Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
-  - [ ] Re-issue the certificate / rotate the SSH key and deploy
-  - [ ] Revoke the old certificate / remove the old public key from authorized_keys
-  - [ ] Delete the file and purge it from git history (coordinate a force-push)
-  - [ ] Add secret scanning (pre-commit + CI) to block re-introduction
-  - [ ] Test fixtures: generate keys at test time instead of committing them
+  - [ ] Generate a replacement key in a KMS, an HSM or a secrets manager (P-384 now, ML-DSA-87 where supported).
+  - [ ] Issue the certificate again or rotate the SSH key. Then deploy it.
+  - [ ] Revoke the old certificate, or remove the old public key from authorized_keys.
+  - [ ] Delete the file. Purge it from the git history (coordinate a force-push).
+  - [ ] Add secret scanning (pre-commit and CI) so that no key comes back into the repository.
+  - [ ] For test fixtures, generate the keys at test time and do not commit them.
   - [ ] Verify: `git log --all -- path/to/key.pem  # empty after purge`
-  - [ ] Accept: No private keys in the repository or its history
-  - [ ] Accept: Old credentials revoked
+  - [ ] Accept: No private key is in the repository or in its history.
+  - [ ] Accept: The old credentials are revoked.
 - [ ] **PQC-884758** SSH public key (ssh-dss) - `regress` | Infrastructure / IAM | target 2027-03-03 | playbook `ssh-keys`
   - Locations: `regress/misc/fuzz-harness/testdata/id_dsa.pub:1`
-  - [ ] Revoke ssh-dss and RSA < 3072 keys
-  - [ ] Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
-  - [ ] Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
-  - [ ] Move to short-lived SSH certificates from a central SSH CA
-  - [ ] Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+  - [ ] Revoke ssh-dss keys and RSA keys smaller than 3072 bits.
+  - [ ] Where each target server runs OpenSSH 10.6 or later, issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519).
+  - [ ] On other servers, use ecdsa-sha2-nistp384 keys. This is a fallback that the advisory does not name, and it is not a post-quantum step. Hardware-backed sk- keys (FIDO2) stop key theft today, but they use Ed25519 or P-256. Use them together with short-lived certificates. Plan the change to post-quantum keys.
+  - [ ] Move to short-lived SSH certificates from a central SSH CA.
+  - [ ] For commit-signing keys (git gpg.format=ssh), rotate them in the same way. Update allowed_signers.
   - [ ] Verify: `ssh-keygen -lf ~/.ssh/authorized_keys`
-  - [ ] Accept: No DSA / RSA < 3072 user keys
-  - [ ] Accept: ML-DSA keys used wherever servers support them
+  - [ ] Accept: No DSA user key and no RSA user key smaller than 3072 bits remains.
+  - [ ] Accept: ML-DSA keys are in use wherever the servers support them.
 - [ ] **PQC-5748B3** Private key committed to repository (RSA) (4 locations) - `regress` | OpenSSH developers (regression tests) | target 2027-03-03 | playbook `private-key-in-repo`
   - Locations: `regress/misc/fuzz-harness/testdata/id_rsa:1`, `regress/unittests/sshkey/testdata/rsa_1_pw:1`, `regress/unittests/sshkey/testdata/rsa_2:1`, `regress/unittests/sshsig/testdata/rsa:1`
-  - [ ] Generate a replacement key in a KMS/HSM or secrets manager (P-384 now, ML-DSA-87 where supported)
-  - [ ] Re-issue the certificate / rotate the SSH key and deploy
-  - [ ] Revoke the old certificate / remove the old public key from authorized_keys
-  - [ ] Delete the file and purge it from git history (coordinate a force-push)
-  - [ ] Add secret scanning (pre-commit + CI) to block re-introduction
-  - [ ] Test fixtures: generate keys at test time instead of committing them
+  - [ ] Generate a replacement key in a KMS, an HSM or a secrets manager (P-384 now, ML-DSA-87 where supported).
+  - [ ] Issue the certificate again or rotate the SSH key. Then deploy it.
+  - [ ] Revoke the old certificate, or remove the old public key from authorized_keys.
+  - [ ] Delete the file. Purge it from the git history (coordinate a force-push).
+  - [ ] Add secret scanning (pre-commit and CI) so that no key comes back into the repository.
+  - [ ] For test fixtures, generate the keys at test time and do not commit them.
   - [ ] Verify: `git log --all -- path/to/key.pem  # empty after purge`
-  - [ ] Accept: No private keys in the repository or its history
-  - [ ] Accept: Old credentials revoked
+  - [ ] Accept: No private key is in the repository or in its history.
+  - [ ] Accept: The old credentials are revoked.
 - [ ] **PQC-41C3BB** OpenSSL EC / ECDSA (8 locations) - `regress` | Application engineering | target 2030-12-31 | playbook `sig-code`
   - Locations: `regress/misc/sk-dummy/sk-dummy.c:106`, `regress/misc/sk-dummy/sk-dummy.c:110`, `regress/misc/sk-dummy/sk-dummy.c:367`, `regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:148`, `regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:217`, `regress/unittests/sshbuf/test_sshbuf_getput_crypto.c:220`, `regress/unittests/sshbuf/test_sshbuf_getput_crypto.c:243`, `regress/unittests/sshbuf/test_sshbuf_getput_fuzz.c:58`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-508095** SSH key exchange (classical) named in code (5 locations) - `regress` | Infrastructure / SRE | target 2030-12-31 | playbook `ssh-kex`
   - Locations: `regress/unittests/kex/test_kex.c:233`, `regress/unittests/kex/test_kex.c:238`, `regress/unittests/kex/test_kex.c:239`, `regress/unittests/kex/test_kex.c:240`, `regress/unittests/kex/test_proposal.c:33`
-  - [ ] Upgrade OpenSSH (or vendor SSH) on bastions and servers
-  - [ ] Set KexAlgorithms with PQ first; keep curve25519-sha256 only as a transition fallback
-  - [ ] For NSS/CNSA: mlkem1024nistp384-sha384 (RFC 10042) is not in upstream OpenSSH (RHEL/AlmaLinux carry it as a downstream patch) - use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item
-  - [ ] Turn on logging of non-PQ key exchange (OpenSSH 10.6 sshd WarnWeakCrypto, on by default) and use it to find the clients that still need upgrading
-  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1
-  - [ ] Reload sshd (keep an existing session open while testing)
+  - [ ] Upgrade OpenSSH (or the vendor SSH) on the bastions and the servers.
+  - [ ] Set KexAlgorithms with the post-quantum algorithms first. Keep curve25519-sha256 only as a fallback for the transition.
+  - [ ] For NSS and CNSA, upstream OpenSSH does not have mlkem1024nistp384-sha384 (RFC 10042). RHEL and AlmaLinux carry it as a downstream patch. Use an SSH implementation that offers it, or record mlkem768x25519-sha256 as an interim POA&M item.
+  - [ ] Enable logging of key exchanges that are not post-quantum (OpenSSH 10.6 sshd WarnWeakCrypto, on by default). Use this log to find the clients that still need an upgrade.
+  - [ ] Remove diffie-hellman-group1-sha1, group14-sha1 and group-exchange-sha1.
+  - [ ] Reload sshd. Keep an existing session open while you test.
   - [ ] Verify: `ssh -Q kex | grep -Ei 'mlkem|sntrup'`
-  - [ ] Accept: All servers negotiate an ML-KEM (or sntrup761) hybrid KEX with current clients
-  - [ ] Accept: No SHA-1 / group1 KEX offered
+  - [ ] Accept: With current clients, all servers negotiate an ML-KEM (or sntrup761) hybrid key exchange.
+  - [ ] Accept: No server offers a SHA-1 or group1 key exchange.
 - [ ] **PQC-4C2A44** SSH public key (ssh-ed25519) (27 locations) - `regress` | Infrastructure / IAM | target 2030-12-31 | playbook `ssh-keys`
   - Locations: `regress/ed25519_openssh.pub:1`, `regress/misc/fuzz-harness/authkeys_fuzz.cc:17`, `regress/misc/fuzz-harness/fixed-keys.h:59`, `regress/misc/fuzz-harness/fixed-keys.h:91`, `regress/misc/fuzz-harness/testdata/id_ed25519.pub:1`, `regress/misc/fuzz-harness/testdata/id_ed25519_sk.pub:1`, `regress/unittests/hostkeys/testdata/ed25519_1.pub:1`, `regress/unittests/hostkeys/testdata/ed25519_2.pub:1` (+19 more)
-  - [ ] Revoke ssh-dss and RSA < 3072 keys
-  - [ ] Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
-  - [ ] Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
-  - [ ] Move to short-lived SSH certificates from a central SSH CA
-  - [ ] Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+  - [ ] Revoke ssh-dss keys and RSA keys smaller than 3072 bits.
+  - [ ] Where each target server runs OpenSSH 10.6 or later, issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519).
+  - [ ] On other servers, use ecdsa-sha2-nistp384 keys. This is a fallback that the advisory does not name, and it is not a post-quantum step. Hardware-backed sk- keys (FIDO2) stop key theft today, but they use Ed25519 or P-256. Use them together with short-lived certificates. Plan the change to post-quantum keys.
+  - [ ] Move to short-lived SSH certificates from a central SSH CA.
+  - [ ] For commit-signing keys (git gpg.format=ssh), rotate them in the same way. Update allowed_signers.
   - [ ] Verify: `ssh-keygen -lf ~/.ssh/authorized_keys`
-  - [ ] Accept: No DSA / RSA < 3072 user keys
-  - [ ] Accept: ML-DSA keys used wherever servers support them
+  - [ ] Accept: No DSA user key and no RSA user key smaller than 3072 bits remains.
+  - [ ] Accept: ML-DSA keys are in use wherever the servers support them.
 - [ ] **PQC-771311** SSH public key (ecdsa-sha2-nistp256) (28 locations) - `regress` | Infrastructure / IAM | target 2030-12-31 | playbook `ssh-keys`
   - Locations: `regress/ecdsa256_openssh.pub:1`, `regress/ecdsa384_openssh.pub:1`, `regress/ecdsa521_openssh.pub:1`, `regress/misc/fuzz-harness/fixed-keys.h:47`, `regress/misc/fuzz-harness/fixed-keys.h:78`, `regress/misc/fuzz-harness/testdata/id_ecdsa.pub:1`, `regress/misc/fuzz-harness/testdata/id_ecdsa_sk.pub:1`, `regress/unittests/hostkeys/testdata/ecdsa_1.pub:1` (+20 more)
-  - [ ] Revoke ssh-dss and RSA < 3072 keys
-  - [ ] Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
-  - [ ] Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
-  - [ ] Move to short-lived SSH certificates from a central SSH CA
-  - [ ] Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+  - [ ] Revoke ssh-dss keys and RSA keys smaller than 3072 bits.
+  - [ ] Where each target server runs OpenSSH 10.6 or later, issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519).
+  - [ ] On other servers, use ecdsa-sha2-nistp384 keys. This is a fallback that the advisory does not name, and it is not a post-quantum step. Hardware-backed sk- keys (FIDO2) stop key theft today, but they use Ed25519 or P-256. Use them together with short-lived certificates. Plan the change to post-quantum keys.
+  - [ ] Move to short-lived SSH certificates from a central SSH CA.
+  - [ ] For commit-signing keys (git gpg.format=ssh), rotate them in the same way. Update allowed_signers.
   - [ ] Verify: `ssh-keygen -lf ~/.ssh/authorized_keys`
-  - [ ] Accept: No DSA / RSA < 3072 user keys
-  - [ ] Accept: ML-DSA keys used wherever servers support them
+  - [ ] Accept: No DSA user key and no RSA user key smaller than 3072 bits remains.
+  - [ ] Accept: ML-DSA keys are in use wherever the servers support them.
 - [ ] **PQC-9E7BC4** libsodium Ed25519 signature (5 locations) - `regress` | Application engineering | target 2030-12-31 | playbook `sig-code`
   - Locations: `regress/misc/sk-dummy/sk-dummy.c:191`, `regress/misc/sk-dummy/sk-dummy.c:449`, `regress/unittests/crypto/test_ed25519.c:79`, `regress/unittests/crypto/test_ed25519.c:89`, `regress/unittests/crypto/test_ed25519.c:94`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-66E31D** OpenSSL named curve (7 locations) - `regress` | Application engineering | target 2030-12-31 | playbook `sig-code`
   - Locations: `regress/misc/sk-dummy/sk-dummy.c:106`, `regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:148`, `regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:215`, `regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:312`, `regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:392`, `regress/unittests/sshbuf/test_sshbuf_getput_crypto.c:48`, `regress/unittests/sshbuf/test_sshbuf_getput_fuzz.c:58`
-  - [ ] First ask whether a signature is needed. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 (HMAC-SHA-384 for CNSA 2.0) or an AEAD instead: quantum-safe today, and small. Keep signatures where a third party must verify
-  - [ ] Check sizes against every limit on the path (records, headers, URLs, cookies, packets, device memory): ML-DSA-44/65/87 signatures are 2,420/3,309/4,627 bytes and public keys 1,312/1,952/2,592 bytes, against 64 and 32 for Ed25519
-  - [ ] Add algorithm identifiers / key IDs to signed formats
-  - [ ] Generate ML-DSA-87 keys in KMS/HSM where possible (AWS KMS ML_DSA_87, others: check)
-  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). Pre-hashing, with HashML-DSA or by hashing before calling the signer, makes a hash collision a forgery again (RFC 9958 section 10.4); keep it for an HSM link or a message size that forces it
-  - [ ] Dual-sign (classical + ML-DSA) while verifiers migrate; verifiers accept either, prefer ML-DSA
-  - [ ] Where verifiers require both signatures (a hybrid or composite), generate fresh component keys and use an explicitly defined pair. An existing RSA/ECDSA key reused as a component lets an attacker strip the ML-DSA half and present the data as signed by the classical key alone (RFC 9958 section 13.3.3)
-  - [ ] FN-DSA (draft FIPS 206) signing leaks through side channels unless the platform has constant-time 64-bit floating point; prefer ML-DSA on devices exposed to physical measurement
-  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer could forge them, but the privacy of proofs already shown holds (RFC 9958 section 4): keep credential lifetimes short so they can be re-issued under a post-quantum scheme, and track the W3C and IETF CFRG work
-  - [ ] Switch verifiers to require ML-DSA; then stop classical signing
-  - [ ] Re-sign long-lived artefacts
-  - [ ] Verify: `Sign/verify unit tests + cross-implementation verification (OpenSSL CLI)`
-  - [ ] Accept: Signing uses ML-DSA-87 (CNSA) / ML-DSA-65+ (NIST), or a MAC where no third party verifies
-  - [ ] Accept: All verifiers upgraded, and none accepts classical-only signatures after the cut-over date
+  - [ ] First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+  - [ ] Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+  - [ ] Add algorithm identifiers and key IDs to the signed formats.
+  - [ ] Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+  - [ ] Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+  - [ ] Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+  - [ ] Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+  - [ ] FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+  - [ ] BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+  - [ ] Change the verifiers so that they require ML-DSA. Then stop classical signing.
+  - [ ] Sign the long-lived artifacts again.
+  - [ ] Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+  - [ ] Accept: Signing uses ML-DSA-87 (CNSA), or ML-DSA-65 or higher (NIST), or a MAC where no third party verifies.
+  - [ ] Accept: All verifiers are upgraded, and none accepts classical-only signatures after the cutover date.
 - [ ] **PQC-D9E1E9** SSH public key (ssh-rsa) (4 locations) - `regress` | Infrastructure / IAM | target 2030-12-31 | playbook `ssh-keys`
   - Locations: `regress/misc/fuzz-harness/fixed-keys.h:34`, `regress/misc/fuzz-harness/testdata/id_rsa.pub:1`, `regress/unittests/sshkey/testdata/rsa_2.pub:1`, `regress/unittests/sshsig/testdata/rsa.pub:1`
-  - [ ] Revoke ssh-dss and RSA < 3072 keys
-  - [ ] Where every target server runs OpenSSH >= 10.6: issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519)
-  - [ ] Elsewhere: ecdsa-sha2-nistp384 keys (a fallback the advisory does not name, not a PQ step). Hardware-backed sk- keys (FIDO2) stop key theft today but use Ed25519 / P-256 - pair them with short-lived certificates and plan the PQ swap
-  - [ ] Move to short-lived SSH certificates from a central SSH CA
-  - [ ] Commit-signing keys (git gpg.format=ssh): rotate the same way and update allowed_signers
+  - [ ] Revoke ssh-dss keys and RSA keys smaller than 3072 bits.
+  - [ ] Where each target server runs OpenSSH 10.6 or later, issue ssh-mldsa44-ed25519 keys (ssh-keygen -t mldsa44-ed25519).
+  - [ ] On other servers, use ecdsa-sha2-nistp384 keys. This is a fallback that the advisory does not name, and it is not a post-quantum step. Hardware-backed sk- keys (FIDO2) stop key theft today, but they use Ed25519 or P-256. Use them together with short-lived certificates. Plan the change to post-quantum keys.
+  - [ ] Move to short-lived SSH certificates from a central SSH CA.
+  - [ ] For commit-signing keys (git gpg.format=ssh), rotate them in the same way. Update allowed_signers.
   - [ ] Verify: `ssh-keygen -lf ~/.ssh/authorized_keys`
-  - [ ] Accept: No DSA / RSA < 3072 user keys
-  - [ ] Accept: ML-DSA keys used wherever servers support them
+  - [ ] Accept: No DSA user key and no RSA user key smaller than 3072 bits remains.
+  - [ ] Accept: ML-DSA keys are in use wherever the servers support them.
 - [ ] **PQC-A34E31** Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (14 locations) - `regress` | Application engineering | target 2030-12-31 | playbook `pre-standard-pq`
   - Locations: `regress/misc/fuzz-harness/kex_fuzz.cc:362`, `regress/misc/fuzz-harness/kex_fuzz.cc:489`, `regress/misc/fuzz-harness/mkcorpus_sntrup761.c:25`, `regress/misc/fuzz-harness/mkcorpus_sntrup761.c:62`, `regress/misc/fuzz-harness/mkcorpus_sntrup761.c:63`, `regress/misc/fuzz-harness/mkcorpus_sntrup761.c:64`, `regress/misc/fuzz-harness/mkcorpus_sntrup761.c:65`, `regress/misc/fuzz-harness/mkcorpus_sntrup761.c:72` (+6 more)
-  - [ ] Upgrade liboqs / BouncyCastle / CIRCL to versions with ML-KEM and ML-DSA
-  - [ ] Rename algorithms: Kyber1024 -> ML-KEM-1024, Dilithium5 -> ML-DSA-87
-  - [ ] TLS: X25519Kyber768Draft00 (0x6399) -> X25519MLKEM768 (0x11EC) / SecP384r1MLKEM1024
-  - [ ] Re-generate keys (formats differ) and re-run interop tests
+  - [ ] Upgrade liboqs, BouncyCastle or CIRCL to a version with ML-KEM and ML-DSA.
+  - [ ] Rename the algorithms. Kyber1024 becomes ML-KEM-1024. Dilithium5 becomes ML-DSA-87.
+  - [ ] In TLS, replace X25519Kyber768Draft00 (0x6399) with X25519MLKEM768 (0x11EC) or SecP384r1MLKEM1024.
+  - [ ] Generate the keys again, because the formats are different. Run the interoperability tests again.
   - [ ] Verify: `python3 scripts/pqc.py scan .  # no pq-prestandard findings`
-  - [ ] Accept: No pre-standard algorithm identifiers remain
+  - [ ] Accept: No pre-standard algorithm identifier remains.

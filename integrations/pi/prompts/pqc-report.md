@@ -3,15 +3,21 @@ description: "Regenerate PQC audit reports (exec/engineering HTML+PDF, plan, CBO
 argument-hint: "[repo-path] [--pdf] [--profile cnsa2|nist|eo14412]"
 ---
 
-Refresh the outputs of an existing PQC audit. Load the **pqc-audit** skill if it isn't loaded yet. Its `SKILL.md` is in `~/.agents/skills/pqc-audit/`, or in `.agents/skills/pqc-audit/` for a project install. Follow its workflow. The engine is `python3 <skill-dir>/scripts/pqc.py`, called `PQC` below. See `references/report-guide.md` in the skill directory.
+Refresh the outputs of an earlier run of the **pqc-audit** skill. If the skill is not loaded, load it. Its `SKILL.md`
+is in `~/.agents/skills/pqc-audit/`. For a project install, it is in `.agents/skills/pqc-audit/`. Follow its workflow.
+See `references/report-guide.md` in the skill directory.
 
-Arguments: `$ARGUMENTS`. The first argument that isn't a flag is the repository path (default `.`). Pass the other flags
-through.
+The arguments are `$ARGUMENTS`. The first argument that is not a flag is the repository path (default `.`). Pass the
+other flags to the commands.
 
-1. If `<repo>/pqc-audit-report/inventory.json` is missing, say so and suggest `/pqc-audit` instead.
-2. Run `PQC score <repo>` and `PQC summary <repo> --top 10`. If the executive narrative is missing or out of date (the
-   numbers changed), rewrite it with `PQC annotate <repo> --narrative executive --text "…"`. Keep it to 3-6 plain
-   sentences.
-3. Run `PQC plan <repo>`, then `PQC report <repo>` with the flags given.
-4. List the generated files. Remind the user that the reports contain paths, host names and account ids, so they
-   should review before sharing outside the team.
+The engine is `python3 <skill-dir>/scripts/pqc.py`. The text below calls it `PQC`.
+
+1. If `<repo>/pqc-audit-report/inventory.json` does not exist, tell the user. Suggest `/pqc-audit` instead.
+2. Run `PQC score <repo>`. Then run `PQC summary <repo> --top 10`. If there is no executive narrative, or its numbers
+   do not agree with the new summary, write a new narrative. Follow the sections "Writing rules" and
+   "Writing the executive narrative" of `references/report-guide.md` in the skill directory. Save the narrative in a
+   file. Record it with `PQC annotate <repo> --narrative executive --file <file>`.
+3. Run `PQC plan <repo>`. Then run `PQC report <repo>` with the flags from the arguments.
+4. List the generated files. Remind the user that the reports contain paths, host names and account ids. Tell the
+   user to review the reports before the user shares them outside the team. In your answer, follow the same writing
+   rules.

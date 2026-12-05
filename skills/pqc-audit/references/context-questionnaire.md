@@ -1,35 +1,40 @@
 # Deployment-context questionnaire
 
-Static analysis can't tell which TLS endpoint faces the internet or which service holds 20-year secrets. Context turns
-a finding list into a risk ranking. `pqc.py init-context <repo>` pre-fills `.pqc/context.json` from the repo layout
-and IaC hints, and prints the open questions. Ask the user **only what's still unknown**, in one short batch, and offer
-sensible defaults. Don't stall the audit waiting for answers: score with defaults, say that context coverage is low,
-and re-score when answers arrive.
+Static analysis cannot tell which TLS endpoint faces the internet or which service holds 20-year secrets. The context
+changes a list of findings into a risk order. `pqc.py init-context <repo>` pre-fills `.pqc/context.json` from the
+repository layout and the IaC hints. It also prints the open questions.
 
-## Ask once per organisation
-1. **Regulatory class.** Which apply: `nss` (National Security Systems), `federal-hva`, `federal-high-impact`,
-   `dib-contractor`, `critical-infrastructure`, `fedramp`, `pci`, `hipaa`, `commercial`?
-   Use it to pick the profile: nss/dib → `cnsa2`, federal → `eo14412`, otherwise `nist`. The tool's default is
-   `cnsa2` until `profile` is set.
-2. **Profile.** Confirm `cnsa2` / `eo14412` / `nist`. If the user is unsure and handles NSS or DIB work, use `cnsa2`.
-3. **CRQC planning year.** Default 2030, which matches NSA's legacy phase-out. Some risk teams use 2029–2035.
-4. **Organisation name** for report covers, e.g. "Acme Payments Platform".
+Ask the user **only what is still unknown**, in one short batch, and offer sensible defaults. Do not stop the audit
+while you wait for answers. Score with the defaults, say that the context coverage is low, and score again when the
+answers arrive.
+
+## Ask once per organization
+1. **Regulatory class.** Which classes apply? The values are `nss` (National Security Systems), `federal-hva`,
+   `federal-high-impact`, `dib-contractor`, `critical-infrastructure`, `fedramp`, `pci`, `hipaa` and `commercial`.
+   Use the answer to select the profile: `cnsa2` for nss or dib, `eo14412` for federal, `nist` for all others. The
+   tool uses `cnsa2` until you set `profile`.
+2. **Profile.** Which profile is correct: `cnsa2`, `eo14412` or `nist`? If the user is not sure and does NSS or DIB
+   work, use `cnsa2`.
+3. **CRQC planning year.** Which CRQC planning year do you use? A CRQC is a cryptographically relevant quantum
+   computer. The default is 2030, which matches the legacy phase-out of NSA. Some risk teams use a year from 2029 to
+   2035.
+4. **Organization name.** Which organization name goes on the report covers? An example is "Acme Payments Platform".
 
 ## Ask per component
-Components are directories, services or deployables. `init-context` lists them with evidence.
+A component is a directory, a service or a deployable unit. `init-context` lists the components with evidence.
 
 | Field | Question | Values |
 |---|---|---|
-| `exposure` | Who can reach it, or record its traffic? | `internet`, `partner`, `internal`, `airgapped` |
-| `criticality` | How bad is compromise or outage? | `mission-critical`, `high`, `moderate`, `low` |
-| `data_secrecy_years` | How long must the data it carries or encrypts stay secret? | e.g. 1 (sessions), 7 (financial), 25 (health, classified) |
-| `asset_lifetime_years` | How long will this version or device stay deployed? | e.g. 3 (SaaS), 10 (appliance), 20 (OT/firmware) |
-| `upgradeability` | Who can change its crypto? Sets the minimum migration time: vendor 2 years, hardware 4 | `software`, `firmware-updatable`, `vendor-dependent`, `hardware-fixed` |
-| `owner` | Team or contact for the plan | free text |
-| `hosts` | Hostnames it serves. Links probe results to the component. | `api.example.com`, `*.internal.example.com` |
-| `resources` | Cloud resource ids it owns (globs) | `aws:*:elbv2:listener/shop-*`, `k8s:prod/shop/*` |
+| `exposure` | Who can reach it or record its traffic? | `internet`, `partner`, `internal`, `airgapped` |
+| `criticality` | How bad is a compromise or an outage? | `mission-critical`, `high`, `moderate`, `low` |
+| `data_secrecy_years` | How long must the data that it carries or encrypts stay secret? | for example 1 (sessions), 7 (financial), 25 (health, classified) |
+| `asset_lifetime_years` | How long will this version or device stay deployed? | for example 3 (SaaS), 10 (appliance), 20 (OT or firmware) |
+| `upgradeability` | Who can change its cryptography? The answer sets the minimum migration time: vendor 2 years, hardware 4 years. | `software`, `firmware-updatable`, `vendor-dependent`, `hardware-fixed` |
+| `owner` | Which team or contact is the owner for the plan? | free text |
+| `hosts` | Which hostnames does it serve? The answer links probe results to the component. | `api.example.com`, `*.internal.example.com` |
+| `resources` | Which cloud resource ids does it own (globs)? | `aws:*:elbv2:listener/shop-*`, `k8s:prod/shop/*` |
 
-Example `.pqc/context.json` (full template in `assets/context.example.json`):
+This is an example `.pqc/context.json`. The full template is in `assets/context.example.json`.
 ```json
 {
   "organization": {"name": "Acme", "regulatory": ["dib-contractor"]},
@@ -44,26 +49,32 @@ Example `.pqc/context.json` (full template in `assets/context.example.json`):
 ```
 
 ## Asset inventory (operational, beyond the repo)
-NSA action 1 covers TLS, IPsec, SSH, PKI, code signing, Wi-Fi, identity and firmware, most of which isn't in a repo.
-Ask whether a CMDB or spreadsheet export exists. If it does, map it to `assets/assets.example.csv` columns and save it
-as `.pqc/assets.csv`. Each row becomes an `ASSET-CRYPTO` finding, scored with its own context.
-- **Must-have columns:** `name`, `type`, `exposure`, `criticality`, `crypto` (e.g. "IKEv2 DH14, RSA-2048 certs"),
-  `upgradeability`.
-- **Strongly recommended:** `vendor`, `product`, `version`, `pq_roadmap` (vendor's PQ support date or "none"),
-  `end_of_life`, `data_secrecy_years`, `owner`, `hosts`.
-- **Hardware-fixed assets with no PQ roadmap** land in NSA action 6 (isolate and monitor, POA&M), and their
-  remediation becomes `asset-isolate`. Everything else vendor-dependent becomes `asset-vendor`, which is a
-  procurement ask.
+NSA action 1 covers TLS, IPsec, SSH, PKI, code signing, Wi-Fi, identity and firmware. Most of these are not in a
+repository. Ask the user this question. Is there an export from a CMDB or a spreadsheet? If there is one, map it to
+the columns of `assets/assets.example.csv` and save it as `.pqc/assets.csv`. Each row becomes an `ASSET-CRYPTO`
+finding, and the engine scores it with its own context.
+- **Must-have columns:** `name`, `type`, `exposure`, `criticality`, `crypto` (for example "IKEv2 DH14, RSA-2048
+  certs"), `upgradeability`.
+- **Strongly recommended:** `vendor`, `product`, `version`, `pq_roadmap` (the date of post-quantum support from the
+  vendor, or "none"), `end_of_life`, `data_secrecy_years`, `owner`, `hosts`.
+- **Hardware-fixed assets with no post-quantum roadmap** go to NSA action 6 (isolate and monitor, POA&M). Their
+  remediation becomes `asset-isolate`. Each other vendor-dependent asset becomes `asset-vendor`, which is a
+  procurement request.
 
 ## Inferring instead of asking
-Prefer evidence over questions when the repo or infra already answers:
-- A public load balancer, CloudFront, a public RDS instance, an App Gateway with a public IP, an ingress with a public
-  host → `internet`. Infra collectors set this automatically as an exposure hint.
-- `internal` LB scheme, private endpoints, `*.svc.cluster.local` → `internal`.
-- Payment, health or identity data models in code → suggest higher `data_secrecy_years`, but confirm with the user.
-- Firmware, bootloader or HSM signing code → `asset_lifetime_years` ≥ 10 and `upgradeability: firmware-updatable`.
-- A partner or vendor that decides what can be negotiated (bank gateways, carriers' EDI software, browsers and push
-  services) → `vendor-dependent`. Algorithms fixed in a TPM, secure element, smart card or terminal ROM →
-  `hardware-fixed`. Either one raises the migration time of everything in the component, so cite the evidence.
+If the repository or the infrastructure already gives the answer, use the evidence and do not ask:
+- Use `internet` for a public load balancer, CloudFront or a public RDS instance. Also use it for an App Gateway
+  with a public IP or an ingress with a public host. The infrastructure collectors set this value automatically as
+  an exposure hint.
+- Use `internal` for an `internal` LB scheme, private endpoints or `*.svc.cluster.local`.
+- If the code has data models for payment, health or identity, suggest a higher `data_secrecy_years`. Confirm the
+  value with the user.
+- For firmware, bootloader or HSM signing code, use `asset_lifetime_years` ≥ 10 and
+  `upgradeability: firmware-updatable`.
+- If a partner or a vendor decides what the component can negotiate, use `vendor-dependent`. Examples are bank
+  gateways, the EDI software of carriers, browsers and push services. If a TPM, a secure element, a smart card or a
+  terminal ROM fixes the algorithms, use `hardware-fixed`. Each of these two values increases the migration time of
+  everything in the component, so cite the evidence.
 
-After editing context, re-run `pqc.py score` (or `all`). Scores and tiers update. IDs don't change.
+After you edit the context, run `pqc.py score` (or `all`) again. The scores and the tiers change. The ids do not
+change.

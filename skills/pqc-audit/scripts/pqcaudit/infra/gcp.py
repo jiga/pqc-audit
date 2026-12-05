@@ -79,7 +79,8 @@ class GcpCollector(Collector):
                     self.add("GCP-LB-TLS-POLICY", dict(
                         algorithm="TLS1.0", primitive="protocol", function="transport", remediation="legacy-tls",
                         title="Load balancer uses the default SSL policy (COMPATIBLE, TLS 1.0+)",
-                        evidence=f"{name} has no sslPolicy: Google's default COMPATIBLE profile accepts TLS 1.0/1.1"),
+                        evidence=f"{name} has no sslPolicy. Google's default COMPATIBLE profile accepts TLS 1.0 "
+                                 "and 1.1"),
                         res, self.comp(), snippet="sslPolicy=(default COMPATIBLE)", exposure=exp)
                 else:
                     mv = GCP_TLS.get(str(pol.get("minTlsVersion", "TLS_1_0")), "1.0")
@@ -90,8 +91,8 @@ class GcpCollector(Collector):
                     algorithm="ECDH", primitive="key-agreement", function="key-establishment",
                     remediation="cloud-tls-policy", confidence="low",
                     title="Load balancer key-exchange groups are not visible in its SSL policy",
-                    evidence=f"{name}: GCP SSL policies do not list key-exchange groups - probe the frontend",
-                    status_override=unknown("probe the frontend to see whether ML-KEM is negotiated")),
+                    evidence=f"{name}: GCP SSL policies do not list key-exchange groups. Probe the frontend",
+                    status_override=unknown("Probe the frontend to see whether it negotiates ML-KEM")),
                     res, self.comp(), snippet=f"proxy {name}", exposure=exp)
                 for cu in px.get("sslCertificates") or []:
                     c = certs.get(_tail(cu))
@@ -138,7 +139,7 @@ class GcpCollector(Collector):
             alg = (k.get("versionTemplate") or {}).get("algorithm") or (k.get("primary") or {}).get("algorithm", "")
             self.stats["kms_keys"] += 1
             for d in _kms_spec_findings(alg, "Cloud KMS"):
-                d["evidence"] += f"; purpose {k.get('purpose')}; protection {(k.get('versionTemplate') or {}).get('protectionLevel')}"
+                d["evidence"] += f", purpose {k.get('purpose')}, protection {(k.get('versionTemplate') or {}).get('protectionLevel')}"
                 self.add("GCP-KMS-KEY", d, self.res("kms", str(k.get("name", "?")).split("/locations/", 1)[-1]),
                          self.comp(), action=5, snippet=f"algorithm={alg}")
 

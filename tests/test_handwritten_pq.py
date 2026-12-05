@@ -250,9 +250,10 @@ class RepoScan(unittest.TestCase):
         out = os.path.join(self.tmp, "out")
         rc, log = cli("all", self.repo, "--as-of", AS_OF, "--out", out)
         self.assertEqual(rc, 0, log)
-        expect = {"PQC_REMEDIATION_PLAN.md": "hand-written ML-KEM / ML-DSA arithmetic is floored at P2",
-                  "executive.html": "Hand-written ML-KEM / ML-DSA arithmetic (not a vetted library) is floored at P2",
-                  "engineering.html": "hand-written ML-KEM / ML-DSA = 40 (P2)"}
+        expect = {"PQC_REMEDIATION_PLAN.md": "Hand-written ML-KEM or ML-DSA arithmetic: P2",
+                  "executive.html": "Hand-written ML-KEM or ML-DSA arithmetic (code that is not from a vetted "
+                                    "library) has a minimum tier of P2",
+                  "engineering.html": "Hand-written ML-KEM or ML-DSA has a minimum of 40 (P2)"}
         for name, needle in expect.items():
             with open(os.path.join(out, name), encoding="utf-8") as fh:
                 self.assertIn(needle, fh.read(), name)

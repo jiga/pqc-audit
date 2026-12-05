@@ -909,3 +909,77 @@ NIST, CSA, CIRG and Cloudflare sources before use.
   - the playbook reference (current; hunks only in the seven edited playbooks);
   - the leak scan (444 files).
 - Not done: version bump, commit and push (not asked).
+
+## Iteration 18: xpub wording (user: "skill to analyze needs fix right?", then "Yes, fix them", 2026-12-04)
+
+- [x] Playbook `hd-wallet` "why": an xpub holds the public key itself, so breaking that one key is enough (the
+  "or any child seen on-chain" route is gone); BIP-32's classical warning (xpub + one leaked child private key);
+  an xpub is not on-chain and is not a receive address. `remediation-playbooks.md` regenerated.
+- [x] Same wording in `SKILL.md` (two places), `nsa-cnsa2-baseline.md` §7 and the `tests/test_hd_wallet.py`
+  docstring.
+- [x] Bitcoin Core example: PQC-9671DB steps 1 and 4 and both narratives in `inputs/annotations.json`, and the
+  README row. Step 4 no longer says "consensus-bound": BIP-32 is a wallet standard, and the new scheme depends on
+  the signature a soft fork adopts.
+- [x] Example regenerated with the README command on a depth-1 checkout of `2f3f6397bb92`.
+
+## Review (iteration 18)
+
+- Detection, scoring and playbook steps are unchanged. Text only.
+- Regenerated example vs the committed one: `inventory.json`, `plan.json`, both CSVs, the CBOM and all 14 charts
+  are byte-identical. Nine files changed, each only in the edited sentences: the two summaries, `checklist.md`,
+  both HTML reports, both PDFs, `findings.sarif`, `scored.json`. Same counts: 20 issues (P0 1, P1 6, P3 13), 116
+  findings, 11.2 person-weeks. Page counts unchanged (executive 8, engineering 52); executive page 2 and
+  engineering page 15 checked as rendered.
+- 462 tests pass on Python 3.14.7 and 3.9.6. No old wording left outside `scanners/material.py`.
+- Left alone: the comment at `scanners/material.py:152-154` ("breaks one key of that subtree"), which is the other
+  session's file. It is accurate but has the same redundancy.
+- Not done: version bump, commit and push (not asked).
+
+## Iteration 19: controlled English in all report text (user: "the copy is very much AI slop. use 80% of the way to ASD-STE100", then "yes bump version, also update repo doc/readme etc with same copy standard", 2026-12-04)
+
+Answers: scope = everything a reader sees; American spelling; written rules only (no check in the repo).
+
+- [x] Baseline of ids, scores, tiers, dates and counts of all 8 examples (scratchpad).
+- [x] "Writing rules" in `references/report-guide.md` (rules, term list, text that stays as data, examples).
+      Narrative shape: lead paragraph, then one list of decisions, recorded with `annotate --file`.
+- [x] Lede renders `- ` lists (`_md_block`), `.lede ul/li` styles. "(s)" plurals replaced (`_plural`, `_count`).
+- [x] Version 1.2.0 in the six places.
+- [x] Engine text: `reports/html.py`, `exports.py`, `charts.py`, `infographics.py`, `planner.py`, `risk.py`
+      (deadline labels, Mosca sentences, score reasons). Tests that quote it updated.
+- [x] Playbooks (`playbooks.py`, 32 playbooks), then regenerate `remediation-playbooks.md`.
+      Verify items that are sentences render as a list. Commands stay in a code block (`playbooks.is_command`).
+- [x] Scan-stage text (`rules/`, `scanners/`, `infra/`), except strings that are data.
+- [x] Docs: README, AGENTS, SKILL.md, references, evals README, commands, integrations.
+- [x] Hand-written text of the 8 examples (annotations and READMEs).
+- [x] Regenerate the 8 examples; ids, scores and counts must match the baseline.
+- [x] Verify: tests on 3.14 and 3.9, pyright, `make_assets.py --check`, rendered pages, infographic checks.
+
+### Review (iteration 19)
+
+- **Ids and scores.** All 8 examples match the baseline: issue ids, finding ids, scores, tiers, dates and counts
+  ("0 differences" each). Real projects were rebuilt on their pinned commits with `--as-of 2026-12-03`.
+- **Tests.** 464 tests pass on Python 3.14 and on 3.9.6. pyright reports 0 errors. `make_assets.py --check` says
+  the assets are up to date. The tower and calendar infographic checks pass with the new audit wording.
+- **Pages.** The executive PDFs have the same page counts as before (8 to 10). The engineering PDFs grew by 0 to 2
+  pages (openssh 103 to 105, acme-logistics 41 to 43). No page is empty. The "Decisions needed" list now breaks
+  across pages 2 and 3 in four examples (bitcoin-core, libsignal, mastodon, openssh). Before, it broke in two. The
+  narratives are longer because they now end in a list.
+- **Page fit.** Three times a text change pushed a section to a new page: the "Why now" Mosca text (bitcoin-core,
+  9 pages), and the "Where we stand" dek, caption and three decisions (acme-health, acme-payments, tailscale). I
+  shortened the engine sentences until the counts matched again.
+- **Facts kept.** A scratch script compared the fact tokens (numbers, dates, versions, names, ids, paths, commands)
+  of the old and new text of each playbook field and annotation. I read each difference. Pre-existing errors in
+  the example text were fixed (libsignal, OpenSSH, Mastodon, and the libsignal and Tailscale READMEs).
+- **Exceptions to the rules** (left as they are):
+  - False alarms of the style script: "Front Door" (a product name), semicolons inside quoted nginx and C# config,
+    Noise and `TS_` constant names.
+  - The acme narrative leads have 7 sentences if the bold "Fictional example." label counts as a sentence.
+  - Two finding notes stay long: acme-health PQC-D7EA80 (7 sentences) and mastodon PQC-7C0049 (12 sentences).
+  - Step 0 of the `kex-code` playbook is over the length limit.
+- **Flagged, not changed:**
+  - The Java minimum is 27 in `infra/local.py` (TLS groups) and 24 in `rules/deps_rules.py` (the ML-KEM and
+    ML-DSA APIs). Both are correct for what they check.
+  - The engine gives sntrup761 the status `PQ_PRESTANDARD` (`rules/algorithms.py:128`), but section 4 of
+    `references/nsa-cnsa2-baseline.md` cites RFC 9941 for it. The status means "not a NIST or CNSA algorithm", so
+    the result is correct. The name can mislead a reader.
+- Nothing is committed. The diff is 228 files and includes the xpub wording fix from earlier on 2026-12-04.

@@ -87,6 +87,11 @@ def _fit(px: float, font: float = 12.0) -> int:
     return max(4, int((px - 12) / (font * 0.55)))
 
 
+def _count(n: int, one: str) -> str:
+    """'1 issue', '2 issues'."""
+    return f"{n} {one}" + ("" if n == 1 else "s")
+
+
 def _trunc(s: str, n: int) -> str:
     return s if len(s) <= n else s[: n - 1] + "…"
 
@@ -155,7 +160,8 @@ def stacked_tiers(rows: Sequence[Tuple[str, Dict[str, int]]], *, label: str, wid
             last = k == len(segs) - 1
             seg_w = max(1.0, w - (0 if last else 2))
             d = _hbar_path(x, y, seg_w, bar_h) if last else f"M{x:.1f},{y}h{seg_w:.1f}v{bar_h}h{-seg_w:.1f}z"
-            b.append(f'<g><title>{_e(f"{name}: {c} {t} issue(s)")}</title><path class="{TIER_CLS[t]}" d="{d}"/>')
+            tip = f"{name}: {_count(c, t + ' issue')}"
+            b.append(f'<g><title>{_e(tip)}</title><path class="{TIER_CLS[t]}" d="{d}"/>')
             if seg_w >= 18:
                 ink = "inv" if t in ("P0", "P1", "P2") else ""
                 b.append(f'<text class="{ink}" x="{x + seg_w / 2:.1f}" y="{y + bar_h - 4}" text-anchor="middle">{c}</text>')
@@ -194,7 +200,7 @@ def heatmap(rows: Sequence[str], cols: Sequence[str], cells: Dict[str, Dict[str,
                 fill, ink = SEQ[k], ("inv" if k >= 3 else "")
             else:
                 fill, ink = None, "ink2"
-            tip = f"{r} / {c}: {n} open issue(s)" + (f", highest score {cell['max']:.0f}" if n else "")
+            tip = f"{r}, {c}: {_count(n, 'open issue')}" + (f", highest score {cell['max']:.0f}" if n else "")
             rect = (f'<rect x="{x + 1:.1f}" y="{y + 1}" width="{cw - 2:.1f}" height="{ch - 2}" rx="3" '
                     + (f'fill="{fill}"' if fill else 'class="empty"') + "/>")
             b.append(f"<g><title>{_e(tip)}</title>{rect}"

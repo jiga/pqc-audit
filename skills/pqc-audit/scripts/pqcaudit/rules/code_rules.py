@@ -94,7 +94,7 @@ _OSSL_WEAK_CIPHER = r"(?P<alg>(?i:des(?:-ede3?)?|des3|rc4|rc2|bf|blowfish)(?:-[\
 # RFC 8291 §2.1, §3.2-3.4 (checked 2026-12-03): PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)
 _WEBPUSH_AUTH = ("the subscription's 16-byte auth secret, which RFC 8291 section 3.3 mixes into the content key "
                  "(PRK_key = HMAC-SHA-256(auth_secret, ecdh_secret)). The user agent generates it and gives it only "
-                 "to the application server over a confidential channel; the push service never sees it")
+                 "to the application server over a confidential channel. The push service never sees it")
 
 # BIP-32 (HD wallets). A hardened path level is marked ' (escaped in a single-quoted string), h or H.
 _HARD = r"(?:\\?'|[hH])"

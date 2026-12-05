@@ -1,6 +1,6 @@
 {
   "tool": "pqc-audit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "baseline_as_of": "2026-12-03",
   "kind": "inventory",
   "generated": "2026-12-03",
@@ -32,7 +32,7 @@
       "path": ".nvmrc",
       "line": 1,
       "snippet": "24.22.1",
-      "evidence": "Node.js 24 line ships OpenSSL 3.5 (ML-KEM/ML-DSA, hybrid TLS groups) - check exact minor",
+      "evidence": "The Node.js 24 line ships OpenSSL 3.5 (ML-KEM, ML-DSA, hybrid TLS groups). Check the exact minor version",
       "key_size": null,
       "curve": null,
       "status": "pq-safe",
@@ -94,7 +94,7 @@
       "path": "Cargo.toml",
       "line": 149,
       "snippet": "curve25519-dalek 5.1",
-      "evidence": "Curve25519 / Ristretto255 group (DH, signatures, zero-knowledge credentials) (classical); usage sites are reported by code rules",
+      "evidence": "Curve25519 and Ristretto255 groups (DH, signatures, zero-knowledge credentials) (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -125,7 +125,7 @@
       "path": "Cargo.toml",
       "line": 155,
       "snippet": "ed25519-dalek 3.0",
-      "evidence": "Ed25519 (classical); usage sites are reported by code rules",
+      "evidence": "Ed25519 (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -156,7 +156,7 @@
       "path": "Cargo.toml",
       "line": 258,
       "snippet": "x25519-dalek 3.0",
-      "evidence": "X25519 (classical); usage sites are reported by code rules",
+      "evidence": "X25519 (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -187,7 +187,7 @@
       "path": "java/Dockerfile",
       "line": 6,
       "snippet": "FROM ubuntu:jammy-20260109@sha256:c7eb020043d8fc2ae0793fb35a37bff1cf33f156d4d4b12ccc7f3ef8706c38b1",
-      "evidence": "OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with `docker run --rm <image> openssl version`",
+      "evidence": "OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the default). The mapping is approximate. Verify it with `docker run --rm <image> openssl version`",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -234,7 +234,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Collisions practical"
+        "classification_note": "Collisions are practical"
       },
       "id": "F-9de3c7b003"
     },
@@ -310,7 +310,7 @@
       "path": "node/Dockerfile",
       "line": 6,
       "snippet": "FROM ubuntu:jammy-20260109@sha256:c7eb020043d8fc2ae0793fb35a37bff1cf33f156d4d4b12ccc7f3ef8706c38b1",
-      "evidence": "OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with `docker run --rm <image> openssl version`",
+      "evidence": "OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the default). The mapping is approximate. Verify it with `docker run --rm <image> openssl version`",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -343,7 +343,7 @@
       "path": "rust/attest/Cargo.toml",
       "line": 47,
       "snippet": "x25519-dalek",
-      "evidence": "X25519 (classical); usage sites are reported by code rules",
+      "evidence": "X25519 (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -374,7 +374,7 @@
       "path": "rust/attest/res/ark_genoa.pem",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE----- (ARK-Genoa)",
-      "evidence": "CN=ARK-Genoa; issuer=ARK-Genoa; key=RSA-4096; sig=RSA-PSS; expires=2047-01-26; CA",
+      "evidence": "CN=ARK-Genoa, issuer=ARK-Genoa, key=RSA-4096, sig=RSA-PSS, expires=2047-01-26, CA",
       "key_size": 4096,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -399,7 +399,7 @@
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-73a48b47ae"
     },
@@ -413,7 +413,7 @@
       "path": "rust/attest/res/ark_milan.pem",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE----- (ARK-Milan)",
-      "evidence": "CN=ARK-Milan; issuer=ARK-Milan; key=RSA-4096; sig=RSA-PSS; expires=2045-10-22; CA",
+      "evidence": "CN=ARK-Milan, issuer=ARK-Milan, key=RSA-4096, sig=RSA-PSS, expires=2045-10-22, CA",
       "key_size": 4096,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -438,7 +438,7 @@
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d81c1a6fed"
     },
@@ -452,7 +452,7 @@
       "path": "rust/attest/res/goog_akcert_root.pem",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE----- (EK/AK CA Root)",
-      "evidence": "CN=EK/AK CA Root; issuer=EK/AK CA Root; key=RSA-4096; sig=sha256WithRSA; expires=2122-07-08; CA",
+      "evidence": "CN=EK/AK CA Root, issuer=EK/AK CA Root, key=RSA-4096, sig=sha256WithRSA, expires=2122-07-08, CA",
       "key_size": 4096,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -477,7 +477,7 @@
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7cb3c667be"
     },
@@ -491,7 +491,7 @@
       "path": "rust/attest/res/nitro_root_certificate.pem",
       "line": 3,
       "snippet": "-----BEGIN CERTIFICATE----- (aws.nitro-enclaves)",
-      "evidence": "CN=aws.nitro-enclaves; issuer=aws.nitro-enclaves; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2049-10-28; CA",
+      "evidence": "CN=aws.nitro-enclaves, issuer=aws.nitro-enclaves, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2049-10-28, CA",
       "key_size": 384,
       "curve": "P-384",
       "status": "quantum-vulnerable",
@@ -516,7 +516,7 @@
         "key_oid": "1.2.840.10045.2.1",
         "expired": false,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c94d41655d"
     },
@@ -544,8 +544,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-9d872a59cc"
     },
@@ -601,7 +601,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-c1be3bbd67"
     },
@@ -685,7 +685,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-c5d0f708d6"
     },
@@ -825,7 +825,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-6e3b10938d"
     },
@@ -853,7 +853,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-25e27a8727"
     },
@@ -1133,7 +1133,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-144c147f10"
     },
@@ -1161,7 +1161,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-fdc4efc53c"
     },
@@ -1189,7 +1189,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-17e04e032c"
     },
@@ -1203,7 +1203,7 @@
       "path": "rust/core/Cargo.toml",
       "line": 20,
       "snippet": "curve25519-dalek",
-      "evidence": "Curve25519 / Ristretto255 group (DH, signatures, zero-knowledge credentials) (classical); usage sites are reported by code rules",
+      "evidence": "Curve25519 and Ristretto255 groups (DH, signatures, zero-knowledge credentials) (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -1234,7 +1234,7 @@
       "path": "rust/core/Cargo.toml",
       "line": 29,
       "snippet": "x25519-dalek",
-      "evidence": "X25519 (classical); usage sites are reported by code rules",
+      "evidence": "X25519 (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -1279,8 +1279,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-13673d4625"
     },
@@ -1308,8 +1308,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5f29e04073"
     },
@@ -1337,8 +1337,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e53d21e666"
     },
@@ -1366,8 +1366,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-216c4f9670"
     },
@@ -1395,8 +1395,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-207e2f4d09"
     },
@@ -1424,7 +1424,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ca2ddf5bd7"
     },
@@ -1438,7 +1438,7 @@
       "path": "rust/keytrans/Cargo.toml",
       "line": 18,
       "snippet": "curve25519-dalek",
-      "evidence": "Curve25519 / Ristretto255 group (DH, signatures, zero-knowledge credentials) (classical); usage sites are reported by code rules",
+      "evidence": "Curve25519 and Ristretto255 groups (DH, signatures, zero-knowledge credentials) (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -1469,7 +1469,7 @@
       "path": "rust/keytrans/Cargo.toml",
       "line": 20,
       "snippet": "ed25519-dalek",
-      "evidence": "Ed25519 (classical); usage sites are reported by code rules",
+      "evidence": "Ed25519 (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -1515,7 +1515,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-449c9b5f69"
     },
@@ -1544,7 +1544,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-96c2f4462d"
     },
@@ -1573,7 +1573,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0a8195d726"
     },
@@ -1602,7 +1602,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5de7afad6a"
     },
@@ -1630,7 +1630,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-3ef2e79883"
     },
@@ -1658,7 +1658,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-a9f43c79b6"
     },
@@ -1686,7 +1686,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-f192163be4"
     },
@@ -1714,8 +1714,8 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "nsa_flagged": "x25519, p-256 (curves other than P-384/P-521)",
-        "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
+        "nsa_flagged": "x25519 and p-256 (curves other than P-384 and P-521)",
+        "classification_note": "Only classical (EC)DH groups (harvest-now-decrypt-later exposure)",
         "groups": []
       },
       "id": "F-045537ccc3"
@@ -1730,7 +1730,7 @@
       "path": "rust/net/res/GIAG2.cer",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE (DER)----- (Google Internet Authority G2)",
-      "evidence": "CN=Google Internet Authority G2; issuer=GeoTrust Global CA; key=RSA-2048; sig=sha256WithRSA; expires=2017-12-31 (EXPIRED); CA",
+      "evidence": "CN=Google Internet Authority G2, issuer=GeoTrust Global CA, key=RSA-2048, sig=sha256WithRSA, expires=2017-12-31 (EXPIRED), CA",
       "key_size": 2048,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -1754,7 +1754,7 @@
         "fingerprint_sha256": "9f630426df1d8abfd80ace98871ba833ab9742cb34838de2b5285ed54c0c7dcc",
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-94dd58a454"
     },
@@ -1768,7 +1768,7 @@
       "path": "rust/net/res/GSR2.cer",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE (DER)----- (GlobalSign)",
-      "evidence": "CN=GlobalSign; issuer=GlobalSign; key=RSA-2048; sig=sha1WithRSA; expires=2021-12-15 (EXPIRED); CA",
+      "evidence": "CN=GlobalSign, issuer=GlobalSign, key=RSA-2048, sig=sha1WithRSA, expires=2021-12-15 (EXPIRED), CA",
       "key_size": 2048,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -1792,7 +1792,7 @@
         "fingerprint_sha256": "ca42dd41745fd0b81eb902362cf9d8bf719da1bd1b1efc946f5b4c99f42c1b9e",
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c4fa8a4650"
     },
@@ -1806,7 +1806,7 @@
       "path": "rust/net/res/GSR4.cer",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE (DER)----- (GlobalSign)",
-      "evidence": "CN=GlobalSign; issuer=GlobalSign; key=ECDSA P-256; sig=ecdsa-with-SHA256; expires=2038-01-19; CA",
+      "evidence": "CN=GlobalSign, issuer=GlobalSign, key=ECDSA P-256, sig=ecdsa-with-SHA256, expires=2038-01-19, CA",
       "key_size": 256,
       "curve": "P-256",
       "status": "quantum-vulnerable",
@@ -1830,8 +1830,8 @@
         "fingerprint_sha256": "bec94911c2955676db6c0a550986d76e3ba005667c442c9762b4fbb773de228c",
         "key_oid": "1.2.840.10045.2.1",
         "expired": false,
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-269ed587a3"
     },
@@ -1845,7 +1845,7 @@
       "path": "rust/net/res/GTSR1.cer",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE (DER)----- (GTS Root R1)",
-      "evidence": "CN=GTS Root R1; issuer=GTS Root R1; key=RSA-4096; sig=sha384WithRSA; expires=2036-06-22; CA",
+      "evidence": "CN=GTS Root R1, issuer=GTS Root R1, key=RSA-4096, sig=sha384WithRSA, expires=2036-06-22, CA",
       "key_size": 4096,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -1870,7 +1870,7 @@
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c0936500b1"
     },
@@ -1884,7 +1884,7 @@
       "path": "rust/net/res/GTSR2.cer",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE (DER)----- (GTS Root R2)",
-      "evidence": "CN=GTS Root R2; issuer=GTS Root R2; key=RSA-4096; sig=sha384WithRSA; expires=2036-06-22; CA",
+      "evidence": "CN=GTS Root R2, issuer=GTS Root R2, key=RSA-4096, sig=sha384WithRSA, expires=2036-06-22, CA",
       "key_size": 4096,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -1909,7 +1909,7 @@
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-daa125b98a"
     },
@@ -1923,7 +1923,7 @@
       "path": "rust/net/res/GTSR3.cer",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE (DER)----- (GTS Root R3)",
-      "evidence": "CN=GTS Root R3; issuer=GTS Root R3; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2036-06-22; CA",
+      "evidence": "CN=GTS Root R3, issuer=GTS Root R3, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2036-06-22, CA",
       "key_size": 384,
       "curve": "P-384",
       "status": "quantum-vulnerable",
@@ -1948,7 +1948,7 @@
         "key_oid": "1.2.840.10045.2.1",
         "expired": false,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0618a8f128"
     },
@@ -1962,7 +1962,7 @@
       "path": "rust/net/res/GTSR4.cer",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE (DER)----- (GTS Root R4)",
-      "evidence": "CN=GTS Root R4; issuer=GTS Root R4; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2036-06-22; CA",
+      "evidence": "CN=GTS Root R4, issuer=GTS Root R4, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2036-06-22, CA",
       "key_size": 384,
       "curve": "P-384",
       "status": "quantum-vulnerable",
@@ -1987,7 +1987,7 @@
         "key_oid": "1.2.840.10045.2.1",
         "expired": false,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ab3f2ca7cd"
     },
@@ -2001,7 +2001,7 @@
       "path": "rust/net/res/sgx_test_server_cert.cer",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE (DER)----- (backend1.svr3.test.signal.org)",
-      "evidence": "CN=backend1.svr3.test.signal.org; issuer=backend1.svr3.test.signal.org; key=RSA-4096; sig=sha256WithRSA; expires=2024-11-16 (EXPIRED); CA",
+      "evidence": "CN=backend1.svr3.test.signal.org, issuer=backend1.svr3.test.signal.org, key=RSA-4096, sig=sha256WithRSA, expires=2024-11-16 (EXPIRED), CA",
       "key_size": 4096,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -2026,7 +2026,7 @@
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": true,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-428a651b36"
     },
@@ -2040,7 +2040,7 @@
       "path": "rust/net/res/signal-ed25519.cer",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE (DER)----- (Signal Messenger)",
-      "evidence": "CN=Signal Messenger; issuer=Signal Messenger; key=EdDSA; sig=Ed25519; expires=2036-06-16; CA",
+      "evidence": "CN=Signal Messenger, issuer=Signal Messenger, key=EdDSA, sig=Ed25519, expires=2036-06-16, CA",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -2065,7 +2065,7 @@
         "key_oid": "1.3.101.112",
         "expired": false,
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7a57042a83"
     },
@@ -2079,7 +2079,7 @@
       "path": "rust/net/res/signal.cer",
       "line": 1,
       "snippet": "-----BEGIN CERTIFICATE (DER)----- (Signal Messenger)",
-      "evidence": "CN=Signal Messenger; issuer=Signal Messenger; key=RSA-4096; sig=sha256WithRSA; expires=2032-01-24; CA",
+      "evidence": "CN=Signal Messenger, issuer=Signal Messenger, key=RSA-4096, sig=sha256WithRSA, expires=2032-01-24, CA",
       "key_size": 4096,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -2104,7 +2104,7 @@
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7af5e86d7c"
     },
@@ -2118,7 +2118,7 @@
       "path": "rust/poksho/Cargo.toml",
       "line": 18,
       "snippet": "curve25519-dalek",
-      "evidence": "Curve25519 / Ristretto255 group (DH, signatures, zero-knowledge credentials) (classical); usage sites are reported by code rules",
+      "evidence": "Curve25519 and Ristretto255 groups (DH, signatures, zero-knowledge credentials) (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -2149,7 +2149,7 @@
       "path": "rust/protocol/Cargo.toml",
       "line": 63,
       "snippet": "curve25519-dalek",
-      "evidence": "Curve25519 / Ristretto255 group (DH, signatures, zero-knowledge credentials) (classical); usage sites are reported by code rules",
+      "evidence": "Curve25519 and Ristretto255 groups (DH, signatures, zero-knowledge credentials) (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -2194,7 +2194,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-e88affea46"
     },
@@ -2222,7 +2222,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-9975712895"
     },
@@ -2250,7 +2250,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-5e89919c52"
     },
@@ -2278,7 +2278,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-2816c5f224"
     },
@@ -2306,7 +2306,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-10de1c6aae"
     },
@@ -2334,7 +2334,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-f0e70d9579"
     },
@@ -2362,7 +2362,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-8b7996e670"
     },
@@ -2418,7 +2418,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-e87d02c538"
     },
@@ -2502,7 +2502,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-310e3dc50f"
     },
@@ -2530,7 +2530,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-12bcb10eb8"
     },
@@ -2558,7 +2558,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-6c49b3389d"
     },
@@ -2586,7 +2586,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-9f77a40bcf"
     },
@@ -2670,7 +2670,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-1ab5131c89"
     },
@@ -2698,7 +2698,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-1566a9d525"
     },
@@ -2726,7 +2726,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-9cf995bd16"
     },
@@ -2810,7 +2810,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-d16e6d683b"
     },
@@ -2838,7 +2838,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-f13150c828"
     },
@@ -2866,7 +2866,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-a6dace40ac"
     },
@@ -2950,7 +2950,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-04deff0eee"
     },
@@ -2978,7 +2978,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-01f3eba0bf"
     },
@@ -3006,7 +3006,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-8dfa8cbbdf"
     },
@@ -3034,7 +3034,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-cdcdf2cc0c"
     },
@@ -3062,7 +3062,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-a40c6f00fd"
     },
@@ -3174,7 +3174,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-76d864187f"
     },
@@ -3202,7 +3202,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-fc8154c5a3"
     },
@@ -3230,7 +3230,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-a4f33d7033"
     },
@@ -3314,7 +3314,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-806b5bc1e0"
     },
@@ -3342,7 +3342,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-d0fa791d4d"
     },
@@ -3370,7 +3370,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-cb01d18737"
     },
@@ -3398,7 +3398,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-61d6d307a6"
     },
@@ -3426,7 +3426,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-6ee4784c2a"
     },
@@ -3454,7 +3454,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-40cc25ec33"
     },
@@ -3482,7 +3482,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-9535964c9d"
     },
@@ -3510,7 +3510,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-ab6888b70c"
     },
@@ -3538,7 +3538,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-c1159813b4"
     },
@@ -3566,7 +3566,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-97d619ef6a"
     },
@@ -3650,7 +3650,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-061e37bfa0"
     },
@@ -3678,7 +3678,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-8b4eb9a40b"
     },
@@ -3706,7 +3706,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-679a9b1bca"
     },
@@ -3734,7 +3734,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-26eb657974"
     },
@@ -3762,7 +3762,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-adf5f19dbc"
     },
@@ -3790,7 +3790,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-51587ac184"
     },
@@ -3818,7 +3818,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-dc6c1ebd81"
     },
@@ -3846,7 +3846,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-d7b232ca70"
     },
@@ -3874,7 +3874,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-2d97c8e1a0"
     },
@@ -3902,7 +3902,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-9bbc93e291"
     },
@@ -3930,7 +3930,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-aaf2e71bf0"
     },
@@ -4126,7 +4126,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-8a7fd1bc39"
     },
@@ -4154,7 +4154,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-3633adcaaa"
     },
@@ -4182,7 +4182,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-91498e877b"
     },
@@ -4266,7 +4266,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-d7df9a3a48"
     },
@@ -4294,7 +4294,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-1c7ad1d6cd"
     },
@@ -4322,7 +4322,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-07967b190e"
     },
@@ -4350,7 +4350,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-cc3fbdd35b"
     },
@@ -4378,7 +4378,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-b1b1f90104"
     },
@@ -4518,7 +4518,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-ba0319d542"
     },
@@ -4546,7 +4546,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-32c64eb396"
     },
@@ -4574,7 +4574,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-3ed180fa83"
     },
@@ -4602,7 +4602,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-39415eb98d"
     },
@@ -4630,7 +4630,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-7bb935fa7c"
     },
@@ -4658,7 +4658,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-14f5a360f5"
     },
@@ -4686,7 +4686,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 203 Category 3 - CNSA 2.0 requires ML-KEM-1024"
+        "classification_note": "FIPS 203 Category 3. CNSA 2.0 requires ML-KEM-1024"
       },
       "id": "F-6bf9fc11f7"
     },
@@ -4714,7 +4714,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-24666bed90"
     },
@@ -4742,7 +4742,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-6959412304"
     },
@@ -4770,7 +4770,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-580ad8fb71"
     },
@@ -4798,7 +4798,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-f46b1e4dae"
     },
@@ -4826,7 +4826,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-25f8497e63"
     },
@@ -4854,7 +4854,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-8abc5c6cdb"
     },
@@ -5050,7 +5050,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-1f2643c732"
     },
@@ -5078,7 +5078,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-4e8ac8d937"
     },
@@ -5106,7 +5106,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-c29fa0ff80"
     },
@@ -5134,7 +5134,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-ec9919563f"
     },
@@ -5162,7 +5162,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-a38f1419c9"
     },
@@ -5190,7 +5190,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-e4a546a1fd"
     },
@@ -5218,7 +5218,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-6a9c42b269"
     },
@@ -5246,7 +5246,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"
+        "classification_note": "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"
       },
       "id": "F-326786fa64"
     },
@@ -5260,7 +5260,7 @@
       "path": "rust/svrb/Cargo.toml",
       "line": 18,
       "snippet": "curve25519-dalek",
-      "evidence": "Curve25519 / Ristretto255 group (DH, signatures, zero-knowledge credentials) (classical); usage sites are reported by code rules",
+      "evidence": "Curve25519 and Ristretto255 groups (DH, signatures, zero-knowledge credentials) (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -5291,7 +5291,7 @@
       "path": "rust/usernames/Cargo.toml",
       "line": 22,
       "snippet": "curve25519-dalek",
-      "evidence": "Curve25519 / Ristretto255 group (DH, signatures, zero-knowledge credentials) (classical); usage sites are reported by code rules",
+      "evidence": "Curve25519 and Ristretto255 groups (DH, signatures, zero-knowledge credentials) (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -5322,7 +5322,7 @@
       "path": "rust/zkcredential/Cargo.toml",
       "line": 21,
       "snippet": "curve25519-dalek",
-      "evidence": "Curve25519 / Ristretto255 group (DH, signatures, zero-knowledge credentials) (classical); usage sites are reported by code rules",
+      "evidence": "Curve25519 and Ristretto255 groups (DH, signatures, zero-knowledge credentials) (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -5353,7 +5353,7 @@
       "path": "rust/zkgroup/Cargo.toml",
       "line": 28,
       "snippet": "curve25519-dalek",
-      "evidence": "Curve25519 / Ristretto255 group (DH, signatures, zero-knowledge credentials) (classical); usage sites are reported by code rules",
+      "evidence": "Curve25519 and Ristretto255 groups (DH, signatures, zero-knowledge credentials) (classical). The code rules report the usage sites",
       "key_size": null,
       "curve": null,
       "status": "info",

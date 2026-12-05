@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:c57cc059-2eac-5cda-a1d7-fd6511e85d62",
+  "serialNumber": "urn:uuid:c5095297-99bb-54d3-a28f-6a8af9658579",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -10,7 +10,7 @@
         {
           "type": "application",
           "name": "pqc-audit",
-          "version": "1.1.0"
+          "version": "1.2.0"
         }
       ]
     },
@@ -51,7 +51,7 @@
           {
             "location": "deploy/nginx/terminal-gateway.conf",
             "line": 11,
-            "additionalContext": "CFG-NGINX-PROTOCOLS-TLS12: TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)"
+            "additionalContext": "CFG-NGINX-PROTOCOLS-TLS12: TLS 1.2 is still enabled together with 1.3 (classical-only downgrade path)"
           },
           {
             "location": "endpoint:api.payments.example.com:443",
@@ -173,19 +173,19 @@
           },
           {
             "location": "aws:111122223333:us-east-1:acm:certificate/00000001-000",
-            "additionalContext": "AWS-ACM-CERT-KEY: certificate key algorithm EC_PRIME256V1; checkout.payments.example.com; type AMAZON_ISSUED; in use True; expires 2027-04"
+            "additionalContext": "AWS-ACM-CERT-KEY: certificate key algorithm EC_PRIME256V1, checkout.payments.example.com, type AMAZON_ISSUED, in use True, expires 2027-04"
           },
           {
             "location": "aws:111122223333:us-east-1:acm-pca:ca/Acme Payments Terminal Root CA",
-            "additionalContext": "AWS-PCA-KEY: AWS Private CA key spec EC_P256; signing SHA256WITHECDSA; type ROOT; status ACTIVE"
+            "additionalContext": "AWS-PCA-KEY: AWS Private CA key spec EC_P256, signing SHA256WITHECDSA, type ROOT, status ACTIVE"
           },
           {
             "location": "aws:111122223333:us-east-1:kms:key/00000032-0000-4000-8000-000000000032",
-            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec ECC_NIST_P256; usage SIGN_VERIFY; manager CUSTOMER"
+            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec ECC_NIST_P256, usage SIGN_VERIFY, manager CUSTOMER"
           },
           {
             "location": "endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=checkout.payments.example.com; issuer=Example Public ECC CA 1; key=ECDSA P-256; sig=ecdsa-with-SHA384; expires=2027-0"
+            "additionalContext": "PROBE-TLS-CERT: CN=checkout.payments.example.com, issuer=Example Public ECC CA 1, key=ECDSA P-256, sig=ecdsa-with-SHA384, expires=2027-0"
           }
         ]
       },
@@ -349,7 +349,7 @@
           },
           {
             "location": "aws:111122223333:us-east-1:kms:key/00000031-0000-4000-8000-000000000031",
-            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec RSA_3072; usage SIGN_VERIFY; manager CUSTOMER"
+            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec RSA_3072, usage SIGN_VERIFY, manager CUSTOMER"
           }
         ]
       },
@@ -437,11 +437,11 @@
         "occurrences": [
           {
             "location": "aws:111122223333:us-east-1:elbv2:listener/merchant-portal:443",
-            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-TLS13-1-0-2021-06 permits TLS 1.0/1.1"
+            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-TLS13-1-0-2021-06 permits TLS 1.0 and 1.1"
           },
           {
             "location": "aws:111122223333:us-east-1:elbv2:listener/partner-settlement:443",
-            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-2016-08 permits TLS 1.0/1.1"
+            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-2016-08 permits TLS 1.0 and 1.1"
           },
           {
             "location": "endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443",
@@ -495,19 +495,19 @@
         "occurrences": [
           {
             "location": "aws:111122223333:us-east-1:elbv2:listener/merchant-portal:443",
-            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-TLS13-1-0-2021-06 has no PQ key exchange"
+            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-TLS13-1-0-2021-06 has no post-quantum key exchange"
           },
           {
             "location": "aws:111122223333:us-east-1:elbv2:listener/partner-settlement:443",
-            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-2016-08 has no PQ key exchange"
+            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-2016-08 has no post-quantum key exchange"
           },
           {
             "location": "aws:111122223333:us-east-1:elbv2:listener/ledger-internal:443",
-            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-TLS13-1-2-2021-06 has no PQ key exchange"
+            "additionalContext": "AWS-ELB-TLS-POLICY: ELB policy ELBSecurityPolicy-TLS13-1-2-2021-06 has no post-quantum key exchange"
           },
           {
             "location": "aws:111122223333:us-east-1:apigateway:domain/api.payments.example.com",
-            "additionalContext": "AWS-APIGW-TLS-POLICY: API Gateway policy TLS_1_2 has no PQ key exchange"
+            "additionalContext": "AWS-APIGW-TLS-POLICY: API Gateway policy TLS_1_2 has no post-quantum key exchange"
           }
         ]
       },
@@ -561,19 +561,19 @@
         "occurrences": [
           {
             "location": "aws:111122223333:us-east-1:acm:certificate/00000002-000",
-            "additionalContext": "AWS-ACM-CERT-KEY: certificate key algorithm RSA_2048; merchants.payments.example.com; type AMAZON_ISSUED; in use True; expires 2027-04-03"
+            "additionalContext": "AWS-ACM-CERT-KEY: certificate key algorithm RSA_2048, merchants.payments.example.com, type AMAZON_ISSUED, in use True, expires 2027-04-03"
           },
           {
             "location": "aws:111122223333:us-east-1:acm:certificate/00000003-000",
-            "additionalContext": "AWS-ACM-CERT-KEY: certificate key algorithm RSA_2048; settlement.payments.example.com; type IMPORTED; in use True; expires 2027-04-03"
+            "additionalContext": "AWS-ACM-CERT-KEY: certificate key algorithm RSA_2048, settlement.payments.example.com, type IMPORTED, in use True, expires 2027-04-03"
           },
           {
             "location": "aws:111122223333:us-east-1:acm:certificate/00000004-000",
-            "additionalContext": "AWS-ACM-CERT-KEY: certificate key algorithm RSA_2048; api.payments.example.com; type AMAZON_ISSUED; in use True; expires 2027-04-03"
+            "additionalContext": "AWS-ACM-CERT-KEY: certificate key algorithm RSA_2048, api.payments.example.com, type AMAZON_ISSUED, in use True, expires 2027-04-03"
           },
           {
             "location": "aws:111122223333:us-east-1:acm-pca:ca/Acme Payments Service Mesh CA",
-            "additionalContext": "AWS-PCA-KEY: AWS Private CA key spec RSA_2048; signing SHA256WITHRSA; type SUBORDINATE; status ACTIVE"
+            "additionalContext": "AWS-PCA-KEY: AWS Private CA key spec RSA_2048, signing SHA256WITHRSA, type SUBORDINATE, status ACTIVE"
           },
           {
             "location": "aws:111122223333:us-east-1:rds:db/ledger-db",
@@ -585,27 +585,27 @@
           },
           {
             "location": "endpoint:api.payments.example.com:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=api.payments.example.com; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=api.payments.example.com, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           },
           {
             "location": "endpoint:api.payments.example.com:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           },
           {
             "location": "endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=merchants.payments.example.com; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=merchants.payments.example.com, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           },
           {
             "location": "endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           },
           {
             "location": "endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=settlement.payments.example.com; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=settlement.payments.example.com, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           },
           {
             "location": "endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           }
         ]
       },
@@ -659,7 +659,7 @@
         "occurrences": [
           {
             "location": "aws:111122223333:us-east-1:kms:key/00000033-0000-4000-8000-000000000033",
-            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec RSA_4096; usage ENCRYPT_DECRYPT; manager CUSTOMER"
+            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec RSA_4096, usage ENCRYPT_DECRYPT, manager CUSTOMER"
           }
         ]
       },
@@ -713,7 +713,7 @@
         "occurrences": [
           {
             "location": "aws:111122223333:us-east-1:kms:key/00000034-0000-4000-8000-000000000034",
-            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec ECC_NIST_EDWARDS25519; usage SIGN_VERIFY; manager CUSTOMER"
+            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec ECC_NIST_EDWARDS25519, usage SIGN_VERIFY, manager CUSTOMER"
           }
         ]
       },
@@ -765,7 +765,7 @@
         "occurrences": [
           {
             "location": "aws:111122223333:us-east-1:kms:key/00000035-0000-4000-8000-000000000035",
-            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec ML_DSA_65; usage SIGN_VERIFY; manager CUSTOMER"
+            "additionalContext": "AWS-KMS-KEY-SPEC: AWS KMS key spec ML_DSA_65, usage SIGN_VERIFY, manager CUSTOMER"
           }
         ]
       },
@@ -819,7 +819,7 @@
           },
           {
             "location": "endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public ECC CA 1; issuer=Example Root CA E1; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public ECC CA 1, issuer=Example Root CA E1, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2027-03-12, CA"
           }
         ]
       },
@@ -920,15 +920,15 @@
         "occurrences": [
           {
             "location": "endpoint:api.payments.example.com:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+            "additionalContext": "PROBE-TLS-KEX: Accepts no ML-KEM group. Rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768. Classical groups acce"
           },
           {
             "location": "endpoint:merchant-portal-2345678901.us-east-1.elb.example.com:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+            "additionalContext": "PROBE-TLS-KEX: Accepts no ML-KEM group. Rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768. Classical groups acce"
           },
           {
             "location": "endpoint:partner-settlement-3456789012.elb.us-east-1.example.com:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups refu"
+            "additionalContext": "PROBE-TLS-KEX: Accepts no ML-KEM group. Rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768. Classical groups refu"
           }
         ]
       },
@@ -978,7 +978,7 @@
         "occurrences": [
           {
             "location": "endpoint:checkout-public-1234567890.us-east-1.elb.example.com:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768, SecP256r1MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024; classical groups accepted; server pref"
+            "additionalContext": "PROBE-TLS-KEX: Accepts X25519MLKEM768, SecP256r1MLKEM768. Rejects SecP384r1MLKEM1024, MLKEM1024. Classical groups accepted. Server pref"
           }
         ]
       },

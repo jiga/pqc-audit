@@ -63,7 +63,7 @@ class Sops(unittest.TestCase):
     def test_weakest_recipient_decides(self):
         f = only(scan_sealed(sops_yaml(AGE_PQ, AGE_X), "s.yaml"), "SECRETS-SOPS")
         self.assertEqual(f.algorithm, "X25519")
-        self.assertIn("any classical recipient can unwrap", f.evidence)
+        self.assertIn("Any classical recipient can unwrap", f.evidence)
 
     def test_pq_and_kms_recipients(self):
         pq = only(scan_sealed(sops_yaml(AGE_PQ), "s.yaml"), "SECRETS-SOPS")

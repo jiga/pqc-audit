@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:e6e2bc6a-d520-5d8a-9728-483e5a008279",
+  "serialNumber": "urn:uuid:415a46e2-3d0f-594c-8c6d-05bb19717836",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -10,7 +10,7 @@
         {
           "type": "application",
           "name": "pqc-audit",
-          "version": "1.1.0"
+          "version": "1.2.0"
         }
       ]
     },
@@ -94,15 +94,15 @@
           },
           {
             "location": "azure:00000000-0000-0000-0000-000000000001:rg-ops:application-gateway:agw-ops-internal",
-            "additionalContext": "AZURE-APPGW-TLS-POLICY: minimum protocol 1.2 - TLS 1.2 (classical-only) still accepted"
+            "additionalContext": "AZURE-APPGW-TLS-POLICY: minimum protocol 1.2, so TLS 1.2 (classical-only) is still accepted"
           },
           {
             "location": "azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:www.logistics.example.net",
-            "additionalContext": "AZURE-AFD-TLS: minimum protocol 1.2 - TLS 1.2 (classical-only) still accepted"
+            "additionalContext": "AZURE-AFD-TLS: minimum protocol 1.2, so TLS 1.2 (classical-only) is still accepted"
           },
           {
             "location": "azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:shipper.logistics.example.net",
-            "additionalContext": "AZURE-AFD-TLS: minimum protocol 1.2 - TLS 1.2 (classical-only) still accepted"
+            "additionalContext": "AZURE-AFD-TLS: minimum protocol 1.2, so TLS 1.2 (classical-only) is still accepted"
           },
           {
             "location": "endpoint:edi.logistics.example.net:443",
@@ -235,7 +235,7 @@
           },
           {
             "location": "endpoint:www.logistics.example.net:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=www.logistics.example.net; issuer=Example Public ECC CA 1; key=ECDSA P-256; sig=ecdsa-with-SHA384; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=www.logistics.example.net, issuer=Example Public ECC CA 1, key=ECDSA P-256, sig=ecdsa-with-SHA384, expires=2027-04-03"
           }
         ]
       },
@@ -285,11 +285,11 @@
         "occurrences": [
           {
             "location": "azure:00000000-0000-0000-0000-000000000001:rg-edge:application-gateway:agw-tracking",
-            "additionalContext": "AZURE-APPGW-TLS-POLICY: App Gateway policy AppGwSslPolicy20220101S has no PQ key exchange"
+            "additionalContext": "AZURE-APPGW-TLS-POLICY: App Gateway policy AppGwSslPolicy20220101S has no post-quantum key exchange"
           },
           {
             "location": "azure:00000000-0000-0000-0000-000000000001:rg-partners:application-gateway:agw-carrier-edi",
-            "additionalContext": "AZURE-APPGW-TLS-POLICY: App Gateway policy AppGwSslPolicy20150501 has no PQ key exchange"
+            "additionalContext": "AZURE-APPGW-TLS-POLICY: App Gateway policy AppGwSslPolicy20150501 has no post-quantum key exchange"
           },
           {
             "location": "azure:00000000-0000-0000-0000-000000000001:rg-ops:application-gateway:agw-ops-internal",
@@ -297,7 +297,7 @@
           },
           {
             "location": "azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:shipper.logistics.example.net",
-            "additionalContext": "AZURE-AFD-KEX: tlsSettings: no serverTlsGroupPolicy (az CLI older than API 2026-07-01?) - probe to confirm"
+            "additionalContext": "AZURE-AFD-KEX: tlsSettings: no serverTlsGroupPolicy (az CLI older than API 2026-07-01?). Probe the domain to confirm"
           }
         ]
       },
@@ -339,7 +339,7 @@
         "occurrences": [
           {
             "location": "azure:00000000-0000-0000-0000-000000000001:rg-partners:application-gateway:agw-carrier-edi",
-            "additionalContext": "AZURE-APPGW-TLS-POLICY: App Gateway policy AppGwSslPolicy20150501 permits TLS 1.0/1.1"
+            "additionalContext": "AZURE-APPGW-TLS-POLICY: App Gateway policy AppGwSslPolicy20150501 permits TLS 1.0 and 1.1"
           },
           {
             "location": "azure:00000000-0000-0000-0000-000000000001:rg-data:storage-account:stlogisticsdocs",
@@ -451,27 +451,27 @@
           },
           {
             "location": "endpoint:edi.logistics.example.net:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=edi.logistics.example.net; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=edi.logistics.example.net, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           },
           {
             "location": "endpoint:edi.logistics.example.net:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           },
           {
             "location": "endpoint:shipper.logistics.example.net:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=shipper.logistics.example.net; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=shipper.logistics.example.net, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           },
           {
             "location": "endpoint:shipper.logistics.example.net:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           },
           {
             "location": "endpoint:track.logistics.example.net:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=track.logistics.example.net; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=track.logistics.example.net, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           },
           {
             "location": "endpoint:track.logistics.example.net:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           }
         ]
       },
@@ -571,7 +571,7 @@
         "occurrences": [
           {
             "location": "azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-certificate:kv-logistics-prod/edi-partner-mtls",
-            "additionalContext": "CERT-KEY: CN=edi.logistics.example.net; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "CERT-KEY: CN=edi.logistics.example.net, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           }
         ]
       },
@@ -629,7 +629,7 @@
         "occurrences": [
           {
             "location": "azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-certificate:kv-logistics-prod/shipper-portal-tls",
-            "additionalContext": "CERT-KEY: CN=shipper.logistics.example.net; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "CERT-KEY: CN=shipper.logistics.example.net, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           }
         ]
       },
@@ -691,15 +691,15 @@
         "occurrences": [
           {
             "location": "endpoint:edi.logistics.example.net:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups refu"
+            "additionalContext": "PROBE-TLS-KEX: Accepts no ML-KEM group. Rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768. Classical groups refu"
           },
           {
             "location": "endpoint:shipper.logistics.example.net:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+            "additionalContext": "PROBE-TLS-KEX: Accepts no ML-KEM group. Rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768. Classical groups acce"
           },
           {
             "location": "endpoint:track.logistics.example.net:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+            "additionalContext": "PROBE-TLS-KEX: Accepts no ML-KEM group. Rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768. Classical groups acce"
           }
         ]
       },
@@ -749,7 +749,7 @@
         "occurrences": [
           {
             "location": "endpoint:www.logistics.example.net:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768, SecP256r1MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024; classical groups accepted; server pref"
+            "additionalContext": "PROBE-TLS-KEX: Accepts X25519MLKEM768, SecP256r1MLKEM768. Rejects SecP384r1MLKEM1024, MLKEM1024. Classical groups accepted. Server pref"
           }
         ]
       },
@@ -799,7 +799,7 @@
         "occurrences": [
           {
             "location": "endpoint:www.logistics.example.net:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public ECC CA 1; issuer=Example Root CA E1; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public ECC CA 1, issuer=Example Root CA E1, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2027-03-12, CA"
           }
         ]
       },

@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:13bf349c-5f07-5a8e-a9dc-6fd142defa3f",
+  "serialNumber": "urn:uuid:e33d1ec9-8163-591b-a0c8-cdde817baa8c",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -10,7 +10,7 @@
         {
           "type": "application",
           "name": "pqc-audit",
-          "version": "1.1.0"
+          "version": "1.2.0"
         }
       ]
     },
@@ -59,42 +59,42 @@
           {
             "location": ".nvmrc",
             "line": 1,
-            "additionalContext": "RUNTIME-PQ-CAPABLE: Node.js 24 line ships OpenSSL 3.5 (ML-KEM/ML-DSA, hybrid TLS groups) - check exact minor"
+            "additionalContext": "RUNTIME-PQ-CAPABLE: The Node.js 24 line ships OpenSSL 3.5 (ML-KEM, ML-DSA, hybrid TLS groups). Check the exact minor version"
           },
           {
             "location": "Dockerfile",
             "line": 23,
-            "additionalContext": "IMAGE-RUNTIME-PQ-CAPABLE: Node.js 24 line ships OpenSSL 3.5 (ML-KEM/ML-DSA, hybrid TLS groups) - check exact minor"
+            "additionalContext": "IMAGE-RUNTIME-PQ-CAPABLE: The Node.js 24 line ships OpenSSL 3.5 (ML-KEM, ML-DSA, hybrid TLS groups). Check the exact minor version"
           },
           {
             "location": "Dockerfile",
             "line": 23,
-            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the default). The mapping is approxima"
           },
           {
             "location": "Dockerfile",
             "line": 25,
-            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the default). The mapping is approxima"
           },
           {
             "location": "Dockerfile",
             "line": 158,
-            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the default). The mapping is approxima"
           },
           {
             "location": ".devcontainer/Dockerfile",
             "line": 2,
-            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the default). The mapping is approxima"
           },
           {
             "location": "streaming/Dockerfile",
             "line": 17,
-            "additionalContext": "IMAGE-RUNTIME-PQ-CAPABLE: Node.js 24 line ships OpenSSL 3.5 (ML-KEM/ML-DSA, hybrid TLS groups) - check exact minor"
+            "additionalContext": "IMAGE-RUNTIME-PQ-CAPABLE: The Node.js 24 line ships OpenSSL 3.5 (ML-KEM, ML-DSA, hybrid TLS groups). Check the exact minor version"
           },
           {
             "location": "streaming/Dockerfile",
             "line": 17,
-            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the default). The mapping is approxima"
           }
         ]
       },

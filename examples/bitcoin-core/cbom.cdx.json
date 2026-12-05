@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:8e21db18-1e4c-536a-99f2-4c8b892e0893",
+  "serialNumber": "urn:uuid:fc8db08c-016c-53d7-8d08-2f9eb82e1434",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -10,7 +10,7 @@
         {
           "type": "application",
           "name": "pqc-audit",
-          "version": "1.1.0"
+          "version": "1.2.0"
         }
       ]
     },
@@ -98,7 +98,7 @@
           {
             "location": "contrib/windeploy/win-codesign.cert",
             "line": 1,
-            "additionalContext": "CERT-KEY: CN=Bitcoin Core Code Signing LLC; issuer=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1; key=RSA-4096; sig=sha"
+            "additionalContext": "CERT-KEY: CN=Bitcoin Core Code Signing LLC, issuer=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, key=RSA-4096, sig=sha"
           }
         ]
       },
@@ -157,7 +157,7 @@
           {
             "location": "contrib/windeploy/win-codesign.cert",
             "line": 43,
-            "additionalContext": "CERT-CA-KEY: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1; issuer=DigiCert Trusted Root G4; key=RSA-4096; sig=sha384Wi"
+            "additionalContext": "CERT-CA-KEY: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, issuer=DigiCert Trusted Root G4, key=RSA-4096, sig=sha384Wi"
           }
         ]
       },
@@ -216,7 +216,7 @@
           {
             "location": "contrib/windeploy/win-codesign.cert",
             "line": 81,
-            "additionalContext": "CERT-CA-KEY: CN=DigiCert Trusted Root G4; issuer=DigiCert Trusted Root G4; key=RSA-4096; sig=sha384WithRSA; expires=2038-01-15; CA"
+            "additionalContext": "CERT-CA-KEY: CN=DigiCert Trusted Root G4, issuer=DigiCert Trusted Root G4, key=RSA-4096, sig=sha384WithRSA, expires=2038-01-15, CA"
           }
         ]
       },
@@ -619,7 +619,7 @@
           {
             "location": "doc/descriptors.md",
             "line": 49,
-            "additionalContext": "KEY-XPUB: 7 extended public keys (7 distinct), testnet, depth 3, 7 under a hardened step. Testnet coins have no value; confirm the"
+            "additionalContext": "KEY-XPUB: 7 extended public keys (7 distinct), testnet, depth 3, 7 under a hardened step. Testnet coins have no value. Confirm tha"
           }
         ]
       },
@@ -662,7 +662,7 @@
           {
             "location": "doc/offline-signing-tutorial.md",
             "line": 98,
-            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 3, 1 under a hardened step. Testnet coins have no value; confirm the "
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 3, 1 under a hardened step. Testnet coins have no value. Confirm that"
           }
         ]
       },
@@ -1280,7 +1280,7 @@
           {
             "location": "src/wallet/test/walletload_tests.cpp",
             "line": 58,
-            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used"
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not"
           }
         ]
       },
@@ -1366,7 +1366,7 @@
           {
             "location": "src/wallet/test/fuzz/spend.cpp",
             "line": 37,
-            "additionalContext": "KEY-XPRV-TESTNET: 1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+            "additionalContext": "KEY-XPRV-TESTNET: 1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is no"
           }
         ]
       },
@@ -1456,7 +1456,7 @@
           {
             "location": "test/functional/rpc_deriveaddresses.py",
             "line": 17,
-            "additionalContext": "KEY-XPRV-TESTNET: 13 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not u"
+            "additionalContext": "KEY-XPRV-TESTNET: 13 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is "
           }
         ]
       },
@@ -1499,7 +1499,7 @@
           {
             "location": "test/functional/rpc_deriveaddresses.py",
             "line": 24,
-            "additionalContext": "KEY-XPUB: 4 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+            "additionalContext": "KEY-XPUB: 4 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is no"
           }
         ]
       },
@@ -1542,7 +1542,7 @@
           {
             "location": "test/functional/rpc_generate.py",
             "line": 115,
-            "additionalContext": "KEY-XPUB: 2 extended public keys (1 distinct), testnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification): it "
+            "additionalContext": "KEY-XPUB: 2 extended public keys (1 distinct), testnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification). It "
           }
         ]
       },
@@ -1585,7 +1585,7 @@
           {
             "location": "test/functional/rpc_getdescriptorinfo.py",
             "line": 70,
-            "additionalContext": "KEY-XPUB: 14 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not us"
+            "additionalContext": "KEY-XPUB: 14 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is n"
           }
         ]
       },
@@ -1628,7 +1628,7 @@
           {
             "location": "test/functional/rpc_psbt.py",
             "line": 422,
-            "additionalContext": "KEY-XPUB: 2 extended public keys (1 distinct), testnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification): it "
+            "additionalContext": "KEY-XPUB: 2 extended public keys (1 distinct), testnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification). It "
           }
         ]
       },
@@ -1671,7 +1671,7 @@
           {
             "location": "test/functional/rpc_psbt.py",
             "line": 1467,
-            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used"
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not"
           }
         ]
       },
@@ -1714,7 +1714,7 @@
           {
             "location": "test/functional/rpc_scanblocks.py",
             "line": 36,
-            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used"
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not"
           }
         ]
       },
@@ -1757,7 +1757,7 @@
           {
             "location": "test/functional/rpc_scantxoutset.py",
             "line": 46,
-            "additionalContext": "KEY-XPRV-TESTNET: 24 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not u"
+            "additionalContext": "KEY-XPRV-TESTNET: 24 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is "
           }
         ]
       },
@@ -1800,7 +1800,7 @@
           {
             "location": "test/functional/rpc_scantxoutset.py",
             "line": 105,
-            "additionalContext": "KEY-XPUB: 8 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+            "additionalContext": "KEY-XPUB: 8 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is no"
           }
         ]
       },
@@ -1843,7 +1843,7 @@
           {
             "location": "test/functional/wallet_backwards_compatibility.py",
             "line": 335,
-            "additionalContext": "KEY-XPRV-TESTNET: 1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+            "additionalContext": "KEY-XPRV-TESTNET: 1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is no"
           }
         ]
       },
@@ -1886,7 +1886,7 @@
           {
             "location": "test/functional/wallet_backwards_compatibility.py",
             "line": 335,
-            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used"
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not"
           }
         ]
       },
@@ -1929,7 +1929,7 @@
           {
             "location": "test/functional/wallet_basic.py",
             "line": 597,
-            "additionalContext": "KEY-XPUB: 4 extended public keys (3 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+            "additionalContext": "KEY-XPUB: 4 extended public keys (3 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is no"
           }
         ]
       },
@@ -1972,7 +1972,7 @@
           {
             "location": "test/functional/wallet_exported_watchonly.py",
             "line": 172,
-            "additionalContext": "KEY-XPRV-TESTNET: 4 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not us"
+            "additionalContext": "KEY-XPRV-TESTNET: 4 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is n"
           }
         ]
       },
@@ -2015,7 +2015,7 @@
           {
             "location": "test/functional/wallet_exported_watchonly.py",
             "line": 174,
-            "additionalContext": "KEY-XPUB: 3 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+            "additionalContext": "KEY-XPUB: 3 extended public keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is no"
           }
         ]
       },
@@ -2058,7 +2058,7 @@
           {
             "location": "test/functional/wallet_fundrawtransaction.py",
             "line": 779,
-            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used"
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not"
           }
         ]
       },
@@ -2101,7 +2101,7 @@
           {
             "location": "test/functional/wallet_importdescriptors.py",
             "line": 182,
-            "additionalContext": "KEY-XPRV-TESTNET: 1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+            "additionalContext": "KEY-XPRV-TESTNET: 1 extended private key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is no"
           }
         ]
       },
@@ -2144,7 +2144,7 @@
           {
             "location": "test/functional/wallet_listsinceblock.py",
             "line": 421,
-            "additionalContext": "KEY-XPUB: 4 extended public keys (3 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not use"
+            "additionalContext": "KEY-XPUB: 4 extended public keys (3 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is no"
           }
         ]
       },
@@ -2187,7 +2187,7 @@
           {
             "location": "test/functional/wallet_miniscript.py",
             "line": 14,
-            "additionalContext": "KEY-XPRV-TESTNET: 3 extended private keys (3 distinct), testnet, depths 0 (master) to 4. Testnet coins have no value; confirm the seed is "
+            "additionalContext": "KEY-XPRV-TESTNET: 3 extended private keys (3 distinct), testnet, depths 0 (master) to 4. Testnet coins have no value. Confirm that the see"
           }
         ]
       },
@@ -2230,7 +2230,7 @@
           {
             "location": "test/functional/wallet_miniscript.py",
             "line": 19,
-            "additionalContext": "KEY-XPUB: 7 extended public keys (7 distinct), testnet, depths 0 (master) to 4. Testnet coins have no value; confirm the seed is n"
+            "additionalContext": "KEY-XPUB: 7 extended public keys (7 distinct), testnet, depths 0 (master) to 4. Testnet coins have no value. Confirm that the seed"
           }
         ]
       },
@@ -2273,7 +2273,7 @@
           {
             "location": "test/functional/wallet_signer.py",
             "line": 163,
-            "additionalContext": "KEY-XPRV-TESTNET: 2 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not us"
+            "additionalContext": "KEY-XPRV-TESTNET: 2 extended private keys (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is n"
           }
         ]
       },
@@ -2316,7 +2316,7 @@
           {
             "location": "test/functional/data/README.md",
             "line": 33,
-            "additionalContext": "KEY-XPRV-IN-REPO: 1 extended private key (1 distinct), mainnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification): it "
+            "additionalContext": "KEY-XPRV-IN-REPO: 1 extended private key (1 distinct), mainnet, depth 0 (master). Published test key (BIP-32 or BIP-39 specification). It "
           }
         ]
       },
@@ -2402,7 +2402,7 @@
           {
             "location": "test/functional/mocks/signer.py",
             "line": 24,
-            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value; confirm the seed is not used"
+            "additionalContext": "KEY-XPUB: 1 extended public key (1 distinct), testnet, depth 0 (master). Testnet coins have no value. Confirm that the seed is not"
           }
         ]
       },

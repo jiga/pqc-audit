@@ -1,6 +1,6 @@
 {
   "tool": "pqc-audit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "baseline_as_of": "2026-12-03",
   "kind": "inventory",
   "generated": "2026-12-03",
@@ -24,7 +24,7 @@
       "path": "k8s/clinical/portal.yaml",
       "line": 8,
       "snippet": "nginx.ingress.kubernetes.io/ssl-protocols: \"TLSv1.2 TLSv1.3\"",
-      "evidence": "TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)",
+      "evidence": "TLS 1.2 is still enabled together with 1.3 (classical-only downgrade path)",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -38,7 +38,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
+        "classification_note": "TLS 1.2 has no standard post-quantum key exchange. NSA says to move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 is impossible)",
         "endpoints": [
           "app.health.example.org:443"
         ]
@@ -55,7 +55,7 @@
       "path": "k8s/clinical/portal.yaml",
       "line": 28,
       "snippet": "kind: Certificate",
-      "evidence": "cert-manager Certificate portal: RSA (default 2048) (privateKey.algorithm not set - cert-manager defaults to RSA 2048)",
+      "evidence": "cert-manager Certificate portal: RSA (default 2048) (privateKey.algorithm is not set, so cert-manager defaults to RSA 2048)",
       "key_size": 2048,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -70,7 +70,7 @@
       "nsa_action": 4,
       "extra": {
         "k8s_secret": "clinical/portal-tls",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "endpoints": [
           "app.health.example.org:443"
         ]
@@ -102,8 +102,8 @@
       "nsa_action": 4,
       "extra": {
         "k8s_secret": "fhir/fhir-int-tls",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "endpoints": [
           "fhir-int.health.example.org:443"
         ]
@@ -135,7 +135,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-fd18e9ef5a"
     },
@@ -163,8 +163,8 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "nsa_flagged": "x25519, curvep256 (curves other than P-384/P-521)",
-        "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
+        "nsa_flagged": "x25519 and curvep256 (curves other than P-384 and P-521)",
+        "classification_note": "Only classical (EC)DH groups (harvest-now-decrypt-later exposure)",
         "groups": []
       },
       "id": "F-f3659b5e27"
@@ -193,7 +193,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-212d8f1bdc"
     }

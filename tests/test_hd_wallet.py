@@ -1,7 +1,7 @@
 """BIP-32 HD wallets: extended keys in files, derivation code and library calls (playbook hd-wallet).
 
-A non-hardened child key is its parent plus HMAC-SHA512(chain code, parent public key || index), so an extended public
-key and one broken key of its subtree give every non-hardened key under it. The audit reports the extended keys it
+A non-hardened child key is its parent plus HMAC-SHA512(chain code, parent public key || index), so breaking the one
+public key inside an extended public key gives every non-hardened key under it. The audit reports the extended keys it
 finds (one finding per file, kind and network), the code that derives keys, and it never copies a key into an output.
 
 Every extended key here is built when the test runs: no key literal sits in this repository.
@@ -176,7 +176,7 @@ class Literals(unittest.TestCase):
         self.assertEqual(prv.title, "Extended private key committed to repository (BIP-32)")
         for rid in ("KEY-XPRV-TESTNET/testnet", "KEY-XPUB/testnet"):
             self.assertEqual(got[rid].confidence, "low", rid)
-            self.assertIn("confirm the seed is not used on mainnet", got[rid].evidence)
+            self.assertIn("Confirm that the seed is not used on mainnet", got[rid].evidence)
 
     def test_published_test_keys_are_test_material_wherever_they_sit(self):
         vector, mine = master(bytes(range(16))), xkey("xprv", tag="mine")
@@ -191,7 +191,7 @@ class Literals(unittest.TestCase):
         self.assertNotIn("published_test_key", got[1].extra)
         (t,) = xkeys(master(bytes(range(16)), "tprv"))
         self.assertEqual((t.rule_id, t.in_test), ("KEY-XPRV-TESTNET", True))
-        self.assertNotIn("confirm the seed", t.evidence)          # a published seed is shared with everyone
+        self.assertNotIn("Confirm that the seed", t.evidence)          # a published seed is shared with everyone
 
     def test_long_lists_name_the_first_lines(self):
         text = "".join(xkey(tag=str(i)) + "\n" for i in range(40))
@@ -204,10 +204,10 @@ class Literals(unittest.TestCase):
         far = "\n" * 9999
         keys = "".join(xkey("vpub", depth=d, tag=str(d)) + "\n" for d in range(1, 200))
         (f,) = xkeys(far + keys, "wallets.txt")
-        self.assertIn("confirm the seed is not used on mainnet. Lines 10000, 10001, 10002 ...", f.evidence[:200])
+        self.assertIn("Confirm that the seed is not used on mainnet. Lines 10000, 10001, 10002 ...", f.evidence[:200])
         vectors = "".join(master(bytes(range(16)), prefix) + "\n" for prefix in ("xprv", "yprv", "zprv", "Yprv", "Zprv"))
         (f,) = xkeys(far + vectors, "src/keys.md")
-        self.assertIn("it protects nothing. Lines 10000, 10001, 10002 ...", f.evidence[:200])
+        self.assertIn("It protects nothing. Lines 10000, 10001, 10002 ...", f.evidence[:200])
 
     def test_inside_a_descriptor_or_a_url(self):
         k = xkey("zpub")

@@ -1,6 +1,6 @@
 {
   "tool": "pqc-audit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "baseline_as_of": "2026-12-03",
   "kind": "inventory",
   "generated": "2026-12-03",
@@ -37,7 +37,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.1 - deprecated (RFC 8996)"
+        "classification_note": "TLS 1.1, deprecated (RFC 8996)"
       },
       "id": "F-025420c326"
     },
@@ -65,7 +65,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)"
+        "classification_note": "TLS 1.2 has no standard post-quantum key exchange. NSA says to move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 is impossible)"
       },
       "id": "F-75b147681d"
     },
@@ -93,7 +93,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8d1032666a"
     },
@@ -121,8 +121,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7873fdb1cb"
     },
@@ -150,8 +150,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-11f58c9303"
     }

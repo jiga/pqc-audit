@@ -1,6 +1,6 @@
 {
   "tool": "pqc-audit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "baseline_as_of": "2026-12-03",
   "kind": "plan",
   "generated": "2026-12-03",
@@ -141,18 +141,18 @@
     }
   ],
   "phase0": [
-    "Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates",
-    "Confirm the compliance profile and regulatory scope in .pqc/context.json",
-    "Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component",
-    "Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score",
-    "Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)",
-    "Publish the CBOM (cbom.cdx.json) and regenerate it in CI",
-    "Run pqc-audit in CI with SARIF upload to block new classical-only crypto",
-    "Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)",
-    "Open a POA&M register for anything that cannot meet its deadline (NSA action 6)",
-    "Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and signing keys, and turn off classical-only key exchange? Measure it once",
-    "Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent 'rotate now' requests as possible phishing that uses the PQC headlines as a pretext",
-    "Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with phishing-resistant hardware keys",
-    "Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system that shares it"
+    "Name an executive sponsor and a post-quantum migration lead. Agree on the tiers and the dates of this plan.",
+    "Confirm the compliance profile and the regulatory scope in .pqc/context.json.",
+    "Complete the deployment context for each component: exposure, criticality, data-secrecy years and owner.",
+    "Export the cryptography inventory of hardware, appliances, HSMs and SaaS products to .pqc/assets.csv. Then run the score step again.",
+    "Add the CNSA 2.0 requirements (FIPS 203 and FIPS 204) to procurement. They apply to new NSS acquisitions from 2027-01-01.",
+    "Publish the CBOM (cbom.cdx.json). Generate it again in CI.",
+    "Run pqc-audit in CI and upload the SARIF file. This blocks new cryptography that is classical only.",
+    "Set up a test environment for post-quantum interoperability. Use an OpenSSL 3.5 or later client and server. Use browsers that support post-quantum key exchange.",
+    "Open a POA&M register for each item that cannot meet its deadline (NSA action 6).",
+    "Write a cryptography contingency runbook and do a rehearsal. The runbook is for the case that attacks on ECC and RSA improve faster than planned. NSA PP-26-4956 cites undisclosed 'Frontier SI' results. The runbook tells you how to issue each certificate again, rotate SSH keys and signing keys, and turn off classical-only key exchange. Measure one time how long these actions take.",
+    "Require dual control and out-of-band verification for each change to a CA, a signing key, a KMS or a secret. Treat an urgent 'rotate now' request as possible phishing. An attacker can use the post-quantum news as a pretext.",
+    "Map the recovery path and the break-glass path of each root. The roots are the CA keys, the signing keys, KMS and HSM administration, the IdP and the secrets manager. Post-quantum cryptography on the main path does not help if a classical key, a shared password or an SMS reset opens the recovery path. Keep backup keys and recovery codes outside the system that they unlock. Protect administrator access to each root with phishing-resistant hardware keys.",
+    "Use one key for each service and each environment. Then a leak or an emergency rotation affects one key, not each system that shares it."
   ]
 }

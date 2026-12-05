@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:13b3273d-f807-59c8-9ccb-2800f37fc392",
+  "serialNumber": "urn:uuid:b499acab-bda2-537f-a5c5-066aba5330ab",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -10,7 +10,7 @@
         {
           "type": "application",
           "name": "pqc-audit",
-          "version": "1.1.0"
+          "version": "1.2.0"
         }
       ]
     },
@@ -59,7 +59,7 @@
           {
             "location": ".nvmrc",
             "line": 1,
-            "additionalContext": "RUNTIME-PQ-CAPABLE: Node.js 24 line ships OpenSSL 3.5 (ML-KEM/ML-DSA, hybrid TLS groups) - check exact minor"
+            "additionalContext": "RUNTIME-PQ-CAPABLE: The Node.js 24 line ships OpenSSL 3.5 (ML-KEM, ML-DSA, hybrid TLS groups). Check the exact minor version"
           }
         ]
       },
@@ -105,12 +105,12 @@
           {
             "location": "java/Dockerfile",
             "line": 6,
-            "additionalContext": "IMAGE-OPENSSL-NO-PQ: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+            "additionalContext": "IMAGE-OPENSSL-NO-PQ: OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the default). The mapping is approxima"
           },
           {
             "location": "node/Dockerfile",
             "line": 6,
-            "additionalContext": "IMAGE-OPENSSL-NO-PQ: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+            "additionalContext": "IMAGE-OPENSSL-NO-PQ: OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the default). The mapping is approxima"
           }
         ]
       },
@@ -195,7 +195,7 @@
           {
             "location": "rust/attest/res/ark_genoa.pem",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=ARK-Genoa; issuer=ARK-Genoa; key=RSA-4096; sig=RSA-PSS; expires=2047-01-26; CA"
+            "additionalContext": "CERT-CA-KEY: CN=ARK-Genoa, issuer=ARK-Genoa, key=RSA-4096, sig=RSA-PSS, expires=2047-01-26, CA"
           }
         ]
       },
@@ -254,7 +254,7 @@
           {
             "location": "rust/attest/res/ark_milan.pem",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=ARK-Milan; issuer=ARK-Milan; key=RSA-4096; sig=RSA-PSS; expires=2045-10-22; CA"
+            "additionalContext": "CERT-CA-KEY: CN=ARK-Milan, issuer=ARK-Milan, key=RSA-4096, sig=RSA-PSS, expires=2045-10-22, CA"
           }
         ]
       },
@@ -313,7 +313,7 @@
           {
             "location": "rust/attest/res/goog_akcert_root.pem",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=EK/AK CA Root; issuer=EK/AK CA Root; key=RSA-4096; sig=sha256WithRSA; expires=2122-07-08; CA"
+            "additionalContext": "CERT-CA-KEY: CN=EK/AK CA Root, issuer=EK/AK CA Root, key=RSA-4096, sig=sha256WithRSA, expires=2122-07-08, CA"
           }
         ]
       },
@@ -414,7 +414,7 @@
           {
             "location": "rust/attest/res/nitro_root_certificate.pem",
             "line": 3,
-            "additionalContext": "CERT-CA-KEY: CN=aws.nitro-enclaves; issuer=aws.nitro-enclaves; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2049-10-28; CA"
+            "additionalContext": "CERT-CA-KEY: CN=aws.nitro-enclaves, issuer=aws.nitro-enclaves, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2049-10-28, CA"
           }
         ]
       },
@@ -1493,7 +1493,7 @@
           {
             "location": "rust/net/res/GIAG2.cer",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=Google Internet Authority G2; issuer=GeoTrust Global CA; key=RSA-2048; sig=sha256WithRSA; expires=2017-12-31 (EXPIRED"
+            "additionalContext": "CERT-CA-KEY: CN=Google Internet Authority G2, issuer=GeoTrust Global CA, key=RSA-2048, sig=sha256WithRSA, expires=2017-12-31 (EXPIRED"
           }
         ]
       },
@@ -1552,7 +1552,7 @@
           {
             "location": "rust/net/res/GSR2.cer",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=GlobalSign; issuer=GlobalSign; key=RSA-2048; sig=sha1WithRSA; expires=2021-12-15 (EXPIRED); CA"
+            "additionalContext": "CERT-CA-KEY: CN=GlobalSign, issuer=GlobalSign, key=RSA-2048, sig=sha1WithRSA, expires=2021-12-15 (EXPIRED), CA"
           }
         ]
       },
@@ -1653,7 +1653,7 @@
           {
             "location": "rust/net/res/GSR4.cer",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=GlobalSign; issuer=GlobalSign; key=ECDSA P-256; sig=ecdsa-with-SHA256; expires=2038-01-19; CA"
+            "additionalContext": "CERT-CA-KEY: CN=GlobalSign, issuer=GlobalSign, key=ECDSA P-256, sig=ecdsa-with-SHA256, expires=2038-01-19, CA"
           }
         ]
       },
@@ -1712,7 +1712,7 @@
           {
             "location": "rust/net/res/GTSR1.cer",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=GTS Root R1; issuer=GTS Root R1; key=RSA-4096; sig=sha384WithRSA; expires=2036-06-22; CA"
+            "additionalContext": "CERT-CA-KEY: CN=GTS Root R1, issuer=GTS Root R1, key=RSA-4096, sig=sha384WithRSA, expires=2036-06-22, CA"
           }
         ]
       },
@@ -1771,7 +1771,7 @@
           {
             "location": "rust/net/res/GTSR2.cer",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=GTS Root R2; issuer=GTS Root R2; key=RSA-4096; sig=sha384WithRSA; expires=2036-06-22; CA"
+            "additionalContext": "CERT-CA-KEY: CN=GTS Root R2, issuer=GTS Root R2, key=RSA-4096, sig=sha384WithRSA, expires=2036-06-22, CA"
           }
         ]
       },
@@ -1830,7 +1830,7 @@
           {
             "location": "rust/net/res/GTSR3.cer",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=GTS Root R3; issuer=GTS Root R3; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2036-06-22; CA"
+            "additionalContext": "CERT-CA-KEY: CN=GTS Root R3, issuer=GTS Root R3, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2036-06-22, CA"
           }
         ]
       },
@@ -1889,7 +1889,7 @@
           {
             "location": "rust/net/res/GTSR4.cer",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=GTS Root R4; issuer=GTS Root R4; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2036-06-22; CA"
+            "additionalContext": "CERT-CA-KEY: CN=GTS Root R4, issuer=GTS Root R4, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2036-06-22, CA"
           }
         ]
       },
@@ -1948,7 +1948,7 @@
           {
             "location": "rust/net/res/sgx_test_server_cert.cer",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=backend1.svr3.test.signal.org; issuer=backend1.svr3.test.signal.org; key=RSA-4096; sig=sha256WithRSA; expires=2024-11"
+            "additionalContext": "CERT-CA-KEY: CN=backend1.svr3.test.signal.org, issuer=backend1.svr3.test.signal.org, key=RSA-4096, sig=sha256WithRSA, expires=2024-11"
           }
         ]
       },
@@ -2007,7 +2007,7 @@
           {
             "location": "rust/net/res/signal-ed25519.cer",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=Signal Messenger; issuer=Signal Messenger; key=EdDSA; sig=Ed25519; expires=2036-06-16; CA"
+            "additionalContext": "CERT-CA-KEY: CN=Signal Messenger, issuer=Signal Messenger, key=EdDSA, sig=Ed25519, expires=2036-06-16, CA"
           }
         ]
       },
@@ -2066,7 +2066,7 @@
           {
             "location": "rust/net/res/signal.cer",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=Signal Messenger; issuer=Signal Messenger; key=RSA-4096; sig=sha256WithRSA; expires=2032-01-24; CA"
+            "additionalContext": "CERT-CA-KEY: CN=Signal Messenger, issuer=Signal Messenger, key=RSA-4096, sig=sha256WithRSA, expires=2032-01-24, CA"
           }
         ]
       },

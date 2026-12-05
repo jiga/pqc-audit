@@ -1,6 +1,6 @@
 {
   "name": "pqc-audit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Post-quantum cryptography readiness audit skill for coding agents (Claude Code, Codex, Grok Build, OpenCode, Pi, Gemini CLI). The engine is stdlib Python 3.9+; nothing to npm install.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "j2p2 (https://github.com/jiga)",

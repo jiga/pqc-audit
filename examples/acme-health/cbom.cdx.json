@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:5aa09b3e-aef2-5258-bcc9-a92458f84149",
+  "serialNumber": "urn:uuid:b507112f-eea4-54d7-ac7d-0eca15210f54",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -10,7 +10,7 @@
         {
           "type": "application",
           "name": "pqc-audit",
-          "version": "1.1.0"
+          "version": "1.2.0"
         }
       ]
     },
@@ -51,7 +51,7 @@
           {
             "location": "k8s/clinical/portal.yaml",
             "line": 8,
-            "additionalContext": "CFG-K8S-INGRESS-PROTOCOLS-TLS12: TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)"
+            "additionalContext": "CFG-K8S-INGRESS-PROTOCOLS-TLS12: TLS 1.2 is still enabled together with 1.3 (classical-only downgrade path)"
           },
           {
             "location": "gcp:acme-health-example:target-https-proxy:portal-proxy",
@@ -63,11 +63,11 @@
           },
           {
             "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/ingress/portal",
-            "additionalContext": "K8S-INGRESS-PROTOCOLS-TLS12: TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)"
+            "additionalContext": "K8S-INGRESS-PROTOCOLS-TLS12: TLS 1.2 is still enabled together with 1.3 (classical-only downgrade path)"
           },
           {
             "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/ingress-nginx/configmap/ingress-nginx-controller",
-            "additionalContext": "K8S-NGINX-PROTOCOLS-TLS12: TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)"
+            "additionalContext": "K8S-NGINX-PROTOCOLS-TLS12: TLS 1.2 is still enabled together with 1.3 (classical-only downgrade path)"
           },
           {
             "location": "endpoint:203.0.113.10:443",
@@ -154,11 +154,11 @@
           {
             "location": "k8s/clinical/portal.yaml",
             "line": 28,
-            "additionalContext": "K8S-CERTMANAGER-KEY: cert-manager Certificate portal: RSA (default 2048) (privateKey.algorithm not set - cert-manager defaults to RSA 2048)"
+            "additionalContext": "K8S-CERTMANAGER-KEY: cert-manager Certificate portal: RSA (default 2048) (privateKey.algorithm is not set, so cert-manager defaults to RSA 20"
           },
           {
             "location": "gcp:acme-health-example:sql:ehr-primary",
-            "additionalContext": "GCP-SQL-CA: CN=Example Cloud SQL Server CA; issuer=Example Cloud SQL Server CA; key=RSA-2048; sig=sha256WithRSA; expires=2035-03-01;"
+            "additionalContext": "GCP-SQL-CA: CN=Example Cloud SQL Server CA, issuer=Example Cloud SQL Server CA, key=RSA-2048, sig=sha256WithRSA, expires=2035-03-01,"
           },
           {
             "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/certificate/portal",
@@ -166,59 +166,59 @@
           },
           {
             "location": "endpoint:203.0.113.11:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=fhir.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=fhir.health.example.org, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           },
           {
             "location": "endpoint:203.0.113.11:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           },
           {
             "location": "endpoint:203.0.113.12:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=lab-results.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=lab-results.health.example.org, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           },
           {
             "location": "endpoint:203.0.113.12:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           },
           {
             "location": "endpoint:fhir.health.example.org:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=fhir.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=fhir.health.example.org, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           },
           {
             "location": "endpoint:fhir.health.example.org:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           },
           {
             "location": "endpoint:lab-results.health.example.org:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=lab-results.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=lab-results.health.example.org, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           },
           {
             "location": "endpoint:lab-results.health.example.org:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           },
           {
             "location": "endpoint:203.0.113.20:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=kube-apiserver; issuer=Example GKE Cluster CA; key=RSA-2048; sig=sha256WithRSA; expires=2027-01-01"
+            "additionalContext": "PROBE-TLS-CERT: CN=kube-apiserver, issuer=Example GKE Cluster CA, key=RSA-2048, sig=sha256WithRSA, expires=2027-01-01"
           },
           {
             "location": "endpoint:203.0.113.20:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example GKE Cluster CA; issuer=Example GKE Cluster CA; key=RSA-2048; sig=sha256WithRSA; expires=2030-01-01; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example GKE Cluster CA, issuer=Example GKE Cluster CA, key=RSA-2048, sig=sha256WithRSA, expires=2030-01-01, CA"
           },
           {
             "location": "endpoint:203.0.113.21:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=app.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=app.health.example.org, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           },
           {
             "location": "endpoint:203.0.113.21:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           },
           {
             "location": "endpoint:app.health.example.org:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=app.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=app.health.example.org, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           },
           {
             "location": "endpoint:app.health.example.org:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           }
         ]
       },
@@ -277,7 +277,7 @@
           },
           {
             "location": "gcp:acme-health-example:kms:us/keyRings/labs/cryptoKeys/result-signing",
-            "additionalContext": "GCP-KMS-KEY: Cloud KMS key spec EC_SIGN_P256_SHA256; purpose ASYMMETRIC_SIGN; protection HSM"
+            "additionalContext": "GCP-KMS-KEY: Cloud KMS key spec EC_SIGN_P256_SHA256, purpose ASYMMETRIC_SIGN, protection HSM"
           },
           {
             "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/certificate/fhir-internal",
@@ -285,11 +285,11 @@
           },
           {
             "location": "endpoint:203.0.113.10:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=portal.health.example.org; issuer=Example Public ECC CA 1; key=ECDSA P-256; sig=ecdsa-with-SHA384; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=portal.health.example.org, issuer=Example Public ECC CA 1, key=ECDSA P-256, sig=ecdsa-with-SHA384, expires=2027-04-03"
           },
           {
             "location": "endpoint:portal.health.example.org:443",
-            "additionalContext": "PROBE-TLS-CERT: CN=portal.health.example.org; issuer=Example Public ECC CA 1; key=ECDSA P-256; sig=ecdsa-with-SHA384; expires=2027-04-03"
+            "additionalContext": "PROBE-TLS-CERT: CN=portal.health.example.org, issuer=Example Public ECC CA 1, key=ECDSA P-256, sig=ecdsa-with-SHA384, expires=2027-04-03"
           }
         ]
       },
@@ -491,7 +491,7 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:ssl-certificate:portal-cert",
-            "additionalContext": "CERT-KEY: CN=portal.health.example.org; issuer=Example Public ECC CA 1; key=ECDSA P-256; sig=ecdsa-with-SHA384; expires=2027-04-03"
+            "additionalContext": "CERT-KEY: CN=portal.health.example.org, issuer=Example Public ECC CA 1, key=ECDSA P-256, sig=ecdsa-with-SHA384, expires=2027-04-03"
           }
         ]
       },
@@ -557,15 +557,15 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:sql:research-replica",
-            "additionalContext": "GCP-SQL-CA: CN=Example Cloud SQL Server CA (ECC); issuer=Example Cloud SQL Server CA (ECC); key=ECDSA P-384; sig=ecdsa-with-SHA384; "
+            "additionalContext": "GCP-SQL-CA: CN=Example Cloud SQL Server CA (ECC), issuer=Example Cloud SQL Server CA (ECC), key=ECDSA P-384, sig=ecdsa-with-SHA384, "
           },
           {
             "location": "endpoint:203.0.113.10:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public ECC CA 1; issuer=Example Root CA E1; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public ECC CA 1, issuer=Example Root CA E1, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2027-03-12, CA"
           },
           {
             "location": "endpoint:portal.health.example.org:443",
-            "additionalContext": "PROBE-TLS-CA: CN=Example Public ECC CA 1; issuer=Example Root CA E1; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2027-03-12; CA"
+            "additionalContext": "PROBE-TLS-CA: CN=Example Public ECC CA 1, issuer=Example Root CA E1, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2027-03-12, CA"
           }
         ]
       },
@@ -611,7 +611,7 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:ssl-certificate:portal-cert",
-            "additionalContext": "CERT-CA-KEY: CN=Example Public ECC CA 1; issuer=Example Root CA E1; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2027-03-12; CA"
+            "additionalContext": "CERT-CA-KEY: CN=Example Public ECC CA 1, issuer=Example Root CA E1, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2027-03-12, CA"
           }
         ]
       },
@@ -665,7 +665,7 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:target-https-proxy:fhir-proxy",
-            "additionalContext": "GCP-LB-TLS-POLICY: fhir-proxy has no sslPolicy: Google's default COMPATIBLE profile accepts TLS 1.0/1.1"
+            "additionalContext": "GCP-LB-TLS-POLICY: fhir-proxy has no sslPolicy. Google's default COMPATIBLE profile accepts TLS 1.0 and 1.1"
           },
           {
             "location": "gcp:acme-health-example:target-ssl-proxy:lab-proxy",
@@ -727,7 +727,7 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:ssl-certificate:fhir-cert",
-            "additionalContext": "CERT-KEY: CN=fhir.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "CERT-KEY: CN=fhir.health.example.org, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           }
         ]
       },
@@ -785,15 +785,15 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:ssl-certificate:fhir-cert",
-            "additionalContext": "CERT-CA-KEY: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "CERT-CA-KEY: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           },
           {
             "location": "gcp:acme-health-example:ssl-certificate:lab-cert",
-            "additionalContext": "CERT-CA-KEY: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "CERT-CA-KEY: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           },
           {
             "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/secret/portal-tls",
-            "additionalContext": "CERT-CA-KEY: CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA"
+            "additionalContext": "CERT-CA-KEY: CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA"
           }
         ]
       },
@@ -855,11 +855,11 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:target-https-proxy:ehr-internal-proxy",
-            "additionalContext": "GCP-LB-KEX: ehr-internal-proxy: GCP SSL policies do not list key-exchange groups - probe the frontend"
+            "additionalContext": "GCP-LB-KEX: ehr-internal-proxy: GCP SSL policies do not list key-exchange groups. Probe the frontend"
           },
           {
             "location": "gcp:acme-health-example:target-ssl-proxy:lab-proxy",
-            "additionalContext": "GCP-LB-KEX: lab-proxy: GCP SSL policies do not list key-exchange groups - probe the frontend"
+            "additionalContext": "GCP-LB-KEX: lab-proxy: GCP SSL policies do not list key-exchange groups. Probe the frontend"
           }
         ]
       },
@@ -905,7 +905,7 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:ssl-certificate:ehr-internal-cert",
-            "additionalContext": "CERT-KEY: CN=ehr.internal.health.example.org; issuer=Acme Health Internal CA; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "CERT-KEY: CN=ehr.internal.health.example.org, issuer=Acme Health Internal CA, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           }
         ]
       },
@@ -963,11 +963,11 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:ssl-certificate:ehr-internal-cert",
-            "additionalContext": "CERT-CA-KEY: CN=Acme Health Internal CA; issuer=Acme Health Internal CA; key=RSA-2048; sig=sha256WithRSA; expires=2035-01-01; CA"
+            "additionalContext": "CERT-CA-KEY: CN=Acme Health Internal CA, issuer=Acme Health Internal CA, key=RSA-2048, sig=sha256WithRSA, expires=2035-01-01, CA"
           },
           {
             "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/secret/fhir-int-tls",
-            "additionalContext": "CERT-CA-KEY: CN=Acme Health Internal CA; issuer=Acme Health Internal CA; key=RSA-2048; sig=sha256WithRSA; expires=2035-01-01; CA"
+            "additionalContext": "CERT-CA-KEY: CN=Acme Health Internal CA, issuer=Acme Health Internal CA, key=RSA-2048, sig=sha256WithRSA, expires=2035-01-01, CA"
           }
         ]
       },
@@ -1025,7 +1025,7 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:ssl-certificate:lab-cert",
-            "additionalContext": "CERT-KEY: CN=lab-results.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "CERT-KEY: CN=lab-results.health.example.org, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           }
         ]
       },
@@ -1091,7 +1091,7 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:kms:us/keyRings/clinical/cryptoKeys/phi-field-wrap",
-            "additionalContext": "GCP-KMS-KEY: Cloud KMS key spec RSA_DECRYPT_OAEP_3072_SHA256; purpose ASYMMETRIC_DECRYPT; protection HSM"
+            "additionalContext": "GCP-KMS-KEY: Cloud KMS key spec RSA_DECRYPT_OAEP_3072_SHA256, purpose ASYMMETRIC_DECRYPT, protection HSM"
           }
         ]
       },
@@ -1145,7 +1145,7 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:kms:us/keyRings/clinical/cryptoKeys/consent-signing",
-            "additionalContext": "GCP-KMS-KEY: Cloud KMS key spec EC_SIGN_ED25519; purpose ASYMMETRIC_SIGN; protection SOFTWARE"
+            "additionalContext": "GCP-KMS-KEY: Cloud KMS key spec EC_SIGN_ED25519, purpose ASYMMETRIC_SIGN, protection SOFTWARE"
           }
         ]
       },
@@ -1197,7 +1197,7 @@
         "occurrences": [
           {
             "location": "gcp:acme-health-example:kms:us/keyRings/audit/cryptoKeys/audit-log-signing",
-            "additionalContext": "GCP-KMS-KEY: Cloud KMS key spec PQ_SIGN_ML_DSA_65; purpose ASYMMETRIC_SIGN; protection SOFTWARE"
+            "additionalContext": "GCP-KMS-KEY: Cloud KMS key spec PQ_SIGN_ML_DSA_65, purpose ASYMMETRIC_SIGN, protection SOFTWARE"
           }
         ]
       },
@@ -1239,7 +1239,7 @@
         "occurrences": [
           {
             "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/secret/portal-tls",
-            "additionalContext": "CERT-KEY: CN=app.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "CERT-KEY: CN=app.health.example.org, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03"
           }
         ]
       },
@@ -1297,7 +1297,7 @@
         "occurrences": [
           {
             "location": "k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/secret/fhir-int-tls",
-            "additionalContext": "CERT-KEY: CN=fhir-int.health.example.org; issuer=Acme Health Internal CA; key=ECDSA P-256; sig=sha256WithRSA; expires=2027-04-03"
+            "additionalContext": "CERT-KEY: CN=fhir-int.health.example.org, issuer=Acme Health Internal CA, key=ECDSA P-256, sig=sha256WithRSA, expires=2027-04-03"
           }
         ]
       },
@@ -1359,27 +1359,27 @@
         "occurrences": [
           {
             "location": "endpoint:203.0.113.10:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768; classical groups accepted; server pref"
+            "additionalContext": "PROBE-TLS-KEX: Accepts X25519MLKEM768. Rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768. Classical groups accepted. Server pref"
           },
           {
             "location": "endpoint:203.0.113.11:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768; classical groups accepted; server pref"
+            "additionalContext": "PROBE-TLS-KEX: Accepts X25519MLKEM768. Rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768. Classical groups accepted. Server pref"
           },
           {
             "location": "endpoint:fhir.health.example.org:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768; classical groups accepted; server pref"
+            "additionalContext": "PROBE-TLS-KEX: Accepts X25519MLKEM768. Rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768. Classical groups accepted. Server pref"
           },
           {
             "location": "endpoint:portal.health.example.org:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768; classical groups accepted; server pref"
+            "additionalContext": "PROBE-TLS-KEX: Accepts X25519MLKEM768. Rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768. Classical groups accepted. Server pref"
           },
           {
             "location": "endpoint:203.0.113.21:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768; classical groups accepted; server pref"
+            "additionalContext": "PROBE-TLS-KEX: Accepts X25519MLKEM768. Rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768. Classical groups accepted. Server pref"
           },
           {
             "location": "endpoint:app.health.example.org:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts X25519MLKEM768; rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768; classical groups accepted; server pref"
+            "additionalContext": "PROBE-TLS-KEX: Accepts X25519MLKEM768. Rejects SecP384r1MLKEM1024, MLKEM1024, SecP256r1MLKEM768. Classical groups accepted. Server pref"
           }
         ]
       },
@@ -1425,15 +1425,15 @@
         "occurrences": [
           {
             "location": "endpoint:203.0.113.12:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+            "additionalContext": "PROBE-TLS-KEX: Accepts no ML-KEM group. Rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768. Classical groups acce"
           },
           {
             "location": "endpoint:lab-results.health.example.org:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+            "additionalContext": "PROBE-TLS-KEX: Accepts no ML-KEM group. Rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768. Classical groups acce"
           },
           {
             "location": "endpoint:203.0.113.20:443",
-            "additionalContext": "PROBE-TLS-KEX: accepts no ML-KEM group; rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768; classical groups acce"
+            "additionalContext": "PROBE-TLS-KEX: Accepts no ML-KEM group. Rejects SecP384r1MLKEM1024, MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768. Classical groups acce"
           }
         ]
       },

@@ -1,6 +1,6 @@
 {
   "tool": "pqc-audit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "baseline_as_of": "2026-12-03",
   "kind": "inventory",
   "generated": "2026-12-03",
@@ -24,7 +24,7 @@
       "path": "deploy/nginx/terminal-gateway.conf",
       "line": 11,
       "snippet": "ssl_protocols  TLSv1.2 TLSv1.3;",
-      "evidence": "TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)",
+      "evidence": "TLS 1.2 is still enabled together with 1.3 (classical-only downgrade path)",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -38,7 +38,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
+        "classification_note": "TLS 1.2 has no standard post-quantum key exchange. NSA says to move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 is impossible)",
         "endpoints": [
           "terminals.payments.example.com:443"
         ]
@@ -70,8 +70,8 @@
       "nsa_action": 2,
       "extra": {
         "groups": [],
-        "nsa_flagged": "x25519, prime256v1 (curves other than P-384/P-521)",
-        "classification_note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
+        "nsa_flagged": "x25519 and prime256v1 (curves other than P-384 and P-521)",
+        "classification_note": "Only classical (EC)DH groups (harvest-now-decrypt-later exposure)",
         "endpoints": [
           "terminals.payments.example.com:443"
         ]
@@ -102,8 +102,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1e021c492d"
     },
@@ -131,7 +131,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ff5ec4335c"
     },
@@ -159,7 +159,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e6f89b6a5c"
     },
@@ -188,7 +188,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-934ea4ac87"
     },
@@ -202,7 +202,7 @@
       "path": "services/terminals/schema.sql",
       "line": 6,
       "snippet": "attestation_public_key      varchar(128) NOT NULL,",
-      "evidence": "attestation_public_key varchar(128) holds 128 characters; an ML-DSA-65 public key needs 2,604 in base64 (ML-DSA-87, for CNSA 2.0: 3,456)",
+      "evidence": "attestation_public_key varchar(128) holds 128 characters. An ML-DSA-65 public key needs 2,604 in base64 (ML-DSA-87, for CNSA 2.0: 3,456)",
       "key_size": null,
       "curve": null,
       "status": "info",
@@ -224,7 +224,7 @@
         "needs": 2604,
         "schema_source": "schema",
         "platform": "sql",
-        "classification_note": "Not cryptography in use: a column or field too small for post-quantum public keys. Widen it before the post-quantum change that needs it."
+        "classification_note": "This is not cryptography in use. It is a column or field too small for post-quantum public keys. Widen it before the post-quantum change that needs it."
       },
       "id": "F-1d8a399d17"
     }

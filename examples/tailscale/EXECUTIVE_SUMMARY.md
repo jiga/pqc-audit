@@ -8,9 +8,17 @@
 
 ## Summary
 
-Tailscale already protects most device-to-device traffic against a future quantum computer. Since capability version 152 (2026-11-17), WireGuard tunnels between two up-to-date clients use a hybrid post-quantum handshake with ML-KEM-768 (the NIST FIPS 203 standard) by default, and the client prefers post-quantum TLS 1.3 around its connection to the coordination server. Readiness under the NIST profile is still 24/100, because most of the public-key code is classical: the control protocol's own handshake, node keys, Tailnet Lock, the release-signing roots, HTTPS certificates, hardware attestation and the OIDC provider. The act-now items are two key exchanges that recorded traffic depends on. The control protocol's Noise handshake uses X25519 alone, and its post-quantum outer TLS is a preference: plain HTTP on port 80 can win the connection race, and an environment variable or an http:// control URL turns it off. WireGuard to any peer older than capability version 152 is still classical. Traffic recorded from those connections could be decrypted once a quantum computer exists. The signature items are a future forgery risk, not a risk to recorded traffic, but two need lead time: the Ed25519 roots that sign client updates are compiled into every installed client and change only with a new release, and Tailnet Lock's formats fix Ed25519 sizes, so a new key type needs a coordinated upgrade across a tailnet. Decisions to take: when the control protocol gets a hybrid handshake, and whether post-quantum HTTPS should stop racing plain HTTP before then; how classical WireGuard to old peers is measured and phased out; when a post-quantum update-signing root ships beside the Ed25519 ones; and the post-quantum Tailnet Lock key format. HTTPS certificates and hardware attestation keys move when Let's Encrypt and the TPM and key-store vendors do. The effort figures cover this repository only; wireguard-go and golang.org/x/crypto/ssh, where the hybrid handshake and the SSH key exchange live, were not scanned.
+Tailscale already protects most device-to-device traffic against a future quantum computer. Since capability version 152 (2026-11-17), WireGuard tunnels between two up-to-date clients use a hybrid post-quantum handshake with ML-KEM-768 (the NIST FIPS 203 standard) by default. Readiness under the NIST profile is still 24/100, because most of the public-key code is classical. The classical parts are the control protocol's own handshake, node keys, Tailnet Lock, the release-signing roots, HTTPS certificates, hardware attestation and the OIDC provider. The three P0 issues (due by 2027-03-03) are two key exchanges, and an attacker can record their traffic today and decrypt it when a quantum computer exists. The signature items are a future forgery risk, not a risk to recorded traffic, but two of them need lead time.
 
-**What is at risk.** Symmetric encryption at AES-256 and SHA-2/SHA-3 hashing are not at risk from quantum computers. The exposure is in public-key cryptography: key exchange, where recorded traffic can be decrypted later, and long-lived signatures and trust anchors (CAs, code and firmware signing, SSH keys).
+- Decide when the control protocol gets a hybrid handshake. Its Noise handshake uses X25519 alone. The client prefers post-quantum TLS 1.3 around its connection to the coordination server, but does not require it.
+- Decide if the client must stop the race between post-quantum HTTPS and plain HTTP before then. Plain HTTP on port 80 can win the connection race, and an environment variable or an http:// control URL turns the post-quantum TLS off.
+- Decide how to measure and phase out classical WireGuard to old peers. WireGuard to any peer older than capability version 152 is still classical.
+- Decide when a post-quantum update-signing root ships next to the Ed25519 roots. The Ed25519 roots that sign client updates are compiled into every installed client and change only with a new release.
+- Decide the post-quantum Tailnet Lock key format. The Tailnet Lock formats fix Ed25519 sizes, so a new key type needs a coordinated upgrade across a tailnet.
+- The migration of HTTPS certificates depends on Let's Encrypt. The migration of hardware attestation keys depends on the TPM and key-store vendors.
+- The effort of about 20 person-weeks covers this repository only. The scan did not include wireguard-go and golang.org/x/crypto/ssh, which contain the hybrid handshake and the SSH key exchange.
+
+**What is at risk.** A quantum computer does not break AES-256, SHA-2 or SHA-3. It breaks public-key cryptography. The first risk is key exchange. An attacker can record traffic today and decrypt it later. The second risk is signatures and trust anchors that stay in use for years. Examples are CA certificates, code-signing keys, firmware-signing keys and SSH keys.
 
 ## Top risks
 
@@ -27,11 +35,11 @@ Tailscale already protects most device-to-device traffic against a future quantu
 
 ## Decisions needed
 
-1. Authorise change windows for the 3 P0 issue(s) in the next 90 days.
-2. Approve the programme: about 20.0 person-weeks, with owners named for each workstream and tier targets as plan dates.
-3. Commission an inventory of hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report covers code, configuration and any infrastructure scanned, not vendor equipment.
-4. Fund the post-quantum PKI (ML-DSA-capable HSM firmware, new root and issuing CA, trust-store distribution). It is the longest lead-time item.
-5. Review and sign the 12 accepted-risk POA&M entries.
+1. Approve change windows for the 3 P0 issues in the next 90 days.
+2. Approve the program of about 20.0 person-weeks. Name an owner for each workstream.
+3. Start an inventory of the hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report does not cover them.
+4. Fund the ML-DSA PKI: HSM firmware, new CAs and trust-store distribution. It has the longest lead time.
+5. Review and sign the 12 accepted-risk entries in the POA&M.
 
 ## Key dates
 
@@ -40,4 +48,4 @@ Tailscale already protects most device-to-device traffic against a future quantu
 - 2030-12-31: NIST IR 8547: quantum-vulnerable public key (RSA, ECDSA, EdDSA, ECDH, DH) deprecated
 - 2035-12-31: NIST IR 8547: quantum-vulnerable public key disallowed
 
-Full detail: `executive.html` / `engineering.html` / `PQC_REMEDIATION_PLAN.md`.
+The full detail is in `executive.html`, `engineering.html` and `PQC_REMEDIATION_PLAN.md`.

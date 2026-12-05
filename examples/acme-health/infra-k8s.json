@@ -1,6 +1,6 @@
 {
   "tool": "pqc-audit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "baseline_as_of": "2026-12-03",
   "kind": "infra",
   "generated": "2026-12-01",
@@ -22,7 +22,7 @@
       "path": "k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/secret/portal-tls",
       "line": 0,
       "snippet": "-----BEGIN CERTIFICATE----- (app.health.example.org)",
-      "evidence": "CN=app.health.example.org; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03",
+      "evidence": "CN=app.health.example.org, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03",
       "key_size": 2048,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -46,7 +46,7 @@
         "fingerprint_sha256": "ba66fad195c6d609e0af9f6f42774b203a6be874113a5324e1664e2822aa2202",
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
-        "classification_note": "Shor-breakable public-key algorithm",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "chain_index": 0,
         "collector": "k8s",
         "k8s_secret": "clinical/portal-tls"
@@ -63,7 +63,7 @@
       "path": "k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/secret/portal-tls",
       "line": 0,
       "snippet": "-----BEGIN CERTIFICATE----- (Example Public RSA CA 2)",
-      "evidence": "CN=Example Public RSA CA 2; issuer=Example Root CA R1; key=RSA-2048; sig=sha256WithRSA; expires=2027-03-12; CA",
+      "evidence": "CN=Example Public RSA CA 2, issuer=Example Root CA R1, key=RSA-2048, sig=sha256WithRSA, expires=2027-03-12, CA",
       "key_size": 2048,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -87,7 +87,7 @@
         "fingerprint_sha256": "f88d013fa705a4ead9b5f6294161dfcd783f91155f406fe3537a1334de2f2df7",
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
-        "classification_note": "Shor-breakable public-key algorithm",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "chain_index": 1,
         "collector": "k8s"
       },
@@ -103,7 +103,7 @@
       "path": "k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/secret/fhir-int-tls",
       "line": 0,
       "snippet": "-----BEGIN CERTIFICATE----- (fhir-int.health.example.org)",
-      "evidence": "CN=fhir-int.health.example.org; issuer=Acme Health Internal CA; key=ECDSA P-256; sig=sha256WithRSA; expires=2027-04-03",
+      "evidence": "CN=fhir-int.health.example.org, issuer=Acme Health Internal CA, key=ECDSA P-256, sig=sha256WithRSA, expires=2027-04-03",
       "key_size": 256,
       "curve": "P-256",
       "status": "quantum-vulnerable",
@@ -127,8 +127,8 @@
         "fingerprint_sha256": "e8125dba1b4727ac08950183d9a94b3b3dab1dcccb7614f68b03ffc92388a7eb",
         "key_oid": "1.2.840.10045.2.1",
         "expired": false,
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "chain_index": 0,
         "collector": "k8s",
         "k8s_secret": "fhir/fhir-int-tls"
@@ -145,7 +145,7 @@
       "path": "k8s:gke_acme-health-example_us-central1_clinical-prod/fhir/secret/fhir-int-tls",
       "line": 0,
       "snippet": "-----BEGIN CERTIFICATE----- (Acme Health Internal CA)",
-      "evidence": "CN=Acme Health Internal CA; issuer=Acme Health Internal CA; key=RSA-2048; sig=sha256WithRSA; expires=2035-01-01; CA",
+      "evidence": "CN=Acme Health Internal CA, issuer=Acme Health Internal CA, key=RSA-2048, sig=sha256WithRSA, expires=2035-01-01, CA",
       "key_size": 2048,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -169,7 +169,7 @@
         "fingerprint_sha256": "d6d31dce46b56abaf85b4ab07e3474ea7cc2c3871252ced014f3678a2a2c174c",
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
-        "classification_note": "Shor-breakable public-key algorithm",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "chain_index": 1,
         "collector": "k8s"
       },
@@ -199,7 +199,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS endpoint inventory - probe the hosts to see the negotiated group",
+        "classification_note": "TLS endpoint inventory. Probe the hosts to see the negotiated group",
         "collector": "k8s",
         "host": "app.health.example.org",
         "endpoints": [
@@ -218,7 +218,7 @@
       "path": "k8s:gke_acme-health-example_us-central1_clinical-prod/clinical/ingress/portal",
       "line": 0,
       "snippet": "nginx.ingress.kubernetes.io/ssl-protocols: TLSv1.2 TLSv1.3",
-      "evidence": "TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)",
+      "evidence": "TLS 1.2 is still enabled together with 1.3 (classical-only downgrade path)",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -232,7 +232,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
+        "classification_note": "TLS 1.2 has no standard post-quantum key exchange. NSA says to move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 is impossible)",
         "collector": "k8s",
         "host": "app.health.example.org",
         "endpoints": [
@@ -265,7 +265,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS endpoint inventory - probe the hosts to see the negotiated group",
+        "classification_note": "TLS endpoint inventory. Probe the hosts to see the negotiated group",
         "collector": "k8s",
         "host": "fhir-int.health.example.org",
         "endpoints": [
@@ -284,7 +284,7 @@
       "path": "k8s:gke_acme-health-example_us-central1_clinical-prod/ingress-nginx/configmap/ingress-nginx-controller",
       "line": 0,
       "snippet": "ssl-protocols: TLSv1.2 TLSv1.3",
-      "evidence": "TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)",
+      "evidence": "TLS 1.2 is still enabled together with 1.3 (classical-only downgrade path)",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -298,7 +298,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
+        "classification_note": "TLS 1.2 has no standard post-quantum key exchange. NSA says to move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 is impossible)",
         "collector": "k8s",
         "endpoints": [
           "203.0.113.21:443"
@@ -316,7 +316,7 @@
       "path": "k8s:gke_acme-health-example_us-central1_clinical-prod/ingress-nginx/configmap/ingress-nginx-controller",
       "line": 0,
       "snippet": "ssl-ecdh-curve: (unset)",
-      "evidence": "ssl-ecdh-curve not set: groups depend on the controller image's OpenSSL (PQ only if >= 3.5)",
+      "evidence": "ssl-ecdh-curve is not set. The groups depend on the OpenSSL of the controller image (post-quantum only if >= 3.5)",
       "key_size": null,
       "curve": null,
       "status": "unknown",
@@ -330,7 +330,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "group list not pinned - probe an ingress host to confirm",
+        "classification_note": "The group list is not pinned. Probe an ingress host to confirm",
         "collector": "k8s",
         "endpoints": [
           "203.0.113.21:443"
@@ -362,7 +362,7 @@
       "in_test": false,
       "nsa_action": 4,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "collector": "k8s",
         "issuer": "public-acme",
         "k8s_secret": "clinical/portal-tls",
@@ -396,8 +396,8 @@
       "in_test": false,
       "nsa_action": 4,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "collector": "k8s",
         "issuer": "acme-health-internal-ca",
         "k8s_secret": "fhir/fhir-int-tls",

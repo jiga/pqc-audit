@@ -71,9 +71,9 @@ def nsa_flag(algorithm: str, curve: Optional[str] = None) -> Optional[str]:
     if a in ("EDDSA", "ED25519", "ED448"):
         return "EdDSA"
     if a in ("X25519", "X448") or c in ("Curve25519", "Curve448"):
-        return "X25519/X448 (curves other than P-384/P-521)"
+        return "X25519 or X448 (a curve other than P-384 and P-521)"
     if a in _EC_ALGS and c in CURVE_BITS and c not in CNSA1_CURVES:
-        return f"{c} (curves other than P-384/P-521)"
+        return f"{c} (a curve other than P-384 and P-521)"
     return None
 
 
@@ -82,86 +82,98 @@ def nsa_flag_groups(value: Optional[str]) -> Optional[str]:
     named = [g for g in _CLASSICAL_GROUP_RE.findall(value or "") if not _CNSA1_GROUP.search(g)]
     if not named:
         return None
-    seen = list(dict.fromkeys(g.lower() for g in named))
-    return f"{', '.join(seen[:4])} (curves other than P-384/P-521)"
+    seen = list(dict.fromkeys(g.lower() for g in named))[:4]
+    if len(seen) == 1:
+        return f"{seen[0]} (a curve other than P-384 and P-521)"
+    return f"{', '.join(seen[:-1])} and {seen[-1]} (curves other than P-384 and P-521)"
 
 # name -> (status, nist_pq_safe, cnsa2_compliant, note)
 PQ_TABLE: Dict[str, Tuple[str, bool, bool, str]] = {
     "ML-KEM-1024": (PQ_SAFE, True, True, "FIPS 203, CNSA 2.0 key establishment"),
-    "ML-KEM-768": (PQ_NONCOMPLIANT, True, False, "FIPS 203 Category 3 - CNSA 2.0 requires ML-KEM-1024"),
-    "ML-KEM-512": (PQ_NONCOMPLIANT, True, False, "FIPS 203 Category 1 - below NIST IR 8547's recommended default "
-                   "ML-KEM-768; CNSA 2.0 requires ML-KEM-1024"),
-    "ML-KEM": (PQ_NONCOMPLIANT, True, False, "FIPS 203 - parameter set not determined; CNSA 2.0 requires ML-KEM-1024"),
+    "ML-KEM-768": (PQ_NONCOMPLIANT, True, False, "FIPS 203 Category 3. CNSA 2.0 requires ML-KEM-1024"),
+    "ML-KEM-512": (PQ_NONCOMPLIANT, True, False, "FIPS 203 Category 1. It is below ML-KEM-768, the default that NIST "
+                   "IR 8547 recommends. CNSA 2.0 requires ML-KEM-1024"),
+    "ML-KEM": (PQ_NONCOMPLIANT, True, False, "FIPS 203 (parameter set not determined). CNSA 2.0 requires ML-KEM-1024"),
     "ML-DSA-87": (PQ_SAFE, True, True, "FIPS 204, CNSA 2.0 signatures"),
-    "ML-DSA-65": (PQ_NONCOMPLIANT, True, False, "FIPS 204 Category 3 - CNSA 2.0 requires ML-DSA-87"),
-    "ML-DSA-44": (PQ_NONCOMPLIANT, True, False, "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"),
-    "ML-DSA": (PQ_NONCOMPLIANT, True, False, "FIPS 204 - parameter set not determined; CNSA 2.0 requires ML-DSA-87"),
-    "SLH-DSA": (PQ_NONCOMPLIANT, True, False, "FIPS 205 - not part of CNSA 2.0"),
-    "LMS": (PQ_SAFE, True, True, "SP 800-208 stateful hash-based; CNSA 2.0 for software/firmware signing"),
-    "XMSS": (PQ_SAFE, True, True, "SP 800-208 stateful hash-based; CNSA 2.0 for software/firmware signing"),
-    "HSS": (PQ_NONCOMPLIANT, True, False, "SP 800-208 multi-tree - excluded from CNSA 2.0"),
-    "XMSS^MT": (PQ_NONCOMPLIANT, True, False, "SP 800-208 multi-tree - excluded from CNSA 2.0"),
-    "FN-DSA": (PQ_NONCOMPLIANT, True, False, "FIPS 206 (Falcon) - not part of CNSA 2.0"),
-    "HQC": (PQ_NONCOMPLIANT, True, False, "NIST backup KEM - not part of CNSA 2.0"),
+    "ML-DSA-65": (PQ_NONCOMPLIANT, True, False, "FIPS 204 Category 3. CNSA 2.0 requires ML-DSA-87"),
+    "ML-DSA-44": (PQ_NONCOMPLIANT, True, False, "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"),
+    "ML-DSA": (PQ_NONCOMPLIANT, True, False, "FIPS 204 (parameter set not determined). CNSA 2.0 requires ML-DSA-87"),
+    "SLH-DSA": (PQ_NONCOMPLIANT, True, False, "FIPS 205, not part of CNSA 2.0"),
+    "LMS": (PQ_SAFE, True, True, "SP 800-208 stateful hash-based signature. CNSA 2.0 uses it for software and "
+            "firmware signing"),
+    "XMSS": (PQ_SAFE, True, True, "SP 800-208 stateful hash-based signature. CNSA 2.0 uses it for software and "
+             "firmware signing"),
+    "HSS": (PQ_NONCOMPLIANT, True, False, "SP 800-208 multi-tree variant. CNSA 2.0 excludes it"),
+    "XMSS^MT": (PQ_NONCOMPLIANT, True, False, "SP 800-208 multi-tree variant. CNSA 2.0 excludes it"),
+    "FN-DSA": (PQ_NONCOMPLIANT, True, False, "FIPS 206 (Falcon), not part of CNSA 2.0"),
+    "HQC": (PQ_NONCOMPLIANT, True, False, "NIST backup KEM, not part of CNSA 2.0"),
     "SECP384R1MLKEM1024": (PQ_SAFE, True, True, "RFC 10024 hybrid P-384 + ML-KEM-1024 (CNSA parameters)"),
     "MLKEM1024": (PQ_SAFE, True, True, "Pure ML-KEM-1024 TLS group"),
-    "MLKEM768": (PQ_NONCOMPLIANT, True, False, "Pure ML-KEM-768 TLS group - not CNSA parameters"),
-    "MLKEM512": (PQ_NONCOMPLIANT, True, False, "Pure ML-KEM-512 TLS group - below NIST IR 8547's recommended "
-                 "default ML-KEM-768; not CNSA parameters"),
-    "X25519MLKEM768": (PQ_NONCOMPLIANT, True, False, "RFC 10024 hybrid - PQ-safe (NIST) but not CNSA 2.0 parameters"),
-    "SECP256R1MLKEM768": (PQ_NONCOMPLIANT, True, False, "RFC 10024 hybrid - PQ-safe (NIST) but not CNSA 2.0 parameters"),
-    "X-WING": (PQ_NONCOMPLIANT, True, False, "X25519+ML-KEM-768 hybrid KEM - not CNSA 2.0 parameters"),
-    "MLKEM768X25519-SHA256": (PQ_NONCOMPLIANT, True, False, "OpenSSH hybrid KEX - PQ-safe, not CNSA 2.0 parameters"),
-    "MLKEM768NISTP256-SHA256": (PQ_NONCOMPLIANT, True, False, "OpenSSH hybrid KEX (ML-KEM-768 + P-256) - PQ-safe, not CNSA 2.0 parameters"),
-    "MLKEM1024NISTP384-SHA384": (PQ_SAFE, True, True, "SSH hybrid ML-KEM-1024 + P-384 (CNSA parameters; not in upstream OpenSSH)"),
-    "SSH-MLDSA44-ED25519": (PQ_NONCOMPLIANT, True, False, "OpenSSH 10.6 composite ML-DSA-44 + Ed25519 signatures - "
-                            "post-quantum (NIST) but not CNSA 2.0 (ML-DSA-87)"),
-    "SNTRUP761X25519-SHA512": (PQ_PRESTANDARD, False, False, "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"),
-    "X25519KYBER768DRAFT00": (PQ_PRESTANDARD, False, False, "Pre-standard Kyber draft group - migrate to X25519MLKEM768/SecP384r1MLKEM1024"),
-    "KYBER": (PQ_PRESTANDARD, False, False, "Pre-standard Kyber - migrate to ML-KEM (FIPS 203)"),
-    "DILITHIUM": (PQ_PRESTANDARD, False, False, "Pre-standard Dilithium - migrate to ML-DSA (FIPS 204)"),
-    "SPHINCS+": (PQ_PRESTANDARD, False, False, "Pre-standard SPHINCS+ - migrate to SLH-DSA (FIPS 205) or ML-DSA-87"),
-    "FALCON": (PQ_PRESTANDARD, False, False, "Pre-standard Falcon - FN-DSA (FIPS 206) pending; not CNSA 2.0"),
-    "FRODOKEM": (PQ_PRESTANDARD, False, False, "Not NIST-standardised - not CNSA 2.0"),
-    "CLASSIC-MCELIECE": (PQ_PRESTANDARD, False, False, "Not NIST-standardised - not CNSA 2.0"),
+    "MLKEM768": (PQ_NONCOMPLIANT, True, False, "Pure ML-KEM-768 TLS group, not CNSA parameters"),
+    "MLKEM512": (PQ_NONCOMPLIANT, True, False, "Pure ML-KEM-512 TLS group, not CNSA parameters. It is below "
+                 "ML-KEM-768, the default that NIST IR 8547 recommends"),
+    "X25519MLKEM768": (PQ_NONCOMPLIANT, True, False, "RFC 10024 hybrid. Post-quantum safe (NIST), but not CNSA 2.0 "
+                       "parameters"),
+    "SECP256R1MLKEM768": (PQ_NONCOMPLIANT, True, False, "RFC 10024 hybrid. Post-quantum safe (NIST), but not CNSA 2.0 "
+                          "parameters"),
+    "X-WING": (PQ_NONCOMPLIANT, True, False, "X25519+ML-KEM-768 hybrid KEM, not CNSA 2.0 parameters"),
+    "MLKEM768X25519-SHA256": (PQ_NONCOMPLIANT, True, False, "OpenSSH hybrid key exchange. Post-quantum safe, but not "
+                              "CNSA 2.0 parameters"),
+    "MLKEM768NISTP256-SHA256": (PQ_NONCOMPLIANT, True, False, "OpenSSH hybrid key exchange (ML-KEM-768 + P-256). "
+                                "Post-quantum safe, but not CNSA 2.0 parameters"),
+    "MLKEM1024NISTP384-SHA384": (PQ_SAFE, True, True, "SSH hybrid ML-KEM-1024 + P-384 (CNSA parameters, not in upstream "
+                                 "OpenSSH)"),
+    "SSH-MLDSA44-ED25519": (PQ_NONCOMPLIANT, True, False, "OpenSSH 10.6 composite ML-DSA-44 + Ed25519 signatures. "
+                            "Post-quantum (NIST), but not CNSA 2.0 (ML-DSA-87)"),
+    "SNTRUP761X25519-SHA512": (PQ_PRESTANDARD, False, False, "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a "
+                               "NIST or CNSA algorithm"),
+    "X25519KYBER768DRAFT00": (PQ_PRESTANDARD, False, False, "Pre-standard Kyber draft group. Migrate to X25519MLKEM768 "
+                              "or SecP384r1MLKEM1024"),
+    "KYBER": (PQ_PRESTANDARD, False, False, "Pre-standard Kyber. Migrate to ML-KEM (FIPS 203)"),
+    "DILITHIUM": (PQ_PRESTANDARD, False, False, "Pre-standard Dilithium. Migrate to ML-DSA (FIPS 204)"),
+    "SPHINCS+": (PQ_PRESTANDARD, False, False, "Pre-standard SPHINCS+. Migrate to SLH-DSA (FIPS 205) or ML-DSA-87"),
+    "FALCON": (PQ_PRESTANDARD, False, False, "Pre-standard Falcon, not CNSA 2.0. FN-DSA (FIPS 206) is pending"),
+    "FRODOKEM": (PQ_PRESTANDARD, False, False, "Not standardized by NIST and not CNSA 2.0"),
+    "CLASSIC-MCELIECE": (PQ_PRESTANDARD, False, False, "Not standardized by NIST and not CNSA 2.0"),
 }
 
 SYMMETRIC_TABLE: Dict[str, Tuple[str, bool, bool, str]] = {
     "AES-256": (PQ_SAFE, True, True, "CNSA 2.0 symmetric"),
     "AES-192": (WEAK_SYMMETRIC, True, False, "CNSA 2.0 requires AES-256"),
-    "AES-128": (WEAK_SYMMETRIC, True, False, "CNSA 2.0 requires AES-256. A compliance requirement: Grover's "
-                                           "search runs serially and does not practically threaten AES-128"),
-    "AES": (WEAK_SYMMETRIC, True, False, "Key size not determined; CNSA 2.0 requires AES-256"),
-    "CHACHA20-POLY1305": (WEAK_SYMMETRIC, True, False, "Not a CNSA 2.0 / FIPS approved algorithm"),
+    "AES-128": (WEAK_SYMMETRIC, True, False, "CNSA 2.0 requires AES-256. This is a compliance requirement. Grover's "
+                                           "search runs serially and is not a practical threat to AES-128"),
+    "AES": (WEAK_SYMMETRIC, True, False, "Key size not determined. CNSA 2.0 requires AES-256"),
+    "CHACHA20-POLY1305": (WEAK_SYMMETRIC, True, False, "Not a CNSA 2.0 or FIPS approved algorithm"),
     "CAMELLIA": (WEAK_SYMMETRIC, True, False, "Not CNSA 2.0"),
-    "3DES": (CLASSICALLY_BROKEN, False, False, "64-bit block (Sweet32); disallowed by NIST"),
-    "DES": (CLASSICALLY_BROKEN, False, False, "56-bit key - broken"),
+    "3DES": (CLASSICALLY_BROKEN, False, False, "64-bit block (Sweet32). NIST disallows it"),
+    "DES": (CLASSICALLY_BROKEN, False, False, "56-bit key, broken"),
     "RC4": (CLASSICALLY_BROKEN, False, False, "Broken stream cipher"),
     "RC2": (CLASSICALLY_BROKEN, False, False, "Broken"),
     "BLOWFISH": (CLASSICALLY_BROKEN, False, False, "64-bit block"),
     "IDEA": (CLASSICALLY_BROKEN, False, False, "64-bit block"),
-    "MD5": (CLASSICALLY_BROKEN, False, False, "Collisions practical"),
+    "MD5": (CLASSICALLY_BROKEN, False, False, "Collisions are practical"),
     "MD4": (CLASSICALLY_BROKEN, False, False, "Broken"),
-    "SHA-1": (CLASSICALLY_BROKEN, False, False, "Collisions practical (SHAttered)"),
+    "SHA-1": (CLASSICALLY_BROKEN, False, False, "Collisions are practical (SHAttered)"),
     "SHA-224": (WEAK_SYMMETRIC, True, False, "CNSA 2.0 requires SHA-384/512"),
     "SHA-256": (WEAK_SYMMETRIC, True, False, "CNSA 2.0 requires SHA-384/512 (SHA-256 allowed inside LMS/XMSS)"),
     "SHA-384": (PQ_SAFE, True, True, "CNSA 2.0 hash"),
     "SHA-512": (PQ_SAFE, True, True, "CNSA 2.0 hash"),
-    "SHA3-256": (WEAK_SYMMETRIC, True, False, "SHA-3 restricted in CNSA 2.0"),
-    "SHA3-384": (WEAK_SYMMETRIC, True, False, "SHA-3 restricted in CNSA 2.0 (allowed only in specific internal uses)"),
-    "SHA3-512": (WEAK_SYMMETRIC, True, False, "SHA-3 restricted in CNSA 2.0 (allowed only in specific internal uses)"),
-    "HMAC-MD5": (CLASSICALLY_BROKEN, False, False, "MD5-based MAC - remove"),
-    "HMAC-SHA1": (WEAK_SYMMETRIC, True, False, "Legacy MAC; CNSA 2.0 requires SHA-384/512"),
+    "SHA3-256": (WEAK_SYMMETRIC, True, False, "CNSA 2.0 restricts SHA-3"),
+    "SHA3-384": (WEAK_SYMMETRIC, True, False, "CNSA 2.0 restricts SHA-3 (allowed only in specific internal uses)"),
+    "SHA3-512": (WEAK_SYMMETRIC, True, False, "CNSA 2.0 restricts SHA-3 (allowed only in specific internal uses)"),
+    "HMAC-MD5": (CLASSICALLY_BROKEN, False, False, "MD5-based MAC. Remove it"),
+    "HMAC-SHA1": (WEAK_SYMMETRIC, True, False, "Legacy MAC. CNSA 2.0 requires SHA-384 or SHA-512"),
 }
 
 PROTOCOL_TABLE: Dict[str, Tuple[str, bool, bool, str]] = {
-    "SSLV2": (CLASSICALLY_BROKEN, False, False, "SSL 2.0 - prohibited (RFC 6176)"),
-    "SSLV3": (CLASSICALLY_BROKEN, False, False, "SSL 3.0 - prohibited (RFC 7568, POODLE)"),
-    "TLS1.0": (CLASSICALLY_BROKEN, False, False, "TLS 1.0 - deprecated (RFC 8996)"),
-    "TLS1.1": (CLASSICALLY_BROKEN, False, False, "TLS 1.1 - deprecated (RFC 8996)"),
+    "SSLV2": (CLASSICALLY_BROKEN, False, False, "SSL 2.0, prohibited (RFC 6176)"),
+    "SSLV3": (CLASSICALLY_BROKEN, False, False, "SSL 3.0, prohibited (RFC 7568, POODLE)"),
+    "TLS1.0": (CLASSICALLY_BROKEN, False, False, "TLS 1.0, deprecated (RFC 8996)"),
+    "TLS1.1": (CLASSICALLY_BROKEN, False, False, "TLS 1.1, deprecated (RFC 8996)"),
     "TLS1.2": (QUANTUM_VULNERABLE, False, False,
-               "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)"),
-    "TLS1.3": (INFO, False, False, "TLS 1.3 - PQ readiness depends on negotiated key-exchange group"),
+               "TLS 1.2 has no standard post-quantum key exchange. NSA says to move to TLS 1.3 (TLS 1.2 only under "
+               "CNSA 1.0 where 1.3 is impossible)"),
+    "TLS1.3": (INFO, False, False, "TLS 1.3. Post-quantum readiness depends on the negotiated key-exchange group"),
 }
 
 
@@ -249,34 +261,36 @@ def classify(alg: str, key_size: Optional[int] = None, curve: Optional[str] = No
         st, nist, cnsa, note = PROTOCOL_TABLE[u]
         return {"status": st, "nist_pq_safe": nist, "cnsa2_compliant": cnsa, "note": note, "algorithm": name}
     if u in CLASSICAL_ASYMMETRIC or u.startswith(("RSA", "EC", "DH", "DSA")):
-        note = "Shor-breakable public-key algorithm"
+        note = "A quantum computer can break this public-key algorithm"
         status = QUANTUM_VULNERABLE
         cnsa1 = False
         if u.startswith("RSA") or u in ("DH",):
             if key_size and key_size < 2048:
-                status, note = CLASSICALLY_BROKEN, f"{name}-{key_size} is below 2048 bits - classically weak"
+                status, note = CLASSICALLY_BROKEN, f"{name}-{key_size} is below 2048 bits, so it is classically weak"
             elif key_size and key_size >= 3072:
                 cnsa1 = True
         elif u == "DSA":
             if not key_size or key_size < 2048:
-                status, note = CLASSICALLY_BROKEN, "DSA is withdrawn for signature generation (FIPS 186-5)"
+                status, note = CLASSICALLY_BROKEN, "FIPS 186-5 withdraws DSA for signature generation"
         elif curve_n in CURVE_BITS and CURVE_BITS[curve_n] < 224:
-            status, note = CLASSICALLY_BROKEN, f"{curve_n} below 224-bit security floor"
+            status, note = CLASSICALLY_BROKEN, f"{curve_n} is below the 224-bit security floor"
         if u in ("ECDH", "ECDSA") and curve_n in CNSA1_CURVES:
             cnsa1 = True
         flag = nsa_flag(name, curve_n) if status == QUANTUM_VULNERABLE else None
         if u in ("BN254", "BN256"):
-            note = ("BN254 pairing curve - about 100-bit classical security after exTNFS (Go's x/crypto/bn256 is "
-                    "deprecated as weakened); Shor-breakable; NSA PP-26-4956 names pairing-based cryptography")
+            note = ("BN254 pairing curve with about 100-bit classical security after exTNFS (Go's x/crypto/bn256 is "
+                    "deprecated as weakened). A quantum computer can break it. NSA PP-26-4956 names pairing-based "
+                    "cryptography")
         elif u == "BBS":
-            note = ("BBS signatures (BLS12-381 pairing) - a quantum computer can forge credentials, but the privacy of "
-                    "proofs already shown holds (RFC 9958 section 4); NSA PP-26-4956 names pairing-based cryptography")
+            note = ("BBS signatures (BLS12-381 pairing). A quantum computer can forge credentials, but the privacy of "
+                    "proofs already shown holds (RFC 9958 section 4). NSA PP-26-4956 names pairing-based cryptography")
         elif u in PAIRING_ALGS:
-            note = "Pairing-based curve - Shor-breakable; NSA PP-26-4956 names pairing-based cryptography"
+            note = ("Pairing-based curve. A quantum computer can break it. NSA PP-26-4956 names pairing-based "
+                    "cryptography")
         return {"status": status, "nist_pq_safe": False, "cnsa2_compliant": False, "note": note,
                 "algorithm": name, "cnsa1_interim_ok": cnsa1, "nsa_flagged": flag}
     return {"status": UNKNOWN, "nist_pq_safe": False, "cnsa2_compliant": False,
-            "note": "Algorithm not recognised - inspect manually", "algorithm": name}
+            "note": "Algorithm not recognized. Inspect it manually", "algorithm": name}
 
 
 def is_risk(status: str, nist_pq_safe: bool, cnsa2_compliant: bool, profile: str) -> bool:
@@ -307,13 +321,14 @@ def classify_group_list(value: str) -> Dict[str, object]:
     canon = {g.upper(): g for g in found}
     if "SECP384R1MLKEM1024" in canon or "MLKEM1024" in canon:
         return {"status": PQ_SAFE, "nist_pq_safe": True, "cnsa2_compliant": True, "groups": found,
-                "note": "Offers a CNSA 2.0 parameter PQ group"}
+                "note": "Offers a post-quantum group with CNSA 2.0 parameters"}
     if any(k in canon for k in ("X25519MLKEM768", "SECP256R1MLKEM768", "MLKEM768", "MLKEM512")):
         return {"status": PQ_NONCOMPLIANT, "nist_pq_safe": True, "cnsa2_compliant": False, "groups": found,
-                "note": "PQ hybrid offered, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or MLKEM1024)"}
+                "note": "Offers a post-quantum hybrid, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or "
+                        "MLKEM1024)"}
     if "X25519KYBER768DRAFT00" in canon:
         return {"status": PQ_PRESTANDARD, "nist_pq_safe": False, "cnsa2_compliant": False, "groups": found,
-                "note": "Only a pre-standard Kyber draft group is offered"}
+                "note": "Offers only a pre-standard Kyber draft group"}
     return {"status": QUANTUM_VULNERABLE, "nist_pq_safe": False, "cnsa2_compliant": False, "groups": [],
-            "note": "Only classical (EC)DH groups - harvest-now-decrypt-later exposure",
+            "note": "Only classical (EC)DH groups (harvest-now-decrypt-later exposure)",
             "nsa_flagged": nsa_flag_groups(value)}

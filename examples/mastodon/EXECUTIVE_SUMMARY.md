@@ -8,9 +8,14 @@
 
 ## Summary
 
-Mastodon signs its server-to-server (federation) traffic with one RSA-2048 key per account, and it encrypts Web Push notifications with elliptic-curve key exchange on P-256. Neither is post-quantum, so readiness under the NIST profile is 58/100. Mastodon already verifies ML-DSA-44 (a NIST post-quantum signature standard) from other servers, on signed activities and on signed requests, but it does not yet create ML-DSA keys or sign with them for its own accounts. Nothing needs action within 90 days; three issues are due within 12 months. Web Push notifications pass through third-party push services, such as those run by browser vendors, but recording them is not enough to read them, even with a future quantum computer: each subscription also has a secret that the push service never sees. Each notification still carries the app's access token, which does not expire, and up to 140 characters of the post, including private mentions, so a smaller payload is worth doing as defence in depth. Mastodon can do that on its own: its web client already fetches the content over TLS, so the payload could shrink to a notification ID once the client keeps its own token. Moving account signatures to ML-DSA needs other fediverse software to verify them, so it is a multi-year ecosystem effort. Decisions to take: ship a minimal push payload without the token, fund ML-DSA-44 keys and signing for local accounts next to RSA, and turn the manual key-rotation command into routine rotation; the effort figures (about 3.5 person-weeks for P1) cover this repository only and are planning estimates.
+Mastodon signs its server-to-server (federation) traffic with one RSA-2048 key for each account, and it encrypts Web Push notifications with elliptic-curve key exchange on P-256. Neither method is post-quantum, so readiness under the NIST profile is 58/100. No issue needs action within 90 days, and three issues are due within 12 months. Web Push notifications pass through third-party push services, such as those of browser vendors, but each subscription has a secret that these services never see. Thus an attacker who only records the notifications cannot read them, even with a future quantum computer. Each notification still carries the app's access token, which does not expire, and up to 140 characters of the post, also for private mentions.
 
-**What is at risk.** Symmetric encryption at AES-256 and SHA-2/SHA-3 hashing are not at risk from quantum computers. The exposure is in public-key cryptography: key exchange, where recorded traffic can be decrypted later, and long-lived signatures and trust anchors (CAs, code and firmware signing, SSH keys).
+- Ship a minimal push payload without the token, as defense in depth. Mastodon can do this alone, because its web client already gets the content over TLS. The payload can shrink to a notification ID after the client keeps its own token.
+- Fund keys and signing with ML-DSA-44 (a NIST post-quantum signature standard) for local accounts, next to RSA. Mastodon already verifies ML-DSA-44 from other servers, on signed activities and on signed requests. It does not yet create ML-DSA keys or sign with them for its own accounts.
+- Change the manual key-rotation command into routine rotation.
+- The move of account signatures to ML-DSA is a multi-year effort for the ecosystem, because other fediverse software must verify them. The effort numbers (about 3.5 person-weeks for P1) cover this repository only and are planning estimates.
+
+**What is at risk.** A quantum computer does not break AES-256, SHA-2 or SHA-3. It breaks public-key cryptography. The first risk is key exchange. An attacker can record traffic today and decrypt it later. The second risk is signatures and trust anchors that stay in use for years. Examples are CA certificates, code-signing keys, firmware-signing keys and SSH keys.
 
 ## Top risks
 
@@ -27,9 +32,9 @@ Mastodon signs its server-to-server (federation) traffic with one RSA-2048 key p
 
 ## Decisions needed
 
-1. Approve the programme: about 6.0 person-weeks, with owners named for each workstream and tier targets as plan dates.
-2. Commission an inventory of hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report covers code, configuration and any infrastructure scanned, not vendor equipment.
-3. Review and sign the 1 accepted-risk POA&M entries.
+1. Approve the program of about 6.0 person-weeks. Name an owner for each workstream.
+2. Start an inventory of the hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report does not cover them.
+3. Review and sign the 1 accepted-risk entry in the POA&M.
 
 ## Key dates
 
@@ -38,4 +43,4 @@ Mastodon signs its server-to-server (federation) traffic with one RSA-2048 key p
 - 2030-12-31: NIST IR 8547: quantum-vulnerable public key (RSA, ECDSA, EdDSA, ECDH, DH) deprecated
 - 2035-12-31: NIST IR 8547: quantum-vulnerable public key disallowed
 
-Full detail: `executive.html` / `engineering.html` / `PQC_REMEDIATION_PLAN.md`.
+The full detail is in `executive.html`, `engineering.html` and `PQC_REMEDIATION_PLAN.md`.

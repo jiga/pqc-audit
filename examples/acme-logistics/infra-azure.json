@@ -1,6 +1,6 @@
 {
   "tool": "pqc-audit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "baseline_as_of": "2026-12-03",
   "kind": "infra",
   "generated": "2026-12-01",
@@ -28,7 +28,7 @@
       "path": "azure:00000000-0000-0000-0000-000000000001:rg-edge:application-gateway:agw-tracking",
       "line": 0,
       "snippet": "sslPolicy=AppGwSslPolicy20220101S",
-      "evidence": "App Gateway policy AppGwSslPolicy20220101S has no PQ key exchange",
+      "evidence": "App Gateway policy AppGwSslPolicy20220101S has no post-quantum key exchange",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -42,7 +42,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "collector": "azure",
         "exposure_hint": "internet",
         "endpoints": [
@@ -61,7 +61,7 @@
       "path": "azure:00000000-0000-0000-0000-000000000001:rg-partners:application-gateway:agw-carrier-edi",
       "line": 0,
       "snippet": "sslPolicy=AppGwSslPolicy20150501",
-      "evidence": "App Gateway policy AppGwSslPolicy20150501 permits TLS 1.0/1.1",
+      "evidence": "App Gateway policy AppGwSslPolicy20150501 permits TLS 1.0 and 1.1",
       "key_size": null,
       "curve": null,
       "status": "classically-broken",
@@ -75,7 +75,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
+        "classification_note": "TLS 1.0, deprecated (RFC 8996)",
         "collector": "azure",
         "exposure_hint": "internet",
         "endpoints": [
@@ -94,7 +94,7 @@
       "path": "azure:00000000-0000-0000-0000-000000000001:rg-partners:application-gateway:agw-carrier-edi",
       "line": 0,
       "snippet": "sslPolicy=AppGwSslPolicy20150501",
-      "evidence": "App Gateway policy AppGwSslPolicy20150501 has no PQ key exchange",
+      "evidence": "App Gateway policy AppGwSslPolicy20150501 has no post-quantum key exchange",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -108,7 +108,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "collector": "azure",
         "exposure_hint": "internet",
         "endpoints": [
@@ -127,7 +127,7 @@
       "path": "azure:00000000-0000-0000-0000-000000000001:rg-ops:application-gateway:agw-ops-internal",
       "line": 0,
       "snippet": "sslPolicy={\"policyType\": \"CustomV2\", \"minProtocolVersion\": \"TLSv1_2\", \"cipherSuites\": [\"TL",
-      "evidence": "minimum protocol 1.2 - TLS 1.2 (classical-only) still accepted",
+      "evidence": "minimum protocol 1.2, so TLS 1.2 (classical-only) is still accepted",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -141,7 +141,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
+        "classification_note": "TLS 1.2 has no standard post-quantum key exchange. NSA says to move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 is impossible)",
         "collector": "azure",
         "exposure_hint": "internal",
         "endpoints": [
@@ -174,7 +174,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "collector": "azure",
         "exposure_hint": "internal",
         "endpoints": [
@@ -193,7 +193,7 @@
       "path": "azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:www.logistics.example.net",
       "line": 0,
       "snippet": "minimumTlsVersion=1.2",
-      "evidence": "minimum protocol 1.2 - TLS 1.2 (classical-only) still accepted",
+      "evidence": "minimum protocol 1.2, so TLS 1.2 (classical-only) is still accepted",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -207,7 +207,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
+        "classification_note": "TLS 1.2 has no standard post-quantum key exchange. NSA says to move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 is impossible)",
         "collector": "azure",
         "host": "www.logistics.example.net",
         "exposure_hint": "internet",
@@ -245,7 +245,7 @@
           "SecP256r1MLKEM768",
           "X25519MLKEM768"
         ],
-        "classification_note": "PQ hybrid offered, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or MLKEM1024)",
+        "classification_note": "Offers a post-quantum hybrid, but not ML-KEM-1024 (CNSA 2.0 needs SecP384r1MLKEM1024 or MLKEM1024)",
         "collector": "azure",
         "host": "www.logistics.example.net",
         "exposure_hint": "internet",
@@ -265,7 +265,7 @@
       "path": "azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:shipper.logistics.example.net",
       "line": 0,
       "snippet": "minimumTlsVersion=1.2",
-      "evidence": "minimum protocol 1.2 - TLS 1.2 (classical-only) still accepted",
+      "evidence": "minimum protocol 1.2, so TLS 1.2 (classical-only) is still accepted",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -279,7 +279,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.2 has no standard PQ key exchange; NSA: move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 impossible)",
+        "classification_note": "TLS 1.2 has no standard post-quantum key exchange. NSA says to move to TLS 1.3 (TLS 1.2 only under CNSA 1.0 where 1.3 is impossible)",
         "collector": "azure",
         "host": "shipper.logistics.example.net",
         "exposure_hint": "internet",
@@ -299,7 +299,7 @@
       "path": "azure:00000000-0000-0000-0000-000000000001:rg-edge:afd-custom-domain:shipper.logistics.example.net",
       "line": 0,
       "snippet": "tlsSettings for shipper.logistics.example.net",
-      "evidence": "tlsSettings: no serverTlsGroupPolicy (az CLI older than API 2026-07-01?) - probe to confirm",
+      "evidence": "tlsSettings: no serverTlsGroupPolicy (az CLI older than API 2026-07-01?). Probe the domain to confirm",
       "key_size": null,
       "curve": null,
       "status": "unknown",
@@ -313,7 +313,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "key-exchange policy not readable - probe the domain to confirm the negotiated group",
+        "classification_note": "The key-exchange policy is not readable. Probe the domain to confirm the negotiated group",
         "collector": "azure",
         "host": "shipper.logistics.example.net",
         "exposure_hint": "internet",
@@ -347,8 +347,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm",
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "collector": "azure"
       },
       "id": "F-feede3ca60"
@@ -377,7 +377,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "collector": "azure"
       },
       "id": "F-2c5506535e"
@@ -407,7 +407,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "collector": "azure"
       },
       "id": "F-44fce69bed"
@@ -422,7 +422,7 @@
       "path": "azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-certificate:kv-logistics-prod/edi-partner-mtls",
       "line": 0,
       "snippet": "-----BEGIN CERTIFICATE----- (edi.logistics.example.net)",
-      "evidence": "CN=edi.logistics.example.net; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03",
+      "evidence": "CN=edi.logistics.example.net, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03",
       "key_size": 2048,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -446,7 +446,7 @@
         "fingerprint_sha256": "05f0eaa23817c8f6f087b5183c44ba87102201dfd1d6563bec387929a096dbb8",
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
-        "classification_note": "Shor-breakable public-key algorithm",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "collector": "azure"
       },
       "id": "F-47cffbf5bc"
@@ -461,7 +461,7 @@
       "path": "azure:00000000-0000-0000-0000-000000000001:rg-security:keyvault-certificate:kv-logistics-prod/shipper-portal-tls",
       "line": 0,
       "snippet": "-----BEGIN CERTIFICATE----- (shipper.logistics.example.net)",
-      "evidence": "CN=shipper.logistics.example.net; issuer=Example Public RSA CA 2; key=RSA-2048; sig=sha256WithRSA; expires=2027-04-03",
+      "evidence": "CN=shipper.logistics.example.net, issuer=Example Public RSA CA 2, key=RSA-2048, sig=sha256WithRSA, expires=2027-04-03",
       "key_size": 2048,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -485,7 +485,7 @@
         "fingerprint_sha256": "87bbba0360fd54c6f502d544e4a9bc44290dad69240724c0a36eeed72e453840",
         "key_oid": "1.2.840.113549.1.1.1",
         "expired": false,
-        "classification_note": "Shor-breakable public-key algorithm",
+        "classification_note": "A quantum computer can break this public-key algorithm",
         "collector": "azure"
       },
       "id": "F-6d075437e0"
@@ -514,7 +514,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
+        "classification_note": "TLS 1.0, deprecated (RFC 8996)",
         "collector": "azure",
         "exposure_hint": "internet"
       },
@@ -544,7 +544,7 @@
       "in_test": false,
       "nsa_action": 2,
       "extra": {
-        "classification_note": "TLS 1.0 - deprecated (RFC 8996)",
+        "classification_note": "TLS 1.0, deprecated (RFC 8996)",
         "collector": "azure",
         "host": "sql-legacy-billing.database.example.net",
         "exposure_hint": "internet"

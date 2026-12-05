@@ -290,7 +290,7 @@ class Scoring(unittest.TestCase):
             r = score_finding(f, self.ATTRS, profile, date.fromisoformat(AS_OF), 2030)
             self.assertEqual((r["active"], r["tier"], r["hndl"]), (True, "P3", False), profile)
             self.assertEqual(r["deadline"], "2030-12-31")
-            self.assertTrue(any("widen it before the post-quantum change" in w for w in r["rationale"]))
+            self.assertTrue(any("Widen it before the post-quantum change" in w for w in r["rationale"]))
 
     def test_never_above_p2(self):
         attrs = dict(self.ATTRS, exposure="internet", criticality="mission-critical", regulatory=["nss"])

@@ -8,9 +8,16 @@
 
 ## Summary
 
-libsignal already protects message content against a future quantum computer. Every new session mixes X25519 with a post-quantum key encapsulation (PQXDH), the older setup without it (X3DH) is refused, and a second post-quantum ratchet (SPQR) feeds every message key. Readiness under the NIST profile is still 42/100. New prekeys default to Kyber1024, the pre-standard draft of ML-KEM (the NIST standard for key exchange); the standard ML-KEM-1024 is implemented but switched off by default. The act-now items are key exchange that protects metadata and service traffic: sealed-sender envelopes, which hide who sent a message, use X25519 alone; libsignal's TLS connections to Signal's servers offer no post-quantum group; and the HSM enclave client uses a classical-only handshake, unlike the SGX and Nitro enclave clients. Traffic recorded today could be decrypted once a quantum computer exists. Identity keys, prekey signatures, key-transparency signatures and the pinned server and enclave roots are all classical; that is a future forgery risk, not a risk to recorded traffic. Decisions to take: schedule the switch of new prekeys to ML-KEM-1024; add a hybrid ML-KEM group to server TLS once the chat server supports it, move the HSM enclave handshake to the hybrid pattern the other enclaves use, and fund a hybrid sealed-sender design; and start the post-quantum identity-key design now, because it touches every client and safety numbers. Roots owned by Google, AWS, AMD and Intel move only when those vendors do, and the effort figures cover code in this repository only.
+libsignal already protects message content against a future quantum computer. Each new session mixes X25519 with a post-quantum key encapsulation (PQXDH), and libsignal refuses the older setup without it (X3DH). A second post-quantum ratchet (SPQR) feeds each message key. Readiness under the NIST profile is still 42/100. The three P0 issues (due by 2027-03-03) are key exchanges that protect metadata and service traffic: sealed-sender envelopes, server TLS and the HSM enclave client. An attacker can record that traffic today and decrypt it when a quantum computer exists.
 
-**What is at risk.** Symmetric encryption at AES-256 and SHA-2/SHA-3 hashing are not at risk from quantum computers. The exposure is in public-key cryptography: key exchange, where recorded traffic can be decrypted later, and long-lived signatures and trust anchors (CAs, code and firmware signing, SSH keys).
+- New prekeys default to Kyber1024, the pre-standard draft of ML-KEM (the NIST standard for key exchange). The standard ML-KEM-1024 is in the code but off by default. Schedule the switch of new prekeys to ML-KEM-1024.
+- Sealed-sender envelopes hide who sent a message, and they use X25519 alone. Fund a hybrid sealed-sender design.
+- libsignal's TLS connections to Signal's servers offer no post-quantum group. Add a hybrid ML-KEM group to server TLS when the chat server supports it.
+- The HSM enclave client uses a classical-only handshake. Move that handshake to the hybrid pattern that the SGX and Nitro enclave clients use.
+- Identity keys, prekey signatures, key-transparency signatures and the pinned server and enclave roots are all classical. That is a future forgery risk, not a risk to recorded traffic. Start the post-quantum identity-key design now, because it affects each client and safety numbers.
+- Roots that Google, AWS, AMD and Intel own move only when those vendors move them. The effort of about 12.1 person-weeks covers code in this repository only.
+
+**What is at risk.** A quantum computer does not break AES-256, SHA-2 or SHA-3. It breaks public-key cryptography. The first risk is key exchange. An attacker can record traffic today and decrypt it later. The second risk is signatures and trust anchors that stay in use for years. Examples are CA certificates, code-signing keys, firmware-signing keys and SSH keys.
 
 ## Top risks
 
@@ -27,12 +34,12 @@ libsignal already protects message content against a future quantum computer. Ev
 
 ## Decisions needed
 
-1. Authorise change windows for the 3 P0 issue(s) in the next 90 days.
-2. Approve the programme: about 12.1 person-weeks, with owners named for each workstream and tier targets as plan dates.
-3. Commission an inventory of hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report covers code, configuration and any infrastructure scanned, not vendor equipment.
-4. Fund the post-quantum PKI (ML-DSA-capable HSM firmware, new root and issuing CA, trust-store distribution). It is the longest lead-time item.
-5. Add FIPS 203/204 support (ML-KEM, ML-DSA, hybrid TLS key exchange) to procurement and renewals now.
-6. Review and sign the 5 accepted-risk POA&M entries.
+1. Approve change windows for the 3 P0 issues in the next 90 days.
+2. Approve the program of about 12.1 person-weeks. Name an owner for each workstream.
+3. Start an inventory of the hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report does not cover them.
+4. Fund the ML-DSA PKI: HSM firmware, new CAs and trust-store distribution. It has the longest lead time.
+5. Add support for FIPS 203 and FIPS 204 to procurement and renewals now. That is ML-KEM, ML-DSA and hybrid TLS key exchange.
+6. Review and sign the 5 accepted-risk entries in the POA&M.
 
 ## Key dates
 
@@ -41,4 +48,4 @@ libsignal already protects message content against a future quantum computer. Ev
 - 2030-12-31: NIST IR 8547: quantum-vulnerable public key (RSA, ECDSA, EdDSA, ECDH, DH) deprecated
 - 2035-12-31: NIST IR 8547: quantum-vulnerable public key disallowed
 
-Full detail: `executive.html` / `engineering.html` / `PQC_REMEDIATION_PLAN.md`.
+The full detail is in `executive.html`, `engineering.html` and `PQC_REMEDIATION_PLAN.md`.

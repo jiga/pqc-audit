@@ -8,15 +8,19 @@
 
 ## Summary
 
-**Fictional example.** Acme Logistics is an invented freight company and federal contractor. Every subscription, host, key and certificate in this report is synthetic, and the example is not affiliated with Microsoft. The audit read one Azure subscription through read-only collectors, probed the TLS endpoints it exposes and scanned a small application repository, against the EO 14412 profile. Readiness is 5/100.
+**Fictional example.** Acme Logistics is an invented freight company and federal contractor. Each subscription, host, key and certificate in this report is synthetic, and the example is not affiliated with Microsoft. The audit read one Azure subscription through read-only collectors, probed its TLS endpoints and scanned a small application repository against the EO 14412 profile. Readiness is 5/100, and eleven issues are P0. An attacker can record data today and decrypt it later in two places: the billing database and document storage account, and the carrier EDI gateway. Most of the company's data is short-lived, and the larger problems are weak settings that matter today and a federal deadline.
 
-Most of the company's data is short-lived, so harvest-now, decrypt-later risk sits in two places. One is a billing database and a document storage account, both with three years of secrecy. The other is the carrier EDI gateway: its data stays sensitive for two years, but the carriers' software decides what it can negotiate, and two years of secrecy plus two years of waiting on the carriers runs past the 2030 planning year. The larger problems are weak settings that matter today, and a federal deadline. Under EO 14412, high-impact systems need post-quantum key establishment by 2030-12-31, and CISA's CBOM guidance is due 2027-03-19; this audit's `cbom.cdx.json` is a first inventory for it. Of the eleven P0 issues, four are legacy TLS. The carrier EDI gateway accepts TLS 1.0 and 1.1, in its App Gateway and in its own code, and the billing database and the document storage account, both open to public networks, still allow TLS 1.0. Two more are the EDI gateway's missing TLS 1.3 and post-quantum key exchange. One is the customs manifests, whose keys are wrapped with RSA for the customs broker. The remaining four are certificate chains from public CAs, which need one request to the CA vendors.
+- By 2027-03-03, set a TLS 1.2 minimum on the billing database and the document storage account. Close their public access where possible. Both are open to public networks, still allow TLS 1.0 and hold data that stays secret for three years.
+- By 2027-03-03, give the two carriers that still use TLS 1.1 a cutoff date. The carrier EDI gateway accepts TLS 1.0 and 1.1 in its App Gateway and in its own code. Four P0 issues are legacy TLS: the gateway, its code, the database and the storage account.
+- By 2027-03-03, ask each carrier when its EDI software will support TLS 1.3 and hybrid key exchange. The carriers' software decides what the EDI gateway can negotiate, and two more P0 issues are its missing TLS 1.3 and post-quantum key exchange. The gateway data stays sensitive for two years, and the wait for the carriers adds two years, which goes past the 2030 planning year.
+- By 2027-03-03, agree on a hybrid ML-KEM key wrap with the customs broker. One P0 issue is the customs manifests, where RSA wraps the keys for the broker.
+- Send one request to the CA vendors. It covers the remaining four P0 issues, which are certificate chains from public CAs.
+- The public website on Front Door is already post-quantum, because it negotiates the X25519MLKEM768 hybrid. The shipper portal on the same Front Door does not, because its domain has no TLS key-exchange policy. One setting fixes this.
+- During 2027, decide how App Gateway endpoints get post-quantum key exchange before 2030. No App Gateway in this subscription negotiates it today.
+- Under EO 14412, high-impact systems need post-quantum key exchange by 2030-12-31. CISA's CBOM guidance is due on 2027-03-19, and `cbom.cdx.json` from this audit is a first inventory for it.
+- The effort is about 16 person-weeks for P0 and P1. These numbers are planning estimates.
 
-Already post-quantum: the public website on Front Door negotiates the X25519MLKEM768 hybrid. The shipper portal on the same Front Door does not, because its domain has no TLS key-exchange policy: a one-setting fix.
-
-Decisions to take by 2027-03-03: set TLS 1.2 minimums on the database and the storage account and close their public access where possible; give the two carriers still on TLS 1.1 a cut-off date, and ask every carrier when its EDI software will support TLS 1.3 and hybrid key exchange; agree a hybrid ML-KEM key wrap with the customs broker. During 2027: decide how App Gateway endpoints will reach post-quantum key exchange before 2030, since none in this subscription negotiates it today. Effort is about 16 person-weeks for P0 and P1. These are planning estimates.
-
-**What is at risk.** Symmetric encryption at AES-256 and SHA-2/SHA-3 hashing are not at risk from quantum computers. The exposure is in public-key cryptography: key exchange, where recorded traffic can be decrypted later, and long-lived signatures and trust anchors (CAs, code and firmware signing, SSH keys).
+**What is at risk.** A quantum computer does not break AES-256, SHA-2 or SHA-3. It breaks public-key cryptography. The first risk is key exchange. An attacker can record traffic today and decrypt it later. The second risk is signatures and trust anchors that stay in use for years. Examples are CA certificates, code-signing keys, firmware-signing keys and SSH keys.
 
 ## Top risks
 
@@ -33,11 +37,11 @@ Decisions to take by 2027-03-03: set TLS 1.2 minimums on the database and the st
 
 ## Decisions needed
 
-1. Authorise change windows for the 11 P0 issue(s) in the next 90 days.
-2. Approve the programme: about 18.6 person-weeks, with owners named for each workstream and tier targets as plan dates.
-3. Commission an inventory of hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report covers code, configuration and any infrastructure scanned, not vendor equipment.
-4. Fund the post-quantum PKI (ML-DSA-capable HSM firmware, new root and issuing CA, trust-store distribution). It is the longest lead-time item.
-5. Add FIPS 203/204 requirements to procurement and renewals now (EO 14412: PQC key establishment by 2030-12-31 for high-value and high-impact systems).
+1. Approve change windows for the 11 P0 issues in the next 90 days.
+2. Approve the program of about 18.6 person-weeks. Name an owner for each workstream.
+3. Start an inventory of the hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report does not cover them.
+4. Fund the ML-DSA PKI: HSM firmware, new CAs and trust-store distribution. It has the longest lead time.
+5. Add the FIPS 203 and FIPS 204 requirements to procurement and renewals now. EO 14412 requires post-quantum key establishment by 2030-12-31 for high-value and high-impact systems.
 
 ## Key dates
 
@@ -46,4 +50,4 @@ Decisions to take by 2027-03-03: set TLS 1.2 minimums on the database and the st
 - 2030-12-31: PQC key establishment on HVAs / high-impact systems; contractors on FIPS PQC
 - 2031-12-31: PQC digital signatures on HVAs / high-impact systems
 
-Full detail: `executive.html` / `engineering.html` / `PQC_REMEDIATION_PLAN.md`.
+The full detail is in `executive.html`, `engineering.html` and `PQC_REMEDIATION_PLAN.md`.

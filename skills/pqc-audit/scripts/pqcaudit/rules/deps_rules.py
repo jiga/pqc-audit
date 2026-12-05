@@ -13,10 +13,10 @@ from typing import Dict, Tuple
 LibInfo = Tuple[str, str, str]
 # BIP-32 hierarchical-deterministic wallets: one seed derives every key, and an extended public key derives every
 # non-hardened child (rules/code_rules.py ANY-BIP32-*, playbook hd-wallet)
-BIP32 = "BIP-32 HD wallet keys (secp256k1 - protocol-bound)"
+BIP32 = "BIP-32 HD wallet keys (secp256k1, fixed by the protocol)"
 WEBPUSH = "Web Push: RFC 8291 payload encryption (ECDH P-256) and RFC 8292 VAPID (ES256)"
 # RFC 9958 section 4: a quantum computer breaks BBS authenticity (forged credentials), not the privacy of its proofs
-BBS = "BBS selective-disclosure signatures (BLS12-381 pairing) - named in NSA PP-26-4956"
+BBS = "BBS selective-disclosure signatures (BLS12-381 pairing, named in NSA PP-26-4956)"
 
 LIBS: Dict[str, Dict[str, LibInfo]] = {
     "npm": {
@@ -26,32 +26,33 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "tweetnacl": ("X25519/EdDSA", "classical", "NaCl box/sign"),
         "@mattrglobal/bbs-signatures": ("BBS", "classical", BBS),
         "@digitalbazaar/bbs-signatures": ("BBS", "classical", BBS),
-        "@digitalbazaar/bbs-2023-cryptosuite": ("BBS", "classical", BBS + " (W3C VC bbs-2023)"),
+        "@digitalbazaar/bbs-2023-cryptosuite": ("BBS", "classical", BBS + ", W3C VC bbs-2023"),
         "libsodium-wrappers": ("X25519/EdDSA", "classical", "libsodium"),
         "sodium-native": ("X25519/EdDSA", "classical", "libsodium"),
         "@noble/curves": ("ECDSA/EdDSA", "classical", "Classical curves"),
         "@noble/ed25519": ("EdDSA", "classical", "Ed25519"),
         "@noble/secp256k1": ("ECDSA", "classical", "secp256k1"),
         "jsonwebtoken": ("RSA/ECDSA", "classical", "JWT (RS*/ES*/PS* when asymmetric)"),
-        "jose": ("RSA/ECDSA", "classical", "JOSE / JWT"),
+        "jose": ("RSA/ECDSA", "classical", "JOSE and JWT"),
         "node-jose": ("RSA/ECDSA", "classical", "JOSE"),
         "node-rsa": ("RSA", "classical", "RSA"),
         "openpgp": ("RSA/ECDSA", "classical", "OpenPGP"),
         "ssh2": ("RSA/ECDSA", "classical", "SSH client/server"),
         "secp256k1": ("ECDSA", "classical", "secp256k1"),
-        "ethers": ("ECDSA", "classical", "Ethereum (secp256k1 ECDSA - protocol-bound)"),
-        "web3": ("ECDSA", "classical", "Ethereum (secp256k1 ECDSA - protocol-bound)"),
-        "bitcoinjs-lib": ("ECDSA", "classical", "Bitcoin (secp256k1 - protocol-bound)"),
+        "ethers": ("ECDSA", "classical", "Ethereum (secp256k1 ECDSA, fixed by the protocol)"),
+        "web3": ("ECDSA", "classical", "Ethereum (secp256k1 ECDSA, fixed by the protocol)"),
+        "bitcoinjs-lib": ("ECDSA", "classical", "Bitcoin (secp256k1, fixed by the protocol)"),
         "@scure/bip32": ("ECDSA", "classical", BIP32), "bip32": ("ECDSA", "classical", BIP32),
         "hdkey": ("ECDSA", "classical", BIP32),
         "@noble/post-quantum": ("ML-KEM/ML-DSA/SLH-DSA", "pq", "FIPS 203/204/205 implementations"),
         "mlkem": ("ML-KEM", "pq", "ML-KEM implementation"),
-        "crystals-kyber": ("Kyber", "prestandard", "Pre-standard Kyber - migrate to ML-KEM"),
-        "pqc-kyber": ("Kyber", "prestandard", "Pre-standard Kyber - migrate to ML-KEM"),
+        "crystals-kyber": ("Kyber", "prestandard", "Pre-standard Kyber. Migrate to ML-KEM"),
+        "pqc-kyber": ("Kyber", "prestandard", "Pre-standard Kyber. Migrate to ML-KEM"),
         "web-push": ("ECDH/ECDSA", "classical", WEBPUSH),
     },
     "pypi": {
-        "cryptography": ("RSA/ECDSA", "dual", "pyca/cryptography (check PQ support in installed version)"),
+        "cryptography": ("RSA/ECDSA", "dual",
+                         "pyca/cryptography (check the post-quantum support of the installed version)"),
         "pycryptodome": ("RSA/ECDSA", "classical", "PyCryptodome"),
         "pycryptodomex": ("RSA/ECDSA", "classical", "PyCryptodome"),
         "rsa": ("RSA", "classical", "python-rsa"),
@@ -70,15 +71,16 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "eth-keys": ("ECDSA", "classical", "Ethereum keys"),
         "bip32": ("ECDSA", "classical", BIP32),
         # requirements files normalise "_" to "-", pyproject and lock files do not: both spellings
-        "bip-utils": ("ECDSA/EdDSA", "classical", "BIP-32 / SLIP-10 HD wallet keys (secp256k1, Ed25519 and others)"),
-        "bip_utils": ("ECDSA/EdDSA", "classical", "BIP-32 / SLIP-10 HD wallet keys (secp256k1, Ed25519 and others)"),
+        "bip-utils": ("ECDSA/EdDSA", "classical", "BIP-32 and SLIP-10 HD wallet keys (secp256k1, Ed25519 and others)"),
+        "bip_utils": ("ECDSA/EdDSA", "classical", "BIP-32 and SLIP-10 HD wallet keys (secp256k1, Ed25519 and others)"),
         "liboqs-python": ("ML-KEM/ML-DSA", "pq", "Open Quantum Safe (not FIPS-validated)"),
         "oqs": ("ML-KEM/ML-DSA", "pq", "Open Quantum Safe (not FIPS-validated)"),
         "pqcrypto": ("ML-KEM/ML-DSA", "pq", "PQClean bindings"),
-        "kyber-py": ("Kyber", "prestandard", "Educational Kyber/ML-KEM implementation - not for production"),
-        "dilithium-py": ("Dilithium", "prestandard", "Educational Dilithium/ML-DSA implementation - not for production"),
-        "py-ecc": ("BN254/BLS12-381", "classical", "Pairing curves (alt_bn128, BLS12-381) - named in NSA PP-26-4956"),
-        "py_ecc": ("BN254/BLS12-381", "classical", "Pairing curves (alt_bn128, BLS12-381) - named in NSA PP-26-4956"),
+        "kyber-py": ("Kyber", "prestandard", "Educational Kyber and ML-KEM implementation, not for production"),
+        "dilithium-py": ("Dilithium", "prestandard",
+                         "Educational Dilithium and ML-DSA implementation, not for production"),
+        "py-ecc": ("BN254/BLS12-381", "classical", "Pairing curves (alt_bn128, BLS12-381), named in NSA PP-26-4956"),
+        "py_ecc": ("BN254/BLS12-381", "classical", "Pairing curves (alt_bn128, BLS12-381), named in NSA PP-26-4956"),
         "pywebpush": ("ECDH/ECDSA", "classical", WEBPUSH),
     },
     "go": {
@@ -87,27 +89,28 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "github.com/lestrrat-go/jwx": ("RSA/ECDSA", "classical", "JOSE"),
         "github.com/go-jose/go-jose": ("RSA/ECDSA", "classical", "JOSE"),
         "gopkg.in/square/go-jose": ("RSA/ECDSA", "classical", "JOSE"),
-        "github.com/ethereum/go-ethereum": ("ECDSA", "classical", "Ethereum (secp256k1 - protocol-bound)"),
+        "github.com/ethereum/go-ethereum": ("ECDSA", "classical", "Ethereum (secp256k1, fixed by the protocol)"),
         # btcd's hdkeychain is a package of the btcutil module, so go.mod never names it: ANY-BIP32-LIB sees the calls
         "github.com/tyler-smith/go-bip32": ("ECDSA", "classical", BIP32),
-        "github.com/cloudflare/circl": ("ML-KEM/ML-DSA", "pq", "CIRCL PQ primitives"),
+        "github.com/cloudflare/circl": ("ML-KEM/ML-DSA", "pq", "CIRCL post-quantum primitives"),
         "github.com/open-quantum-safe/liboqs-go": ("ML-KEM/ML-DSA", "pq", "Open Quantum Safe"),
-        "filippo.io/mlkem768": ("ML-KEM-768", "pq", "ML-KEM-768 (pre-stdlib) - CNSA 2.0 needs ML-KEM-1024"),
-        "github.com/cloudflare/bn256": ("BN254", "classical", "BN254 pairing curve - named in NSA PP-26-4956"),
+        "filippo.io/mlkem768": ("ML-KEM-768", "pq", "ML-KEM-768 (from before the Go standard library had it). "
+                                                    "CNSA 2.0 needs ML-KEM-1024"),
+        "github.com/cloudflare/bn256": ("BN254", "classical", "BN254 pairing curve, named in NSA PP-26-4956"),
         "github.com/consensys/gnark-crypto": ("BN254/BLS12-381", "classical",
-                                              "Pairing-friendly curves (BN254, BLS12-381) - named in NSA PP-26-4956"),
-        "github.com/supranational/blst": ("BLS12-381", "classical", "BLS12-381 pairing - named in NSA PP-26-4956"),
+                                              "Pairing-friendly curves (BN254, BLS12-381), named in NSA PP-26-4956"),
+        "github.com/supranational/blst": ("BLS12-381", "classical", "BLS12-381 pairing, named in NSA PP-26-4956"),
         "github.com/SherClockHolmes/webpush-go": ("ECDH/ECDSA", "classical", WEBPUSH),
     },
     "maven": {
-        "org.bouncycastle": ("RSA/ECDSA", "dual", "BouncyCastle (classical + PQC providers)"),
+        "org.bouncycastle": ("RSA/ECDSA", "dual", "BouncyCastle (classical and PQC providers)"),
         "io.jsonwebtoken": ("RSA/ECDSA", "classical", "JJWT"),
         "com.nimbusds:nimbus-jose-jwt": ("RSA/ECDSA", "classical", "Nimbus JOSE"),
         "com.auth0:java-jwt": ("RSA/ECDSA", "classical", "Auth0 java-jwt"),
         "org.apache.sshd": ("RSA/ECDSA", "classical", "Apache MINA SSHD"),
         "com.jcraft:jsch": ("RSA/ECDSA", "classical", "JSch (unmaintained)"),
         "com.github.mwiede:jsch": ("RSA/ECDSA", "classical", "JSch fork"),
-        "org.web3j": ("ECDSA", "classical", "Ethereum (secp256k1 - protocol-bound)"),
+        "org.web3j": ("ECDSA", "classical", "Ethereum (secp256k1, fixed by the protocol)"),
         "org.openquantumsafe": ("ML-KEM/ML-DSA", "pq", "liboqs-java"),
         "nl.martijndwars:web-push": ("ECDH/ECDSA", "classical", WEBPUSH),
     },
@@ -117,10 +120,11 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "p521": ("ECDSA", "classical", "RustCrypto P-521"), "k256": ("ECDSA", "classical", "RustCrypto secp256k1"),
         "ed25519-dalek": ("EdDSA", "classical", "Ed25519"), "x25519-dalek": ("X25519", "classical", "X25519"),
         "curve25519-dalek": ("X25519/EdDSA", "classical",
-                             "Curve25519 / Ristretto255 group (DH, signatures, zero-knowledge credentials)"),
-        "hpke": ("X25519/ECDH", "classical", "rust-hpke: classical DHKEM suites; check the version for PQ KEMs"),
+                             "Curve25519 and Ristretto255 groups (DH, signatures, zero-knowledge credentials)"),
+        "hpke": ("X25519/ECDH", "classical",
+                 "rust-hpke with classical DHKEM suites. Check the version for post-quantum KEMs"),
         "ring": ("RSA/ECDSA/X25519", "classical", "ring"),
-        "openssl": ("RSA/ECDSA", "dual", "rust-openssl (PQ depends on linked OpenSSL >= 3.5)"),
+        "openssl": ("RSA/ECDSA", "dual", "rust-openssl (post-quantum support depends on the linked OpenSSL >= 3.5)"),
         "jsonwebtoken": ("RSA/ECDSA", "classical", "JWT"),
         "josekit": ("RSA/ECDSA", "classical", "JOSE"),
         "secp256k1": ("ECDSA", "classical", "secp256k1"),
@@ -129,16 +133,16 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "slh-dsa": ("SLH-DSA", "pq", "RustCrypto SLH-DSA"),
         "pqcrypto": ("ML-KEM/ML-DSA", "pq", "PQClean bindings"), "oqs": ("ML-KEM/ML-DSA", "pq", "liboqs bindings"),
         "aws-lc-rs": ("ML-KEM/RSA/ECDSA", "dual", "AWS-LC (ML-KEM capable)"),
-        "rustls-post-quantum": ("X25519MLKEM768", "pq", "rustls PQ key exchange"),
+        "rustls-post-quantum": ("X25519MLKEM768", "pq", "rustls post-quantum key exchange"),
         "pqc_kyber": ("Kyber", "prestandard", "Pre-standard Kyber"),
-        "bls12_381": ("BLS12-381", "classical", "BLS12-381 pairing (zkcrypto) - named in NSA PP-26-4956"),
-        "blst": ("BLS12-381", "classical", "BLS12-381 pairing (supranational) - named in NSA PP-26-4956"),
-        "zkryptium": ("BBS", "classical", BBS + " (also blind and CL signatures)"),
-        "ark-bn254": ("BN254", "classical", "BN254 pairing (arkworks) - named in NSA PP-26-4956"),
-        "ark-bls12-381": ("BLS12-381", "classical", "BLS12-381 pairing (arkworks) - named in NSA PP-26-4956"),
+        "bls12_381": ("BLS12-381", "classical", "BLS12-381 pairing (zkcrypto), named in NSA PP-26-4956"),
+        "blst": ("BLS12-381", "classical", "BLS12-381 pairing (supranational), named in NSA PP-26-4956"),
+        "zkryptium": ("BBS", "classical", BBS + ", also blind and CL signatures"),
+        "ark-bn254": ("BN254", "classical", "BN254 pairing (arkworks), named in NSA PP-26-4956"),
+        "ark-bls12-381": ("BLS12-381", "classical", "BLS12-381 pairing (arkworks), named in NSA PP-26-4956"),
     },
     "gem": {
-        "openssl": ("RSA/ECDSA", "dual", "Ruby OpenSSL (PQ depends on linked OpenSSL >= 3.5)"),
+        "openssl": ("RSA/ECDSA", "dual", "Ruby OpenSSL (post-quantum support depends on the linked OpenSSL >= 3.5)"),
         "jwt": ("RSA/ECDSA", "classical", "ruby-jwt"), "json-jwt": ("RSA/ECDSA", "classical", "json-jwt"),
         "rbnacl": ("X25519/EdDSA", "classical", "RbNaCl"), "ed25519": ("EdDSA", "classical", "Ed25519"),
         "net-ssh": ("RSA/ECDSA", "classical", "Net::SSH"),
@@ -153,7 +157,7 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "minishlink/web-push": ("ECDH/ECDSA", "classical", WEBPUSH),
     },
     "nuget": {
-        "BouncyCastle.Cryptography": ("RSA/ECDSA", "dual", "BouncyCastle .NET (classical + PQC)"),
+        "BouncyCastle.Cryptography": ("RSA/ECDSA", "dual", "BouncyCastle .NET (classical and PQC)"),
         "Portable.BouncyCastle": ("RSA/ECDSA", "classical", "Old BouncyCastle port"),
         "System.IdentityModel.Tokens.Jwt": ("RSA/ECDSA", "classical", "JWT"),
         "Microsoft.IdentityModel.Tokens": ("RSA/ECDSA", "classical", "JWT/JOSE"),
@@ -163,8 +167,8 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
         "WebPush": ("ECDH/ECDSA", "classical", WEBPUSH),
     },
     "swift": {
-        "swift-crypto": ("P256/Curve25519", "dual", "swift-crypto (check MLKEM/MLDSA availability)"),
-        "OpenSSL-Universal": ("RSA/ECDSA", "dual", "OpenSSL build (PQ needs >= 3.5)"),
+        "swift-crypto": ("P256/Curve25519", "dual", "swift-crypto (check that MLKEM and MLDSA are available)"),
+        "OpenSSL-Universal": ("RSA/ECDSA", "dual", "OpenSSL build (post-quantum needs >= 3.5)"),
     },
 }
 
@@ -172,10 +176,14 @@ LIBS: Dict[str, Dict[str, LibInfo]] = {
 RUNTIME_PQ_MIN = {
     "go": ((1, 24), "Go 1.24 adds crypto/mlkem and enables X25519MLKEM768 by default in crypto/tls", False),
     "java": ((24,), "JDK 24 adds ML-KEM (JEP 496) and ML-DSA (JEP 497) to the JCA", False),
-    "dotnet": ((10,), ".NET 10 adds MLKem / MLDsa / SlhDsa APIs (platform crypto must also support them)", True),
-    "node": ((24,), "Node.js 24 line ships OpenSSL 3.5 (ML-KEM/ML-DSA, hybrid TLS groups) - check exact minor", True),
-    "openssl": ((3, 5), "OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default)", False),
-    "python": ((0,), "CPython has no PQ primitives; TLS PQ support comes from the linked OpenSSL >= 3.5", True),
+    "dotnet": ((10,), ".NET 10 adds the MLKem, MLDsa and SlhDsa APIs (the platform cryptography must also support "
+                      "them)", True),
+    "node": ((24,), "The Node.js 24 line ships OpenSSL 3.5 (ML-KEM, ML-DSA, hybrid TLS groups). Check the exact minor "
+                    "version", True),
+    "openssl": ((3, 5), "OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the "
+                        "default)", False),
+    "python": ((0,), "CPython has no post-quantum primitives. Post-quantum TLS support comes from the linked OpenSSL "
+                     ">= 3.5", True),
 }
 
 # Docker base image -> approximate bundled OpenSSL (major, minor). Approximate: verify in-image.

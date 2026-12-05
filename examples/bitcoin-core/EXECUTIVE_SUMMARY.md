@@ -8,9 +8,16 @@
 
 ## Summary
 
-Bitcoin Core's public-key cryptography rests on one elliptic curve, secp256k1: signatures (ECDSA, BIP-340 Schnorr, MuSig2) and the BIP324 encrypted peer-to-peer transport. Tor and I2P identities add Ed25519. None of it is post-quantum yet, so readiness under the NIST profile is 0/100. The one act-now item is the BIP324 key exchange: transport traffic recorded today could be decrypted by a future quantum computer, which would expose transaction-relay privacy (which node sent what), not keys or funds. The larger long-term risk is forged signatures on coins whose public keys are already on-chain. That cannot be fixed in this repository alone: it needs a consensus change. BIP-360 (Pay-to-Merkle-Root) is a draft that removes Taproot's key-path spend, and post-quantum signatures would need a later BIP. Wallet keys are hierarchical (BIP-32), so an extended public key is the unit of exposure: an xpub and one broken key under it give every non-hardened key below, including addresses never used. Decisions to take: start a BIP for a hybrid ML-KEM + ECDH transport handshake, publish how many coins sit in key-exposed outputs, and keep the May 2027 code-signing renewal on RSA-3072 or stronger in an HSM. The effort figures cover code in this repository only; ecosystem coordination is the long pole.
+Bitcoin Core's public-key cryptography uses one elliptic curve, secp256k1, for signatures (ECDSA, BIP-340 Schnorr, MuSig2) and for the BIP324 encrypted peer-to-peer transport. Tor and I2P identities add Ed25519. None of it is post-quantum yet, so readiness under the NIST profile is 0/100. The one act-now item is the BIP324 key exchange, because a future quantum computer can decrypt transport traffic that an attacker records today. This exposes transaction-relay privacy (which node sent what), not keys or funds. The larger long-term risk is forged signatures on coins whose public keys are already on-chain.
 
-**What is at risk.** Symmetric encryption at AES-256 and SHA-2/SHA-3 hashing are not at risk from quantum computers. The exposure is in public-key cryptography: key exchange, where recorded traffic can be decrypted later, and long-lived signatures and trust anchors (CAs, code and firmware signing, SSH keys).
+- That risk needs a consensus change. This repository alone cannot fix it. BIP-360 (Pay-to-Merkle-Root) is a draft that removes the Taproot key-path spend, and post-quantum signatures need a later BIP.
+- Wallet keys are hierarchical (BIP-32), so the unit of exposure is an extended public key (xpub). An attacker who holds a copy of an xpub and breaks its one key has each non-hardened private key under it. This includes addresses that were never used.
+- Start a BIP for a hybrid transport handshake with ML-KEM and ECDH.
+- Publish the number of coins in outputs that expose the public key.
+- For the May 2027 code-signing renewal, keep RSA-3072 or stronger, with the key in an HSM.
+- The effort numbers cover only the code in this repository. Ecosystem coordination takes the most time.
+
+**What is at risk.** A quantum computer does not break AES-256, SHA-2 or SHA-3. It breaks public-key cryptography. The first risk is key exchange. An attacker can record traffic today and decrypt it later. The second risk is signatures and trust anchors that stay in use for years. Examples are CA certificates, code-signing keys, firmware-signing keys and SSH keys.
 
 ## Top risks
 
@@ -27,11 +34,11 @@ Bitcoin Core's public-key cryptography rests on one elliptic curve, secp256k1: s
 
 ## Decisions needed
 
-1. Authorise change windows for the 1 P0 issue(s) in the next 90 days.
-2. Approve the programme: about 11.2 person-weeks, with owners named for each workstream and tier targets as plan dates.
-3. Commission an inventory of hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report covers code, configuration and any infrastructure scanned, not vendor equipment.
-4. Automate certificate issuance with short lifetimes so every certificate can be replaced by a renewal, and move private PKI to ML-DSA. Public CAs do not issue ML-DSA TLS certificates yet, and a larger classical key adds no quantum resistance.
-5. Review and sign the 1 accepted-risk POA&M entries.
+1. Approve change windows for the 1 P0 issue in the next 90 days.
+2. Approve the program of about 11.2 person-weeks. Name an owner for each workstream.
+3. Start an inventory of the hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report does not cover them.
+4. Automate certificate issuance and use short lifetimes. Then a renewal can replace each certificate. Move the private PKI to ML-DSA. Public CAs do not issue ML-DSA TLS certificates yet. A larger classical key gives no protection against a quantum computer.
+5. Review and sign the 1 accepted-risk entry in the POA&M.
 
 ## Key dates
 
@@ -40,4 +47,4 @@ Bitcoin Core's public-key cryptography rests on one elliptic curve, secp256k1: s
 - 2030-12-31: NIST IR 8547: quantum-vulnerable public key (RSA, ECDSA, EdDSA, ECDH, DH) deprecated
 - 2035-12-31: NIST IR 8547: quantum-vulnerable public key disallowed
 
-Full detail: `executive.html` / `engineering.html` / `PQC_REMEDIATION_PLAN.md`.
+The full detail is in `executive.html`, `engineering.html` and `PQC_REMEDIATION_PLAN.md`.

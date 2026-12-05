@@ -113,11 +113,11 @@ def _proto_findings(value: str) -> List[dict]:
                         variant="LEGACY"))
     if "TLS1.3" not in en:
         out.append(dict(algorithm="TLS1.2", primitive="protocol", function="transport", remediation="tls-config",
-                        evidence="TLS 1.3 not enabled - no PQ key exchange possible",
+                        evidence="TLS 1.3 is not enabled, so no post-quantum key exchange is possible",
                         title="TLS 1.3 not enabled (TLS 1.2 or lower only)", variant="NO-TLS13"))
     elif "TLS1.2" in en:
         out.append(dict(algorithm="TLS1.2", primitive="protocol", function="transport", remediation="tls-config",
-                        evidence="TLS 1.2 still enabled alongside 1.3 (classical-only downgrade path)",
+                        evidence="TLS 1.2 is still enabled together with 1.3 (classical-only downgrade path)",
                         title="TLS 1.2 still enabled (classical-only fallback)", confidence="low", variant="TLS12"))
     return out
 
@@ -133,7 +133,7 @@ def _min_version_findings(value: str) -> List[dict]:
                      evidence=f"minimum protocol {value.strip()}", title="Minimum TLS version allows legacy protocols")]
     if p == "TLS1.2":
         return [dict(algorithm="TLS1.2", primitive="protocol", function="transport", remediation="tls-config",
-                     evidence=f"minimum protocol {value.strip()} - TLS 1.2 (classical-only) still accepted",
+                     evidence=f"minimum protocol {value.strip()}, so TLS 1.2 (classical-only) is still accepted",
                      title="Minimum TLS version is 1.2 (classical-only fallback allowed)", confidence="low")]
     return []
 
@@ -158,10 +158,10 @@ def _ssh_kex_findings(value: str) -> List[dict]:
         return out          # defaults remain: reported by CFG-SSH-KEX-DEFAULT
     if re.search(r"diffie-hellman-group1-sha1|diffie-hellman-group14-sha1|group-exchange-sha1", v):
         out.append(dict(algorithm="DH", key_size=1024, primitive="key-agreement", function="key-establishment",
-                        remediation="ssh-kex", evidence="SHA-1 / 1024-bit DH key exchange enabled",
+                        remediation="ssh-kex", evidence="SHA-1 or 1024-bit DH key exchange enabled",
                         title="Weak SSH key exchange enabled",
                         status_override={"status": CLASSICALLY_BROKEN, "nist_pq_safe": False, "cnsa2_compliant": False,
-                                         "note": "SHA-1 based / small-group DH"}))
+                                         "note": "SHA-1-based or small-group DH"}))
     if "mlkem1024nistp384" in v:
         cls = classify("mlkem1024nistp384-sha384")
         alg = "mlkem1024nistp384-sha384"
@@ -186,9 +186,9 @@ def _ssh_hostkey_findings(value: str) -> List[dict]:
         return out
     if re.search(r"\bssh-dss\b|(?:^|[,\s+])ssh-rsa(?:,|$|\s)", v):
         out.append(dict(algorithm="RSA", primitive="signature", function="authentication", remediation="ssh-hostkeys",
-                        evidence="ssh-dss / ssh-rsa (SHA-1) signatures accepted", title="SHA-1 SSH signatures accepted",
+                        evidence="ssh-dss or ssh-rsa (SHA-1) signatures accepted", title="SHA-1 SSH signatures accepted",
                         status_override={"status": CLASSICALLY_BROKEN, "nist_pq_safe": False, "cnsa2_compliant": False,
-                                         "note": "ssh-rsa uses SHA-1; ssh-dss is DSA-1024"}))
+                                         "note": "ssh-rsa uses SHA-1. ssh-dss is DSA-1024"}))
     if re.search(r"mldsa44-ed25519@openssh\.com", v):
         out.append(dict(algorithm="ssh-mldsa44-ed25519 (OpenSSH 10.4 experimental)", primitive="signature",
                         function="authentication", remediation="ssh-hostkeys", evidence=value.strip()[:160],
@@ -202,7 +202,7 @@ def _ssh_hostkey_findings(value: str) -> List[dict]:
         classical = [a for a in re.split(r"[,\s]+", v) if a and "mldsa" not in a]
         if not classical:
             return out
-    flag = "EdDSA / P-256 (curves other than P-384/P-521)" if re.search(r"ed25519|nistp256", v) else None
+    flag = "EdDSA or P-256 (a curve other than P-384 and P-521)" if re.search(r"ed25519|nistp256", v) else None
     out.append(dict(algorithm="RSA/ECDSA/EdDSA", primitive="signature", function="authentication",
                     remediation="ssh-hostkeys", evidence=value.strip()[:160],
                     title="SSH host/user key algorithms are classical", confidence="medium",
@@ -226,7 +226,7 @@ def _ipsec_findings(value: str) -> List[dict]:
         out.append(dict(algorithm="DH", key_size=1024, primitive="key-agreement", function="key-establishment",
                         remediation="ipsec-ike", evidence=value.strip()[:160], title="Weak IKE/ESP proposal",
                         status_override={"status": CLASSICALLY_BROKEN, "nist_pq_safe": False, "cnsa2_compliant": False,
-                                         "note": "small MODP group / SHA-1 / 3DES / MD5"}))
+                                         "note": "small MODP group, SHA-1, 3DES or MD5"}))
     if "mlkem1024" in v:
         cls = classify("ML-KEM-1024")
         alg = "ML-KEM-1024 (RFC 9370 additional KE)"
@@ -266,7 +266,7 @@ def _cloudfront_findings(value: str) -> List[dict]:
                      evidence=f"CloudFront minimum protocol {v} (TLS 1.2 clients get classical key exchange)",
                      title="CloudFront minimum protocol TLS 1.2", confidence="low")]
     return [dict(algorithm="TLS1.0", primitive="protocol", function="transport", remediation="legacy-tls",
-                 evidence=f"CloudFront minimum protocol {v} permits TLS 1.0/1.1", title="CloudFront allows legacy TLS")]
+                 evidence=f"CloudFront minimum protocol {v} permits TLS 1.0 and 1.1", title="CloudFront allows legacy TLS")]
 
 
 def _opensearch_policy(value: str) -> List[dict]:
@@ -287,10 +287,10 @@ def _aws_policy_findings(value: str, kind: str) -> List[dict]:
                        r"fs-2018-06|fs-1-1|20150501|20170401$|2018-11", lv)
     if legacy:
         out.append(dict(algorithm="TLS1.0", primitive="protocol", function="transport", remediation="legacy-tls",
-                        evidence=f"{kind} policy {v} permits TLS 1.0/1.1", title=f"{kind} policy allows legacy TLS"))
+                        evidence=f"{kind} policy {v} permits TLS 1.0 and 1.1", title=f"{kind} policy allows legacy TLS"))
     if "cnsa2" in lv:
         out.append(dict(algorithm="MLKEM1024", primitive="kem", function="key-establishment",
-                        remediation="none", evidence=f"{kind} policy {v} uses ML-KEM-1024 / P-384 (CNSA 2.0)",
+                        remediation="none", evidence=f"{kind} policy {v} uses ML-KEM-1024 and P-384 (CNSA 2.0)",
                         title=f"{kind} CNSA 2.0 TLS policy",
                         status_override={"status": PQ_SAFE, "nist_pq_safe": True, "cnsa2_compliant": True,
                                          "note": "CNSA 2.0 TLS policy (ML-KEM-1024)"}, confidence="medium"))
@@ -299,11 +299,12 @@ def _aws_policy_findings(value: str, kind: str) -> List[dict]:
                         remediation="cloud-tls-policy", evidence=f"{kind} policy {v} enables hybrid ML-KEM key exchange",
                         title=f"{kind} post-quantum TLS policy",
                         status_override={"status": PQ_NONCOMPLIANT, "nist_pq_safe": True, "cnsa2_compliant": False,
-                                         "note": "Hybrid PQ policy (also offers non-CNSA groups); NSS endpoints should use a CNSA2 policy"},
+                                         "note": "Hybrid post-quantum policy (also offers non-CNSA groups). "
+                                                 "NSS endpoints should use a CNSA2 policy"},
                         confidence="medium"))
     else:
         out.append(dict(algorithm="ECDH", primitive="key-agreement", function="key-establishment",
-                        remediation="cloud-tls-policy", evidence=f"{kind} policy {v} has no PQ key exchange",
+                        remediation="cloud-tls-policy", evidence=f"{kind} policy {v} has no post-quantum key exchange",
                         title=f"{kind} TLS policy without post-quantum key exchange"))
     return out
 
@@ -571,11 +572,12 @@ def _terraform_blocks(text: str, rel: str, blocks: List[_Block]) -> List[Finding
                 and not _attr(body, "private_key"):
             found = _acm_key_findings("RSA_2048")
             for d in found:
-                d["evidence"] += " (ACM default - key_algorithm not set)"
+                d["evidence"] += " (ACM default, key_algorithm is not set)"
         elif rtype in ("aws_lb_listener", "aws_alb_listener") and re.search(r'protocol\s*=\s*"(HTTPS|TLS)"', body) \
                 and not _attr(body, "ssl_policy"):
             found = [dict(algorithm="ECDH", primitive="key-agreement", function="key-establishment",
-                          remediation="cloud-tls-policy", evidence="HTTPS/TLS listener without ssl_policy uses the AWS default policy",
+                          remediation="cloud-tls-policy",
+                          evidence="An HTTPS or TLS listener without ssl_policy uses the AWS default policy",
                           title="Load balancer listener relies on default TLS policy (no PQ)", confidence="medium")]
         elif rtype == "azurerm_key_vault_certificate":
             kt = _attr(body, "key_type")
@@ -611,7 +613,7 @@ def _k8s_docs(text: str, rel: str) -> List[Finding]:
         ln = start_line + doc[:anchor].count("\n")
         for d in found:
             if not alg:
-                d["evidence"] += " (privateKey.algorithm not set - cert-manager defaults to RSA 2048)"
+                d["evidence"] += " (privateKey.algorithm is not set, so cert-manager defaults to RSA 2048)"
             if ns and secret:                       # the TLS secret it writes: links it to the live secret
                 d["extra"] = {**(d.get("extra") or {}), "k8s_secret": f"{ns.group(1)}/{secret.group(1)}"}
             out.append(_mk("K8S-CERTMANAGER-KEY", d, rel, ln, (alg.group(0) if alg else "kind: Certificate").strip(), 4))
@@ -625,12 +627,14 @@ def _absence_checks(kinds: Set[str], text: str, rel: str) -> List[Finding]:
         ln = _first_line(text, r"(?m)^[ \t]*(?:listen\s+[^;]*\bssl\b|ssl_certificate\s)")
         out.append(_mk("CFG-NGINX-GROUPS-DEFAULT", dict(
             algorithm="ECDH", primitive="key-agreement", function="key-establishment", remediation="tls-config",
-            evidence="no ssl_ecdh_curve: groups come from the linked OpenSSL defaults (PQ only if OpenSSL >= 3.5)",
+            evidence="ssl_ecdh_curve is not set. The groups come from the linked OpenSSL defaults (post-quantum only "
+                     "if OpenSSL >= 3.5)",
             title="TLS server relies on library-default key-exchange groups", confidence="medium"), rel, ln, "", 2))
     if "sshd" in kinds and not re.search(r"(?m)^[ \t]*KexAlgorithms[ \t]+[^-\s]", text):
         out.append(_mk("CFG-SSH-KEX-DEFAULT", dict(
             algorithm="ECDH/DH (SSH)", primitive="key-agreement", function="key-establishment", remediation="ssh-kex",
-            evidence="KexAlgorithms not set: OpenSSH >= 10.0 defaults to mlkem768x25519-sha256; older versions are classical",
+            evidence="KexAlgorithms is not set. OpenSSH >= 10.0 defaults to mlkem768x25519-sha256. Older versions are "
+                     "classical",
             title="SSH key exchange relies on OpenSSH defaults", confidence="low"), rel, 1, "", 5))
     return out
 

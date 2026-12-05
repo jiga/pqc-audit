@@ -1,6 +1,6 @@
 {
   "tool": "pqc-audit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "baseline_as_of": "2026-12-03",
   "kind": "inventory",
   "generated": "2026-12-03",
@@ -41,7 +41,7 @@
       "extra": {
         "fingerprint_sha256": "+O0/HNoU65WMbtG+9zsZJRYWUhBD2EskZZ7vfmGtOgA",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-bff3b9fe5c"
     },
@@ -70,8 +70,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "2uwFGpINTEeChKCrhn0SLArNiXgIsd0q5sAq5PkdPyE",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-b6417a76a5"
     },
@@ -101,7 +101,7 @@
       "extra": {
         "fingerprint_sha256": "UKDQ1elB1rNotdsdvCsjsrwn90NHwaciYu9eUwOmfEU",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-82a491d805"
     },
@@ -130,8 +130,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "JDubEpIXO0CfnM+iagFQce4MiJJDqTvgbBR80SuRwTQ",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1b1586d9f7"
     },
@@ -160,8 +160,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "05ZSWFBMQAw0L0t6gF26iyX0ADpw+ucFmI0HyzwCGsY",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-6f42206054"
     },
@@ -190,8 +190,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "tMrq94W7H2MRjVa2LYhH4x5D4FjaemNzyioZ1eak/ho",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f977f8a5f0"
     },
@@ -220,8 +220,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "81KLIsVGwOM8Gy+UhrKtDB40OCPp2STd2NfJeQRLjIw",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e135b19177"
     },
@@ -251,7 +251,7 @@
       "extra": {
         "fingerprint_sha256": "V0C3GeeW71lVso4QQiwwqHw7Gk5CoboRGflLurbfDuQ",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8d2088a575"
     },
@@ -280,7 +280,7 @@
       "nsa_action": 4,
       "extra": {
         "platform": "openpgp",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c07166f5c3"
     },
@@ -308,8 +308,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8417e8fed1"
     },
@@ -337,7 +337,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-89c5600e0b"
     },
@@ -365,7 +365,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "SHA-1 based / small-group DH"
+        "classification_note": "SHA-1-based or small-group DH"
       },
       "id": "F-d30bbb6db9"
     },
@@ -393,7 +393,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-bab46d6423"
     },
@@ -421,7 +421,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7084c6685e"
     },
@@ -449,7 +449,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-636f4bd580"
     },
@@ -478,7 +478,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-93113885db"
     },
@@ -507,7 +507,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f5f146ead7"
     },
@@ -536,7 +536,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-4a34454024"
     },
@@ -565,7 +565,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1596d9aa83"
     },
@@ -594,7 +594,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f4d9750136"
     },
@@ -623,7 +623,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-fa68e34bfe"
     },
@@ -652,7 +652,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a646b3701d"
     },
@@ -681,7 +681,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-40c3061597"
     },
@@ -710,7 +710,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-869fb43e9d"
     },
@@ -739,7 +739,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-83a6d20569"
     },
@@ -768,7 +768,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-b4be3898b0"
     },
@@ -797,7 +797,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5b93d19c41"
     },
@@ -826,7 +826,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-2cef1630ec"
     },
@@ -854,8 +854,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7ae9bdfc57"
     },
@@ -884,7 +884,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f0a444a75d"
     },
@@ -913,7 +913,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-9177f57e7c"
     },
@@ -941,8 +941,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-2f4320ae4a"
     },
@@ -970,7 +970,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "SHA-1 based / small-group DH"
+        "classification_note": "SHA-1-based or small-group DH"
       },
       "id": "F-9b82faa92b"
     },
@@ -998,7 +998,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "SHA-1 based / small-group DH"
+        "classification_note": "SHA-1-based or small-group DH"
       },
       "id": "F-368d50d5c6"
     },
@@ -1026,7 +1026,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1e5e5917ba"
     },
@@ -1054,7 +1054,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-9618591739"
     },
@@ -1082,7 +1082,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-12f3809081"
     },
@@ -1110,7 +1110,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "SHA-1 based / small-group DH"
+        "classification_note": "SHA-1-based or small-group DH"
       },
       "id": "F-3b8aa8fe00"
     },
@@ -1138,7 +1138,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5629144c0d"
     },
@@ -1166,8 +1166,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-2fe8406ea3"
     },
@@ -1196,7 +1196,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ff133807e2"
     },
@@ -1225,7 +1225,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7a6c86a8ce"
     },
@@ -1253,8 +1253,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e205d3d644"
     },
@@ -1282,8 +1282,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8fc754c7cf"
     },
@@ -1311,7 +1311,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-236ca4846d"
     },
@@ -1339,7 +1339,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-659eaeff4f"
     },
@@ -1367,7 +1367,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH hybrid KEX - PQ-safe, not CNSA 2.0 parameters"
+        "classification_note": "OpenSSH hybrid key exchange. Post-quantum safe, but not CNSA 2.0 parameters"
       },
       "id": "F-5b80dfa01e"
     },
@@ -1395,7 +1395,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH hybrid KEX (ML-KEM-768 + P-256) - PQ-safe, not CNSA 2.0 parameters"
+        "classification_note": "OpenSSH hybrid key exchange (ML-KEM-768 + P-256). Post-quantum safe, but not CNSA 2.0 parameters"
       },
       "id": "F-bed7b9da40"
     },
@@ -1423,8 +1423,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-598f1a94dd"
     },
@@ -1452,8 +1452,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1d747a7bc2"
     },
@@ -1481,7 +1481,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d07326cb40"
     },
@@ -1509,7 +1509,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-cebbcf7504"
     },
@@ -1537,7 +1537,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-6c5e1ebe87"
     },
@@ -1565,7 +1565,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-757cdc3f95"
     },
@@ -1593,7 +1593,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-9bc73879a8"
     },
@@ -1621,7 +1621,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0564bc197a"
     },
@@ -1649,7 +1649,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-6a9010a3e8"
     },
@@ -1677,7 +1677,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-6868b1a1c7"
     },
@@ -1705,7 +1705,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 203 Category 3 - CNSA 2.0 requires ML-KEM-1024"
+        "classification_note": "FIPS 203 Category 3. CNSA 2.0 requires ML-KEM-1024"
       },
       "id": "F-4cf0a06a65"
     },
@@ -1733,7 +1733,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8171cb5afc"
     },
@@ -1761,7 +1761,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-719f320b37"
     },
@@ -1789,7 +1789,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 203 Category 3 - CNSA 2.0 requires ML-KEM-1024"
+        "classification_note": "FIPS 203 Category 3. CNSA 2.0 requires ML-KEM-1024"
       },
       "id": "F-5a24e84b70"
     },
@@ -1817,7 +1817,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e052b70c06"
     },
@@ -1845,7 +1845,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-adf6274819"
     },
@@ -1873,7 +1873,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 203 Category 3 - CNSA 2.0 requires ML-KEM-1024"
+        "classification_note": "FIPS 203 Category 3. CNSA 2.0 requires ML-KEM-1024"
       },
       "id": "F-a9d65d48ff"
     },
@@ -1901,7 +1901,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 203 Category 3 - CNSA 2.0 requires ML-KEM-1024"
+        "classification_note": "FIPS 203 Category 3. CNSA 2.0 requires ML-KEM-1024"
       },
       "id": "F-8f46d2e72d"
     },
@@ -1929,7 +1929,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-574fa1ed62"
     },
@@ -1957,7 +1957,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-1ba32ceb4a"
     },
@@ -1985,7 +1985,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-8045239b36"
     },
@@ -2013,7 +2013,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-b69aaa3865"
     },
@@ -2041,7 +2041,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH hybrid KEX - PQ-safe, not CNSA 2.0 parameters"
+        "classification_note": "OpenSSH hybrid key exchange. Post-quantum safe, but not CNSA 2.0 parameters"
       },
       "id": "F-aa9c36a5af"
     },
@@ -2069,7 +2069,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-2a62e5bd06"
     },
@@ -2097,7 +2097,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-96be851bc0"
     },
@@ -2125,8 +2125,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-dd446dc07e"
     },
@@ -2154,8 +2154,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-4c9a69603b"
     },
@@ -2183,8 +2183,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-afa0eff4a8"
     },
@@ -2213,7 +2213,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-3052c68708"
     },
@@ -2242,7 +2242,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c93ec0f86e"
     },
@@ -2270,7 +2270,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-420399baf4"
     },
@@ -2298,7 +2298,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ac8da6822e"
     },
@@ -2326,7 +2326,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d499030fd6"
     },
@@ -2354,7 +2354,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-3e6c7e1de3"
     },
@@ -2382,7 +2382,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-d74416e535"
     },
@@ -2410,7 +2410,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-aee2c79999"
     },
@@ -2438,7 +2438,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-e2b627d8e9"
     },
@@ -2466,8 +2466,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d3f0e56da6"
     },
@@ -2495,8 +2495,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5859514600"
     },
@@ -2524,8 +2524,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8cde1e8a7f"
     },
@@ -2553,8 +2553,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e44323aafb"
     },
@@ -2582,8 +2582,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-b0e87bb730"
     },
@@ -2611,8 +2611,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-cce07df4be"
     },
@@ -2641,7 +2641,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-3795232492"
     },
@@ -2670,7 +2670,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5ca89809f6"
     },
@@ -2698,7 +2698,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a101b3a80b"
     },
@@ -2726,8 +2726,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0c8ae0d808"
     },
@@ -2756,7 +2756,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e7d0767110"
     },
@@ -2785,7 +2785,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-9822259e49"
     },
@@ -2813,7 +2813,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-861daf3f34"
     },
@@ -2841,7 +2841,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c009df02af"
     },
@@ -2870,7 +2870,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-3f7b314917"
     },
@@ -2899,7 +2899,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-4dab68a71d"
     },
@@ -2928,7 +2928,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d7733668a7"
     },
@@ -2957,7 +2957,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ed3a305102"
     },
@@ -2985,7 +2985,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0f5ab79c04"
     },
@@ -3013,7 +3013,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-b1f1e98e19"
     },
@@ -3041,7 +3041,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-318ee40482"
     },
@@ -3069,7 +3069,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-50abdcd022"
     },
@@ -3097,7 +3097,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-d7591cca67"
     },
@@ -3125,7 +3125,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-fc4d9c2fc3"
     },
@@ -3153,7 +3153,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-92968c51ad"
     },
@@ -3181,7 +3181,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-76dcfa6414"
     },
@@ -3209,7 +3209,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-a17dfe5bff"
     },
@@ -3238,7 +3238,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0702e95424"
     },
@@ -3267,7 +3267,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-6dd56db6b8"
     },
@@ -3296,7 +3296,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-64f4e93db0"
     },
@@ -3325,7 +3325,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-386bdf118a"
     },
@@ -3353,7 +3353,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-fc82e7eb89"
     },
@@ -3381,7 +3381,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-eeb0f23016"
     },
@@ -3410,7 +3410,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-bc03175abb"
     },
@@ -3438,7 +3438,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-46b0359aa4"
     },
@@ -3466,7 +3466,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-271be05a39"
     },
@@ -3494,7 +3494,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d6305893f0"
     },
@@ -3522,7 +3522,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-cfbf24bd6c"
     },
@@ -3550,8 +3550,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7059f28468"
     },
@@ -3579,7 +3579,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ec3cf92dff"
     },
@@ -3593,7 +3593,7 @@
       "path": "sshd_config",
       "line": 1,
       "snippet": "",
-      "evidence": "KexAlgorithms not set: OpenSSH >= 10.0 defaults to mlkem768x25519-sha256; older versions are classical",
+      "evidence": "KexAlgorithms is not set. OpenSSH >= 10.0 defaults to mlkem768x25519-sha256. Older versions are classical",
       "key_size": null,
       "curve": null,
       "status": "quantum-vulnerable",
@@ -3607,7 +3607,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7bc9356a4c"
     },
@@ -3635,7 +3635,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Collisions practical (SHAttered)"
+        "classification_note": "Collisions are practical (SHAttered)"
       },
       "id": "F-6bccaf232d"
     },
@@ -3663,8 +3663,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ba3f9d41d3"
     },
@@ -3693,7 +3693,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c056d1f62e"
     },
@@ -3722,7 +3722,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-6fa5be818f"
     },
@@ -3750,8 +3750,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-54610da089"
     },
@@ -3780,7 +3780,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-6588ca4d7c"
     },
@@ -3809,7 +3809,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c59cdabe81"
     },
@@ -3837,8 +3837,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5278cc00ca"
     },
@@ -3867,7 +3867,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-31cea082d6"
     },
@@ -3896,7 +3896,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-299f6099eb"
     },
@@ -3924,8 +3924,8 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8d17f6578a"
     },
@@ -3954,7 +3954,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d07583c35e"
     },
@@ -3983,7 +3983,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-72075b0ad4"
     },
@@ -4012,7 +4012,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-34d359e2d6"
     },
@@ -4040,7 +4040,7 @@
       "in_test": false,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-fbfae7fad5"
     },
@@ -4069,7 +4069,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-80bec0340e"
     },
@@ -4098,7 +4098,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "hiRZmbvz22OsFSYF2PlmYjgPREWikeT0JSgIId3QwuU",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-e36de4d447"
     },
@@ -4129,8 +4129,8 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-276f6fb1e5"
     },
@@ -4159,8 +4159,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "ilOrZeoRP5RU8UfKk35Kh5rTPq9cbdMSlLPkSjby6kQ",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7d4ad51f73"
     },
@@ -4192,7 +4192,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5a9b6b0dc8"
     },
@@ -4222,7 +4222,7 @@
       "extra": {
         "fingerprint_sha256": "ia4LwP2zQAeVgNaqOW2xBGtCpY3+hE6ipMzIfZme0KU",
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e52eaf7c51"
     },
@@ -4254,7 +4254,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a1333f9278"
     },
@@ -4284,7 +4284,7 @@
       "extra": {
         "fingerprint_sha256": "WbPdNaePxKad10I4xLGKuCM8NyE0yZm6TAk2NN4Zd4g",
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5121e224b7"
     },
@@ -4316,7 +4316,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-48ce86b6a0"
     },
@@ -4346,7 +4346,7 @@
       "extra": {
         "fingerprint_sha256": "VKUG+4Sar7nyKc94qUQ2woHvy0rmfIpDDowGr8te4Y8",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-118bf7762f"
     },
@@ -4377,7 +4377,7 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "classification_note": "RSA-1024 is below 2048 bits - classically weak"
+        "classification_note": "RSA-1024 is below 2048 bits, so it is classically weak"
       },
       "id": "F-4560fe8345"
     },
@@ -4406,7 +4406,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "4w1rnrek3klTJOTVhwuCIFd5k+pq9Bfo5KTxxb8BqbY",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-be59407f9e"
     },
@@ -4436,7 +4436,7 @@
       "extra": {
         "fingerprint_sha256": "dvIRknqyjjIuB+lGouUaT4x+VncAYZFI15UvWXtIYIc",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-b7df425e8b"
     },
@@ -4465,7 +4465,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "zT07yLyR2anxUgzPyP+gv8kC/gL5Gc9iqMs4SVVwtkQ",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d822dfca52"
     },
@@ -4494,8 +4494,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "xUz1O0UwISrm1GWaRKjWQ/nPWBy8Agxm64ssLF/r7Rk",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-b15a85c5b2"
     },
@@ -4525,7 +4525,7 @@
       "extra": {
         "fingerprint_sha256": "dvIRknqyjjIuB+lGouUaT4x+VncAYZFI15UvWXtIYIc",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f9554a357d"
     },
@@ -4554,8 +4554,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "9H4Upkmt0536hnYUFDAM8WgHNL6KCskXi+pfnACKmYc",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d10f0fe2c4"
     },
@@ -4585,7 +4585,7 @@
       "extra": {
         "fingerprint_sha256": "eto3cpL3YD1cvjDiwR9JxKVInjd+f84quOOvVckxepw",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-fc095d7741"
     },
@@ -4613,7 +4613,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH hybrid KEX - PQ-safe, not CNSA 2.0 parameters"
+        "classification_note": "OpenSSH hybrid key exchange. Post-quantum safe, but not CNSA 2.0 parameters"
       },
       "id": "F-5504198e6e"
     },
@@ -4641,7 +4641,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-44edb8a377"
     },
@@ -4669,8 +4669,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-14d50375d8"
     },
@@ -4698,8 +4698,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-78354f8d44"
     },
@@ -4727,7 +4727,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "SHA-1 based / small-group DH"
+        "classification_note": "SHA-1-based or small-group DH"
       },
       "id": "F-cbcdf73610"
     },
@@ -4755,7 +4755,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "SHA-1 based / small-group DH"
+        "classification_note": "SHA-1-based or small-group DH"
       },
       "id": "F-1054a386c1"
     },
@@ -4783,8 +4783,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7577d24c02"
     },
@@ -4812,7 +4812,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH hybrid KEX - PQ-safe, not CNSA 2.0 parameters"
+        "classification_note": "OpenSSH hybrid key exchange. Post-quantum safe, but not CNSA 2.0 parameters"
       },
       "id": "F-41dbc9902b"
     },
@@ -4840,7 +4840,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-d43aa60a7d"
     },
@@ -4868,8 +4868,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-bd68a554e9"
     },
@@ -4897,8 +4897,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8f7956bffc"
     },
@@ -4926,7 +4926,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "SHA-1 based / small-group DH"
+        "classification_note": "SHA-1-based or small-group DH"
       },
       "id": "F-200f073f7b"
     },
@@ -4954,7 +4954,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "SHA-1 based / small-group DH"
+        "classification_note": "SHA-1-based or small-group DH"
       },
       "id": "F-477106c8c3"
     },
@@ -4982,7 +4982,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-eba476a227"
     },
@@ -5010,7 +5010,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-e0a851b426"
     },
@@ -5038,7 +5038,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-ee6857327c"
     },
@@ -5066,7 +5066,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-343d0f9cb6"
     },
@@ -5094,7 +5094,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-a3ff52430f"
     },
@@ -5122,7 +5122,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-84649ef27d"
     },
@@ -5150,7 +5150,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-f38f77fb9d"
     },
@@ -5178,8 +5178,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-170beb65cd"
     },
@@ -5207,8 +5207,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-b1845540cc"
     },
@@ -5236,7 +5236,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-1e4be69904"
     },
@@ -5264,7 +5264,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-36b30e7333"
     },
@@ -5292,7 +5292,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-952ea4c0ce"
     },
@@ -5320,7 +5320,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-bf17842d73"
     },
@@ -5348,8 +5348,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d627e464c1"
     },
@@ -5377,8 +5377,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-4c912e4e85"
     },
@@ -5406,8 +5406,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-346048e4ad"
     },
@@ -5438,7 +5438,7 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "classification_note": "DSA is withdrawn for signature generation (FIPS 186-5)"
+        "classification_note": "FIPS 186-5 withdraws DSA for signature generation"
       },
       "id": "F-6cdb87c8af"
     },
@@ -5467,7 +5467,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "QMKu4jNQT2KdrzmTzyXIa1RFG8Kx6yqsoRCbuZQJXsc",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-c3af309f7e"
     },
@@ -5498,8 +5498,8 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7643cdbfeb"
     },
@@ -5528,8 +5528,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "xUz1O0UwISrm1GWaRKjWQ/nPWBy8Agxm64ssLF/r7Rk",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-bfbc07f1f6"
     },
@@ -5560,8 +5560,8 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-80a32be4df"
     },
@@ -5590,8 +5590,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "9H4Upkmt0536hnYUFDAM8WgHNL6KCskXi+pfnACKmYc",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-9b12efb0c1"
     },
@@ -5623,7 +5623,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ffa826f2f9"
     },
@@ -5653,7 +5653,7 @@
       "extra": {
         "fingerprint_sha256": "dvIRknqyjjIuB+lGouUaT4x+VncAYZFI15UvWXtIYIc",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5a186ad4ba"
     },
@@ -5685,7 +5685,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ab88fa2ed4"
     },
@@ -5715,7 +5715,7 @@
       "extra": {
         "fingerprint_sha256": "eto3cpL3YD1cvjDiwR9JxKVInjd+f84quOOvVckxepw",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-bf6b3c6fa4"
     },
@@ -5746,7 +5746,7 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-4e88ab97b6"
     },
@@ -5775,7 +5775,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "zT07yLyR2anxUgzPyP+gv8kC/gL5Gc9iqMs4SVVwtkQ",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a0988f19d8"
     },
@@ -5803,8 +5803,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-77fa1d3079"
     },
@@ -5832,8 +5832,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5f4aff328c"
     },
@@ -5861,7 +5861,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-28a24a548d"
     },
@@ -5890,7 +5890,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f1ba3666b1"
     },
@@ -5918,7 +5918,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-2ece85527e"
     },
@@ -5947,7 +5947,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7c2bcd88f9"
     },
@@ -5975,8 +5975,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-4aad7f6ae0"
     },
@@ -6004,8 +6004,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ff2fafdd72"
     },
@@ -6033,8 +6033,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0ab2331793"
     },
@@ -6062,7 +6062,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f441df9cf3"
     },
@@ -6090,8 +6090,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1edd4c1d34"
     },
@@ -6119,8 +6119,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-4770e04b36"
     },
@@ -6149,7 +6149,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-eb9a44579a"
     },
@@ -6178,7 +6178,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8939a0c83d"
     },
@@ -6207,7 +6207,7 @@
       "nsa_action": 5,
       "extra": {
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-831051eab2"
     },
@@ -6235,7 +6235,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-8c939a9041"
     },
@@ -6263,7 +6263,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-a2154db37f"
     },
@@ -6291,7 +6291,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-e55fcaf646"
     },
@@ -6319,7 +6319,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-a88f9891b6"
     },
@@ -6347,7 +6347,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-5c9afeed5d"
     },
@@ -6375,7 +6375,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-5857a5c798"
     },
@@ -6403,7 +6403,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-a521cbd16e"
     },
@@ -6431,7 +6431,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-cabae58ea4"
     },
@@ -6459,7 +6459,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-8194c75cbf"
     },
@@ -6487,7 +6487,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-3ec03eac95"
     },
@@ -6517,7 +6517,7 @@
       "extra": {
         "fingerprint_sha256": "a8MOblrmmFHTcJeDklaWK9kj01qwv2GCgN2uW0NQdX8",
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-2f74cb6526"
     },
@@ -6547,7 +6547,7 @@
       "extra": {
         "fingerprint_sha256": "JXeJkhQMDZjX1dgqyzxG2DudGJftvpGwAMvyi7jsxkM",
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-80bcb64b09"
     },
@@ -6576,8 +6576,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "lKrxC8bEZvuDW15B6H8ULQ3d19oh+uQ33ndnWjjh/Dk",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5114db4238"
     },
@@ -6606,8 +6606,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "Zo5A9XYAGXdUdPkEnXm08WW8Zt0eYLRB9jn88gRmT6Y",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-06e5e9cbce"
     },
@@ -6636,8 +6636,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "ii69Hlp5/QP5tKNEz2LAwoSV3a+2l/bGRH8p/0kDu0s",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-703a9e4e9e"
     },
@@ -6666,8 +6666,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "/WgEpqraja2wf8hVs38miG4ySDhhgfdOOBe5DrErFYg",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-81d07df7a3"
     },
@@ -6697,7 +6697,7 @@
       "extra": {
         "fingerprint_sha256": "a8pHtsZVzeDtJ6BjvDO+1CHYLpJhljmGfEjYOa7Z7kw",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8e75db259c"
     },
@@ -6727,7 +6727,7 @@
       "extra": {
         "fingerprint_sha256": "pCp64L2JR4aACB6Ku3mohyWaFiNYc4RmRajasGujHbU",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-9ae1be5ece"
     },
@@ -6757,7 +6757,7 @@
       "extra": {
         "fingerprint_sha256": "ip449K7Ai52piC6SrTniO0sefkj2eEVQZP8yCIPA+OU",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-057cc72614"
     },
@@ -6787,7 +6787,7 @@
       "extra": {
         "fingerprint_sha256": "hzG0GpDrmmbIbjiSctrqWssCwyM+K8VOEsbyUxmi+hE",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8a8dd9c06e"
     },
@@ -6817,7 +6817,7 @@
       "extra": {
         "fingerprint_sha256": "3Z8/nXvhNlEVJumQdEhtClIxqe7tqJZxdzq14GeWww8",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-6cd927f5ac"
     },
@@ -6847,7 +6847,7 @@
       "extra": {
         "fingerprint_sha256": "mrrAwKwp+JGAttexhZbM4ETyhR/jcKUxv4llrNnktTg",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-28539533df"
     },
@@ -6877,7 +6877,7 @@
       "extra": {
         "fingerprint_sha256": "a8MOblrmmFHTcJeDklaWK9kj01qwv2GCgN2uW0NQdX8",
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-b72a2adaf9"
     },
@@ -6907,7 +6907,7 @@
       "extra": {
         "fingerprint_sha256": "a8pHtsZVzeDtJ6BjvDO+1CHYLpJhljmGfEjYOa7Z7kw",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-99074360fc"
     },
@@ -6936,7 +6936,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "+0TqfY1qQUphxJCKmJ83Oiy3oCXhagkctDBtlF73EFw",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-e2bdc16aca"
     },
@@ -6966,7 +6966,7 @@
       "extra": {
         "fingerprint_sha256": "JXeJkhQMDZjX1dgqyzxG2DudGJftvpGwAMvyi7jsxkM",
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e9e78f6ed4"
     },
@@ -6996,7 +6996,7 @@
       "extra": {
         "fingerprint_sha256": "pCp64L2JR4aACB6Ku3mohyWaFiNYc4RmRajasGujHbU",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-404381b05e"
     },
@@ -7025,7 +7025,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "W8bQOKha6i8QaKohH57h15X+1XK2qjSrMs36tgEdAzc",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-e16f16c8db"
     },
@@ -7054,8 +7054,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "lKrxC8bEZvuDW15B6H8ULQ3d19oh+uQ33ndnWjjh/Dk",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-cb8fda29f3"
     },
@@ -7085,7 +7085,7 @@
       "extra": {
         "fingerprint_sha256": "ip449K7Ai52piC6SrTniO0sefkj2eEVQZP8yCIPA+OU",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1238c28ae9"
     },
@@ -7114,7 +7114,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "Dvgj0y2juZF0nXOw6+SH7Zea5IossUwmWJcrA+J1a6s",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-39cbf790a1"
     },
@@ -7143,8 +7143,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "ii69Hlp5/QP5tKNEz2LAwoSV3a+2l/bGRH8p/0kDu0s",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e7171d1496"
     },
@@ -7174,7 +7174,7 @@
       "extra": {
         "fingerprint_sha256": "3Z8/nXvhNlEVJumQdEhtClIxqe7tqJZxdzq14GeWww8",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-1e6417fc0b"
     },
@@ -7203,7 +7203,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "MlOjiJilTxVcyXsZikZRWeuJlELg8mKNh5cAg4Nf4FE",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-880826d61a"
     },
@@ -7232,8 +7232,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "/WgEpqraja2wf8hVs38miG4ySDhhgfdOOBe5DrErFYg",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-42c95e8d36"
     },
@@ -7262,8 +7262,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "/WgEpqraja2wf8hVs38miG4ySDhhgfdOOBe5DrErFYg",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-740828013e"
     },
@@ -7292,8 +7292,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "/WgEpqraja2wf8hVs38miG4ySDhhgfdOOBe5DrErFYg",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ca58ed1c60"
     },
@@ -7323,7 +7323,7 @@
       "extra": {
         "fingerprint_sha256": "mrrAwKwp+JGAttexhZbM4ETyhR/jcKUxv4llrNnktTg",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-79d72f88b8"
     },
@@ -7353,7 +7353,7 @@
       "extra": {
         "fingerprint_sha256": "mrrAwKwp+JGAttexhZbM4ETyhR/jcKUxv4llrNnktTg",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a8edb154b6"
     },
@@ -7383,7 +7383,7 @@
       "extra": {
         "fingerprint_sha256": "mrrAwKwp+JGAttexhZbM4ETyhR/jcKUxv4llrNnktTg",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-cda1180a5c"
     },
@@ -7412,7 +7412,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "j4KseXieHQsHfzfxiB8xRWI3WHYWHUUDS0KEOBW+wFU",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-2341375daf"
     },
@@ -7441,7 +7441,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "j4KseXieHQsHfzfxiB8xRWI3WHYWHUUDS0KEOBW+wFU",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-6696b5b2bb"
     },
@@ -7470,7 +7470,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "j4KseXieHQsHfzfxiB8xRWI3WHYWHUUDS0KEOBW+wFU",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-15c8242645"
     },
@@ -7500,7 +7500,7 @@
       "extra": {
         "fingerprint_sha256": "hzG0GpDrmmbIbjiSctrqWssCwyM+K8VOEsbyUxmi+hE",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7b6f3bb7f3"
     },
@@ -7529,8 +7529,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "Zo5A9XYAGXdUdPkEnXm08WW8Zt0eYLRB9jn88gRmT6Y",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-048effae4b"
     },
@@ -7559,7 +7559,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "+0TqfY1qQUphxJCKmJ83Oiy3oCXhagkctDBtlF73EFw",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-0c8606cc79"
     },
@@ -7589,7 +7589,7 @@
       "extra": {
         "fingerprint_sha256": "hzG0GpDrmmbIbjiSctrqWssCwyM+K8VOEsbyUxmi+hE",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-81e51eb60f"
     },
@@ -7618,7 +7618,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "+0TqfY1qQUphxJCKmJ83Oiy3oCXhagkctDBtlF73EFw",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-176e25a088"
     },
@@ -7647,7 +7647,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "W8bQOKha6i8QaKohH57h15X+1XK2qjSrMs36tgEdAzc",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-43e231a20f"
     },
@@ -7676,7 +7676,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "Dvgj0y2juZF0nXOw6+SH7Zea5IossUwmWJcrA+J1a6s",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-d791f97d96"
     },
@@ -7705,7 +7705,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "cKBl9sDrZZkm0Y1nSdxALF6vsOCBwebFqhBFdaus1K8",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-865ccf9792"
     },
@@ -7734,7 +7734,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "MlOjiJilTxVcyXsZikZRWeuJlELg8mKNh5cAg4Nf4FE",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-7e6e3dfdc6"
     },
@@ -7763,7 +7763,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "j4KseXieHQsHfzfxiB8xRWI3WHYWHUUDS0KEOBW+wFU",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-fb6a083b50"
     },
@@ -7791,8 +7791,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f39396a45f"
     },
@@ -7820,8 +7820,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0486f893b3"
     },
@@ -7850,7 +7850,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-ce861c0764"
     },
@@ -7879,7 +7879,7 @@
       "nsa_action": 5,
       "extra": {
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-46eb5173cf"
     },
@@ -7907,7 +7907,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0e59cbeb77"
     },
@@ -7935,7 +7935,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "SHA-1 based / small-group DH"
+        "classification_note": "SHA-1-based or small-group DH"
       },
       "id": "F-d077194a2f"
     },
@@ -7963,7 +7963,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "SHA-1 based / small-group DH"
+        "classification_note": "SHA-1-based or small-group DH"
       },
       "id": "F-9ceb997e99"
     },
@@ -7991,7 +7991,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "SHA-1 based / small-group DH"
+        "classification_note": "SHA-1-based or small-group DH"
       },
       "id": "F-053a7e7078"
     },
@@ -8019,7 +8019,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-120fcd5d44"
     },
@@ -8047,7 +8047,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-028ad4ab83"
     },
@@ -8075,7 +8075,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-7e38566915"
     },
@@ -8103,7 +8103,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH hybrid KEX - PQ-safe, not CNSA 2.0 parameters"
+        "classification_note": "OpenSSH hybrid key exchange. Post-quantum safe, but not CNSA 2.0 parameters"
       },
       "id": "F-61a43dd1a8"
     },
@@ -8131,7 +8131,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "OpenSSH NTRU Prime hybrid - quantum-resistant but not NIST/CNSA"
+        "classification_note": "OpenSSH NTRU Prime hybrid. Quantum-resistant, but not a NIST or CNSA algorithm"
       },
       "id": "F-4867a870f4"
     },
@@ -8159,8 +8159,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "X25519/X448 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "X25519 or X448 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-b6018f3f5e"
     },
@@ -8188,7 +8188,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "SHA-1 based / small-group DH"
+        "classification_note": "SHA-1-based or small-group DH"
       },
       "id": "F-a24083a784"
     },
@@ -8216,7 +8216,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-a6c78cb7fa"
     },
@@ -8244,8 +8244,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c2214a28fd"
     },
@@ -8273,7 +8273,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-dcc7bf2d26"
     },
@@ -8301,7 +8301,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d62015d263"
     },
@@ -8329,8 +8329,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d6ccab0d25"
     },
@@ -8358,8 +8358,8 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-d4cc2e0996"
     },
@@ -8387,7 +8387,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-60d57671e7"
     },
@@ -8415,7 +8415,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-271160178a"
     },
@@ -8443,7 +8443,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-d75a710a40"
     },
@@ -8471,7 +8471,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-0a129484f2"
     },
@@ -8499,7 +8499,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-264a7d65ca"
     },
@@ -8527,7 +8527,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-46ba2e6a3d"
     },
@@ -8555,7 +8555,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-c8668777f9"
     },
@@ -8583,7 +8583,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-de064e9055"
     },
@@ -8611,7 +8611,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-df43b7594c"
     },
@@ -8639,7 +8639,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-ca52e5fef8"
     },
@@ -8667,7 +8667,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-dea6fbc074"
     },
@@ -8695,7 +8695,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-aa04b0bc78"
     },
@@ -8723,7 +8723,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-d7617e355e"
     },
@@ -8751,7 +8751,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-5edda88583"
     },
@@ -8779,7 +8779,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-15146a16c1"
     },
@@ -8807,7 +8807,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-ed84719a8d"
     },
@@ -8838,8 +8838,8 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-59a5023b32"
     },
@@ -8868,8 +8868,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "8ty77fOpABat1y88aNdclQTfU+lVvWe7jYZGw8VYtfg",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-3657cf29b6"
     },
@@ -8900,7 +8900,7 @@
         "private": true,
         "encrypted": true,
         "key_type": "private-key",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-3693d20308"
     },
@@ -8932,7 +8932,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5e3face9ff"
     },
@@ -8962,7 +8962,7 @@
       "extra": {
         "fingerprint_sha256": "ed8YniRHA6qCrErCRnzrWxPHxYuA62a+CAFYUVxJgaI",
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5eab3bfc6f"
     },
@@ -8993,8 +8993,8 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-3c42a2471c"
     },
@@ -9025,8 +9025,8 @@
         "private": true,
         "encrypted": true,
         "key_type": "private-key",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-9338f783a6"
     },
@@ -9057,8 +9057,8 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5c30df467c"
     },
@@ -9087,8 +9087,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "Go7HO0CVPYG+BSDSk9ZUJBKGSrtBExp6obTa9iqzIUo",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-c501d78180"
     },
@@ -9119,8 +9119,8 @@
         "private": true,
         "encrypted": true,
         "key_type": "private-key",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-19e48380fc"
     },
@@ -9151,8 +9151,8 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-18e5168208"
     },
@@ -9181,8 +9181,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "pz8VkgtRY3r50F4zSuzRlmq9c6vPTpJXLKKOgkyUcKE",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-12cc86d2ae"
     },
@@ -9214,7 +9214,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-3eee7d503e"
     },
@@ -9244,7 +9244,7 @@
       "extra": {
         "fingerprint_sha256": "L3k/oJubblSY0lB9Ulsl7emDMnRPKm/8udf2ccwk560",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-946c6d2c44"
     },
@@ -9276,7 +9276,7 @@
         "encrypted": true,
         "key_type": "private-key",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-13c1ccebd0"
     },
@@ -9308,7 +9308,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-bfeb855656"
     },
@@ -9338,7 +9338,7 @@
       "extra": {
         "fingerprint_sha256": "vMbaARqVciRgXyZPNHDo+P5p5WK5yWG1Oo6VC35Bomw",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-de994024f2"
     },
@@ -9370,7 +9370,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-270586bd0a"
     },
@@ -9400,7 +9400,7 @@
       "extra": {
         "fingerprint_sha256": "6WZVJ44bqhAWLVP4Ns0TDkoSQSsZo/h2K+mEvOaNFbw",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8812b2fa2a"
     },
@@ -9432,7 +9432,7 @@
         "encrypted": true,
         "key_type": "private-key",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-88d88c6fbf"
     },
@@ -9464,7 +9464,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-285b6a3f4a"
     },
@@ -9494,7 +9494,7 @@
       "extra": {
         "fingerprint_sha256": "b9BVPS5vuU4yu/FgweojLLg6zbfmBBoWLUgibdxxsoo",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-08274add04"
     },
@@ -9525,7 +9525,7 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-6ab5ca2a25"
     },
@@ -9554,7 +9554,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "PwdCORll4fc1VZuqA0RN3k0MLS16G7vc0KffRBzIiHw",
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-ab11bb97ae"
     },
@@ -9585,7 +9585,7 @@
         "private": true,
         "encrypted": true,
         "key_type": "private-key",
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-4af22e62f1"
     },
@@ -9616,7 +9616,7 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-227ce48bc6"
     },
@@ -9645,7 +9645,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "oNLQLjo6UV8np7or7oL6e417piWYBXSe4r/1uPEaQ/c",
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-15b1fe1714"
     },
@@ -9676,7 +9676,7 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "classification_note": "RSA-1024 is below 2048 bits - classically weak"
+        "classification_note": "RSA-1024 is below 2048 bits, so it is classically weak"
       },
       "id": "F-df2606db4e"
     },
@@ -9705,7 +9705,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "l6itGumSMcRBBAFteCgmjQBIXqLK/jFGUH3viHX1RmE",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-a026bee79d"
     },
@@ -9736,7 +9736,7 @@
         "private": true,
         "encrypted": true,
         "key_type": "private-key",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-61baf15056"
     },
@@ -9767,7 +9767,7 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "classification_note": "RSA-1024 is below 2048 bits - classically weak"
+        "classification_note": "RSA-1024 is below 2048 bits, so it is classically weak"
       },
       "id": "F-71583d8222"
     },
@@ -9796,7 +9796,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "l6itGumSMcRBBAFteCgmjQBIXqLK/jFGUH3viHX1RmE",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-51c496f756"
     },
@@ -9827,7 +9827,7 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "classification_note": "RSA-1024 is below 2048 bits - classically weak"
+        "classification_note": "RSA-1024 is below 2048 bits, so it is classically weak"
       },
       "id": "F-2eeb21fc87"
     },
@@ -9856,7 +9856,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "l6itGumSMcRBBAFteCgmjQBIXqLK/jFGUH3viHX1RmE",
-        "classification_note": "DSA-1024 / RSA < 2048"
+        "classification_note": "DSA-1024 or RSA below 2048 bits"
       },
       "id": "F-6d5504d206"
     },
@@ -9887,7 +9887,7 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-44aa3368ac"
     },
@@ -9916,7 +9916,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "NoQh0XBUuYUSWqnzOzOBnfpgJTRWLMj7BlWAb8IbjeE",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-e7362f8a8a"
     },
@@ -9947,7 +9947,7 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "classification_note": "RSA-1024 is below 2048 bits - classically weak"
+        "classification_note": "RSA-1024 is below 2048 bits, so it is classically weak"
       },
       "id": "F-b3a7c31456"
     },
@@ -9978,7 +9978,7 @@
         "private": true,
         "encrypted": true,
         "key_type": "private-key",
-        "classification_note": "RSA-1024 is below 2048 bits - classically weak"
+        "classification_note": "RSA-1024 is below 2048 bits, so it is classically weak"
       },
       "id": "F-45ba9cbbc1"
     },
@@ -10006,7 +10006,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-2e0955bdfa"
     },
@@ -10034,7 +10034,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-1fca2877b9"
     },
@@ -10062,7 +10062,7 @@
       "in_test": true,
       "nsa_action": 5,
       "extra": {
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-d8a2eefc11"
     },
@@ -10093,8 +10093,8 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-52a42e9ceb"
     },
@@ -10123,8 +10123,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "YInG0FuXzFrI4twnU4WIDUE7/iFeM9DVtx6zdi61Pvg",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-eaf1c37c40"
     },
@@ -10155,8 +10155,8 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8a7ba72e03"
     },
@@ -10185,8 +10185,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "/ALxJUlmDPE0gxeL1nZip4oXm1VG1qmR2xL5iUzZD1A",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-366de009e9"
     },
@@ -10215,8 +10215,8 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "CnLUlPNaYYz05nves7k8lkzRjnzbbkaxQnfzZrS3kSM",
-        "nsa_flagged": "P-256 (curves other than P-384/P-521)",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "nsa_flagged": "P-256 (a curve other than P-384 and P-521)",
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-f585b861a8"
     },
@@ -10248,7 +10248,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-8626dd6dae"
     },
@@ -10278,7 +10278,7 @@
       "extra": {
         "fingerprint_sha256": "ZxTZQ/K7JZpz0mHqWqdmYCUcq3MAtnu9TYA66TCBkxM",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-5baf4bc0ee"
     },
@@ -10310,7 +10310,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-3ac349836d"
     },
@@ -10340,7 +10340,7 @@
       "extra": {
         "fingerprint_sha256": "pbI9wlyrFSsUbp+GTiIAOqNMvoajbF2tHsPMECyrMYU",
         "nsa_flagged": "EdDSA",
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-795addc9dc"
     },
@@ -10371,7 +10371,7 @@
         "private": true,
         "encrypted": false,
         "key_type": "private-key",
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-5e44493ef7"
     },
@@ -10400,7 +10400,7 @@
       "nsa_action": 5,
       "extra": {
         "fingerprint_sha256": "D1KmvmjD+up3lg6OFZEnWrmD1UvG8wW+A6i0W1vaSzg",
-        "classification_note": "FIPS 204 Category 2 - CNSA 2.0 requires ML-DSA-87"
+        "classification_note": "FIPS 204 Category 2. CNSA 2.0 requires ML-DSA-87"
       },
       "id": "F-f97cd2b022"
     },
@@ -10432,7 +10432,7 @@
         "encrypted": false,
         "key_type": "private-key",
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-0b57493e61"
     },
@@ -10462,7 +10462,7 @@
       "extra": {
         "fingerprint_sha256": "PnEztoQ74skPJhb/bvdbzdOVa2whp8Ws4housCPVrkI",
         "cnsa1_interim_ok": true,
-        "classification_note": "Shor-breakable public-key algorithm"
+        "classification_note": "A quantum computer can break this public-key algorithm"
       },
       "id": "F-31aa5d6c21"
     }

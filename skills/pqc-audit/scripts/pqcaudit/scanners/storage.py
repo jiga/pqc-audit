@@ -492,10 +492,10 @@ def _finding(d: Declaration) -> Finding:
     what, _, raw87 = NEED[d.kind]
     req = need(d.kind, d.unit, d.hexed)
     enc = "" if d.unit == "bytes" else " in hex" if d.hexed else " in base64"
-    evidence = (f"{d.column} {d.declared} holds {d.capacity:,} {d.unit}; {what} needs {req:,}{enc} "
-                f"(ML-DSA-87, for CNSA 2.0: {need(d.kind, d.unit, d.hexed, raw87):,})")
-    note = ("Not cryptography in use: a column or field too small for post-quantum "
-            f"{d.kind}s. Widen it before the post-quantum change that needs it.")
+    evidence = (f"{d.column} {d.declared} holds {d.capacity:,} {d.unit}. {what[0].upper() + what[1:]} needs "
+                f"{req:,}{enc} (ML-DSA-87, for CNSA 2.0: {need(d.kind, d.unit, d.hexed, raw87):,})")
+    note = (f"This is not cryptography in use. It is a column or field too small for post-quantum {d.kind}s. "
+            "Widen it before the post-quantum change that needs it.")
     return make_finding(
         rule_id=STORAGE_RULE, category="code", title=TITLE, algorithm=ALGORITHM, primitive="other",
         function="storage", path=d.path, line=d.line, snippet=d.snippet, evidence=evidence,

@@ -13,26 +13,32 @@ INACTIVE = {"false_positive", "fixed"}
 PROFILE_SHORT = {"cnsa2": "CNSA 2.0", "nist": "NIST PQC", "eo14412": "EO 14412"}
 
 PHASE0 = [
-    "Name an executive sponsor and a PQC migration lead; agree this plan's tiers and dates",
-    "Confirm the compliance profile and regulatory scope in .pqc/context.json",
-    "Complete deployment context (exposure, criticality, data-secrecy years, owners) for every component",
-    "Export hardware / appliance / HSM / SaaS crypto inventory to .pqc/assets.csv and re-score",
-    "Add CNSA 2.0 / FIPS 203-204 requirements to procurement (new NSS acquisitions from 2027-01-01)",
-    "Publish the CBOM (cbom.cdx.json) and regenerate it in CI",
-    "Run pqc-audit in CI with SARIF upload to block new classical-only crypto",
-    "Stand up a PQ interop test environment (OpenSSL >= 3.5 client/server, PQ-capable browsers)",
-    "Open a POA&M register for anything that cannot meet its deadline (NSA action 6)",
-    "Write and rehearse a crypto contingency runbook: if attacks on ECC/RSA improve faster than planned (NSA "
-    "PP-26-4956 cites undisclosed 'Frontier SI' results), how fast can you re-issue every certificate, rotate SSH and "
-    "signing keys, and turn off classical-only key exchange? Measure it once",
-    "Require dual control and out-of-band verification for CA, signing-key, KMS and secrets changes; treat urgent "
-    "'rotate now' requests as possible phishing that uses the PQC headlines as a pretext",
-    "Map the recovery and break-glass path of every root (CA and signing keys, KMS/HSM admin, IdP, secrets "
-    "manager): a PQ front door does not help while a classical key, shared password or SMS reset still opens the "
-    "back. Keep backup keys and recovery codes outside the system they unlock, and protect admin access to roots with "
-    "phishing-resistant hardware keys",
-    "Use one key per service and environment, so a leak or an emergency rotation costs one key, not every system "
-    "that shares it",
+    "Name an executive sponsor and a post-quantum migration lead. Agree on the tiers and the dates of this plan.",
+    "Confirm the compliance profile and the regulatory scope in .pqc/context.json.",
+    "Complete the deployment context for each component: exposure, criticality, data-secrecy years and owner.",
+    "Export the cryptography inventory of hardware, appliances, HSMs and SaaS products to .pqc/assets.csv. Then run "
+    "the score step again.",
+    "Add the CNSA 2.0 requirements (FIPS 203 and FIPS 204) to procurement. They apply to new NSS acquisitions from "
+    "2027-01-01.",
+    "Publish the CBOM (cbom.cdx.json). Generate it again in CI.",
+    "Run pqc-audit in CI and upload the SARIF file. This blocks new cryptography that is classical only.",
+    "Set up a test environment for post-quantum interoperability. Use an OpenSSL 3.5 or later client and server. Use "
+    "browsers that support post-quantum key exchange.",
+    "Open a POA&M register for each item that cannot meet its deadline (NSA action 6).",
+    "Write a cryptography contingency runbook and do a rehearsal. The runbook is for the case that attacks on ECC and "
+    "RSA improve faster than planned. NSA PP-26-4956 cites undisclosed 'Frontier SI' results. The runbook tells you "
+    "how to issue each certificate again, rotate SSH keys and signing keys, and turn off classical-only key exchange. "
+    "Measure one time how long these actions take.",
+    "Require dual control and out-of-band verification for each change to a CA, a signing key, a KMS or a secret. "
+    "Treat an urgent 'rotate now' request as possible phishing. An attacker can use the post-quantum news as a "
+    "pretext.",
+    "Map the recovery path and the break-glass path of each root. The roots are the CA keys, the signing keys, KMS "
+    "and HSM administration, the IdP and the secrets manager. Post-quantum cryptography on the main path does not "
+    "help if a classical key, a shared password or an SMS reset opens the recovery path. Keep backup keys and "
+    "recovery codes outside the system that they unlock. Protect administrator access to each root with "
+    "phishing-resistant hardware keys.",
+    "Use one key for each service and each environment. Then a leak or an emergency rotation affects one key, not "
+    "each system that shares it.",
 ]
 
 
@@ -158,6 +164,10 @@ def md_block(v: Any) -> str:
     return str(v or "").replace("&", "&amp;").replace("<", "&lt;").strip()
 
 
+def _count(n: int, one: str) -> str:
+    return f"{n} {one}" + ("" if n == 1 else "s")
+
+
 def _md_table(headers: List[str], rows: List[List[Any]]) -> List[str]:
     esc = lambda v: str(v if v is not None else "").replace("|", "\\|").replace("\n", " ")  # noqa: E731
     out = ["| " + " | ".join(headers) + " |", "|" + "|".join("---" for _ in headers) + "|"]
@@ -179,12 +189,13 @@ def render_plan_md(scored: Dict[str, Any], plan: Dict[str, Any], max_locations: 
     tiers = s["issues_by_tier"]
     L += ["## Summary", "",
           f"- **PQC readiness:** {s['readiness']:.0f}/100 under {PROFILE_SHORT.get(prof, prof)}",
-          f"- **Open issues:** {s['issues_total']} (P0 {tiers['P0']} / P1 {tiers['P1']} / P2 {tiers['P2']} / "
-          f"P3 {tiers['P3']}); {s['hndl_issues']} exposed to harvest-now-decrypt-later",
+          f"- **Open issues:** {s['issues_total']} (P0 {tiers['P0']}, P1 {tiers['P1']}, P2 {tiers['P2']}, "
+          f"P3 {tiers['P3']}). {_count(s['hndl_issues'], 'issue')} {'has' if s['hndl_issues'] == 1 else 'have'} "
+          "harvest-now-decrypt-later exposure.",
           f"- **Findings:** {s['findings_total']} total, {s['findings_risk']} need action, "
-          f"{s['findings_pq_safe']} already PQ-safe, {s['findings_info']} informational",
+          f"{s['findings_pq_safe']} already post-quantum, {s['findings_info']} informational",
           f"- **Estimated effort:** {s['effort_weeks_total']} person-weeks "
-          f"(P0 {s['effort_by_tier']['P0']} / P1 {s['effort_by_tier']['P1']} / P2 {s['effort_by_tier']['P2']} / "
+          f"(P0 {s['effort_by_tier']['P0']}, P1 {s['effort_by_tier']['P1']}, P2 {s['effort_by_tier']['P2']}, "
           f"P3 {s['effort_by_tier']['P3']})",
           f"- **Deployment-context coverage:** {s['readiness_by_action']['1'].get('context_coverage', 0):.0f}% of "
           "risk findings have known exposure and criticality", ""]
@@ -193,20 +204,21 @@ def render_plan_md(scored: Dict[str, Any], plan: Dict[str, Any], max_locations: 
         ["Tier", "Window", "Open issues", "Effort (pw)"],
         [[t, TIER_LABEL[t], tiers[t], s["effort_by_tier"][t]] for t in TIERS])
     L += ["", "## How to use this plan", "",
-          "1. Start Phase 0 and the P0 workstreams immediately; they run in parallel.",
-          "2. Work the roadmap top-down. Each workstream lists the issues it closes, then prerequisites, exact "
-          "steps, platform snippets, verification commands, acceptance criteria and rollback.",
-          "3. Track execution in `checklist.md` or import `findings.csv` into your tracker.",
-          "4. Rehearse each rollback once in staging before the production change - an untested rollback is a "
-          "hypothesis.",
-          "5. After each workstream, re-run `python3 scripts/pqc.py all <repo>`. Fixed issues drop out and the "
-          "readiness score moves.",
-          "6. Record decisions with `pqc.py annotate` (false positive, accepted risk, owner, extra steps) so "
-          "re-runs keep them.", "",
+          "1. Start Phase 0 and the P0 workstreams immediately. They run in parallel.",
+          "2. Do the roadmap from the top to the bottom. Each workstream lists the issues that it closes. Then it "
+          "gives the prerequisites, the exact steps, the platform snippets, the verification commands, the "
+          "acceptance criteria and the rollback.",
+          "3. Track the work in `checklist.md`, or import `findings.csv` into your tracker.",
+          "4. Do each rollback one time in staging before the production change. This shows that the rollback "
+          "works.",
+          "5. After each workstream, run `python3 scripts/pqc.py all <repo>` again. The report removes the fixed "
+          "issues and the readiness score changes.",
+          "6. Record each decision with `pqc.py annotate` (false positive, accepted risk, owner, extra steps). "
+          "Then the next run keeps it.", "",
           f"> **Note:** {playbooks.VERIFY_NOTE}", ""]
 
     L += ["## Roadmap", ""] + _md_table(
-        ["Tier", "Workstream", "NSA action", "Issues", "Effort (pw)", "Owner(s)"],
+        ["Tier", "Workstream", "NSA action", "Issues", "Effort (pw)", "Owners"],
         [[w["tier"], f"[{w['title']}](#ws-{w['key']})", w["action"], len(w["issues"]), w["effort_weeks"],
           ", ".join(md_text(o) for o in w["owners"])] for w in plan["workstreams"]])
     L += ["", "## Phase 0 - Program setup", ""] + [f"- [ ] {x}" for x in plan["phase0"]] + [""]
@@ -219,8 +231,8 @@ def render_plan_md(scored: Dict[str, Any], plan: Dict[str, Any], max_locations: 
         for w in wss:
             pb = playbooks.get(w["key"])
             L += [f'<a id="ws-{w["key"]}"></a>', f"### {pb['title']}", "",
-                  f"`{w['key']}` | highest tier **{w['tier']}** | {len(w['issues'])} issue(s) | "
-                  f"~{w['effort_weeks']} person-weeks | {', '.join(md_text(o) for o in w['owners'])}", "",
+                  f"`{w['key']}` | highest tier **{w['tier']}** | {_count(len(w['issues']), 'issue')} | "
+                  f"about {w['effort_weeks']} person-weeks | {', '.join(md_text(o) for o in w['owners'])}", "",
                   pb["why"], ""]
             rows = []
             extra_steps: List[str] = []
@@ -243,7 +255,10 @@ def render_plan_md(scored: Dict[str, Any], plan: Dict[str, Any], max_locations: 
             for plat, code in _snippets(pb, w["platforms"]):
                 L += [f"*{plat}*", "", "```", code, "```", ""]
             if pb["verify"]:
-                L += ["**Verification**", "", "```bash"] + pb["verify"] + ["```", ""]
+                checks = [f"- {md_text(x)}" for x in pb["verify"] if not playbooks.is_command(x)]
+                cmds = [x for x in pb["verify"] if playbooks.is_command(x)]
+                L += ["**Verification**", ""] + checks + ([""] if checks else []) \
+                    + (["```bash"] + cmds + ["```", ""] if cmds else [])
             if pb["acceptance"]:
                 L += ["**Acceptance criteria**", ""] + [f"- [ ] {x}" for x in pb["acceptance"]] + [""]
             if pb["rollback"]:
@@ -258,8 +273,9 @@ def render_plan_md(scored: Dict[str, Any], plan: Dict[str, Any], max_locations: 
                        [[i["id"], i["tier"], md_text(i["component"]), md_text(i["title"]), i["deadline"],
                          md_text(i.get("note", ""))] for i in accepted])
     else:
-        L.append("None recorded. Use `pqc.py annotate --issue ID --triage accepted_risk --note ...` for items "
-                 "that cannot meet their deadline, then manage them under NSA action 6.")
+        L.append("The plan records no accepted risk. For an item that cannot meet its deadline, use "
+                 "`pqc.py annotate --issue ID --triage accepted_risk --note ...`. Then manage the item under NSA "
+                 "action 6.")
     L += ["", "## Appendix A - Issue register", ""]
     L += _md_table(["ID", "Tier", "Score", "Title", "Component", "Algorithm", "Status", "Owner", "Effort",
                     "Target", "Deadline", "Triage"],
@@ -268,19 +284,25 @@ def render_plan_md(scored: Dict[str, Any], plan: Dict[str, Any], max_locations: 
                      f"{i['effort_weeks']} ({i['effort_size']})", i["target_date"], i["deadline"],
                      md_text(i.get("triage", "open"))] for i in scored["issues"]])
     L += ["", "## Appendix B - Scoring model and assumptions", "",
-          "`score = 100 x Q x (0.25F + 0.20E + 0.15C + 0.20H + 0.10U + 0.10D) x confidence x regulatory`, "
-          "with floors for classically broken crypto (P0; P2 for weak hashes until triage confirms a security use), "
-          "private keys in source control (P1), primitives NSA PP-26-4956 names - curves other than P-384/P-521, "
-          "X25519, EdDSA, pairing-based (P1; P0 for their key exchange on internet/partner-facing components"
-          + (", unless recorded traffic also needs a second secret such as Web Push's auth secret"
-             if second_secret_in(scored) else "") + ") - "
-          "and RSA-2048 CAs (P1)"
-          + ("; hand-written ML-KEM / ML-DSA arithmetic is floored at P2" if handwritten_in(scored) else "")
-          + ". Test code is capped at P3. Full definitions are in `references/risk-model.md`.", "",
-          f"- CRQC planning year: {s['crqc_planning_year']} (Mosca: data secrecy + migration time vs years to CRQC)",
-          "- Effort is a planning estimate in person-weeks per issue, by fix type, scaled by the number of locations.",
-          "- Deadlines come from the selected profile. Tier targets are 90 days (P0) and 12 months (P1), never "
-          "later than the regulatory deadline.", ""]
+          "`score = 100 x Q x (0.25F + 0.20E + 0.15C + 0.20H + 0.10U + 0.10D) x confidence x regulatory`", "",
+          "Some findings have a minimum tier:", "",
+          "- Classically broken cryptography: P0. A weak hash is P2 until triage confirms a security use.",
+          "- A private key in source control: P1.",
+          "- The primitives that NSA PP-26-4956 names: P1. They are curves other than P-384 and P-521, X25519, EdDSA "
+          "and pairing-based schemes.",
+          "- Their key exchange on an internet-facing or partner-facing component: P0."
+          + (" An exception applies when the recorded traffic also needs a second secret (the Web Push auth secret)."
+             if second_secret_in(scored) else ""),
+          "- An RSA-2048 CA: P1."]
+    if handwritten_in(scored):
+        L.append("- Hand-written ML-KEM or ML-DSA arithmetic: P2.")
+    L += ["", "Test code has a maximum tier of P3. The full definitions are in `references/risk-model.md`.", "",
+          f"- The planning year for a cryptographically relevant quantum computer (CRQC) is {s['crqc_planning_year']}. "
+          "Mosca's inequality compares data secrecy plus migration time with the years to a CRQC.",
+          "- Effort is a planning estimate in person-weeks for each issue. It depends on the fix type and the number "
+          "of locations.",
+          "- Deadlines come from the selected profile. The tier targets are 90 days (P0) and 12 months (P1). A target "
+          "is never later than the regulatory deadline.", ""]
     narrative = scored.get("narrative") or {}
     if narrative.get("engineering"):
         L += ["## Analyst notes", "", md_block(narrative["engineering"]), ""]
@@ -297,7 +319,8 @@ def render_checklist_md(scored: Dict[str, Any], max_locations: int = 8) -> str:
         group = [i for i in issues if i["tier"] == t]
         if not group:
             continue
-        L += [f"## {t} - {TIER_LABEL[t]} ({len(group)} issues, ~{s['effort_by_tier'][t]} person-weeks)", ""]
+        L += [f"## {t} - {TIER_LABEL[t]} ({_count(len(group), 'issue')}, about {s['effort_by_tier'][t]} "
+              "person-weeks)", ""]
         for i in group:
             pb = playbooks.get(i["remediation"])
             locs = [_loc(f) for f in i["findings"]]
@@ -309,7 +332,8 @@ def render_checklist_md(scored: Dict[str, Any], max_locations: int = 8) -> str:
             L += [f"  - [ ] {x}" for x in pb["steps"]]
             L += [f"  - [ ] {md_text(x)}" for x in i.get("extra_steps", [])]
             if pb["verify"]:
-                L.append(f"  - [ ] Verify: `{pb['verify'][0]}`")
+                v = pb["verify"][0]
+                L.append(f"  - [ ] Verify: `{v}`" if playbooks.is_command(v) else f"  - [ ] {md_text(v)}")
             L += [f"  - [ ] Accept: {x}" for x in pb["acceptance"][:2]]
         L.append("")
     return "\n".join(L)

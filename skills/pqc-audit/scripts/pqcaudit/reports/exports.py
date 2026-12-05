@@ -78,7 +78,7 @@ def issues_csv(scored: Dict[str, Any]) -> str:
             continue
         pb = playbooks.get(i["remediation"])
         locs = "\n".join(f"- {f['path']}:{f['line']}" if f.get("line") else f"- {f['path']}" for f in i["findings"][:25])
-        desc = (f"{i['title']}\n\nWhy: " + "; ".join(i.get("rationale", [])) + f"\n\nLocations:\n{locs}"
+        desc = (f"{i['title']}\n\nWhy: " + " ".join(i.get("rationale", [])) + f"\n\nLocations:\n{locs}"
                 + (f"\n(+{len(i['findings']) - 25} more)" if len(i["findings"]) > 25 else "")
                 + "\n\nSteps:\n" + "\n".join(f"{n}. {s}" for n, s in enumerate(pb["steps"], 1))
                 + ("\n\nVerify:\n" + "\n".join(pb["verify"]) if pb["verify"] else "")
@@ -110,13 +110,14 @@ def sarif(scored: Dict[str, Any]) -> Dict[str, Any]:
                 "id": f["rule_id"], "name": re.sub(r"[^A-Za-z0-9]", "", f["rule_id"].title()),
                 "shortDescription": {"text": f["title"][:120]},
                 "fullDescription": {"text": pb["why"]},
-                "help": {"text": pb["title"] + ": " + "; ".join(pb["steps"]), "markdown": md},
+                "help": {"text": pb["title"] + ". " + " ".join(pb["steps"]), "markdown": md},
                 "properties": {"tags": ["security", "cryptography", "post-quantum", f"nsa-action-{f['nsa_action']}"],
                                "precision": {"high": "high", "medium": "medium", "low": "low"}.get(f["confidence"], "medium")},
             }
         tier = r.get("tier") or "P3"
         msg = f"{f['title']} [{f['algorithm']}{'-' + str(f['key_size']) if f.get('key_size') else ''}] - " \
-              f"{tier} ({TIER_LABEL.get(tier, '')}); {(r.get('rationale') or [''])[0]}. Playbook: {f.get('remediation')}"
+              f"{tier} ({TIER_LABEL.get(tier, '')}). {(r.get('rationale') or [''])[0].rstrip('.')}. " \
+              f"Playbook: {f.get('remediation')}"
         res = {"ruleId": f["rule_id"], "level": LEVEL.get(tier, "note"), "message": {"text": msg},
                # a URI reference: spaces, %, # and ? in repository paths must be percent-encoded
                "locations": [{"physicalLocation": {"artifactLocation": {"uri": quote(f["path"], safe="/"),
@@ -374,7 +375,7 @@ def summary_md(scored: Dict[str, Any], plan: Dict[str, Any]) -> str:
                  f"{md_text(i.get('owner') or i['owner_role'])}, target {i['target_date']}")
     L += ["", "## Decisions needed", ""] + [f"{n}. {d}" for n, d in enumerate(decisions(scored, plan), 1)]
     L += ["", "## Key dates", ""] + [f"- {m['date']}: {m['label']}" for m in s["milestones"]]
-    L += ["", "Full detail: `executive.html` / `engineering.html` / `PQC_REMEDIATION_PLAN.md`.", ""]
+    L += ["", "The full detail is in `executive.html`, `engineering.html` and `PQC_REMEDIATION_PLAN.md`.", ""]
     return "\n".join(L)
 
 

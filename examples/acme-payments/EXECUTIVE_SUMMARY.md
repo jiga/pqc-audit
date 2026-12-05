@@ -8,13 +8,17 @@
 
 ## Summary
 
-**Fictional example.** Acme Payments is an invented card-payments company. Every account, host, key and certificate in this report is synthetic, and the example is not affiliated with Amazon Web Services. The audit read one AWS account through read-only collectors, probed its TLS endpoints and scanned a small application repository. Readiness under the NIST profile is 6/100.
+**Fictional example.** Acme Payments is an invented card-payments company, and each account, host, key and certificate in this report is synthetic. The example is not affiliated with Amazon Web Services. The audit read one AWS account through read-only collectors, probed its TLS endpoints and scanned a small application repository. Readiness under the NIST profile is 6/100. Two parts are already post-quantum: the checkout load balancer, which negotiates the X25519MLKEM768 hybrid, and a pilot ML-DSA-65 key for receipt signing. Five of the nine P0 issues are in settlement, which has the most data that an attacker can record today and decrypt later.
 
-Two things are already post-quantum: the checkout load balancer negotiates the X25519MLKEM768 hybrid, and a pilot ML-DSA-65 receipt-signing key exists. There are nine P0 issues, and five of them are settlement, the largest harvest-now, decrypt-later exposure. Card data that must stay secret for seven years travels to acquiring banks over a listener without TLS 1.3, inside files whose keys are wrapped with RSA. The banks' gateways decide when that can change, so the migration takes their lead time as well as Acme's. The merchant portal and the settlement listener still accept TLS 1.0 and 1.1. On the terminal side, the gateway pins classical key-exchange groups, and the Terminal Root CA, which terminals in shops trust for about ten years, needs a post-quantum successor before the next terminal generation ships. The last P0 is a request, not a migration: ask the public CA behind checkout for its ML-DSA roadmap.
+- Approve the TLS policy changes for the merchant portal listener and the settlement listener by 2027-03-03. These listeners still accept TLS 1.0 and 1.1. Tell the merchants and the banks that still use old TLS versions.
+- Open talks with the acquiring banks by 2027-03-03 about a hybrid ML-KEM key wrap for settlement files. Card data that must stay secret for seven years goes to the banks in files, and RSA wraps the file keys.
+- Ask the banks in the same talks when their gateways will offer post-quantum key exchange. Settlement files go over a listener without TLS 1.3. The banks' gateways decide when that can change, so the migration takes their lead time and Acme's.
+- Fund an nginx build with OpenSSL 3.5 for the terminal gateway by 2027-03-03. The gateway pins classical key-exchange groups.
+- Start to plan the post-quantum terminal root with the terminal vendor by 2027-03-03. Terminals in shops trust the Terminal Root CA for about ten years. This CA needs a post-quantum successor before the next terminal generation ships.
+- Ask the public CA that issues the checkout certificate for its ML-DSA roadmap. This last P0 issue is a request, not a migration.
+- The effort for P0 and P1 is about 20 person-weeks. This number is a planning estimate.
 
-Decisions to take by 2027-03-03: approve the TLS policy changes for the portal and settlement listeners and tell the merchants and banks still on old TLS versions; fund an nginx build with OpenSSL 3.5 for the terminal gateway; open talks with the acquiring banks on a hybrid ML-KEM key wrap for settlement files and on when their gateways will offer post-quantum key exchange; start planning the post-quantum terminal root with the terminal vendor. Effort is about 20 person-weeks for P0 and P1. These are planning estimates.
-
-**What is at risk.** Symmetric encryption at AES-256 and SHA-2/SHA-3 hashing are not at risk from quantum computers. The exposure is in public-key cryptography: key exchange, where recorded traffic can be decrypted later, and long-lived signatures and trust anchors (CAs, code and firmware signing, SSH keys).
+**What is at risk.** A quantum computer does not break AES-256, SHA-2 or SHA-3. It breaks public-key cryptography. The first risk is key exchange. An attacker can record traffic today and decrypt it later. The second risk is signatures and trust anchors that stay in use for years. Examples are CA certificates, code-signing keys, firmware-signing keys and SSH keys.
 
 ## Top risks
 
@@ -31,10 +35,10 @@ Decisions to take by 2027-03-03: approve the TLS policy changes for the portal a
 
 ## Decisions needed
 
-1. Authorise change windows for the 9 P0 issue(s) in the next 90 days.
-2. Approve the programme: about 24.2 person-weeks, with owners named for each workstream and tier targets as plan dates.
-3. Commission an inventory of hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report covers code, configuration and any infrastructure scanned, not vendor equipment.
-4. Fund the post-quantum PKI (ML-DSA-capable HSM firmware, new root and issuing CA, trust-store distribution). It is the longest lead-time item.
+1. Approve change windows for the 9 P0 issues in the next 90 days.
+2. Approve the program of about 24.2 person-weeks. Name an owner for each workstream.
+3. Start an inventory of the hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. This report does not cover them.
+4. Fund the ML-DSA PKI: HSM firmware, new CAs and trust-store distribution. It has the longest lead time.
 
 ## Key dates
 
@@ -43,4 +47,4 @@ Decisions to take by 2027-03-03: approve the TLS policy changes for the portal a
 - 2030-12-31: NIST IR 8547: quantum-vulnerable public key (RSA, ECDSA, EdDSA, ECDH, DH) deprecated
 - 2035-12-31: NIST IR 8547: quantum-vulnerable public key disallowed
 
-Full detail: `executive.html` / `engineering.html` / `PQC_REMEDIATION_PLAN.md`.
+The full detail is in `executive.html`, `engineering.html` and `PQC_REMEDIATION_PLAN.md`.

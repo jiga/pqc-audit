@@ -264,9 +264,10 @@ def _md_block(text: str) -> str:
 
 # Shown in every executive output, whether or not the agent wrote its own narrative: what a reader most often
 # gets wrong about quantum risk, stated calmly.
-RISK_CONTEXT = ("Symmetric encryption at AES-256 and SHA-2/SHA-3 hashing are not at risk from quantum computers. "
-                "The exposure is in public-key cryptography: key exchange, where recorded traffic can be decrypted "
-                "later, and long-lived signatures and trust anchors (CAs, code and firmware signing, SSH keys).")
+RISK_CONTEXT = ("A quantum computer does not break AES-256, SHA-2 or SHA-3. It breaks public-key cryptography. "
+                "The first risk is key exchange. An attacker can record traffic today and decrypt it later. "
+                "The second risk is signatures and trust anchors that stay in use for years. Examples are CA "
+                "certificates, code-signing keys, firmware-signing keys and SSH keys.")
 
 
 def exec_narrative(scored: Dict[str, Any], plan: Dict[str, Any]) -> List[str]:
@@ -274,25 +275,30 @@ def exec_narrative(scored: Dict[str, Any], plan: Dict[str, Any]) -> List[str]:
     t = s["issues_by_tier"]
     prof = PROFILE_SHORT.get(scored["profile"], scored["profile"])
     comps = len(s["by_component"])
+    def verb(n: int, one: str, many: str) -> str:
+        return one if n == 1 else many
+
     paras = [
-        f"We inventoried the cryptography in <b>{_e(_target_name(scored))}</b> and assessed it against "
-        f"{_e(scored['profile_name'])}. We found {s['findings_total']} cryptographic usages. "
-        f"{s['findings_risk']} of them need action, grouped into <b>{s['issues_total']} remediation issues</b> "
-        f"across {comps} component(s)"
-        + (f", plus {s['issues_accepted']} accepted risk(s) tracked in the POA&amp;M" if s.get("issues_accepted") else "")
-        + f". Post-quantum readiness is <b>{s['readiness']:.0f}/100</b>."]
+        f"We made an inventory of the cryptography in <b>{_e(_target_name(scored))}</b> and compared it with "
+        f"{_e(scored['profile_name'])}. We found {_plural(s['findings_total'], 'cryptographic use')}. "
+        f"{s['findings_risk']} of them {verb(s['findings_risk'], 'needs', 'need')} action. The report groups them "
+        f"into <b>{_plural(s['issues_total'], 'remediation issue')}</b> in {_plural(comps, 'component')}."
+        + (f" The POA&amp;M tracks {_plural(s['issues_accepted'], 'accepted risk')}." if s.get("issues_accepted") else "")
+        + f" Post-quantum readiness is <b>{s['readiness']:.0f}/100</b>."]
     if t["P0"]:
-        paras.append(f"<b>{t['P0']} issue(s) need action within 90 days.</b> These are classically weak today "
-                     "(legacy TLS, broken hashes or key sizes, exposed private keys) or are the highest-exposure "
-                     "quantum risks. Fixing them does not depend on post-quantum tooling.")
+        paras.append(f"<b>{_plural(t['P0'], 'issue')} {verb(t['P0'], 'needs', 'need')} action within 90 days.</b> "
+                     "Some of these issues are weak against a classical attack today. Examples are legacy TLS, "
+                     "broken hashes, small keys and exposed private keys. The others have the highest quantum "
+                     "risk. The fixes do not depend on post-quantum tools.")
     if s["hndl_issues"]:
-        paras.append(f"{s['hndl_issues']} issue(s) protect data that adversaries can record now and decrypt once a "
-                     f"cryptographically relevant quantum computer exists (harvest-now-decrypt-later). With a "
-                     f"planning horizon of {s['crqc_planning_year']}, the data's required secrecy plus the "
-                     "migration time already exceeds the time remaining. These are prioritised ahead of signatures.")
+        paras.append(f"{_plural(s['hndl_issues'], 'issue')} {verb(s['hndl_issues'], 'protects', 'protect')} data "
+                     "that an attacker can record today. The attacker can decrypt that data when a quantum computer "
+                     "can break public-key cryptography. This is harvest-now-decrypt-later. The plan assumes that "
+                     f"date is {s['crqc_planning_year']}. The secrecy period of the data plus the migration time is "
+                     "longer than the time that remains. The plan puts these issues before signatures.")
     nd, nl = _next_deadline(scored)
-    paras.append(f"The full plan is about <b>{s['effort_weeks_total']} person-weeks</b> of engineering effort "
-                 f"across {len(plan['workstreams'])} workstreams. The next {prof} milestone is <b>{nd}</b>: "
+    paras.append(f"The full plan is about <b>{s['effort_weeks_total']} person-weeks</b> of engineering work "
+                 f"in {_plural(len(plan['workstreams']), 'workstream')}. The next {prof} milestone is <b>{nd}</b>: "
                  f"{_e(nl)}.")
     return paras
 
@@ -304,39 +310,44 @@ def decisions(scored: Dict[str, Any], plan: Dict[str, Any]) -> List[str]:
     open_keys = {w["key"] for w in plan["workstreams"] if len(w.get("issues", [])) > w.get("accepted", 0)}
     out = []
     if s["issues_by_tier"]["P0"]:
-        out.append(f"Authorise change windows for the {s['issues_by_tier']['P0']} P0 issue(s) in the next 90 days.")
+        out.append(f"Approve change windows for the {_plural(s['issues_by_tier']['P0'], 'P0 issue')} in the next "
+                   "90 days.")
     if s["issues_total"]:
-        out.append(f"Approve the programme: about {s['effort_weeks_total']} person-weeks, with owners named for each "
-                   "workstream and tier targets as plan dates.")
+        out.append(f"Approve the program of about {s['effort_weeks_total']} person-weeks. Name an owner for each "
+                   "workstream.")
     else:
-        out.append("No remediation programme is needed for the scanned scope. Keep the inventory current and re-run "
-                   "the audit when code, dependencies or the compliance profile change.")
+        out.append("The scanned scope needs no remediation program. Keep the inventory current. Run the audit again "
+                   "when the code, the dependencies or the compliance profile change.")
     cov = _acts(s)[1].get("context_coverage", 0)
     if cov < 80:
-        out.append(f"Have component owners confirm exposure, criticality and data-retention needs. Only {cov:.0f}% of "
-                   "risk findings have them today; the rest are scored on conservative defaults.")
+        out.append("Ask the component owners to confirm exposure, criticality and data-retention periods. Only "
+                   f"{cov:.0f}% of the risk findings have these values today. The audit scores the other findings "
+                   "with conservative defaults.")
     if not scored.get("assets"):
-        out.append("Commission an inventory of hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. "
-                   "This report covers code, configuration and any infrastructure scanned, not vendor equipment.")
+        out.append("Start an inventory of the hardware, appliances, HSMs, VPNs and SaaS that hold or use keys. "
+                   "This report does not cover them.")
     if "pki-ca" in open_keys:
-        out.append("Fund the post-quantum PKI (ML-DSA-capable HSM firmware, new root and issuing CA, "
-                   "trust-store distribution). It is the longest lead-time item.")
+        out.append("Fund the ML-DSA PKI: HSM firmware, new CAs and trust-store distribution. It has the longest "
+                   "lead time.")
     elif "cert-reissue" in open_keys:
-        out.append("Re-issue certificates at CNSA 1.0 sizes (P-384 / RSA-3072+) at each renewal as the NSS interim "
-                   "rule, with keys in an HSM or KMS, and move to ML-DSA-87 once relying parties accept it."
+        out.append("At each renewal, issue the certificate again at a CNSA 1.0 size (P-384, or RSA-3072 or larger). "
+                   "This is the NSS interim rule. Keep the keys in an HSM or a KMS. Move to ML-DSA-87 when the "
+                   "relying parties accept it."
                    if scored["profile"] == "cnsa2" else
-                   "Automate certificate issuance with short lifetimes so every certificate can be replaced by a "
-                   "renewal, and move private PKI to ML-DSA. Public CAs do not issue ML-DSA TLS certificates yet, and "
-                   "a larger classical key adds no quantum resistance.")
+                   "Automate certificate issuance and use short lifetimes. Then a renewal can replace each "
+                   "certificate. Move the private PKI to ML-DSA. Public CAs do not issue ML-DSA TLS certificates "
+                   "yet. A larger classical key gives no protection against a quantum computer.")
     if keys & {"asset-vendor", "asset-isolate", "runtime-upgrade"} or scored["profile"] in ("cnsa2", "eo14412"):
-        out.append("Add CNSA 2.0 / FIPS 203-204 requirements to procurement and renewals now "
-                   "(new NSS acquisitions must be CNSA 2.0 compliant from 2027-01-01)." if scored["profile"] == "cnsa2"
-                   else "Add FIPS 203/204 support (ML-KEM, ML-DSA, hybrid TLS key exchange) to procurement and "
-                        "renewals now." if scored["profile"] == "nist"
-                   else "Add FIPS 203/204 requirements to procurement and renewals now (EO 14412: PQC key "
-                        "establishment by 2030-12-31 for high-value and high-impact systems).")
+        out.append("Add the CNSA 2.0 requirements (FIPS 203 and FIPS 204) to procurement and renewals now. From "
+                   "2027-01-01, each new NSS acquisition must comply with CNSA 2.0." if scored["profile"] == "cnsa2"
+                   else "Add support for FIPS 203 and FIPS 204 to procurement and renewals now. That is ML-KEM, "
+                        "ML-DSA and hybrid TLS key exchange." if scored["profile"] == "nist"
+                   else "Add the FIPS 203 and FIPS 204 requirements to procurement and renewals now. EO 14412 "
+                        "requires post-quantum key establishment by 2030-12-31 for high-value and high-impact "
+                        "systems.")
     if s.get("issues_accepted"):
-        out.append(f"Review and sign the {s['issues_accepted']} accepted-risk POA&M entries.")
+        out.append(f"Review and sign the {_plural(s['issues_accepted'], 'accepted-risk entry', 'accepted-risk entries')}"
+                   " in the POA&M.")
     return out
 
 
@@ -357,7 +368,8 @@ def render_executive(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[str,
     name = _target_name(scored)
     prof = PROFILE_SHORT.get(scored["profile"], scored["profile"])
     narrative = (scored.get("narrative") or {}).get("executive")
-    paras = [_md_inline(x) for x in narrative.split("\n\n")] if narrative else exec_narrative(scored, plan)
+    # the analyst's narrative can hold a list of decisions; the engine's own text is already HTML
+    lede = _md_block(narrative) if narrative else "".join(f"<p>{p}</p>" for p in exec_narrative(scored, plan))
     top = _to_do(scored)[:10]
     acts = _acts(s)
     n_ws = len(plan["workstreams"])
@@ -368,14 +380,14 @@ def render_executive(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[str,
         [("Act now · P0", str(t["P0"]), f"+{t['P1']} more within 12 months (P1)"),
          ("Harvest-now-decrypt-later", str(s["hndl_issues"]), "issues protecting long-lived secrets"),
          ("Estimated effort", f'{s["effort_weeks_total"]:g}<small>pw</small>',
-          f"{_plural(n_ws, 'workstream')}; next milestone {nd}")])
+          f"{_plural(n_ws, 'workstream')} · next milestone {nd}")])
     B: List[str] = []
 
     dek = f"Post-quantum readiness is {s['readiness']:.0f}/100 against {_e(prof)}."
     if t["P1"]:
-        dek += f" {_plural(t['P1'], 'more issue')} fall{'s' if t['P1'] == 1 else ''} due within 12 months."
+        dek += f" {_plural(t['P1'], 'more issue')} {'is' if t['P1'] == 1 else 'are'} due within 12 months."
     B.append(_sec(1, "The bottom line", _e(_exec_headline(s)),
-                  '<div class="lede">' + "".join(f"<p>{p}</p>" for p in paras) + "</div>"
+                  '<div class="lede">' + lede + "</div>"
                   f'<aside class="risk"><div class="kicker">What is at risk</div><p>{_e(RISK_CONTEXT)}</p></aside>',
                   dek))
 
@@ -388,11 +400,10 @@ def render_executive(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[str,
                  str(acts[a]["issues"])] for a in NSA_ACTIONS]
     B.append(_sec(3, "Where we stand", f"Readiness {s['readiness']:.0f} of 100 across NSA's six actions", (
         _fig(ch["pipeline"], "NSA's six actions, in order",
-             " Rings show the share of cryptography already meeting the selected profile; the number is open issues.")
+             " Each ring shows the share of cryptography that meets the profile. The number counts the open issues.")
         + _table([("#", "num"), ("NSA action", ""), ("Ready", "num"), ("Open issues", "num")], act_rows,
                  "compact")),
-        "NSA PP-26-4956 (2026-12-02) asks organisations to inventory, assess risk, then triage and implement, in "
-        "this order. Action 1 also reflects how complete the deployment context is."))
+        "NSA PP-26-4956 (2026-12-02) asks for these six actions, in this order."))
 
     m = mosca_values(scored)
     if m["issue"] is not None:
@@ -400,26 +411,26 @@ def render_executive(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[str,
         fix, upg = hit.get("fix_type", "code"), hit["context"].get("upgradeability")
         lead = lead_fix(fix, upg)
         mig = f"a {fix} change" + ("" if lead == fix else f" in a {upg} component ({lead} lead time)")
-        msrc = (f"Values from {_e(hit['id'])} ({_e(hit['title'])}): data secrecy from the deployment context, "
-                f"migration estimate for {_e(mig)}, CRQC planning year {m['crqc']}.")
+        msrc = (f"<i>x</i> and <i>y</i> come from {_e(hit['id'])} ({_e(hit['title'])}) and its deployment context. "
+                f"<i>y</i> is the migration estimate for {_e(mig)}.")
     else:
-        msrc = ("Illustrative values: no issue in scope is harvest-now-decrypt-later exposed. Default data secrecy, "
-                f"a code-change migration estimate and CRQC planning year {m['crqc']}.")
+        msrc = ("No issue in scope has harvest-now-decrypt-later exposure, so the values are an illustration. "
+                "<i>x</i> is the default data secrecy. <i>y</i> is the estimate for a code change.")
     why = (_plural(s["hndl_issues"], "issue") + (" protects" if s["hndl_issues"] == 1 else " protect")
-           + " data that can be recorded today and decrypted later") if s["hndl_issues"] else \
-        "Recorded traffic is the first exposure; signatures and trust anchors follow"
+           + " data that an attacker can record today and decrypt later") if s["hndl_issues"] else \
+        "The first risk is recorded traffic, then signatures and trust anchors"
     B.append(_sec(4, "Why now", _e(why), (
         '<div class="explainer"><div><h3>Mosca\'s inequality</h3>'
-        "<p>If data must stay secret for <i>x</i> years and moving off classical cryptography takes <i>y</i> years, "
-        "then once <i>x</i> + <i>y</i> is more than <i>z</i>, the years left until a cryptographically relevant "
-        "quantum computer (CRQC), data sent today is already exposed: it can be recorded now and decrypted then.</p>"
+        "<p>Data must stay secret for <i>x</i> years. The migration takes <i>y</i> years. A cryptographically "
+        "relevant quantum computer (CRQC) can exist in <i>z</i> years. If <i>x</i> + <i>y</i> is more than "
+        "<i>z</i>, an attacker can record data that you send today and decrypt it later.</p>"
         f'{ch["mosca"]}<div class="src">{msrc}</div></div>'
-        "<div><h3>What a quantum computer breaks, and what it doesn't</h3>"
-        "<p>Shor's algorithm breaks the public-key schemes used for key exchange and signatures today. Symmetric "
-        "ciphers and hashes stay safe: Grover's search has to run serially, so even AES-128 holds in practice "
-        "(CNSA 2.0 still requires AES-256).</p>"
-        f'{ch["quantum"]}<div class="src">Planning assumption: CRQC by {m["crqc"]}. The date is uncertain; the '
-        "order of work is not.</div></div></div>"), pb=True))
+        "<div><h3>What a quantum computer breaks, and what it does not break</h3>"
+        "<p>Shor's algorithm breaks the public-key schemes that key exchange and signatures use today. Symmetric "
+        "ciphers and hashes stay safe. Grover's search must run serially, so AES-128 is also sufficient in "
+        "practice. CNSA 2.0 still requires AES-256.</p>"
+        f'{ch["quantum"]}<div class="src">This plan assumes a CRQC by {m["crqc"]}. The date is an estimate. The '
+        "order of the work does not depend on it.</div></div></div>"), pb=True))
 
     rows = [[str(n + 1), _badge(i["tier"]), _e(i["title"]), _e(short_component(i["component"])),
              _e((i.get("rationale") or [""])[0]), _e(i.get("owner") or i["owner_role"]), _e(i["target_date"])]
@@ -431,55 +442,58 @@ def render_executive(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[str,
                '<col style="width:13%"><col style="width:26%"><col style="width:14%"><col style="width:11%"></colgroup>'
                '<thead><tr><th></th><th>Tier</th><th>Issue</th><th>Component</th><th>Why it matters</th><th>Owner</th>'
                f'<th class="date">Target</th></tr></thead><tbody>{tr}</tbody></table>') if top else '<p class="muted">No open issues.</p>'
-    risk_head = (f"{_plural(s['issues_total'], 'open issue')}; {t['P0'] + t['P1']} due within 12 months"
+    risk_head = (f"{_plural(s['issues_total'], 'open issue')}, {t['P0'] + t['P1']} due within 12 months"
                  if s["issues_total"] else "No open issues")
     B.append(_sec(5, "Risk profile", _e(risk_head), (
         '<div class="grid2">'
         + _fig(ch["tiers"], "Open issues by priority",
-               " Accepted risks are tracked in the POA&M, not counted here.")
+               " The POA&M tracks accepted risks. This chart does not count them.")
         + _fig(ch["heatmap"], "Where the risk sits",
-               ' Exposure and criticality come from .pqc/context.json; "unknown" means not yet provided.')
+               ' Exposure and criticality come from .pqc/context.json. "unknown" means that the context gives '
+               "no value.")
         + "</div><h3>Top risks</h3>" + top_tbl),
-        "P0 = act within 90 days; P1 = within 12 months; P2 = planned before the profile deadline; P3 = backlog, "
-        "before the deadline.", pb=True))
+        "P0: act within 90 days. P1: act within 12 months. P2: plan the work before the profile deadline. "
+        "P3: backlog, complete before the deadline.", pb=True))
 
     ms_rows = [[_e(m_["date"]), _e(m_["label"])] for m_ in s["milestones"]]
     ws_rows = [[_badge(w["tier"]), _e(w["title"]), str(w["action"]), str(len(w["issues"])),
                 f'{w["effort_weeks"]:g}', _e(", ".join(w["owners"]))] for w in plan["workstreams"]]
     B.append(_sec(6, "Roadmap", f"About {s['effort_weeks_total']:g} person-weeks across {_plural(n_ws, 'workstream')}", (
-        _fig(ch["milestones"], "Regulatory milestones", f" {prof} dates; filled markers are still ahead.")
+        _fig(ch["milestones"], "Regulatory milestones", f" {prof} dates. A filled marker is a date in the future.")
         + _fig(ch["timeline"], "Remediation windows by workstream",
-               " Bars run from today to the planned completion of each workstream, coloured by tier. Vertical lines "
-               "are the regulatory milestones.")
+               " Each bar runs from today to the planned completion of a workstream. The color shows the tier. "
+               "The vertical lines are the regulatory milestones.")
         + '<div class="grid2"><div><h3>Milestones</h3>'
         + _table([("Date", "date"), ("Milestone", "")], ms_rows, "compact") + "</div>"
-        + _fig(ch["effort"], "Effort by owner", " Person-weeks, planning estimate.") + "</div>"
+        + _fig(ch["effort"], "Effort by owner", " Person-weeks. This is a planning estimate.") + "</div>"
         + "<h3>Workstreams</h3>"
         + _table([("Tier", ""), ("Workstream", ""), ("NSA action", "num"), ("Issues", "num"), ("Effort (pw)", "num"),
-                  ("Owner(s)", "")], ws_rows, "compact")),
+                  ("Owners", "")], ws_rows, "compact")),
         f"The next {_e(prof)} milestone is <b>{_e(nd)}</b>: {_e(nl)}."))
 
     B.append(_sec(7, "Method and assumptions", "How this assessment was made", (
         '<div class="back">'
-        f'<p><b>Baseline.</b> NSA PP-26-4956 and press release (2026-12-02), CNSA 2.0, EO 14412 (2026-06-22), '
-        f'NIST FIPS 203/204/205 and NIST IR 8547, as of {_e(scored["baseline_as_of"])}. '
-        f'Profile: {_e(scored["profile_name"])}.</p>'
-        '<p><b>Method.</b> Static analysis of source code, dependencies, configuration, infrastructure-as-code '
-        'and key material, plus any live infrastructure collectors that were run. Each finding is scored 0-100 '
-        'from algorithm status, cryptographic function, exposure, business criticality, harvest-now-decrypt-later '
-        'pressure (Mosca), migration difficulty and deadline proximity. Classically broken protocols, ciphers, '
-        'key exchange and signatures are floored at P0; weak hashes with an unconfirmed security use at P2. '
-        'Primitives NSA PP-26-4956 names for inventory (curves other than P-384/P-521, X25519, EdDSA, '
-        'pairing-based) are treated as at risk now: P1, or P0 for their key exchange on internet- or '
-        'partner-facing components'
-        + (', unless recorded traffic also needs a secret the recorder never sees (Web Push\'s auth secret)'
-           if second_secret_in(scored) else '') + '.'
-        + (' Hand-written ML-KEM / ML-DSA arithmetic (not a vetted library) is floored at P2.'
-           if handwritten_in(scored) else '') + '</p>'
-        f'<p><b>Assumptions.</b> CRQC planning year {s["crqc_planning_year"]}. Effort is a planning estimate in '
-        'person-weeks. Static detection can produce false positives; the engineering report shows triage '
-        'status for each finding.</p>'
-        '<p>Engineering detail, exact remediation steps and verification commands are in '
+        '<p><b>Baseline.</b> The baseline is NSA PP-26-4956 and its press release (2026-12-02), CNSA 2.0 and '
+        'EO 14412 (2026-06-22). It also includes NIST FIPS 203, 204 and 205 and NIST IR 8547. The baseline date is '
+        f'{_e(scored["baseline_as_of"])}. The profile is {_e(scored["profile_name"])}.</p>'
+        '<p><b>Method.</b> The audit does a static analysis of source code, dependencies, configuration, '
+        'infrastructure-as-code and key material. It also uses the results of each live infrastructure collector '
+        'that ran. Each finding gets a score from 0 to 100. The score comes from seven factors: algorithm status, '
+        'cryptographic function, exposure, business criticality, harvest-now-decrypt-later pressure (Mosca), '
+        'migration difficulty and deadline proximity.</p>'
+        '<p><b>Minimum tiers.</b> A protocol, cipher, key exchange or signature that a classical attack breaks '
+        'has a minimum tier of P0. A weak hash without a confirmed security use has a minimum tier of P2.'
+        + (' Hand-written ML-KEM or ML-DSA arithmetic (code that is not from a vetted library) has a minimum tier '
+           'of P2.' if handwritten_in(scored) else '') + '</p>'
+        '<p><b>Primitives that NSA names.</b> NSA PP-26-4956 names some primitives for inventory: curves other '
+        'than P-384 and P-521, X25519, EdDSA and pairing-based schemes. The audit treats them as a risk today. Their '
+        'tier is P1. Their key exchange on an internet-facing or partner-facing component is P0.'
+        + (' An exception applies when the recorded traffic also needs a secret that the attacker never sees '
+           '(the Web Push auth secret).' if second_secret_in(scored) else '') + '</p>'
+        f'<p><b>Assumptions.</b> The CRQC planning year is {s["crqc_planning_year"]}. Effort is a planning estimate '
+        'in person-weeks. Static detection can give false positives. The engineering report shows the triage '
+        'status of each finding.</p>'
+        '<p>The engineering detail, the exact remediation steps and the verification commands are in '
         '<code>engineering.html</code> and <code>PQC_REMEDIATION_PLAN.md</code>.</p></div>')))
     B.append(_footer(f"Generated by pqc-audit {_e(TOOL_VERSION)} on {_e(scored['generated'])}. Target: "
                      f"<code>{_e(scored['target'])}</code>"))
@@ -521,7 +535,10 @@ def _issue_block(i: Dict[str, Any], print_mode: bool, max_findings: int = 40) ->
              + "".join(f"<li>{_e(x)}</li>" for x in i.get("extra_steps", [])) + "</ul>") if i.get("extra_steps") else ""
     snips = "".join(f'<div class="small muted">{_e(p)}</div><pre>{_e(code)}</pre>'
                     for p, code in _snippets(pb, platforms, limit=3))
-    verify = ("<p class=\"small\"><b>Verify</b></p><pre>" + _e("\n".join(pb["verify"])) + "</pre>") if pb["verify"] else ""
+    cmds = [x for x in pb["verify"] if playbooks.is_command(x)]
+    checks = "".join(f"<li>{_e(x)}</li>" for x in pb["verify"] if not playbooks.is_command(x))
+    verify = (("<p class=\"small\"><b>Verify</b></p>" + (f"<ul class=\"small\">{checks}</ul>" if checks else "")
+               + (f"<pre>{_e(chr(10).join(cmds))}</pre>" if cmds else "")) if pb["verify"] else "")
     note = f'<p class="callout small">{_e(i["note"])}</p>' if i.get("note") else ""
     body = (facts + note + why + factors + "<h3>Locations</h3>" + locs
             + f'<h3>Remediation - {_e(pb["title"])} <span class="pill">{_e(i["remediation"])}</span></h3>'
@@ -541,16 +558,16 @@ def render_engineering(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[st
     n_infra = sum(1 for src in scored.get("sources", []) if src.get("kind") == "infra")
     st_probe = [src.get("stats") or {} for src in scored.get("sources", []) if src.get("kind") == "probe"]
     n_ep = sum(x.get("tls_ok", 0) + x.get("ssh_ok", 0) for x in st_probe)
-    cov_note = f"files scanned; {s['findings_test']} findings in test code"
+    cov_note = f"files scanned · {_plural(s['findings_test'], 'finding')} in test code"
     if n_infra or n_ep:
-        cov_note = f"files scanned, {n_infra} infra collector{'s' if n_infra != 1 else ''}, {n_ep} endpoints probed"
+        cov_note = f"files scanned, {_plural(n_infra, 'infra collector')}, {_plural(n_ep, 'endpoint')} probed"
     cover = _cover(
         scored, "Engineering report",
         f"Assessed against {_e(scored['profile_name'])}, as of {_e(scored['as_of'])}.",
         f"Target <code>{_e(scored['target'])}</code>",
         [("Open issues", str(s["issues_total"]), f"P0 {t['P0']} · P1 {t['P1']} · P2 {t['P2']} · P3 {t['P3']}"),
          ("Findings needing action", str(s["findings_risk"]),
-          f"of {s['findings_total']} total; {s['findings_pq_safe']} already PQ-safe"),
+          f"of {s['findings_total']} total · {s['findings_pq_safe']} already post-quantum"),
          ("Coverage", str(files), cov_note)])
     B: List[str] = []
     notes = (scored.get("narrative") or {}).get("engineering")
@@ -560,16 +577,18 @@ def render_engineering(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[st
                      f"{_plural(len(s['by_component']), 'component')}"),
                   (f'<h3>Scope, method and caveats</h3><div class="notes">{_md_block(notes)}</div>' if notes else "")
                   + _fig(ch["migration"], "Migration map",
-                         " Each ribbon is a set of issues: the algorithm found on the left, the workstream that "
-                         "replaces it on the right. Thickness is the number of issues."),
+                         " Each ribbon is a set of issues. The left side shows the algorithm that the audit found. "
+                         "The right side shows the workstream that replaces it. The thickness shows the number of "
+                         "issues."),
                   _e(playbooks.VERIFY_NOTE)))
     B.append(_sec(2, "Where the findings are",
-                  _e(f"{_plural(len(left_n), 'algorithm group')} feed {_plural(len(right_n), 'workstream')}"),
+                  _e(f"{_plural(len(left_n), 'algorithm group')} {'goes' if len(left_n) == 1 else 'go'} to "
+                     f"{_plural(len(right_n), 'workstream')}"),
                   '<div class="grid2">'
-                  + _fig(ch["components"], "Issues by component", " Stacked by tier.")
-                  + _fig(ch["algorithms"], "By algorithm", " Findings needing action.")
-                  + _fig(ch["categories"], "By category", " Findings needing action.")
-                  + _fig(ch["actions"], "Readiness by NSA action", " Share of usages meeting the profile.")
+                  + _fig(ch["components"], "Issues by component", " Each bar is stacked by tier.")
+                  + _fig(ch["algorithms"], "By algorithm", " Findings that need action.")
+                  + _fig(ch["categories"], "By category", " Findings that need action.")
+                  + _fig(ch["actions"], "Readiness by NSA action", " Share of uses that meet the profile.")
                   + "</div>"))
     ws_rows = [[_badge(w["tier"]), f'<code class="key">{_e(w["key"])}</code>', _e(w["title"]), str(w["action"]),
                 str(len(w["issues"])), f'{w["effort_weeks"]:g}', _e(", ".join(w["platforms"]))]
@@ -579,7 +598,7 @@ def render_engineering(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[st
                      f"{s['effort_weeks_total']:g} person-weeks"),
                   _table([("Tier", ""), ("Playbook", ""), ("Workstream", ""), ("Action", "num"), ("Issues", "num"),
                           ("pw", "num"), ("Platforms", "")], ws_rows, "compact"),
-                  "Step-by-step instructions, checklists, acceptance criteria and rollback for each workstream are in "
+                  "The instructions, checklists, acceptance criteria and rollback for each workstream are in "
                   "<code>PQC_REMEDIATION_PLAN.md</code> and <code>checklist.md</code>."))
     reg: List[str] = []
     if not print_mode:
@@ -590,8 +609,8 @@ def render_engineering(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[st
                    f'<button id="collapse" type="button">Collapse all</button></div>')
     reg.append("".join(_issue_block(i, print_mode) for i in active) or '<p class="muted">No open issues.</p>')
     B.append(_sec(4, "Issue register", _e(f"{_plural(len(active), 'issue')}, most urgent first"), "".join(reg),
-                  "Each issue groups the findings of one rule, algorithm and component, with its locations, the "
-                  "playbook steps and how to verify the fix.", pb=True))
+                  "Each issue groups the findings of one rule, one algorithm and one component. It gives the "
+                  "locations, the playbook steps and the verification of the fix.", pb=True))
 
     n = 5
     safe = [f for f in findings if f["status"] == PQ_SAFE]
@@ -629,31 +648,36 @@ def render_engineering(scored: Dict[str, Any], plan: Dict[str, Any], ch: Dict[st
     B.append(_sec(n, "Appendix", "Scan coverage", (
         _table([("Source", ""), ("Target", ""), ("Findings", "num"), ("Inspected", ""), ("Errors", "num"),
                 ("Date", "date")], src_rows, "compact")
-        + (('<p class="small"><b>Collector errors and notes</b> (missing permissions or services show up here; '
-            'the affected resources were not assessed):</p><ul class="small tight">' + "".join(src_errs) + "</ul>")
+        + (('<p class="small"><b>Collector errors and notes.</b> A missing permission or a missing service shows '
+            'here. The audit did not assess the affected resources.</p><ul class="small tight">'
+            + "".join(src_errs) + "</ul>")
            if src_errs else "")
-        + '<p class="src">Excluded by default: VCS metadata, dependency/vendor directories, build output, '
-          'minified bundles and files over the size limit. Use <code>--include-vendored</code> to scan vendored '
-          'code.</p>')))
+        + '<p class="src">The scan excludes these by default: VCS metadata, dependency and vendor directories, '
+          'build output, minified bundles and files over the size limit. Use <code>--include-vendored</code> to '
+          'scan vendored code.</p>')))
     B.append(_sec(n + 1, "Appendix", "Scoring model", (
         '<div class="back">'
         '<p><code>score = 100 x Q x (0.25F + 0.20E + 0.15C + 0.20H + 0.10U + 0.10D) x confidence x regulatory</code></p>'
-        '<p>Q: status severity (broken/quantum-vulnerable 1.0, unknown 0.7, pre-standard 0.6, PQ-not-CNSA 0.35, '
-        'below-CNSA symmetric 0.2). F: function (key establishment, transport and firmware signing 1.0 ... '
-        'integrity 0.3). E / C: exposure and business criticality from context. H: harvest-now-decrypt-later / '
-        'forge-later pressure (Mosca: secrecy or lifetime + migration vs years to '
-        f'{s["crqc_planning_year"]}). U: migration difficulty (config 0.2 ... hardware 1.0). D: proximity of the '
-        'profile deadline.</p>'
-        '<p>Floors: classically broken (high confidence, not integrity-only, or triaged confirmed) = 82 (P0); other '
-        'classically broken = 40 (P2) until triaged; private key in source '
-        'control = 75 (P1); primitives named by NSA PP-26-4956 (curves other than P-384/P-521, X25519, EdDSA, '
-        'pairing-based) = 60 (P1), 82 (P0) for their key exchange on internet/partner-facing components'
-        + (' unless recorded traffic also needs a second secret (Web Push\'s auth secret: half the H pressure, '
-           'not harvest-now-decrypt-later exposed)' if second_secret_in(scored) else '') + ', 40 (P2) '
-        'at low confidence; RSA-2048 CA = 60 (P1)'
-        + ('; hand-written ML-KEM / ML-DSA = 40 (P2)' if handwritten_in(scored) else '')
-        + '. Test code is capped at P3. '
-        'Tiers: P0 >= 80, P1 >= 60, P2 >= 40.</p></div>')))
+        '<p><b>Factors.</b> Q is the status severity (broken or quantum-vulnerable 1.0, unknown 0.7, pre-standard '
+        '0.6, post-quantum but not CNSA 0.35, symmetric below CNSA 0.2). F is the cryptographic function, from 1.0 '
+        '(key establishment, transport, firmware signing) to 0.3 (integrity). E and C are the exposure and the '
+        'business criticality from the context.</p>'
+        '<p>H is the pressure from harvest-now-decrypt-later or forge-later (Mosca). It compares secrecy or '
+        f'lifetime plus migration with the years to {s["crqc_planning_year"]}. U is the migration difficulty, from '
+        '0.2 (configuration) to 1.0 (hardware). D is the proximity of the profile deadline.</p>'
+        '<p><b>Minimum scores.</b> A classically broken finding has a minimum of 82 (P0) if it has high confidence '
+        'and is not integrity-only, or if its triage is confirmed. Other classically broken findings have a minimum '
+        'of 40 (P2) until triage. A private key in source control has a minimum of 75 (P1). An RSA-2048 CA has a '
+        'minimum of 60 (P1).</p>'
+        '<p>The primitives that NSA PP-26-4956 names have a minimum of 60 (P1). They are curves other than P-384 '
+        'and P-521, X25519, EdDSA and pairing-based schemes. Their key exchange on an internet-facing or '
+        'partner-facing component has a minimum of 82 (P0).'
+        + (' If the recorded traffic also needs a second secret (the Web Push auth secret), the H pressure is half '
+           'and the finding has no harvest-now-decrypt-later exposure.' if second_secret_in(scored) else '')
+        + ' At low confidence the minimum is 40 (P2).'
+        + (' Hand-written ML-KEM or ML-DSA has a minimum of 40 (P2).' if handwritten_in(scored) else '')
+        + '</p><p>Test code has a maximum tier of P3. The tiers are P0 from 80, P1 from 60 and P2 from 40.</p>'
+        '</div>')))
     B.append(_footer(f"Generated by pqc-audit {_e(TOOL_VERSION)} on {_e(scored['generated'])}."))
     return _page(f"PQC readiness - {name} - engineering report", "".join(B), print_mode, cover,
                  f"pqc-audit · {name} · Engineering report")

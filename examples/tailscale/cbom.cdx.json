@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:dc5dc81a-fe37-5e60-9bd6-d16f889cb80e",
+  "serialNumber": "urn:uuid:9fe6e135-f554-575f-9b37-02dd128d54fd",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -10,7 +10,7 @@
         {
           "type": "application",
           "name": "pqc-audit",
-          "version": "1.1.0"
+          "version": "1.2.0"
         }
       ]
     },
@@ -59,22 +59,22 @@
           {
             "location": "Dockerfile",
             "line": 46,
-            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the default). The mapping is approxima"
           },
           {
             "location": "Dockerfile",
             "line": 98,
-            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the default). The mapping is approxima"
           },
           {
             "location": "Dockerfile.base",
             "line": 4,
-            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM/ML-DSA/SLH-DSA and hybrid TLS groups (X25519MLKEM768 default) - approximate mapping; verify with"
+            "additionalContext": "IMAGE-OPENSSL-PQ-CAPABLE: OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA and hybrid TLS groups (X25519MLKEM768 is the default). The mapping is approxima"
           },
           {
             "location": "go.mod",
             "line": 215,
-            "additionalContext": "DEP-PQ-LIB: CIRCL PQ primitives"
+            "additionalContext": "DEP-PQ-LIB: CIRCL post-quantum primitives"
           },
           {
             "location": "go.mod",
@@ -84,7 +84,7 @@
           {
             "location": "client/web/package.json",
             "line": 6,
-            "additionalContext": "RUNTIME-PQ-CAPABLE: Node.js 24 line ships OpenSSL 3.5 (ML-KEM/ML-DSA, hybrid TLS groups) - check exact minor"
+            "additionalContext": "RUNTIME-PQ-CAPABLE: The Node.js 24 line ships OpenSSL 3.5 (ML-KEM, ML-DSA, hybrid TLS groups). Check the exact minor version"
           }
         ]
       },
@@ -938,7 +938,7 @@
           {
             "location": "cmd/k8s-operator/e2e/certs/letsencrypt-stg-root-x1.pem",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=(STAGING) Pretend Pear X1; issuer=(STAGING) Pretend Pear X1; key=RSA-4096; sig=sha256WithRSA; expires=2035-06-04; CA"
+            "additionalContext": "CERT-CA-KEY: CN=(STAGING) Pretend Pear X1, issuer=(STAGING) Pretend Pear X1, key=RSA-4096, sig=sha256WithRSA, expires=2035-06-04, CA"
           }
         ]
       },
@@ -1057,7 +1057,7 @@
           {
             "location": "cmd/k8s-operator/e2e/certs/pebble.minica.crt",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=minica root ca 24e2db; issuer=minica root ca 24e2db; key=RSA-2048; sig=sha256WithRSA; expires=2117-12-06; CA"
+            "additionalContext": "CERT-CA-KEY: CN=minica root ca 24e2db, issuer=minica root ca 24e2db, key=RSA-2048, sig=sha256WithRSA, expires=2117-12-06, CA"
           }
         ]
       },
@@ -1492,7 +1492,7 @@
           {
             "location": "control/controlhttp/http_test.go",
             "line": 517,
-            "additionalContext": "CERT-CA-KEY: CN=(no CN); issuer=(no CN); key=ECDSA P-256; sig=ecdsa-with-SHA256; expires=2018-10-20 (EXPIRED); CA"
+            "additionalContext": "CERT-CA-KEY: CN=(no CN), issuer=(no CN), key=ECDSA P-256, sig=ecdsa-with-SHA256, expires=2018-10-20 (EXPIRED), CA"
           }
         ]
       },
@@ -1640,12 +1640,12 @@
           {
             "location": "feature/acme/testdata/example.com.pem",
             "line": 1,
-            "additionalContext": "CERT-KEY: CN=(no CN); issuer=mkcert fromberger@stardust.local (Michael J. Fromberger); key=RSA-2048; sig=sha256WithRSA; expires=20"
+            "additionalContext": "CERT-KEY: CN=(no CN), issuer=mkcert fromberger@stardust.local (Michael J. Fromberger), key=RSA-2048, sig=sha256WithRSA, expires=20"
           },
           {
             "location": "ipn/ipnlocal/testdata/example.com.pem",
             "line": 1,
-            "additionalContext": "CERT-KEY: CN=(no CN); issuer=mkcert fromberger@stardust.local (Michael J. Fromberger); key=RSA-2048; sig=sha256WithRSA; expires=20"
+            "additionalContext": "CERT-KEY: CN=(no CN), issuer=mkcert fromberger@stardust.local (Michael J. Fromberger), key=RSA-2048, sig=sha256WithRSA, expires=20"
           }
         ]
       },
@@ -1746,17 +1746,17 @@
           {
             "location": "feature/acme/testdata/rootCA.pem",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=mkcert fromberger@stardust.local (Michael J. Fromberger); issuer=mkcert fromberger@stardust.local (Michael J. Fromber"
+            "additionalContext": "CERT-CA-KEY: CN=mkcert fromberger@stardust.local (Michael J. Fromberger), issuer=mkcert fromberger@stardust.local (Michael J. Fromber"
           },
           {
             "location": "ipn/ipnlocal/testdata/rootCA.pem",
             "line": 1,
-            "additionalContext": "CERT-CA-KEY: CN=mkcert fromberger@stardust.local (Michael J. Fromberger); issuer=mkcert fromberger@stardust.local (Michael J. Fromber"
+            "additionalContext": "CERT-CA-KEY: CN=mkcert fromberger@stardust.local (Michael J. Fromberger), issuer=mkcert fromberger@stardust.local (Michael J. Fromber"
           },
           {
             "location": "kube/kubeclient/client_test.go",
             "line": 198,
-            "additionalContext": "CERT-CA-KEY: CN=mkcert fromberger@stardust.local (Michael J. Fromberger); issuer=mkcert fromberger@stardust.local (Michael J. Fromber"
+            "additionalContext": "CERT-CA-KEY: CN=mkcert fromberger@stardust.local (Michael J. Fromberger), issuer=mkcert fromberger@stardust.local (Michael J. Fromber"
           }
         ]
       },
@@ -1860,7 +1860,7 @@
           {
             "location": "net/bakedroots/bakedroots.go",
             "line": 92,
-            "additionalContext": "CERT-CA-KEY: CN=ISRG Root X1; issuer=ISRG Root X1; key=RSA-4096; sig=sha256WithRSA; expires=2035-06-04; CA"
+            "additionalContext": "CERT-CA-KEY: CN=ISRG Root X1, issuer=ISRG Root X1, key=RSA-4096, sig=sha256WithRSA, expires=2035-06-04, CA"
           }
         ]
       },
@@ -1979,7 +1979,7 @@
           {
             "location": "net/bakedroots/bakedroots.go",
             "line": 131,
-            "additionalContext": "CERT-CA-KEY: CN=ISRG Root X2; issuer=ISRG Root X2; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2040-09-17; CA"
+            "additionalContext": "CERT-CA-KEY: CN=ISRG Root X2, issuer=ISRG Root X2, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2040-09-17, CA"
           }
         ]
       },
@@ -2038,7 +2038,7 @@
           {
             "location": "net/bakedroots/bakedroots.go",
             "line": 154,
-            "additionalContext": "CERT-CA-KEY: CN=Root YE; issuer=Root YE; key=ECDSA P-384; sig=ecdsa-with-SHA384; expires=2045-09-02; CA"
+            "additionalContext": "CERT-CA-KEY: CN=Root YE, issuer=Root YE, key=ECDSA P-384, sig=ecdsa-with-SHA384, expires=2045-09-02, CA"
           }
         ]
       },
@@ -2097,7 +2097,7 @@
           {
             "location": "net/bakedroots/bakedroots.go",
             "line": 175,
-            "additionalContext": "CERT-CA-KEY: CN=Root YR; issuer=Root YR; key=RSA-4096; sig=sha256WithRSA; expires=2045-09-02; CA"
+            "additionalContext": "CERT-CA-KEY: CN=Root YR, issuer=Root YR, key=RSA-4096, sig=sha256WithRSA, expires=2045-09-02, CA"
           }
         ]
       },
@@ -2156,7 +2156,7 @@
           {
             "location": "net/tlsdial/blockblame/blockblame_test.go",
             "line": 13,
-            "additionalContext": "CERT-KEY: CN=controlplane.tailscale.com; issuer=E6; key=ECDSA P-256; sig=ecdsa-with-SHA384; expires=2025-01-10 (EXPIRED)"
+            "additionalContext": "CERT-KEY: CN=controlplane.tailscale.com, issuer=E6, key=ECDSA P-256, sig=ecdsa-with-SHA384, expires=2025-01-10 (EXPIRED)"
           }
         ]
       },
@@ -2643,7 +2643,7 @@
           {
             "location": "tempfork/acme/acme_test.go",
             "line": 564,
-            "additionalContext": "CERT-KEY: CN=(no CN); issuer=mkcert cpalmer@pumpkin.local (Chris Palmer); key=RSA-2048; sig=sha256WithRSA; expires=2025-10-12 (EXP"
+            "additionalContext": "CERT-KEY: CN=(no CN), issuer=mkcert cpalmer@pumpkin.local (Chris Palmer), key=RSA-2048, sig=sha256WithRSA, expires=2025-10-12 (EXP"
           }
         ]
       },

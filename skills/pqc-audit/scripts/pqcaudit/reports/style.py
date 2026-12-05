@@ -86,6 +86,8 @@ b, strong { font-weight: 650; }
 .lede { font: 400 17.5px/1.68 var(--serif); columns: 2 320px; column-gap: 44px; column-rule: 1px solid var(--rule);
   hyphens: auto; }
 .lede p { margin: 0 0 12px; text-align: left; }
+.lede ul { margin: 0 0 12px; padding-left: 20px; clear: left; }
+.lede li { margin: 0 0 6px; break-inside: avoid; }
 .lede p:first-child::first-letter { float: left; font: 700 72px/0.8 var(--serif); margin: 7px 10px 0 0;
   color: var(--teal); }
 .lede b { font-family: var(--sans); font-size: .92em; }
