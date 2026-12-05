@@ -221,15 +221,15 @@ The triage, the owners, the extra steps and the narratives are in `<repo>/.pqc/`
 
 ### Scan accuracy and limits
 
-- Directories named `_tests` and .NET project directories such as `Wallet.Tests` count as test paths.
-  Their findings remain in the inventory. By default, test-only issues stay at P3 and do not reduce production readiness.
-- The scanner compares code findings in `lib.esm` and `lib.commonjs` with one matching source file under `src` or `src.ts`.
-  It removes repeated findings only when their evidence, risk fields and occurrence counts match.
-  It keeps unmatched calls, extra occurrences and key material in output files.
-  It also keeps output when the source match is absent, ambiguous, excluded or unreadable.
-  The inventory records the removed count in `stats.compiled_js_duplicates` when that count is nonzero.
-- Recognized C declarations and definitions do not count as API calls. Calls inside function bodies still count.
-  The scanner uses syntax heuristics. It does not compile code or expand macros.
+- Directories named `_tests` and .NET project directories such as `Wallet.Tests` count as test paths. Their findings
+  remain in the inventory. By default, test-only issues stay at P3 and do not reduce production readiness.
+- The scanner compares code findings in `lib.esm` and `lib.commonjs` with one matching source file under `src` or
+  `src.ts`. It removes repeated findings only when their evidence, risk fields and occurrence counts match. It keeps
+  unmatched calls, extra occurrences and key material in output files. It also keeps output when the source match is
+  absent, ambiguous, excluded or unreadable. The inventory records the removed count in `stats.compiled_js_duplicates`
+  when that count is nonzero.
+- Recognized C declarations and definitions do not count as API calls. Calls inside function bodies still count. The
+  scanner uses syntax heuristics. It does not compile code or expand macros.
 
 ## Safety
 - **Read-only.** The audit never changes code, configuration or cloud resources.
