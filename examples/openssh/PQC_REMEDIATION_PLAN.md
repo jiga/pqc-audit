@@ -7,10 +7,10 @@
 
 ## Summary
 
-- **PQC readiness:** 14/100 under NIST PQC
+- **PQC readiness:** 15/100 under NIST PQC
 - **Open issues:** 42 (P0 6, P1 17, P2 1, P3 18). 8 issues have harvest-now-decrypt-later exposure.
-- **Findings:** 359 total, 290 need action, 56 already post-quantum, 0 informational
-- **Estimated effort:** 30.9 person-weeks (P0 6.4, P1 16.6, P2 1.0, P3 6.9)
+- **Findings:** 350 total, 281 need action, 56 already post-quantum, 0 informational
+- **Estimated effort:** 30.7 person-weeks (P0 6.3, P1 16.5, P2 1.0, P3 6.9)
 - **Deployment-context coverage:** 100% of risk findings have known exposure and criticality
 
 ### Key dates
@@ -26,8 +26,8 @@
 
 | Tier | Window | Open issues | Effort (pw) |
 |---|---|---|---|
-| P0 | Act now (0-90 days) | 6 | 6.4 |
-| P1 | Next 12 months | 17 | 16.6 |
+| P0 | Act now (0-90 days) | 6 | 6.3 |
+| P1 | Next 12 months | 17 | 16.5 |
 | P2 | Plan before the deadline | 1 | 1.0 |
 | P3 | Backlog, before the deadline | 18 | 6.9 |
 
@@ -47,9 +47,9 @@
 | Tier | Workstream | NSA action | Issues | Effort (pw) | Owners |
 |---|---|---|---|---|---|
 | P0 | [SSH: post-quantum key exchange first, remove SHA-1 / small-DH KEX](#ws-ssh-kex) | 2 | 8 | 5.6 | Infrastructure / SRE, OpenSSH developers (key exchange) |
-| P0 | [Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)](#ws-kex-code) | 5 | 4 | 4.2 | OpenSSH developers (key exchange) |
+| P0 | [Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)](#ws-kex-code) | 5 | 4 | 4.1 | OpenSSH developers (key exchange) |
 | P1 | [Release, artifact and OpenPGP keys: hardware custody now, ML-DSA / LMS signatures next](#ws-release-signing) | 4 | 1 | 0.5 | OpenSSH developers (commit signing) |
-| P1 | [Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)](#ws-sig-code) | 5 | 16 | 14.9 | Application engineering, OpenSSH developers (FIDO support) / authenticator vendors, OpenSSH developers (PKCS#11) / token and HSM vendors, OpenSSH developers (key exchange), OpenSSH developers (keys and authentication) |
+| P1 | [Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)](#ws-sig-code) | 5 | 16 | 14.8 | Application engineering, OpenSSH developers (FIDO support) / authenticator vendors, OpenSSH developers (PKCS#11) / token and HSM vendors, OpenSSH developers (key exchange), OpenSSH developers (keys and authentication) |
 | P1 | [SSH user keys: rotate weak keys, move to ML-DSA keys and an SSH CA](#ws-ssh-keys) | 5 | 7 | 3.4 | Infrastructure / IAM, OpenSSH developers (commit signing) |
 | P2 | [Replace MD5 / SHA-1 (and SHA-256 under CNSA 2.0) in security uses](#ws-weak-hash) | 5 | 1 | 0.0 | OpenSSH developers (keys and authentication) |
 | P3 | [Remove private keys from source control, rotate, and purge history](#ws-private-key-in-repo) | 4 | 5 | 2.0 | OpenSSH developers (regression tests) |
@@ -259,7 +259,7 @@ References: NSA PP-26-4956 action 4
 <a id="ws-kex-code"></a>
 ### Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)
 
-`kex-code` | highest tier **P0** | 4 issues | about 4.2 person-weeks | OpenSSH developers (key exchange)
+`kex-code` | highest tier **P0** | 4 issues | about 4.1 person-weeks | OpenSSH developers (key exchange)
 
 RSA key transport and (EC)DH key exchange in application code are exposed to harvest-now-decrypt-later. An attacker records the data today and decrypts it later with a quantum computer. Prefer a standard protocol (TLS 1.3 with post-quantum groups, HPKE with ML-KEM) to a custom use of a KEM.
 
@@ -267,9 +267,9 @@ RSA key transport and (EC)DH key exchange in application code are exposed to har
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-66392E | P0 | 85.0 | key-exchange | X25519 | `kexc25519.c:55`, `kexc25519.c:66`, `smult_curve25519_ref.c:9`, `smult_curve25519_ref.c:247` | 2027-03-03 | confirmed |
 | PQC-75AD27 | P0 | 84.0 | key-exchange | ECDH | `kexecdh.c:53`, `kexecdh.c:57`, `kexecdh.c:99`, `kexecdh.c:103` | 2027-03-03 | confirmed |
 | PQC-8FC5F2 | P0 | 84.0 | key-exchange | DH | `dh.c:303`, `dh.c:317`, `dh.c:341`, `kexdh.c:97` | 2027-03-03 | confirmed |
+| PQC-66392E | P0 | 83.5 | key-exchange | X25519 | `kexc25519.c:55`, `kexc25519.c:66` | 2027-03-03 | confirmed |
 | PQC-A627BE | P0 | 81.0 | key-exchange | ECDH | `kexecdh.c:173` | 2027-03-03 | confirmed |
 
 **Prerequisites**
@@ -334,7 +334,7 @@ References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; RFC 9958 sections 9 and 15.
 <a id="ws-sig-code"></a>
 ### Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)
 
-`sig-code` | highest tier **P1** | 16 issues | about 14.9 person-weeks | Application engineering, OpenSSH developers (FIDO support) / authenticator vendors, OpenSSH developers (PKCS#11) / token and HSM vendors, OpenSSH developers (key exchange), OpenSSH developers (keys and authentication)
+`sig-code` | highest tier **P1** | 16 issues | about 14.8 person-weeks | Application engineering, OpenSSH developers (FIDO support) / authenticator vendors, OpenSSH developers (PKCS#11) / token and HSM vendors, OpenSSH developers (key exchange), OpenSSH developers (keys and authentication)
 
 After a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority.
 
@@ -342,9 +342,9 @@ After a cryptographically relevant quantum computer (CRQC) exists, an attacker c
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-89BCE4 | P1 | 72.1 | host-and-user-keys | EdDSA | `ed25519-openssl.c:46`, `ed25519-openssl.c:99`, `ed25519-openssl.c:131`, `ed25519-openssl.c:177`, `ed25519.c:4487` (+7 more) | 2027-12-03 | confirmed |
 | PQC-ED2BB2 | P1 | 71.0 | host-and-user-keys | EdDSA | `ed25519-openssl.c:53`, `ed25519-openssl.c:106`, `ed25519-openssl.c:141`, `ed25519-openssl.c:191`, `sshkey.c:3379` (+1 more) | 2027-12-03 | confirmed |
 | PQC-D90C5F | P1 | 70.4 | fido-security-keys | ECDSA | `sk-usbhid.c:609`, `ssh-sk.c:212` | 2027-12-03 | confirmed |
+| PQC-89BCE4 | P1 | 70.1 | host-and-user-keys | EdDSA | `ed25519.c:4513`, `ssh-ed25519.c:88`, `ssh-ed25519.c:167`, `ssh-ed25519.c:259` | 2027-12-03 | confirmed |
 | PQC-A0E5AC | P1 | 70.1 | host-and-user-keys | RSA | `ssh-keygen.c:575`, `ssh-rsa.c:166`, `ssh-rsa.c:202`, `ssh-rsa.c:252` | 2027-12-03 | confirmed |
 | PQC-01207C | P1 | 69.5 | host-and-user-keys | RSA | `ssh-keygen.c:704`, `ssh-rsa.c:132`, `sshkey.c:3584` | 2027-12-03 | confirmed |
 | PQC-9BEAA2 | P1 | 69.5 | host-and-user-keys | ECDSA | `ssh-ecdsa.c:76`, `ssh-ecdsa.c:205`, `ssh-ecdsa.c:244` | 2027-12-03 | confirmed |
@@ -565,7 +565,7 @@ Round-3 Kyber and Dilithium, and also X25519Kyber768Draft00, do not interoperate
 
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
-| PQC-FDA9C5 | P3 | 39.9 | key-exchange | SNTRUP761X25519-SHA512 | `kex.h:58`, `kex.h:59`, `kexgen.c:259`, `kexgen.c:260`, `kexsntrup761x25519.c:59` (+5 more) | 2030-12-31 | accepted_risk |
+| PQC-FDA9C5 | P3 | 39.9 | key-exchange | SNTRUP761X25519-SHA512 | `kex.h:58`, `kex.h:59`, `kex.h:187`, `kexgen.c:259`, `kexgen.c:260` (+6 more) | 2030-12-31 | accepted_risk |
 | PQC-A34E31 | P3 | 16.7 | regress | SNTRUP761X25519-SHA512 | `regress/misc/fuzz-harness/kex_fuzz.cc:362`, `regress/misc/fuzz-harness/kex_fuzz.cc:489`, `regress/misc/fuzz-harness/mkcorpus_sntrup761.c:25`, `regress/misc/fuzz-harness/mkcorpus_sntrup761.c:62`, `regress/misc/fuzz-harness/mkcorpus_sntrup761.c:63` (+9 more) | 2030-12-31 | test_only |
 
 **Prerequisites**
@@ -606,24 +606,24 @@ References: FIPS 203; FIPS 204
 | ID | Tier | Component | Title | Deadline | Note |
 |---|---|---|---|---|---|
 | PQC-4ECEF0 | P2 | host-and-user-keys | Weak hash (MD5/SHA-1) | 2027-03-03 | The analyst read sshkey.c:476-490 (ssh_digest_to_md) and ssh-rsa.c:341-385, :446-449. The code reaches EVP_sha1() only for legacy ssh-rsa (RSA with SHA-1) signatures. ssh-rsa is in neither KEX_DEFAULT_PK_ALG nor SSH_ALLOWED_CA_SIGALGS (myproposal.h:43-63, :87-97). RSA certificates default to rsa-sha2-512 (ssh-keygen.c:1872-1875), and sshsig refuses SHA-1 (sshsig.c:45-46). OpenSSH uses SHA-1 only when an administrator enables ssh-rsa again or an old client asks ssh-agent for a signature without SHA-2 flags (ssh-agent.c:712-726). |
-| PQC-FDA9C5 | P3 | key-exchange | Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (10 locations) | 2030-12-31 | The analyst read myproposal.h:29-30, kex-names.c:76-81 and kexsntrup761x25519.c:59-197. sntrup761x25519-sha512 hashes an NTRU Prime shared secret and an X25519 shared secret together, so it is no weaker than curve25519 alone. It is second in both default lists, after mlkem768x25519-sha256, and it is not a NIST standard. |
+| PQC-FDA9C5 | P3 | key-exchange | Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (11 locations) | 2030-12-31 | The analyst read myproposal.h:29-30, kex-names.c:76-81 and kexsntrup761x25519.c:59-197. sntrup761x25519-sha512 hashes an NTRU Prime shared secret and an X25519 shared secret together, so it is no weaker than curve25519 alone. It is second in both default lists, after mlkem768x25519-sha256, and it is not a NIST standard. |
 
 ## Appendix A - Issue register
 
 | ID | Tier | Score | Title | Component | Algorithm | Status | Owner | Effort | Target | Deadline | Triage |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | PQC-79961D | P0 | 85.9 | SSH key exchange (classical) named in code (6 locations) | key-exchange | ECDH | quantum-vulnerable | OpenSSH developers (key exchange) | 1.1 (M) | 2027-03-03 | 2030-12-31 | confirmed |
-| PQC-66392E | P0 | 85.0 | libsodium X25519 (box/kx) (4 locations) | key-exchange | X25519 | quantum-vulnerable | OpenSSH developers (key exchange) | 1.1 (M) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-8D9AB0 | P0 | 85.0 | SSH key exchange (classical) named in code (4 locations) | key-exchange | X25519 | quantum-vulnerable | OpenSSH developers (key exchange) | 1.1 (M) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-75AD27 | P0 | 84.0 | OpenSSL EC key for ECDH (4 locations) | key-exchange | ECDH | quantum-vulnerable | OpenSSH developers (key exchange) | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-8FC5F2 | P0 | 84.0 | OpenSSL finite-field DH (4 locations) | key-exchange | DH | quantum-vulnerable | OpenSSH developers (key exchange) | 1.1 (M) | 2027-03-03 | 2030-12-31 | confirmed |
+| PQC-66392E | P0 | 83.5 | libsodium X25519 (box/kx) (2 locations) | key-exchange | X25519 | quantum-vulnerable | OpenSSH developers (key exchange) | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-A627BE | P0 | 81.0 | OpenSSL ECDH | key-exchange | ECDH | quantum-vulnerable | OpenSSH developers (key exchange) | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-AD0908 | P1 | 75.2 | OpenPGP signature (RSA, SHA-512) | commit-signing | RSA | quantum-vulnerable | OpenSSH developers (commit signing) | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-65724A | P1 | 73.4 | SSH key exchange (classical) named in code (8 locations) | key-exchange | DH | quantum-vulnerable | OpenSSH developers (key exchange) | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
-| PQC-89BCE4 | P1 | 72.1 | libsodium Ed25519 signature (12 locations) | host-and-user-keys | EdDSA | quantum-vulnerable | OpenSSH developers (keys and authentication) | 1.2 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-ED2BB2 | P1 | 71.0 | OpenSSL Curve25519/448 key (6 locations) | host-and-user-keys | EdDSA | quantum-vulnerable | OpenSSH developers (keys and authentication) | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-265926 | P1 | 70.6 | SSH public key (sk-ecdsa-sha2-nistp256@openssh.com) (5 locations) | commit-signing | ECDSA | quantum-vulnerable | OpenSSH developers (commit signing) | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-D90C5F | P1 | 70.4 | OpenSSL EC / ECDSA (2 locations) | fido-security-keys | ECDSA | quantum-vulnerable | OpenSSH developers (FIDO support) / authenticator vendors | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-89BCE4 | P1 | 70.1 | libsodium Ed25519 signature (4 locations) | host-and-user-keys | EdDSA | quantum-vulnerable | OpenSSH developers (keys and authentication) | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-A0E5AC | P1 | 70.1 | OpenSSL RSA (4 locations) | host-and-user-keys | RSA | quantum-vulnerable | OpenSSH developers (keys and authentication) | 1.1 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-01207C | P1 | 69.5 | OpenSSL EVP RSA key type (3 locations) | host-and-user-keys | RSA | quantum-vulnerable | OpenSSH developers (keys and authentication) | 1.2 (M) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-15F7B4 | P1 | 69.5 | SSH public key (ssh-ed25519) (3 locations) | commit-signing | EdDSA | quantum-vulnerable | OpenSSH developers (commit signing) | 0.5 (S) | 2027-12-03 | 2030-12-31 | confirmed |
@@ -637,7 +637,7 @@ References: FIPS 203; FIPS 204
 | PQC-9BB164 | P1 | 62.4 | OpenSSL named curve (3 locations) | key-exchange | ECDSA | quantum-vulnerable | OpenSSH developers (key exchange) | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-89C614 | P2 | 84.4 | SSH key exchange (classical) named in code (3 locations) | key-exchange | DH | classically-broken | OpenSSH developers (key exchange) | 1.0 (S) | 2027-03-03 | 2027-03-03 | confirmed |
 | PQC-4ECEF0 | P2 | 47.0 | Weak hash (MD5/SHA-1) | host-and-user-keys | SHA-1 | classically-broken | OpenSSH developers (keys and authentication) | 1.0 (S) | 2027-03-03 | 2027-03-03 | accepted_risk |
-| PQC-FDA9C5 | P3 | 39.9 | Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (10 locations) | key-exchange | SNTRUP761X25519-SHA512 | pq-prestandard | OpenSSH developers (key exchange) | 1.3 (M) | 2030-12-31 | 2030-12-31 | accepted_risk |
+| PQC-FDA9C5 | P3 | 39.9 | Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (11 locations) | key-exchange | SNTRUP761X25519-SHA512 | pq-prestandard | OpenSSH developers (key exchange) | 1.3 (M) | 2030-12-31 | 2030-12-31 | accepted_risk |
 | PQC-9B3551 | P3 | 33.7 | SSH key exchange (classical) named in code (10 locations) | regress | X25519 | quantum-vulnerable | Infrastructure / SRE | 0.4 (S) | 2030-12-31 | 2030-12-31 | test_only |
 | PQC-D0AEF7 | P3 | 33.7 | SSH public key (ssh-rsa) (19 locations) | regress | RSA | classically-broken | Infrastructure / IAM | 0.5 (S) | 2027-03-03 | 2027-03-03 | test_only |
 | PQC-DDEA44 | P3 | 32.6 | Private key committed to repository (RSA) (6 locations) | regress | RSA | classically-broken | OpenSSH developers (regression tests) | 0.4 (S) | 2027-03-03 | 2027-03-03 | test_only |

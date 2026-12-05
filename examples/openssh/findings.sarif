@@ -81,30 +81,6 @@
               }
             },
             {
-              "id": "C-SODIUM-SIGN",
-              "name": "CSodiumSign",
-              "shortDescription": {
-                "text": "libsodium Ed25519 signature"
-              },
-              "fullDescription": {
-                "text": "After a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority."
-              },
-              "help": {
-                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0). First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes. Add algorithm identifiers and key IDs to the signed formats. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers). Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3). FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work. Change the verifiers so that they require ML-DSA. Then stop classical signing. Sign the long-lived artifacts again.",
-                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nAfter a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority.\n\n1. First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.\n2. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.\n3. Add algorithm identifiers and key IDs to the signed formats.\n4. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).\n5. Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.\n6. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.\n7. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).\n8. FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.\n10. Change the verifiers so that they require ML-DSA. Then stop classical signing.\n11. Sign the long-lived artifacts again."
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "cryptography",
-                  "post-quantum",
-                  "nsa-action-5"
-                ],
-                "precision": "high",
-                "security-severity": "6.9"
-              }
-            },
-            {
               "id": "C-EVP-25519",
               "name": "CEvp25519",
               "shortDescription": {
@@ -126,6 +102,30 @@
                 ],
                 "precision": "high",
                 "security-severity": "6.7"
+              }
+            },
+            {
+              "id": "C-SODIUM-SIGN",
+              "name": "CSodiumSign",
+              "shortDescription": {
+                "text": "libsodium Ed25519 signature"
+              },
+              "fullDescription": {
+                "text": "After a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority."
+              },
+              "help": {
+                "text": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0). First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes. Add algorithm identifiers and key IDs to the signed formats. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers). Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3). FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work. Change the verifiers so that they require ML-DSA. Then stop classical signing. Sign the long-lived artifacts again.",
+                "markdown": "**Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)**\n\nAfter a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority.\n\n1. First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.\n2. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.\n3. Add algorithm identifiers and key IDs to the signed formats.\n4. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).\n5. Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.\n6. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.\n7. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).\n8. FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.\n9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.\n10. Change the verifiers so that they require ML-DSA. Then stop classical signing.\n11. Sign the long-lived artifacts again."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum",
+                  "nsa-action-5"
+                ],
+                "precision": "high",
+                "security-severity": "6.9"
               }
             },
             {
@@ -752,37 +752,6 @@
           }
         },
         {
-          "ruleId": "C-SODIUM-SIGN",
-          "level": "error",
-          "message": {
-            "text": "libsodium Ed25519 signature [EdDSA] - P1 (Next 12 months). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "ed25519-openssl.c",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 46
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "pqcFindingId": "F-93113885db"
-          },
-          "properties": {
-            "security-severity": "6.7",
-            "tier": "P1",
-            "score": 67.1,
-            "status": "quantum-vulnerable",
-            "issue": "PQC-89BCE4",
-            "deadline": "2030-12-31"
-          }
-        },
-        {
           "ruleId": "C-EVP-25519",
           "level": "error",
           "message": {
@@ -810,37 +779,6 @@
             "score": 67.1,
             "status": "quantum-vulnerable",
             "issue": "PQC-ED2BB2",
-            "deadline": "2030-12-31"
-          }
-        },
-        {
-          "ruleId": "C-SODIUM-SIGN",
-          "level": "error",
-          "message": {
-            "text": "libsodium Ed25519 signature [EdDSA] - P1 (Next 12 months). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "ed25519-openssl.c",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 99
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "pqcFindingId": "F-4a34454024"
-          },
-          "properties": {
-            "security-severity": "6.7",
-            "tier": "P1",
-            "score": 67.1,
-            "status": "quantum-vulnerable",
-            "issue": "PQC-89BCE4",
             "deadline": "2030-12-31"
           }
         },
@@ -876,37 +814,6 @@
           }
         },
         {
-          "ruleId": "C-SODIUM-SIGN",
-          "level": "error",
-          "message": {
-            "text": "libsodium Ed25519 signature [EdDSA] - P1 (Next 12 months). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "ed25519-openssl.c",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 131
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "pqcFindingId": "F-f4d9750136"
-          },
-          "properties": {
-            "security-severity": "6.7",
-            "tier": "P1",
-            "score": 67.1,
-            "status": "quantum-vulnerable",
-            "issue": "PQC-89BCE4",
-            "deadline": "2030-12-31"
-          }
-        },
-        {
           "ruleId": "C-EVP-25519",
           "level": "error",
           "message": {
@@ -934,37 +841,6 @@
             "score": 67.1,
             "status": "quantum-vulnerable",
             "issue": "PQC-ED2BB2",
-            "deadline": "2030-12-31"
-          }
-        },
-        {
-          "ruleId": "C-SODIUM-SIGN",
-          "level": "error",
-          "message": {
-            "text": "libsodium Ed25519 signature [EdDSA] - P1 (Next 12 months). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "ed25519-openssl.c",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 177
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "pqcFindingId": "F-a646b3701d"
-          },
-          "properties": {
-            "security-severity": "6.7",
-            "tier": "P1",
-            "score": 67.1,
-            "status": "quantum-vulnerable",
-            "issue": "PQC-89BCE4",
             "deadline": "2030-12-31"
           }
         },
@@ -1013,68 +889,6 @@
                   "uriBaseId": "%SRCROOT%"
                 },
                 "region": {
-                  "startLine": 4487
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "pqcFindingId": "F-869fb43e9d"
-          },
-          "properties": {
-            "security-severity": "6.7",
-            "tier": "P1",
-            "score": 67.1,
-            "status": "quantum-vulnerable",
-            "issue": "PQC-89BCE4",
-            "deadline": "2030-12-31"
-          }
-        },
-        {
-          "ruleId": "C-SODIUM-SIGN",
-          "level": "error",
-          "message": {
-            "text": "libsodium Ed25519 signature [EdDSA] - P1 (Next 12 months). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "ed25519.c",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 4507
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "pqcFindingId": "F-83a6d20569"
-          },
-          "properties": {
-            "security-severity": "6.7",
-            "tier": "P1",
-            "score": 67.1,
-            "status": "quantum-vulnerable",
-            "issue": "PQC-89BCE4",
-            "deadline": "2030-12-31"
-          }
-        },
-        {
-          "ruleId": "C-SODIUM-SIGN",
-          "level": "error",
-          "message": {
-            "text": "libsodium Ed25519 signature [EdDSA] - P1 (Next 12 months). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "ed25519.c",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
                   "startLine": 4513
                 }
               }
@@ -1082,68 +896,6 @@
           ],
           "partialFingerprints": {
             "pqcFindingId": "F-b4be3898b0"
-          },
-          "properties": {
-            "security-severity": "6.7",
-            "tier": "P1",
-            "score": 67.1,
-            "status": "quantum-vulnerable",
-            "issue": "PQC-89BCE4",
-            "deadline": "2030-12-31"
-          }
-        },
-        {
-          "ruleId": "C-SODIUM-SIGN",
-          "level": "error",
-          "message": {
-            "text": "libsodium Ed25519 signature [EdDSA] - P1 (Next 12 months). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "ed25519.c",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 4608
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "pqcFindingId": "F-5b93d19c41"
-          },
-          "properties": {
-            "security-severity": "6.7",
-            "tier": "P1",
-            "score": 67.1,
-            "status": "quantum-vulnerable",
-            "issue": "PQC-89BCE4",
-            "deadline": "2030-12-31"
-          }
-        },
-        {
-          "ruleId": "C-SODIUM-SIGN",
-          "level": "error",
-          "message": {
-            "text": "libsodium Ed25519 signature [EdDSA] - P1 (Next 12 months). A quantum computer can break EdDSA (signature, authentication). Playbook: sig-code"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "ed25519.c",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 4670
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "pqcFindingId": "F-2cef1630ec"
           },
           "properties": {
             "security-severity": "6.7",
@@ -1678,6 +1430,44 @@
           ],
           "partialFingerprints": {
             "pqcFindingId": "F-659eaeff4f"
+          },
+          "properties": {
+            "security-severity": "3.5",
+            "tier": "P3",
+            "score": 34.9,
+            "status": "pq-prestandard",
+            "issue": "PQC-FDA9C5",
+            "deadline": "2030-12-31"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Risk accepted (POA&M)"
+            }
+          ]
+        },
+        {
+          "ruleId": "ANY-PQ-PRESTANDARD",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) [SNTRUP761X25519-SHA512] - P3 (Backlog, before the deadline). SNTRUP761X25519-SHA512 is a pre-standard post-quantum draft. It does not interoperate with FIPS 203 or FIPS 204. Playbook: pre-standard-pq"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "kex.h",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 187
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqcFindingId": "F-8f0dccc0bf"
           },
           "properties": {
             "security-severity": "3.5",
@@ -2585,68 +2375,6 @@
             "score": 60.0,
             "status": "quantum-vulnerable",
             "issue": "PQC-5D0A8A",
-            "deadline": "2030-12-31"
-          }
-        },
-        {
-          "ruleId": "C-SODIUM-KX",
-          "level": "error",
-          "message": {
-            "text": "libsodium X25519 (box/kx) [X25519] - P0 (Act now (0-90 days)). A quantum computer can break X25519 (key-agreement, key-establishment). Playbook: kex-code"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "smult_curve25519_ref.c",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 9
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "pqcFindingId": "F-8cde1e8a7f"
-          },
-          "properties": {
-            "security-severity": "8.2",
-            "tier": "P0",
-            "score": 82.0,
-            "status": "quantum-vulnerable",
-            "issue": "PQC-66392E",
-            "deadline": "2030-12-31"
-          }
-        },
-        {
-          "ruleId": "C-SODIUM-KX",
-          "level": "error",
-          "message": {
-            "text": "libsodium X25519 (box/kx) [X25519] - P0 (Act now (0-90 days)). A quantum computer can break X25519 (key-agreement, key-establishment). Playbook: kex-code"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "smult_curve25519_ref.c",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 247
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "pqcFindingId": "F-e44323aafb"
-          },
-          "properties": {
-            "security-severity": "8.2",
-            "tier": "P0",
-            "score": 82.0,
-            "status": "quantum-vulnerable",
-            "issue": "PQC-66392E",
             "deadline": "2030-12-31"
           }
         },
