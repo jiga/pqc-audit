@@ -26,9 +26,11 @@ BINARY_CRYPTO_SUFFIXES = (".der", ".cer", ".crt", ".p12", ".pfx", ".jks", ".keys
 # Case-insensitive except where marked (?-i:...): a camel-case "Test" is a convention, "test" inside a word is not
 # (Latest.java, KeyAttest.java, Contest.cs, attest/ stay production).
 TEST_PATH_RE = re.compile(
-    r"(^|/)(tests?|__tests__|__mocks__|testdata|test-data|fixtures?|mocks?|examples?|samples?|e2e|"
+    r"(^|/)(tests?|_tests|__tests__|__mocks__|testdata|test-data|fixtures?|mocks?|examples?|samples?|e2e|"
     r"integration-tests|benchmarks?|benches|demo|regress|testsuites?|test-?framework|testing|[\w-]+-testing|"
     r"test-?utils?|test-?support|fuzz|fuzzing|docs?|documentation)(/|$)"
+    # .NET test projects: BTCPayServer.Tests/ and Company.Product.Tests/, with a whole directory suffix.
+    r"|(^|/)[\w.-]+\.Tests(/|$)"
     # Gradle / Kotlin Multiplatform test source sets: src/androidTest, src/commonTest, src/testFixtures, src/testDebug
     r"|(^|/)src/(?-i:[a-z][A-Za-z0-9]*Test|test[A-Z][A-Za-z0-9]*)(/|$)"
     # spec/ is RSpec / Jasmine: a test directory at the repository root, elsewhere only for Ruby/JS/TS files
