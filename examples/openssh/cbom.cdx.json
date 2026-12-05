@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:141e8312-969e-52e3-9e93-bcb1312894d0",
+  "serialNumber": "urn:uuid:bf7a9f96-a3f3-5a7c-a29b-ca111f32a75e",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -27,7 +27,7 @@
       },
       {
         "name": "pqc-audit:readiness",
-        "value": "13.7"
+        "value": "14.9"
       },
       {
         "name": "pqc-audit:baseline",
@@ -60,18 +60,8 @@
         "occurrences": [
           {
             "location": "ed25519-openssl.c",
-            "line": 46,
-            "additionalContext": "C-SODIUM-SIGN: crypto_sign_ed25519_keypair("
-          },
-          {
-            "location": "ed25519-openssl.c",
             "line": 53,
             "additionalContext": "C-EVP-25519: EVP_PKEY_ED25519"
-          },
-          {
-            "location": "ed25519-openssl.c",
-            "line": 99,
-            "additionalContext": "C-SODIUM-SIGN: crypto_sign_ed25519_seed_keypair("
           },
           {
             "location": "ed25519-openssl.c",
@@ -80,18 +70,8 @@
           },
           {
             "location": "ed25519-openssl.c",
-            "line": 131,
-            "additionalContext": "C-SODIUM-SIGN: crypto_sign_ed25519_detached("
-          },
-          {
-            "location": "ed25519-openssl.c",
             "line": 141,
             "additionalContext": "C-EVP-25519: EVP_PKEY_ED25519"
-          },
-          {
-            "location": "ed25519-openssl.c",
-            "line": 177,
-            "additionalContext": "C-SODIUM-SIGN: crypto_sign_ed25519_verify_detached("
           },
           {
             "location": "ed25519-openssl.c",
@@ -100,28 +80,8 @@
           },
           {
             "location": "ed25519.c",
-            "line": 4487,
-            "additionalContext": "C-SODIUM-SIGN: crypto_sign_ed25519_seed_keypair("
-          },
-          {
-            "location": "ed25519.c",
-            "line": 4507,
-            "additionalContext": "C-SODIUM-SIGN: crypto_sign_ed25519_keypair("
-          },
-          {
-            "location": "ed25519.c",
             "line": 4513,
             "additionalContext": "C-SODIUM-SIGN: crypto_sign_ed25519_seed_keypair("
-          },
-          {
-            "location": "ed25519.c",
-            "line": 4608,
-            "additionalContext": "C-SODIUM-SIGN: crypto_sign_ed25519_detached("
-          },
-          {
-            "location": "ed25519.c",
-            "line": 4670,
-            "additionalContext": "C-SODIUM-SIGN: crypto_sign_ed25519_verify_detached("
           },
           {
             "location": "ssh-ed25519-sk.c",
@@ -1461,16 +1421,6 @@
             "additionalContext": "ANY-SSH-KEX-NAME: curve25519-sha256@libssh.org"
           },
           {
-            "location": "smult_curve25519_ref.c",
-            "line": 9,
-            "additionalContext": "C-SODIUM-KX: crypto_scalarmult_curve25519("
-          },
-          {
-            "location": "smult_curve25519_ref.c",
-            "line": 247,
-            "additionalContext": "C-SODIUM-KX: crypto_scalarmult_curve25519("
-          },
-          {
             "location": "regress/misc/fuzz-harness/kex_fuzz.cc",
             "line": 363,
             "additionalContext": "ANY-SSH-KEX-NAME: curve25519-sha256@libssh.org"
@@ -1575,6 +1525,11 @@
             "location": "kex.h",
             "line": 59,
             "additionalContext": "ANY-PQ-PRESTANDARD: sntrup761x25519"
+          },
+          {
+            "location": "kex.h",
+            "line": 187,
+            "additionalContext": "ANY-PQ-PRESTANDARD: sntrup761_client_key"
           },
           {
             "location": "kexgen.c",

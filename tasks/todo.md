@@ -983,3 +983,64 @@ Answers: scope = everything a reader sees; American spelling; written rules only
     `references/nsa-cnsa2-baseline.md` cites RFC 9941 for it. The status means "not a NIST or CNSA algorithm", so
     the result is correct. The name can mislead a reader.
 - Nothing is committed. The diff is 228 files and includes the xpub wording fix from earlier on 2026-12-04.
+
+## Iteration 20: scanner accuracy (2026-12-05)
+
+This patch addresses three gaps from iteration 16. The baseline is `23e9dc997da19bfa1e86fdd9626fcb318713e96b`.
+
+- [x] Classify `_tests/` and `.Tests/` project directories as test paths, at the root or below it.
+      Keep directory boundaries. Production names such as `attest`, `latest`, `Company.TestsSupport` and `_tests_helpers` stay unchanged.
+- [x] Remove duplicate code findings from `lib.esm/` and `lib.commonjs/` only against one matching, scanned source file.
+      The source must occupy the same module path under the package's `src/` or `src.ts/` directory.
+      Compare evidence, risk fields, test status and occurrence counts for each output file.
+      Keep unmatched calls, extra occurrences, key material and output without a usable source match.
+      Assign finding ids before this step, so retained extra occurrences keep their ids.
+      Record the removed count in `stats.compiled_js_duplicates`. All files still pass through the scanners.
+- [x] Distinguish C declaration and definition names from calls with a small lexical pass.
+      Handle split signatures, pointer returns, export macros, attributes and calls on the same line as a definition.
+      Keep calls inside bodies, initializers, expressions and macros. Ambiguous syntax stays visible.
+      EC operation inference also ignores declaration names.
+- [x] Add paired regressions in `tests/test_scan_paths.py`, `tests/test_c_definitions.py` and `tests/test_accuracy_pipeline.py`.
+      Cover production findings, stable ids, risk scores, test-only readiness, source exclusions and output-only calls.
+      Update the old source-prototype test, which expected a declaration to count as usage.
+- [x] Document the behavior and its limits in the README.
+
+### Executable source replay
+
+The baseline and patched engines scanned the same pinned source trees with default scan options.
+The target projects were not built or executed. The Bitcoin revision is the documented example snapshot.
+The notes did not record the other two historical revisions, so these runs use current source pinned below.
+
+| Project | Source revision | Findings before | Findings after | Production before | Production after | Tests before | Tests after |
+|---|---|---:|---:|---:|---:|---:|---:|
+| ethers.js | `3ea4c226dd0b3a074abf90748de9d11192027f4f` | 40 | 16 | 40 | 11 | 0 | 5 |
+| BTCPay Server | `4dae600b8c577e5396ff8d49f49442d1f5b3a8f4` | 91 | 91 | 26 | 22 | 65 | 69 |
+| Bitcoin Core | `2f3f6397bb92beccaccce16742f0574d1617fb3e` | 410 | 406 | 297 | 293 | 113 | 113 |
+
+- ethers.js loses 24 compiled duplicates. Its code occurrences fall from 36 to 12, a 66.7% reduction.
+  All 11 retained production and dependency findings match the baseline exactly. Five source findings change only their test flag.
+- BTCPay keeps all 91 finding ids. Four test flags change, and the other 87 findings match the baseline exactly.
+- Bitcoin loses four definition findings in `src/secp256k1/src/secp256k1.c`: ECDSA at lines 478 and 603, and tweaks at lines 698 and 721.
+  All 406 retained findings match the baseline exactly. The wallet calls at `src/key.cpp:308` and `src/pubkey.cpp:355` remain unchanged.
+- All three scans report zero errors. File counts stay unchanged: ethers.js 1,008, BTCPay 1,901 and Bitcoin 2,980.
+- The existing vulnerable fixture keeps all 78 findings. The post-quantum fixture keeps all five. Every finding matches the baseline exactly.
+
+**Correction to the iteration 16 note:** the 27 vendored tweak hits are not 27 function definitions.
+Only two are definitions. The other 25 are real calls, mostly in tests, examples and benchmarks, and must remain visible.
+Vendored tweak findings fall from 27 to 25. Whole-tree tweak findings fall from 29 to 27.
+The separate C test filename gap (`tests.c`, `tests_impl.h`, `bench_impl.h`) remains outside this patch.
+
+### Verification notes
+
+All three new pipeline regressions fail against the baseline engine. They check test readiness, production preservation and output-only calls.
+The baseline suite ran 464 tests on Python 3.12.16: 462 passed, one skipped and one reported an environment error.
+The GnuPG integration test cannot start its agent because this environment rejects its socket with `Operation not permitted`.
+The same error occurs in a standalone GnuPG check. No test or source change hides this restriction.
+
+- The patched suite runs 513 tests on Python 3.9.25 and Python 3.12.16.
+  Each run has 511 passes, one skip and the same GnuPG environment error. There are no assertion failures.
+- All 49 added regressions pass on both versions: 29 path and artifact tests, 17 C tests and three pipeline tests.
+- Python 3.9 byte compilation and pyright 1.1.389 pass. Pyright reports zero errors and warnings.
+- `git diff --check` passes. A second source replay confirms the table after the final C lexer change.
+- The C lexer uses compact token storage. A 2 MiB punctuation probe takes about 1.1 seconds and 60 MiB peak RSS here.
+  This is a resource check, not a controlled performance benchmark.

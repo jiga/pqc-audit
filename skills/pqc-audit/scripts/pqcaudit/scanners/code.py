@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import bisect
 import re
+from array import array
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from ..model import CLASSICALLY_BROKEN, PQ_SAFE, UNKNOWN, Finding
@@ -177,14 +178,111 @@ def _build(rule: CodeRule, m, rel: str, lineno: int, line: str, lang: str) -> Op
 _ECDH_OP = re.compile(r"\bECDH_compute_key\s*\(|\bEVP_PKEY_derive\s*\(")
 _ECDSA_OP = re.compile(r"\bECDSA_(?:do_)?(?:sign|verify)\w*\s*\(|\bEVP_(?:DigestSign|DigestVerify|PKEY_sign|PKEY_verify)\w*\s*\(")
 _EC_AS_ECDH = {"C-EC": "OpenSSL EC key for ECDH", "C-EC-NID": "OpenSSL named curve for ECDH"}
-# A C header declares the API it wraps (`int crypto_sign_ed25519(...);`): a return type before the name means a
-# prototype, not a call. Export and attribute macros in capitals may come first, as in libsecp256k1's own headers
-# (`SECP256K1_API SECP256K1_WARN_UNUSED_RESULT int secp256k1_ecdsa_verify(`). The rules still fire on calls and
-# macros in headers. `extern` declares in any C file.
 _HEADER = (".h", ".hh", ".hpp", ".hxx")
-_EXTERN = re.compile(r"\s*extern\s")
-_PROTOTYPE = re.compile(r"\s*(?:(?:extern|static|inline|const|unsigned|signed|struct|enum|[A-Z][A-Z0-9_]*)\s+)*"
-                        r"(?!(?:return|else|case|goto|sizeof)\b)[A-Za-z_]\w*[\s*]+")
+# Comments have already been blanked. Strings and preprocessor directives are single tokens, so braces and
+# parentheses in them cannot change a declaration's extent. A continued #define stays a directive.
+_C_TOKENS = re.compile(r"(?P<directive>(?:^|(?<=\r))[ \t]*#(?:\\(?:\r\n|[\r\n])|[^\r\n])*)|"
+                       + _DQ + "|" + _SQ + r"|[A-Za-z_]\w*|::|[^\s]", re.M)
+_C_WORD = re.compile(r"[A-Za-z_]\w*\Z")
+_C_ATTRIBUTE = re.compile(r"(?:__attribute__?|__declspec|alignas|_Alignas|[A-Z][A-Z0-9_]*)\Z")
+_C_EXPR_WORDS = {"return", "co_return", "co_await", "co_yield", "__extension__", "throw", "new", "delete",
+                 "else", "case", "goto", "sizeof", "alignof",
+                 "_Alignof", "typeof", "__typeof__", "decltype", "typeid", "if", "for", "while", "switch", "do",
+                 "and", "or", "not", "xor", "bitand", "bitor", "compl", "and_eq", "or_eq", "xor_eq", "not_eq"}
+_C_TYPE_WORDS = {"void", "char", "short", "int", "long", "float", "double", "signed", "unsigned", "bool", "_Bool",
+                 "struct", "union", "enum", "const", "volatile", "restrict", "_Atomic", "_Complex", "_Imaginary",
+                 "extern", "static", "inline", "typedef", "auto", "constexpr", "consteval", "constinit", "virtual"}
+_C_DECL_SUFFIX = {"const", "volatile", "noexcept", "override", "final"}
+
+
+def _c_declaration_names(text: str, header: bool = False) -> Set[int]:
+    """Offsets of declared function names, never their arguments or bodies. Ambiguous syntax remains a finding.
+
+    A type prefix, balanced parameters and a declaration/body terminator must agree. This small lexical pass
+    handles split signatures and API attributes without treating calls in initializers, macros or bodies as
+    declarations. It does not expand macros or try to parse the full C++ grammar.
+    """
+    # Compact offsets and bracket pairs keep a punctuation-heavy file from retaining millions of regex matches.
+    tokens: List[str] = []
+    offsets, close = array("Q"), array("i")
+    for tok in _C_TOKENS.finditer(text):
+        tokens.append("" if tok.group("directive") is not None else tok.group())
+        offsets.append(tok.start())
+        close.append(-1)
+    stack: List[int] = []
+    for i, val in enumerate(tokens):
+        if val in ("(", "["):
+            stack.append(i)
+        elif val in (")", "]") and stack:
+            expected = "(" if val == ")" else "["
+            if tokens[stack[-1]] == expected:
+                close[stack.pop()] = i
+            else:
+                stack.clear()
+
+    def tail(i: int) -> str:
+        while i < len(tokens):
+            val = tokens[i]
+            if val in (";", "{"):
+                return val
+            if val == "[" and i + 1 < len(tokens) and tokens[i + 1] == "[" and close[i] >= 0:
+                i = close[i] + 1
+                continue
+            if val not in _C_DECL_SUFFIX and not _C_ATTRIBUTE.fullmatch(val):
+                return ""
+            i += 1
+            if i < len(tokens) and tokens[i] == "(":
+                if close[i] < 0:
+                    return ""
+                i = close[i] + 1
+        return ""
+
+    names: Set[int] = set()
+    prefix_ok, words = True, 0
+    typed_prefix, extern = False, False
+    i = 0
+    while i < len(tokens):
+        val = tokens[i]
+        if val in ("", ";", "{", "}"):
+            prefix_ok, words = True, 0
+            typed_prefix, extern = False, False
+        elif prefix_ok and val == "[" and i + 1 < len(tokens) and tokens[i + 1] == "[" and close[i] >= 0:
+            i = close[i] + 1
+            continue
+        elif _C_WORD.fullmatch(val):
+            if val in _C_EXPR_WORDS:
+                prefix_ok = False
+            elif i + 1 < len(tokens) and tokens[i + 1] == "(":
+                end = close[i + 1]
+                qualified = i > 0 and tokens[i - 1] == "::"
+                terminator = tail(end + 1) if prefix_ok and words and end >= 0 else ""
+                typed_params = (i + 2 < len(tokens) and tokens[i + 2] in _C_TYPE_WORDS
+                                and (i + 3 >= len(tokens) or tokens[i + 3] not in ("(", "{")))
+                # A body proves a definition. A semicolon alone is also consistent with `factor * RSA_new()`
+                # or `RETURN RSA_new()`, where RETURN is a macro. Require explicit type evidence for prototypes.
+                declared = (terminator == "{" or terminator == ";" and (typed_prefix or typed_params)
+                            or end < 0 and typed_prefix and (header or extern))
+                if prefix_ok and words and not qualified and declared:
+                    names.add(offsets[i])
+                elif prefix_ok and _C_ATTRIBUTE.fullmatch(val) and end >= 0:
+                    # An export/attribute macro can precede the return type. Its arguments are not a type.
+                    i = end + 1
+                    continue
+                prefix_ok = False
+            else:
+                words += 1
+                typed_prefix |= val in _C_TYPE_WORDS
+                extern |= val == "extern"
+        elif val in ("*", "::") and words:
+            pass
+        elif val in ('"C"', '"C++"') and i and tokens[i - 1] == "extern":
+            pass
+        else:
+            prefix_ok = False
+        i += 1
+    return names
+
+
 # Rust unit tests: a `#[cfg(test)] mod tests { ... }` block, usually at the end of the file but not always
 _RUST_TEST_MOD = re.compile(r"(?m)^[ \t]*#\[cfg\(test\)\]\s*\n[ \t]*(?:pub(?:\([\w:]+\))?\s+)?mod\s+\w+\s*\{")
 _RUST_BRACES = re.compile(_TOKENIZERS["rust"].pattern + r"|(?P<b>[{}])", re.M)   # braces outside comments/strings
@@ -279,6 +377,13 @@ def scan_code(text: str, rel: str, langs: Sequence[str]) -> List[Finding]:
     out: List[Finding] = []
     seen: Set[Tuple[str, int, int]] = set()
     header = rel.lower().endswith(_HEADER)
+    c_derives, c_signs = False, False
+    offsets: List[int] = []
+    offset = 0
+    if "c" in langs:
+        for line in text.splitlines(keepends=True):
+            offsets.append(offset)
+            offset += len(line)
     for lang in langs:
         rules = [r for r in rules_for(lang) if not r.guard or r.guard.search(text)]
         line_rules = [r for r in rules if not r.whole_file]
@@ -286,6 +391,10 @@ def scan_code(text: str, rel: str, langs: Sequence[str]) -> List[Finding]:
         # rules match the code with comments blanked out (same columns); snippets keep the original line
         blanked = _blank_comments(text, lang)
         code_lines = lines if blanked is text else blanked.splitlines()
+        declarations = _c_declaration_names(blanked, header) if lang == "c" else set()
+        if lang == "c":
+            c_derives = any(m.start() not in declarations for m in _ECDH_OP.finditer(blanked))
+            c_signs = any(m.start() not in declarations for m in _ECDSA_OP.finditer(blanked))
         for idx, line in enumerate(lines, 1):
             if len(line) > 2000:
                 continue
@@ -299,7 +408,7 @@ def scan_code(text: str, rel: str, langs: Sequence[str]) -> List[Finding]:
                     key = (r.id, idx, m.start())
                     if key in seen:
                         continue
-                    if lang == "c" and (_EXTERN.match(code) or header and _PROTOTYPE.fullmatch(code[:m.start()])):
+                    if lang == "c" and offsets[idx - 1] + m.start() in declarations:
                         continue
                     seen.add(key)
                     f = _build(r, m, rel, idx, line, lang)
@@ -320,7 +429,7 @@ def scan_code(text: str, rel: str, langs: Sequence[str]) -> List[Finding]:
                    for g in f.extra.get("groups", [])}
     grouped = {ln for ln, _ in group_lines}
     out = [f for f in out if not (f.rule_id == "ANY-PQ-SIGNAL" and f.line in grouped)]
-    if "c" in langs and _ECDH_OP.search(text) and not _ECDSA_OP.search(text):
+    if c_derives and not c_signs:
         out = [_as_ecdh(f) if f.rule_id in _EC_AS_ECDH and f.algorithm == "ECDSA" else f for f in out]
     out += _handwritten_pq(text, rel, langs[0])
     if "rust" in langs:

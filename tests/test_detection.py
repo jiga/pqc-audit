@@ -530,8 +530,8 @@ class CDeclarations(unittest.TestCase):
     def test_header_prototypes_and_extern_are_not_uses(self):
         self.assertEqual([f.line for f in scan_code(self.SRC, "include/k.h", ["c"])], [3, 4, 5])
 
-    def test_control_source_file_keeps_definitions(self):
-        self.assertEqual([f.line for f in scan_code(self.SRC, "src/k.c", ["c"])], [1, 3, 4, 5])
+    def test_source_prototypes_are_not_calls(self):
+        self.assertEqual([f.line for f in scan_code(self.SRC, "src/k.c", ["c"])], [3, 4, 5])
 
     def test_nested_rust_test_modules_merge(self):
         rs = ("#[cfg(test)]\nmod tests {\n    #[cfg(test)]\n    mod inner {\n        fn a() { Rsa::generate(1024); }\n"

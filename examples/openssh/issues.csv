@@ -25,33 +25,6 @@ ssh -vv HOST exit 2>&1 | grep 'kex: algorithm'
 python3 scripts/pqc.py probe --ssh HOST:22
 
 Playbook: ssh-kex (PQC_REMEDIATION_PLAN.md)"
-PQC-66392E,[PQC P0] libsodium X25519 (box/kx) (4 locations) (key-exchange),Highest,P0,85.0,key-exchange,OpenSSH developers (key exchange),2027-03-03,2030-12-31,1.1,"pqc,pqc-p0,nsa-action-5,code",kex-code,"libsodium X25519 (box/kx) (4 locations)
-
-Why: A quantum computer can break X25519 (key-agreement, key-establishment). NSA PP-26-4956 names X25519 or X448 (a curve other than P-384 and P-521). The audit treats it as a risk today, not only after a quantum computer exists. The minimum tier is P0. Data secrecy 10 years plus migration 1 year is more than the 3.1 years to the CRQC planning year 2030 (Mosca). An attacker can record traffic today and decrypt it later (harvest-now-decrypt-later). Exposure: internet. Criticality: mission-critical. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
-
-Locations:
-- kexc25519.c:55
-- kexc25519.c:66
-- smult_curve25519_ref.c:9
-- smult_curve25519_ref.c:247
-
-Steps:
-1. First examine how the code uses keys. A KEM is not a direct replacement for Diffie-Hellman. One KEM exchange is authenticated, which needs a round trip, or it is non-interactive. It is never both (RFC 9958 section 9.1). Some code combines two static keys without a round trip. Examples are crypto_box (NaCl, libsodium), Noise patterns with static-static DH, X3DH, HPKE Auth modes and the static-DH methods of EDHOC. Such code needs one of three protocol changes. The first is a round trip in which each side encapsulates to the key of the other side. The second is an ephemeral KEM exchange that you sign with ML-DSA. The third is a KEM next to the static DH, as in PQXDH and the hfs patterns of Noise. The third change gives post-quantum confidentiality, but authentication stays classical. HPKE with ML-KEM has no Auth mode. Use Base mode. Sign the message.
-2. Add an algorithm identifier to the message format or the key format (cryptographic agility).
-3. Compare the sizes with each limit on the path (stored-key columns, length fields, packets, device memory). An ML-KEM-768 encapsulation key is 1,184 bytes and a ciphertext is 1,088 bytes. An ML-KEM-1024 encapsulation key is 1,568 bytes and a ciphertext is 1,568 bytes. An X25519 public key is 32 bytes. Widen the database columns first (pq-storage).
-4. Generate ML-KEM-1024 key pairs. Publish the encapsulation keys in the places where you published the RSA or EC public keys.
-5. On the sender, encapsulate. Then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and all the data that the exchange must bind. That data is the ciphertext, the public key of the recipient and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, no replay protection and no freshness. Several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5).
-6. On the receiver, decapsulate. Reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext, because implicit rejection returns an unrelated secret. Thus a failure shows when the derived key fails to authenticate. Treat that failure as a transport error. Start a new encapsulation.
-7. A hybrid is optional. For a hybrid, combine ECDH P-384 and ML-KEM-1024 with a standard combiner. Standard combiners are the TLS 1.3 hybrid groups, X-Wing, draft-irtf-cfrg-hybrid-kems and RFC 9370 for IKEv2. Never use XOR or an ad hoc concatenation. A hybrid protects against a flaw in one of its two halves, but not against a quantum attack on lattices. The algorithm identifier lets you add a second post-quantum KEM later (HQC, after it becomes a standard).
-8. Migrate the stored data that is encrypted under keys wrapped with RSA or ECDH (wrap the keys again).
-9. After all peers are upgraded, remove the classical path.
-
-Verify:
-Run a round-trip unit test (encapsulate, then decapsulate) and a known-answer test from the library.
-Run an interoperability test with a second implementation (for example, the OpenSSL 3.5 CLI).
-python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
-
-Playbook: kex-code (PQC_REMEDIATION_PLAN.md)"
 PQC-8D9AB0,[PQC P0] SSH key exchange (classical) named in code (4 locations) (key-exchange),Highest,P0,85.0,key-exchange,OpenSSH developers (key exchange),2027-03-03,2030-12-31,1.1,"pqc,pqc-p0,nsa-action-5,code",ssh-kex,"SSH key exchange (classical) named in code (4 locations)
 
 Why: A quantum computer can break X25519 (key-agreement, key-establishment). NSA PP-26-4956 names X25519 or X448 (a curve other than P-384 and P-521). The audit treats it as a risk today, not only after a quantum computer exists. The minimum tier is P0. Data secrecy 10 years plus migration 1 year is more than the 3.1 years to the CRQC planning year 2030 (Mosca). An attacker can record traffic today and decrypt it later (harvest-now-decrypt-later). Exposure: internet. Criticality: mission-critical. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035. The detection confidence is medium. Verify the finding.
@@ -112,6 +85,31 @@ Locations:
 - dh.c:317
 - dh.c:341
 - kexdh.c:97
+
+Steps:
+1. First examine how the code uses keys. A KEM is not a direct replacement for Diffie-Hellman. One KEM exchange is authenticated, which needs a round trip, or it is non-interactive. It is never both (RFC 9958 section 9.1). Some code combines two static keys without a round trip. Examples are crypto_box (NaCl, libsodium), Noise patterns with static-static DH, X3DH, HPKE Auth modes and the static-DH methods of EDHOC. Such code needs one of three protocol changes. The first is a round trip in which each side encapsulates to the key of the other side. The second is an ephemeral KEM exchange that you sign with ML-DSA. The third is a KEM next to the static DH, as in PQXDH and the hfs patterns of Noise. The third change gives post-quantum confidentiality, but authentication stays classical. HPKE with ML-KEM has no Auth mode. Use Base mode. Sign the message.
+2. Add an algorithm identifier to the message format or the key format (cryptographic agility).
+3. Compare the sizes with each limit on the path (stored-key columns, length fields, packets, device memory). An ML-KEM-768 encapsulation key is 1,184 bytes and a ciphertext is 1,088 bytes. An ML-KEM-1024 encapsulation key is 1,568 bytes and a ciphertext is 1,568 bytes. An X25519 public key is 32 bytes. Widen the database columns first (pq-storage).
+4. Generate ML-KEM-1024 key pairs. Publish the encapsulation keys in the places where you published the RSA or EC public keys.
+5. On the sender, encapsulate. Then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and all the data that the exchange must bind. That data is the ciphertext, the public key of the recipient and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, no replay protection and no freshness. Several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5).
+6. On the receiver, decapsulate. Reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext, because implicit rejection returns an unrelated secret. Thus a failure shows when the derived key fails to authenticate. Treat that failure as a transport error. Start a new encapsulation.
+7. A hybrid is optional. For a hybrid, combine ECDH P-384 and ML-KEM-1024 with a standard combiner. Standard combiners are the TLS 1.3 hybrid groups, X-Wing, draft-irtf-cfrg-hybrid-kems and RFC 9370 for IKEv2. Never use XOR or an ad hoc concatenation. A hybrid protects against a flaw in one of its two halves, but not against a quantum attack on lattices. The algorithm identifier lets you add a second post-quantum KEM later (HQC, after it becomes a standard).
+8. Migrate the stored data that is encrypted under keys wrapped with RSA or ECDH (wrap the keys again).
+9. After all peers are upgraded, remove the classical path.
+
+Verify:
+Run a round-trip unit test (encapsulate, then decapsulate) and a known-answer test from the library.
+Run an interoperability test with a second implementation (for example, the OpenSSL 3.5 CLI).
+python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+
+Playbook: kex-code (PQC_REMEDIATION_PLAN.md)"
+PQC-66392E,[PQC P0] libsodium X25519 (box/kx) (2 locations) (key-exchange),Highest,P0,83.5,key-exchange,OpenSSH developers (key exchange),2027-03-03,2030-12-31,1.0,"pqc,pqc-p0,nsa-action-5,code",kex-code,"libsodium X25519 (box/kx) (2 locations)
+
+Why: A quantum computer can break X25519 (key-agreement, key-establishment). NSA PP-26-4956 names X25519 or X448 (a curve other than P-384 and P-521). The audit treats it as a risk today, not only after a quantum computer exists. The minimum tier is P0. Data secrecy 10 years plus migration 1 year is more than the 3.1 years to the CRQC planning year 2030 (Mosca). An attacker can record traffic today and decrypt it later (harvest-now-decrypt-later). Exposure: internet. Criticality: mission-critical. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
+
+Locations:
+- kexc25519.c:55
+- kexc25519.c:66
 
 Steps:
 1. First examine how the code uses keys. A KEM is not a direct replacement for Diffie-Hellman. One KEM exchange is authenticated, which needs a round trip, or it is non-interactive. It is never both (RFC 9958 section 9.1). Some code combines two static keys without a round trip. Examples are crypto_box (NaCl, libsodium), Noise patterns with static-static DH, X3DH, HPKE Auth modes and the static-DH methods of EDHOC. Such code needs one of three protocol changes. The first is a round trip in which each side encapsulates to the key of the other side. The second is an ephemeral KEM exchange that you sign with ML-DSA. The third is a KEM next to the static DH, as in PQXDH and the hfs patterns of Noise. The third change gives post-quantum confidentiality, but authentication stays classical. HPKE with ML-KEM has no Auth mode. Use Base mode. Sign the message.
@@ -202,42 +200,6 @@ ssh -vv HOST exit 2>&1 | grep 'kex: algorithm'
 python3 scripts/pqc.py probe --ssh HOST:22
 
 Playbook: ssh-kex (PQC_REMEDIATION_PLAN.md)"
-PQC-89BCE4,[PQC P1] libsodium Ed25519 signature (12 locations) (host-and-user-keys),High,P1,72.1,host-and-user-keys,OpenSSH developers (keys and authentication),2027-12-03,2030-12-31,1.2,"pqc,pqc-p1,nsa-action-5,code",sig-code,"libsodium Ed25519 signature (12 locations)
-
-Why: A quantum computer can break EdDSA (signature, authentication). NSA PP-26-4956 names EdDSA. The audit treats it as a risk today, not only after a quantum computer exists. The minimum tier is P1. The signatures must stay trusted for the asset life of 10 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete. Exposure: internet. Criticality: mission-critical. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
-
-Locations:
-- ed25519-openssl.c:46
-- ed25519-openssl.c:99
-- ed25519-openssl.c:131
-- ed25519-openssl.c:177
-- ed25519.c:4487
-- ed25519.c:4507
-- ed25519.c:4513
-- ed25519.c:4608
-- ed25519.c:4670
-- ssh-ed25519.c:88
-- ssh-ed25519.c:167
-- ssh-ed25519.c:259
-
-Steps:
-1. First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
-2. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
-3. Add algorithm identifiers and key IDs to the signed formats.
-4. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
-5. Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
-6. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
-7. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
-8. FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
-9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
-10. Change the verifiers so that they require ML-DSA. Then stop classical signing.
-11. Sign the long-lived artifacts again.
-
-Verify:
-Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
-Confirm that the verifier rejects classical-only signatures after the cutover date.
-
-Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
 PQC-ED2BB2,[PQC P1] OpenSSL Curve25519/448 key (6 locations) (host-and-user-keys),High,P1,71.0,host-and-user-keys,OpenSSH developers (keys and authentication),2027-12-03,2030-12-31,1.1,"pqc,pqc-p1,nsa-action-5,code",sig-code,"OpenSSL Curve25519/448 key (6 locations)
 
 Why: A quantum computer can break EdDSA (signature, authentication). NSA PP-26-4956 names EdDSA. The audit treats it as a risk today, not only after a quantum computer exists. The minimum tier is P1. The signatures must stay trusted for the asset life of 10 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete. Exposure: internet. Criticality: mission-critical. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
@@ -297,6 +259,34 @@ Why: A quantum computer can break ECDSA (signature, authentication). NSA PP-26-4
 Locations:
 - sk-usbhid.c:609
 - ssh-sk.c:212
+
+Steps:
+1. First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+2. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+3. Add algorithm identifiers and key IDs to the signed formats.
+4. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+5. Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+6. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+7. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+8. FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+10. Change the verifiers so that they require ML-DSA. Then stop classical signing.
+11. Sign the long-lived artifacts again.
+
+Verify:
+Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+Confirm that the verifier rejects classical-only signatures after the cutover date.
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-89BCE4,[PQC P1] libsodium Ed25519 signature (4 locations) (host-and-user-keys),High,P1,70.1,host-and-user-keys,OpenSSH developers (keys and authentication),2027-12-03,2030-12-31,1.1,"pqc,pqc-p1,nsa-action-5,code",sig-code,"libsodium Ed25519 signature (4 locations)
+
+Why: A quantum computer can break EdDSA (signature, authentication). NSA PP-26-4956 names EdDSA. The audit treats it as a risk today, not only after a quantum computer exists. The minimum tier is P1. The signatures must stay trusted for the asset life of 10 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete. Exposure: internet. Criticality: mission-critical. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
+
+Locations:
+- ed25519.c:4513
+- ssh-ed25519.c:88
+- ssh-ed25519.c:167
+- ssh-ed25519.c:259
 
 Steps:
 1. First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
@@ -654,13 +644,14 @@ Verify:
 Update the unit tests. Confirm that the scan shows no MD5 or SHA-1 in security paths.
 
 Playbook: weak-hash (PQC_REMEDIATION_PLAN.md)"
-PQC-FDA9C5,"[PQC P3] Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (10 locations) (key-exchange)",Low,P3,39.9,key-exchange,OpenSSH developers (key exchange),2030-12-31,2030-12-31,1.3,"pqc,pqc-p3,nsa-action-5,code",pre-standard-pq,"Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (10 locations)
+PQC-FDA9C5,"[PQC P3] Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (11 locations) (key-exchange)",Low,P3,39.9,key-exchange,OpenSSH developers (key exchange),2030-12-31,2030-12-31,1.3,"pqc,pqc-p3,nsa-action-5,code",pre-standard-pq,"Pre-standard post-quantum algorithm (Kyber/Dilithium drafts, NTRU Prime) (11 locations)
 
 Why: SNTRUP761X25519-SHA512 is a pre-standard post-quantum draft. It does not interoperate with FIPS 203 or FIPS 204. This pre-standard post-quantum algorithm has no harvest-now-decrypt-later exposure. Move to the FIPS version. Exposure: internet. Criticality: mission-critical. Deadline 2030-12-31: Replace the pre-standard draft with FIPS 203 or FIPS 204 before the 2030 milestone. The detection confidence is medium. Verify the finding. The risk is accepted. Track it in the POA&M and review it again before the deadline.
 
 Locations:
 - kex.h:58
 - kex.h:59
+- kex.h:187
 - kexgen.c:259
 - kexgen.c:260
 - kexsntrup761x25519.c:59

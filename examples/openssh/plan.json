@@ -39,12 +39,12 @@
       "short": "ML-KEM in application code",
       "action": 5,
       "issues": [
-        "PQC-66392E",
         "PQC-75AD27",
         "PQC-8FC5F2",
+        "PQC-66392E",
         "PQC-A627BE"
       ],
-      "effort_weeks": 4.2,
+      "effort_weeks": 4.1,
       "owners": [
         "OpenSSH developers (key exchange)"
       ],
@@ -78,9 +78,9 @@
       "short": "ML-DSA in application code",
       "action": 5,
       "issues": [
-        "PQC-89BCE4",
         "PQC-ED2BB2",
         "PQC-D90C5F",
+        "PQC-89BCE4",
         "PQC-A0E5AC",
         "PQC-01207C",
         "PQC-9BEAA2",
@@ -95,7 +95,7 @@
         "PQC-9E7BC4",
         "PQC-66E31D"
       ],
-      "effort_weeks": 14.9,
+      "effort_weeks": 14.8,
       "owners": [
         "Application engineering",
         "OpenSSH developers (FIDO support) / authenticator vendors",

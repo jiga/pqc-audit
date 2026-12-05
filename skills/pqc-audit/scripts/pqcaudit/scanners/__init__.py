@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import os
 from collections import Counter
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, List, Sequence, Set
 
 from ..model import Finding, envelope, target_label
 from ..rules.code_rules import EXT_LANGS
+from .artifacts import dedupe_compiled_code
 from .code import scan_code
 from .common import BINARY_CRYPTO_SUFFIXES, XKEY_PREFIXES, WalkOptions, read_bytes, read_text, walk
 from .configs import is_config_file, scan_config
@@ -27,10 +28,12 @@ def scan_repo(root: str, excludes: Sequence[str] = (), include_vendored: bool = 
     stats: Counter = Counter()
     languages: Counter = Counter()
     storage: List[Declaration] = []
+    scanned_paths: Set[str] = set()
     for ap, rel in walk(root, opts):
         stats["files_seen"] += 1
         try:
             findings.extend(_scan_file(ap, rel, stats, languages, storage))
+            scanned_paths.add(rel)
         except Exception as e:  # noqa: BLE001 - one malformed file must not abort the audit; it is reported instead
             stats["scan_errors"] += 1
             errors.append({"command": f"scan {rel}", "error": f"{type(e).__name__}: {e}"[:300]})
@@ -42,6 +45,10 @@ def scan_repo(root: str, excludes: Sequence[str] = (), include_vendored: bool = 
         key = (f.rule_id, f.path, f.snippet)
         f.finalize(occ[key])
         occ[key] += 1
+    # Assign IDs before reconciliation: an extra occurrence retained in the output must keep its original ID.
+    findings, duplicates = dedupe_compiled_code(findings, scanned_paths)
+    if duplicates:
+        stats["compiled_js_duplicates"] = duplicates
     return envelope("inventory", target_label(root), {
         "stats": dict(stats), "languages": dict(languages.most_common()),
         "findings": [f.to_dict() for f in findings], "errors": errors[:50],
