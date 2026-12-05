@@ -1044,3 +1044,33 @@ The same error occurs in a standalone GnuPG check. No test or source change hide
 - `git diff --check` passes. A second source replay confirms the table after the final C lexer change.
 - The C lexer uses compact token storage. A 2 MiB punctuation probe takes about 1.1 seconds and 60 MiB peak RSS here.
   This is a resource check, not a controlled performance benchmark.
+
+## Iteration 21: review and merge of two branches (user: "review fix/scanner-accuracy-dec4 and example/embedded-iot-fleet branches, fix anything that needs to be and merge to main", 2026-12-05)
+
+The branches came as two git bundles. Both start at `23e9dc9`, and each has one commit.
+
+- [x] Review `fix/scanner-accuracy-dec4`: test paths, compiled JavaScript duplicates and the C declaration filter.
+- [x] Regenerate the five real-project examples with main and with the branch. Main reproduces all five exactly.
+  The branch changes only OpenSSH.
+- [x] Regenerate OpenSSH, and correct its narrative to 15/100 and 30.7 person-weeks.
+- [x] Wrap the new README section at 120 columns.
+- [x] Review `example/embedded-iot-fleet`: build script, fixtures, contexts, assets, annotations, test and documents.
+- [x] Make `build_iot.py` render the PDFs by default, as `build.py` does, and commit the four PDFs.
+- [x] Remove the sandbox notes (Chromium, GnuPG, fixed base commit) from the IoT documents. Wrap them at 120 columns.
+- [x] Merge both branches with merge commits, and run the CI checks on the result.
+
+## Review (iteration 21)
+
+- OpenSSH: the filter removes ten findings on the project's own definitions of `crypto_sign_ed25519_*` and
+  `crypto_scalarmult_curve25519`. The calls stay in PQC-89BCE4 and PQC-66392E. The old header filter hid
+  `kex.h:187`, which now joins the accepted issue PQC-FDA9C5. Findings go from 359 to 350, and readiness from 13.7
+  to 14.9. Issue IDs and tiers do not change.
+- Mastodon, libsignal, Bitcoin Core, Tailscale and the three cloud examples do not change. Only renderer bytes in
+  the cloud PDFs differ, so those PDFs stay as they are.
+- The IoT example reproduces byte for byte with the merged engine (54 non-PDF files).
+- Results: 521 tests pass on Python 3.14 and 3.9. Pyright reports 0 errors. Byte-compile, shellcheck, both strict
+  plugin checks, the skill check, the asset check and the playbook check pass. The leak scan of the exported tree
+  is clean, and the new PDFs contain no local paths.
+- Not done in this change: `SCANNER_GAPS.md` lists real embedded scanner gaps. Examples are RSA-OAEP reported as a
+  signature, `mbedtls_ecdsa_init` and `_free` counted as uses, missed `mbedtls_pk_*`, PSA and wolfCrypt calls, and
+  AES asset rows parsed as an unknown signature.
