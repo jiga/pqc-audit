@@ -1,0 +1,223 @@
+ID,Summary,Priority,Tier,Score,Component,Owner role,Due date,Deadline,Estimate (person-weeks),Labels,Playbook,Description
+PQC-EEC0ED,[PQC P0] mbed TLS classical primitive (legacy-controller),Highest,P0,81.9,legacy-controller,Hardware lifecycle team,2027-03-03,2030-12-31,1.0,"pqc,pqc-p0,nsa-action-5,code",kex-code,"mbed TLS classical primitive
+
+Why: A quantum computer can break ECDH (key-agreement, key-establishment). Data secrecy 1 year plus migration 4 years (hardware-fixed component) is more than the 3.1 years to the CRQC planning year 2030 (Mosca). An attacker can record traffic today and decrypt it later (harvest-now-decrypt-later). Exposure: partner. Criticality: mission-critical. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
+
+Locations:
+- firmware/legacy/key_exchange.c:13
+
+Steps:
+1. First examine how the code uses keys. A KEM is not a direct replacement for Diffie-Hellman. One KEM exchange is authenticated, which needs a round trip, or it is non-interactive. It is never both (RFC 9958 section 9.1). Some code combines two static keys without a round trip. Examples are crypto_box (NaCl, libsodium), Noise patterns with static-static DH, X3DH, HPKE Auth modes and the static-DH methods of EDHOC. Such code needs one of three protocol changes. The first is a round trip in which each side encapsulates to the key of the other side. The second is an ephemeral KEM exchange that you sign with ML-DSA. The third is a KEM next to the static DH, as in PQXDH and the hfs patterns of Noise. The third change gives post-quantum confidentiality, but authentication stays classical. HPKE with ML-KEM has no Auth mode. Use Base mode. Sign the message.
+2. Add an algorithm identifier to the message format or the key format (cryptographic agility).
+3. Compare the sizes with each limit on the path (stored-key columns, length fields, packets, device memory). An ML-KEM-768 encapsulation key is 1,184 bytes and a ciphertext is 1,088 bytes. An ML-KEM-1024 encapsulation key is 1,568 bytes and a ciphertext is 1,568 bytes. An X25519 public key is 32 bytes. Widen the database columns first (pq-storage).
+4. Generate ML-KEM-1024 key pairs. Publish the encapsulation keys in the places where you published the RSA or EC public keys.
+5. On the sender, encapsulate. Then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and all the data that the exchange must bind. That data is the ciphertext, the public key of the recipient and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, no replay protection and no freshness. Several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5).
+6. On the receiver, decapsulate. Reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext, because implicit rejection returns an unrelated secret. Thus a failure shows when the derived key fails to authenticate. Treat that failure as a transport error. Start a new encapsulation.
+7. A hybrid is optional. For a hybrid, combine ECDH P-384 and ML-KEM-1024 with a standard combiner. Standard combiners are the TLS 1.3 hybrid groups, X-Wing, draft-irtf-cfrg-hybrid-kems and RFC 9370 for IKEv2. Never use XOR or an ad hoc concatenation. A hybrid protects against a flaw in one of its two halves, but not against a quantum attack on lattices. The algorithm identifier lets you add a second post-quantum KEM later (HQC, after it becomes a standard).
+8. Migrate the stored data that is encrypted under keys wrapped with RSA or ECDH (wrap the keys again).
+9. After all peers are upgraded, remove the classical path.
+
+Verify:
+Run a round-trip unit test (encapsulate, then decapsulate) and a known-answer test from the library.
+Run an interoperability test with a second implementation (for example, the OpenSSL 3.5 CLI).
+python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+
+Playbook: kex-code (PQC_REMEDIATION_PLAN.md)"
+PQC-532FC8,[PQC P0] Example Devices S1 OTA verification (firmware) - ECDSA P-256 signature (asset:s1-ota-verifier),Highest,P0,81.0,asset:s1-ota-verifier,Firmware release team,2027-03-03,2030-12-31,4.0,"pqc,pqc-p0,nsa-action-4,asset",asset-vendor,"Example Devices S1 OTA verification (firmware) - ECDSA P-256 signature
+
+Why: A quantum computer can break ECDSA (signature, firmware-signing). NSA PP-26-4956 names P-256 (a curve other than P-384 and P-521). The audit treats it as a risk today, not only after a quantum computer exists. The minimum tier is P1. The signatures must stay trusted for the asset life of 8 years plus migration 2 years. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete. Exposure: internet. Criticality: high. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
+
+Locations:
+- asset:s1-ota-verifier
+
+Steps:
+1. Ask the vendor these questions in writing, and ask for dates. Which FIPS algorithms and parameter sets (ML-KEM-768, ML-KEM-1024, ML-DSA-65, ML-DSA-87, SLH-DSA, LMS, XMSS) does the asset have, and on which interfaces? Are they enabled by default or only supported? What is the roadmap for ML-KEM, ML-DSA, SLH-DSA and HQC? Can a software update or a firmware update change the algorithms, without a hardware refresh? What is the FIPS 140-3 status of the post-quantum module? Ask also for a CBOM.
+2. If the vendor says 'quantum-proof' or 'quantum-safe' without a named algorithm and parameter set, treat that as no answer. Do not accept QKD as a substitute for post-quantum cryptography (NSA does not recommend QKD for NSS).
+3. Ask for the full lead time, not only the patch date. The lead time includes replacement hardware, integration, testing and recertification (FIPS 140-3). Replacement hardware with post-quantum support can be TPMs, secure elements, smart cards and their readers. It can also be CPUs with post-quantum acceleration. Migration time is usually years (RFC 9958 section 7). Record it as upgradeability (assets.csv, or the component in context.json), so that the score includes it.
+4. Add the contract clause to renewals and to new procurement (CNSA 2.0, FIPS 203-205).
+5. Schedule the firmware upgrades into maintenance windows when the vendor publishes releases.
+6. If the vendor gives no roadmap before the deadline, plan a replacement or move to asset-isolate.
+
+Verify:
+Confirm that you have the vendor CBOM.
+After the firmware upgrade, get probe evidence or configuration evidence. It must show that the algorithm is enabled, not only supported.
+
+Playbook: asset-vendor (PQC_REMEDIATION_PLAN.md)"
+PQC-D982B9,[PQC P0] mbed TLS classical primitive (sensor-telemetry),Highest,P0,81.0,sensor-telemetry,Sensor firmware team,2027-03-03,2030-12-31,1.0,"pqc,pqc-p0,nsa-action-5,code",kex-code,"mbed TLS classical primitive
+
+Why: A quantum computer can break ECDH (key-agreement, key-establishment). Data secrecy 2 years plus migration 2 years (firmware-updatable component) is more than the 3.1 years to the CRQC planning year 2030 (Mosca). An attacker can record traffic today and decrypt it later (harvest-now-decrypt-later). Exposure: internet. Criticality: high. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
+
+Locations:
+- firmware/telemetry/key_exchange.c:13
+
+Steps:
+1. First examine how the code uses keys. A KEM is not a direct replacement for Diffie-Hellman. One KEM exchange is authenticated, which needs a round trip, or it is non-interactive. It is never both (RFC 9958 section 9.1). Some code combines two static keys without a round trip. Examples are crypto_box (NaCl, libsodium), Noise patterns with static-static DH, X3DH, HPKE Auth modes and the static-DH methods of EDHOC. Such code needs one of three protocol changes. The first is a round trip in which each side encapsulates to the key of the other side. The second is an ephemeral KEM exchange that you sign with ML-DSA. The third is a KEM next to the static DH, as in PQXDH and the hfs patterns of Noise. The third change gives post-quantum confidentiality, but authentication stays classical. HPKE with ML-KEM has no Auth mode. Use Base mode. Sign the message.
+2. Add an algorithm identifier to the message format or the key format (cryptographic agility).
+3. Compare the sizes with each limit on the path (stored-key columns, length fields, packets, device memory). An ML-KEM-768 encapsulation key is 1,184 bytes and a ciphertext is 1,088 bytes. An ML-KEM-1024 encapsulation key is 1,568 bytes and a ciphertext is 1,568 bytes. An X25519 public key is 32 bytes. Widen the database columns first (pq-storage).
+4. Generate ML-KEM-1024 key pairs. Publish the encapsulation keys in the places where you published the RSA or EC public keys.
+5. On the sender, encapsulate. Then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and all the data that the exchange must bind. That data is the ciphertext, the public key of the recipient and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, no replay protection and no freshness. Several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5).
+6. On the receiver, decapsulate. Reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext, because implicit rejection returns an unrelated secret. Thus a failure shows when the derived key fails to authenticate. Treat that failure as a transport error. Start a new encapsulation.
+7. A hybrid is optional. For a hybrid, combine ECDH P-384 and ML-KEM-1024 with a standard combiner. Standard combiners are the TLS 1.3 hybrid groups, X-Wing, draft-irtf-cfrg-hybrid-kems and RFC 9370 for IKEv2. Never use XOR or an ad hoc concatenation. A hybrid protects against a flaw in one of its two halves, but not against a quantum attack on lattices. The algorithm identifier lets you add a second post-quantum KEM later (HQC, after it becomes a standard).
+8. Migrate the stored data that is encrypted under keys wrapped with RSA or ECDH (wrap the keys again).
+9. After all peers are upgraded, remove the classical path.
+
+Verify:
+Run a round-trip unit test (encapsulate, then decapsulate) and a known-answer test from the library.
+Run an interoperability test with a second implementation (for example, the OpenSSL 3.5 CLI).
+python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+
+Playbook: kex-code (PQC_REMEDIATION_PLAN.md)"
+PQC-8549B7,[PQC P0] Example Radio R2 radio transport (network-device) - ECDH (asset:r2-radio-session),Highest,P0,80.1,asset:r2-radio-session,Radio supplier management,2027-03-03,2030-12-31,4.0,"pqc,pqc-p0,nsa-action-5,asset",asset-vendor,"Example Radio R2 radio transport (network-device) - ECDH
+
+Why: A quantum computer can break ECDH (key-agreement, key-establishment). Data secrecy 2 years plus migration 2 years is more than the 3.1 years to the CRQC planning year 2030 (Mosca). An attacker can record traffic today and decrypt it later (harvest-now-decrypt-later). Exposure: partner. Criticality: mission-critical. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
+
+Locations:
+- asset:r2-radio-session
+
+Steps:
+1. Ask the vendor these questions in writing, and ask for dates. Which FIPS algorithms and parameter sets (ML-KEM-768, ML-KEM-1024, ML-DSA-65, ML-DSA-87, SLH-DSA, LMS, XMSS) does the asset have, and on which interfaces? Are they enabled by default or only supported? What is the roadmap for ML-KEM, ML-DSA, SLH-DSA and HQC? Can a software update or a firmware update change the algorithms, without a hardware refresh? What is the FIPS 140-3 status of the post-quantum module? Ask also for a CBOM.
+2. If the vendor says 'quantum-proof' or 'quantum-safe' without a named algorithm and parameter set, treat that as no answer. Do not accept QKD as a substitute for post-quantum cryptography (NSA does not recommend QKD for NSS).
+3. Ask for the full lead time, not only the patch date. The lead time includes replacement hardware, integration, testing and recertification (FIPS 140-3). Replacement hardware with post-quantum support can be TPMs, secure elements, smart cards and their readers. It can also be CPUs with post-quantum acceleration. Migration time is usually years (RFC 9958 section 7). Record it as upgradeability (assets.csv, or the component in context.json), so that the score includes it.
+4. Add the contract clause to renewals and to new procurement (CNSA 2.0, FIPS 203-205).
+5. Schedule the firmware upgrades into maintenance windows when the vendor publishes releases.
+6. If the vendor gives no roadmap before the deadline, plan a replacement or move to asset-isolate.
+
+Verify:
+Confirm that you have the vendor CBOM.
+After the firmware upgrade, get probe evidence or configuration evidence. It must show that the algorithm is enabled, not only supported.
+
+Playbook: asset-vendor (PQC_REMEDIATION_PLAN.md)"
+PQC-D39C98,[PQC P0] mbed TLS classical primitive (vendor-radio),Highest,P0,80.1,vendor-radio,Radio supplier management,2027-03-03,2030-12-31,1.0,"pqc,pqc-p0,nsa-action-5,code",kex-code,"mbed TLS classical primitive
+
+Why: A quantum computer can break ECDH (key-agreement, key-establishment). Data secrecy 2 years plus migration 2 years (vendor-dependent component) is more than the 3.1 years to the CRQC planning year 2030 (Mosca). An attacker can record traffic today and decrypt it later (harvest-now-decrypt-later). Exposure: partner. Criticality: mission-critical. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
+
+Locations:
+- modules/radio/reference_key_exchange.c:13
+
+Steps:
+1. First examine how the code uses keys. A KEM is not a direct replacement for Diffie-Hellman. One KEM exchange is authenticated, which needs a round trip, or it is non-interactive. It is never both (RFC 9958 section 9.1). Some code combines two static keys without a round trip. Examples are crypto_box (NaCl, libsodium), Noise patterns with static-static DH, X3DH, HPKE Auth modes and the static-DH methods of EDHOC. Such code needs one of three protocol changes. The first is a round trip in which each side encapsulates to the key of the other side. The second is an ephemeral KEM exchange that you sign with ML-DSA. The third is a KEM next to the static DH, as in PQXDH and the hfs patterns of Noise. The third change gives post-quantum confidentiality, but authentication stays classical. HPKE with ML-KEM has no Auth mode. Use Base mode. Sign the message.
+2. Add an algorithm identifier to the message format or the key format (cryptographic agility).
+3. Compare the sizes with each limit on the path (stored-key columns, length fields, packets, device memory). An ML-KEM-768 encapsulation key is 1,184 bytes and a ciphertext is 1,088 bytes. An ML-KEM-1024 encapsulation key is 1,568 bytes and a ciphertext is 1,568 bytes. An X25519 public key is 32 bytes. Widen the database columns first (pq-storage).
+4. Generate ML-KEM-1024 key pairs. Publish the encapsulation keys in the places where you published the RSA or EC public keys.
+5. On the sender, encapsulate. Then derive the AES-256-GCM key with HKDF-SHA-384 over the shared secret and all the data that the exchange must bind. That data is the ciphertext, the public key of the recipient and the protocol context (session ID or transcript). A KEM alone gives no sender authentication, no replay protection and no freshness. Several ciphertexts can carry the same secret, so never use a ciphertext as an identifier (RFC 9958 sections 9.2.2 and 15.5).
+6. On the receiver, decapsulate. Reject unknown algorithm identifiers. ML-KEM does not report a bad ciphertext, because implicit rejection returns an unrelated secret. Thus a failure shows when the derived key fails to authenticate. Treat that failure as a transport error. Start a new encapsulation.
+7. A hybrid is optional. For a hybrid, combine ECDH P-384 and ML-KEM-1024 with a standard combiner. Standard combiners are the TLS 1.3 hybrid groups, X-Wing, draft-irtf-cfrg-hybrid-kems and RFC 9370 for IKEv2. Never use XOR or an ad hoc concatenation. A hybrid protects against a flaw in one of its two halves, but not against a quantum attack on lattices. The algorithm identifier lets you add a second post-quantum KEM later (HQC, after it becomes a standard).
+8. Migrate the stored data that is encrypted under keys wrapped with RSA or ECDH (wrap the keys again).
+9. After all peers are upgraded, remove the classical path.
+
+Verify:
+Run a round-trip unit test (encapsulate, then decapsulate) and a known-answer test from the library.
+Run an interoperability test with a second implementation (for example, the OpenSSL 3.5 CLI).
+python3 scripts/pqc.py scan . --only code  # classical finding gone, ML-KEM positive present
+
+Playbook: kex-code (PQC_REMEDIATION_PLAN.md)"
+PQC-923593,[PQC P1] Example Devices L0 immutable boot root (firmware) - RSA-2048 signature (asset:l0-rom-root),High,P1,76.5,asset:l0-rom-root,Boot trust team,2027-12-03,2030-12-31,12.0,"pqc,pqc-p1,nsa-action-6,asset",asset-isolate,"Example Devices L0 immutable boot root (firmware) - RSA-2048 signature
+
+Why: A quantum computer can break RSA (signature, firmware-signing). The signatures must stay trusted for the asset life of 10 years plus migration 4 years. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete. Exposure: internal. Criticality: mission-critical. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
+
+Locations:
+- asset:l0-rom-root
+
+Steps:
+1. Segment the asset. Restrict who can reach it.
+2. Tunnel its traffic through a path with post-quantum protection (a post-quantum VPN, or a TLS proxy with ML-KEM).
+3. Monitor the asset. Alert on classical-only handshakes from the asset or to the asset (Zeek or Suricata TLS and SSH logs).
+4. Record a POA&M entry: the risk, the compensating controls, the owner, the replacement date and the budget.
+5. Review the entry each quarter. At end of life, replace the asset with CNSA 2.0 equipment.
+
+Verify:
+Review the network ACLs.
+Test the monitoring alert.
+Confirm that the POA&M entry is approved.
+
+Playbook: asset-isolate (PQC_REMEDIATION_PLAN.md)"
+PQC-D78C9B,[PQC P1] mbed TLS classical primitive (signed-ota),High,P1,67.1,signed-ota,Firmware release team,2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-5,code",sig-code,"mbed TLS classical primitive
+
+Why: A quantum computer can break ECDSA (signature, authentication). The signatures must stay trusted for the asset life of 8 years plus migration 2 years (firmware-updatable component). That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete. Exposure: internet. Criticality: high. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
+
+Locations:
+- firmware/ota/verify_update.c:11
+
+Steps:
+1. First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+2. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+3. Add algorithm identifiers and key IDs to the signed formats.
+4. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+5. Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+6. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+7. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+8. FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+10. Change the verifiers so that they require ML-DSA. Then stop classical signing.
+11. Sign the long-lived artifacts again.
+
+Verify:
+Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+Confirm that the verifier rejects classical-only signatures after the cutover date.
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-2AA80B,[PQC P1] mbed TLS classical primitive (device-identity),High,P1,63.5,device-identity,Device identity team,2027-12-03,2030-12-31,1.0,"pqc,pqc-p1,nsa-action-5,code",sig-code,"mbed TLS classical primitive
+
+Why: A quantum computer can break ECDSA (signature, authentication). The signatures must stay trusted for the asset life of 8 years plus migration 2 years (firmware-updatable component). That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete. Exposure: partner. Criticality: high. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
+
+Locations:
+- firmware/identity/sign_challenge.c:13
+
+Steps:
+1. First decide if a signature is necessary. If the signer is also the only verifier (sessions, cookies, internal state), use HMAC-SHA-256 or an AEAD (HMAC-SHA-384 for CNSA 2.0). These are quantum-safe today, and they are small. Keep signatures where a third party must verify.
+2. Compare the sizes with each limit on the path (records, headers, URLs, cookies, packets, device memory). ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures are 2,420, 3,309 and 4,627 bytes. Their public keys are 1,312, 1,952 and 2,592 bytes. An Ed25519 signature is 64 bytes and its public key is 32 bytes.
+3. Add algorithm identifiers and key IDs to the signed formats.
+4. Where possible, generate the ML-DSA-87 keys in a KMS or an HSM (AWS KMS has ML_DSA_87, check other providers).
+5. Sign the full message (pure ML-DSA or SLH-DSA). If you hash the message first, a hash collision becomes a forgery again (RFC 9958 section 10.4). This applies to HashML-DSA and to a hash that you compute before the call to the signer. Use a pre-hash only where an HSM link or a message size makes it necessary.
+6. Sign with the classical algorithm and with ML-DSA while verifiers migrate. Verifiers accept either signature and prefer ML-DSA.
+7. Where verifiers require both signatures (a hybrid or a composite), generate new component keys. Use an explicitly defined pair. If you use an existing RSA or ECDSA key as a component, an attacker can remove the ML-DSA half. The attacker can then present the data as signed by the classical key alone (RFC 9958 section 13.3.3).
+8. FN-DSA signing (draft FIPS 206) leaks through side channels unless the platform has constant-time 64-bit floating point. Prefer ML-DSA on devices that are exposed to physical measurement.
+9. BBS selective-disclosure credentials (bbs-2023) have no standardized post-quantum replacement yet. A quantum computer can forge them, but the privacy of proofs already shown stays intact (RFC 9958 section 4). Keep credential lifetimes short, so that you can issue the credentials again under a post-quantum scheme. Track the W3C work and the IETF CFRG work.
+10. Change the verifiers so that they require ML-DSA. Then stop classical signing.
+11. Sign the long-lived artifacts again.
+
+Verify:
+Run unit tests for sign and verify. Verify the signatures with a second implementation (OpenSSL CLI).
+Confirm that the verifier rejects classical-only signatures after the cutover date.
+
+Playbook: sig-code (PQC_REMEDIATION_PLAN.md)"
+PQC-C32393,[PQC P1] Example Devices S1 device identity (identity) - ECDSA P-256 signature (asset:s1-device-identity),High,P1,63.5,asset:s1-device-identity,Device identity team,2027-12-03,2030-12-31,4.0,"pqc,pqc-p1,nsa-action-5,asset",asset-vendor,"Example Devices S1 device identity (identity) - ECDSA P-256 signature
+
+Why: A quantum computer can break ECDSA (signature, authentication). NSA PP-26-4956 names P-256 (a curve other than P-384 and P-521). The audit treats it as a risk today, not only after a quantum computer exists. The minimum tier is P1. The signatures must stay trusted for the asset life of 8 years plus migration 2 years. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete. Exposure: partner. Criticality: high. Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.
+
+Locations:
+- asset:s1-device-identity
+
+Steps:
+1. Ask the vendor these questions in writing, and ask for dates. Which FIPS algorithms and parameter sets (ML-KEM-768, ML-KEM-1024, ML-DSA-65, ML-DSA-87, SLH-DSA, LMS, XMSS) does the asset have, and on which interfaces? Are they enabled by default or only supported? What is the roadmap for ML-KEM, ML-DSA, SLH-DSA and HQC? Can a software update or a firmware update change the algorithms, without a hardware refresh? What is the FIPS 140-3 status of the post-quantum module? Ask also for a CBOM.
+2. If the vendor says 'quantum-proof' or 'quantum-safe' without a named algorithm and parameter set, treat that as no answer. Do not accept QKD as a substitute for post-quantum cryptography (NSA does not recommend QKD for NSS).
+3. Ask for the full lead time, not only the patch date. The lead time includes replacement hardware, integration, testing and recertification (FIPS 140-3). Replacement hardware with post-quantum support can be TPMs, secure elements, smart cards and their readers. It can also be CPUs with post-quantum acceleration. Migration time is usually years (RFC 9958 section 7). Record it as upgradeability (assets.csv, or the component in context.json), so that the score includes it.
+4. Add the contract clause to renewals and to new procurement (CNSA 2.0, FIPS 203-205).
+5. Schedule the firmware upgrades into maintenance windows when the vendor publishes releases.
+6. If the vendor gives no roadmap before the deadline, plan a replacement or move to asset-isolate.
+
+Verify:
+Confirm that you have the vendor CBOM.
+After the firmware upgrade, get probe evidence or configuration evidence. It must show that the algorithm is enabled, not only supported.
+
+Playbook: asset-vendor (PQC_REMEDIATION_PLAN.md)"
+PQC-8B99BC,[PQC P2] Example Radio R2 module firmware trust (firmware) - crypto unknown (asset:r2-radio-firmware),Medium,P2,57.3,asset:r2-radio-firmware,Radio supplier management,2027-03-03,2027-03-03,4.0,"pqc,pqc-p2,nsa-action-4,asset",asset-vendor,"Example Radio R2 module firmware trust (firmware) - crypto unknown
+
+Why: The audit cannot identify the cryptography. Add it to the inventory. The signatures must stay trusted for the asset life of 8 years plus migration 2 years. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete. Exposure: partner. Criticality: high. Deadline 2027-03-03: Inventory now (NSA action 1).
+
+Locations:
+- asset:r2-radio-firmware
+
+Steps:
+1. Ask the vendor these questions in writing, and ask for dates. Which FIPS algorithms and parameter sets (ML-KEM-768, ML-KEM-1024, ML-DSA-65, ML-DSA-87, SLH-DSA, LMS, XMSS) does the asset have, and on which interfaces? Are they enabled by default or only supported? What is the roadmap for ML-KEM, ML-DSA, SLH-DSA and HQC? Can a software update or a firmware update change the algorithms, without a hardware refresh? What is the FIPS 140-3 status of the post-quantum module? Ask also for a CBOM.
+2. If the vendor says 'quantum-proof' or 'quantum-safe' without a named algorithm and parameter set, treat that as no answer. Do not accept QKD as a substitute for post-quantum cryptography (NSA does not recommend QKD for NSS).
+3. Ask for the full lead time, not only the patch date. The lead time includes replacement hardware, integration, testing and recertification (FIPS 140-3). Replacement hardware with post-quantum support can be TPMs, secure elements, smart cards and their readers. It can also be CPUs with post-quantum acceleration. Migration time is usually years (RFC 9958 section 7). Record it as upgradeability (assets.csv, or the component in context.json), so that the score includes it.
+4. Add the contract clause to renewals and to new procurement (CNSA 2.0, FIPS 203-205).
+5. Schedule the firmware upgrades into maintenance windows when the vendor publishes releases.
+6. If the vendor gives no roadmap before the deadline, plan a replacement or move to asset-isolate.
+
+Verify:
+Confirm that you have the vendor CBOM.
+After the firmware upgrade, get probe evidence or configuration evidence. It must show that the algorithm is enabled, not only supported.
+
+Playbook: asset-vendor (PQC_REMEDIATION_PLAN.md)"

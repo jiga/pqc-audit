@@ -1,0 +1,537 @@
+{
+  "as_of": "2026-12-03",
+  "profile": "nist",
+  "engine_version": "1.2.0",
+  "crqc_planning_year": 2030,
+  "years_to_crqc": 3.080082,
+  "method": "The contexts differ only in component/default upgradeability. The asset rows stay identical.",
+  "scenarios": {
+    "software": {
+      "context": "inputs/context-software.json",
+      "reports": "scenarios/software/",
+      "summary": {
+        "findings_total": 11,
+        "findings_risk": 10,
+        "findings_pq_safe": 0,
+        "findings_info": 0,
+        "findings_test": 0,
+        "issues_total": 10,
+        "issues_accepted": 0,
+        "issues_by_tier": {
+          "P0": 2,
+          "P1": 7,
+          "P2": 1,
+          "P3": 0
+        },
+        "hndl_issues": 1,
+        "readiness": 0.0,
+        "effort_weeks_total": 33.0
+      }
+    },
+    "deployment": {
+      "context": "inputs/context.json",
+      "reports": "./",
+      "summary": {
+        "findings_total": 11,
+        "findings_risk": 10,
+        "findings_pq_safe": 0,
+        "findings_info": 0,
+        "findings_test": 0,
+        "issues_total": 10,
+        "issues_accepted": 0,
+        "issues_by_tier": {
+          "P0": 5,
+          "P1": 4,
+          "P2": 1,
+          "P3": 0
+        },
+        "hndl_issues": 4,
+        "readiness": 0.0,
+        "effort_weeks_total": 33.0
+      }
+    }
+  },
+  "invariants": {
+    "finding_ids_and_evidence": true,
+    "issue_ids_and_membership": true,
+    "readiness": true,
+    "asset_inventory": true,
+    "displayed_fix_type": true,
+    "deadlines": true,
+    "effort_weeks": true,
+    "repository_inventory_bytes": true
+  },
+  "tier_changes": 3,
+  "issues": [
+    {
+      "id": "PQC-2AA80B",
+      "rule_id": "C-MBEDTLS",
+      "component": "device-identity",
+      "algorithm": "ECDSA",
+      "function": "authentication",
+      "category": "code",
+      "source": "repository scan",
+      "finding_categories": [
+        "code"
+      ],
+      "fix_type": "code",
+      "finding_ids": [
+        "F-648c66a0f1"
+      ],
+      "locations": [
+        "firmware/identity/sign_challenge.c:13"
+      ],
+      "software": {
+        "upgradeability": "software",
+        "effective_lead_fix": "code",
+        "migration_years": 1.0,
+        "score": 60.8,
+        "tier": "P1",
+        "H": 0.6,
+        "U": 0.5,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "deployment": {
+        "upgradeability": "firmware-updatable",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 63.5,
+        "tier": "P1",
+        "H": 0.6,
+        "U": 0.8,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "score_delta": 2.7,
+      "tier_changed": false
+    },
+    {
+      "id": "PQC-532FC8",
+      "rule_id": "ASSET-CRYPTO",
+      "component": "asset:s1-ota-verifier",
+      "algorithm": "ECDSA",
+      "function": "firmware-signing",
+      "category": "asset",
+      "source": "manual asset inventory",
+      "finding_categories": [
+        "asset"
+      ],
+      "fix_type": "vendor",
+      "finding_ids": [
+        "F-96bbb2c329"
+      ],
+      "locations": [
+        "asset:s1-ota-verifier:0"
+      ],
+      "software": {
+        "upgradeability": "firmware-updatable",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 81.0,
+        "tier": "P0",
+        "H": 1.0,
+        "U": 0.8,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-03-03",
+        "effort_weeks": 4.0
+      },
+      "deployment": {
+        "upgradeability": "firmware-updatable",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 81.0,
+        "tier": "P0",
+        "H": 1.0,
+        "U": 0.8,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-03-03",
+        "effort_weeks": 4.0
+      },
+      "score_delta": 0.0,
+      "tier_changed": false
+    },
+    {
+      "id": "PQC-8549B7",
+      "rule_id": "ASSET-CRYPTO",
+      "component": "asset:r2-radio-session",
+      "algorithm": "ECDH",
+      "function": "key-establishment",
+      "category": "asset",
+      "source": "manual asset inventory",
+      "finding_categories": [
+        "asset"
+      ],
+      "fix_type": "vendor",
+      "finding_ids": [
+        "F-1a7e0060e9"
+      ],
+      "locations": [
+        "asset:r2-radio-session:0"
+      ],
+      "software": {
+        "upgradeability": "vendor-dependent",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 80.1,
+        "tier": "P0",
+        "H": 1.0,
+        "U": 0.8,
+        "hndl": true,
+        "deadline": "2030-12-31",
+        "target_date": "2027-03-03",
+        "effort_weeks": 4.0
+      },
+      "deployment": {
+        "upgradeability": "vendor-dependent",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 80.1,
+        "tier": "P0",
+        "H": 1.0,
+        "U": 0.8,
+        "hndl": true,
+        "deadline": "2030-12-31",
+        "target_date": "2027-03-03",
+        "effort_weeks": 4.0
+      },
+      "score_delta": 0.0,
+      "tier_changed": false
+    },
+    {
+      "id": "PQC-8B99BC",
+      "rule_id": "ASSET-CRYPTO",
+      "component": "asset:r2-radio-firmware",
+      "algorithm": "unknown",
+      "function": "firmware-signing",
+      "category": "asset",
+      "source": "manual asset inventory",
+      "finding_categories": [
+        "asset"
+      ],
+      "fix_type": "vendor",
+      "finding_ids": [
+        "F-2aafc2b0fa"
+      ],
+      "locations": [
+        "asset:r2-radio-firmware:0"
+      ],
+      "software": {
+        "upgradeability": "vendor-dependent",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 57.3,
+        "tier": "P2",
+        "H": 1.0,
+        "U": 0.8,
+        "hndl": false,
+        "deadline": "2027-03-03",
+        "target_date": "2027-03-03",
+        "effort_weeks": 4.0
+      },
+      "deployment": {
+        "upgradeability": "vendor-dependent",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 57.3,
+        "tier": "P2",
+        "H": 1.0,
+        "U": 0.8,
+        "hndl": false,
+        "deadline": "2027-03-03",
+        "target_date": "2027-03-03",
+        "effort_weeks": 4.0
+      },
+      "score_delta": 0.0,
+      "tier_changed": false
+    },
+    {
+      "id": "PQC-923593",
+      "rule_id": "ASSET-CRYPTO",
+      "component": "asset:l0-rom-root",
+      "algorithm": "RSA",
+      "function": "firmware-signing",
+      "category": "asset",
+      "source": "manual asset inventory",
+      "finding_categories": [
+        "asset"
+      ],
+      "fix_type": "hardware",
+      "finding_ids": [
+        "F-b809addbd7"
+      ],
+      "locations": [
+        "asset:l0-rom-root:0"
+      ],
+      "software": {
+        "upgradeability": "hardware-fixed",
+        "effective_lead_fix": "hardware",
+        "migration_years": 4.0,
+        "score": 76.5,
+        "tier": "P1",
+        "H": 1.0,
+        "U": 1.0,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 12.0
+      },
+      "deployment": {
+        "upgradeability": "hardware-fixed",
+        "effective_lead_fix": "hardware",
+        "migration_years": 4.0,
+        "score": 76.5,
+        "tier": "P1",
+        "H": 1.0,
+        "U": 1.0,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 12.0
+      },
+      "score_delta": 0.0,
+      "tier_changed": false
+    },
+    {
+      "id": "PQC-C32393",
+      "rule_id": "ASSET-CRYPTO",
+      "component": "asset:s1-device-identity",
+      "algorithm": "ECDSA",
+      "function": "authentication",
+      "category": "asset",
+      "source": "manual asset inventory",
+      "finding_categories": [
+        "asset"
+      ],
+      "fix_type": "vendor",
+      "finding_ids": [
+        "F-02139a2766"
+      ],
+      "locations": [
+        "asset:s1-device-identity:0"
+      ],
+      "software": {
+        "upgradeability": "firmware-updatable",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 63.5,
+        "tier": "P1",
+        "H": 0.6,
+        "U": 0.8,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 4.0
+      },
+      "deployment": {
+        "upgradeability": "firmware-updatable",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 63.5,
+        "tier": "P1",
+        "H": 0.6,
+        "U": 0.8,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 4.0
+      },
+      "score_delta": 0.0,
+      "tier_changed": false
+    },
+    {
+      "id": "PQC-D39C98",
+      "rule_id": "C-MBEDTLS",
+      "component": "vendor-radio",
+      "algorithm": "ECDH",
+      "function": "key-establishment",
+      "category": "code",
+      "source": "repository scan",
+      "finding_categories": [
+        "code"
+      ],
+      "fix_type": "code",
+      "finding_ids": [
+        "F-5cc2d2516f"
+      ],
+      "locations": [
+        "modules/radio/reference_key_exchange.c:13"
+      ],
+      "software": {
+        "upgradeability": "software",
+        "effective_lead_fix": "code",
+        "migration_years": 1.0,
+        "score": 76.9,
+        "tier": "P1",
+        "H": 0.974,
+        "U": 0.5,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "deployment": {
+        "upgradeability": "vendor-dependent",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 80.1,
+        "tier": "P0",
+        "H": 1.0,
+        "U": 0.8,
+        "hndl": true,
+        "deadline": "2030-12-31",
+        "target_date": "2027-03-03",
+        "effort_weeks": 1.0
+      },
+      "score_delta": 3.2,
+      "tier_changed": true
+    },
+    {
+      "id": "PQC-D78C9B",
+      "rule_id": "C-MBEDTLS",
+      "component": "signed-ota",
+      "algorithm": "ECDSA",
+      "function": "authentication",
+      "category": "code",
+      "source": "repository scan",
+      "finding_categories": [
+        "code"
+      ],
+      "fix_type": "code",
+      "finding_ids": [
+        "F-edf46a2c67"
+      ],
+      "locations": [
+        "firmware/ota/verify_update.c:11"
+      ],
+      "software": {
+        "upgradeability": "software",
+        "effective_lead_fix": "code",
+        "migration_years": 1.0,
+        "score": 64.4,
+        "tier": "P1",
+        "H": 0.6,
+        "U": 0.5,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "deployment": {
+        "upgradeability": "firmware-updatable",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 67.1,
+        "tier": "P1",
+        "H": 0.6,
+        "U": 0.8,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "score_delta": 2.7,
+      "tier_changed": false
+    },
+    {
+      "id": "PQC-D982B9",
+      "rule_id": "C-MBEDTLS",
+      "component": "sensor-telemetry",
+      "algorithm": "ECDH",
+      "function": "key-establishment",
+      "category": "code",
+      "source": "repository scan",
+      "finding_categories": [
+        "code"
+      ],
+      "fix_type": "code",
+      "finding_ids": [
+        "F-ebd6760210"
+      ],
+      "locations": [
+        "firmware/telemetry/key_exchange.c:13"
+      ],
+      "software": {
+        "upgradeability": "software",
+        "effective_lead_fix": "code",
+        "migration_years": 1.0,
+        "score": 77.8,
+        "tier": "P1",
+        "H": 0.974,
+        "U": 0.5,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "deployment": {
+        "upgradeability": "firmware-updatable",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 81.0,
+        "tier": "P0",
+        "H": 1.0,
+        "U": 0.8,
+        "hndl": true,
+        "deadline": "2030-12-31",
+        "target_date": "2027-03-03",
+        "effort_weeks": 1.0
+      },
+      "score_delta": 3.2,
+      "tier_changed": true
+    },
+    {
+      "id": "PQC-EEC0ED",
+      "rule_id": "C-MBEDTLS",
+      "component": "legacy-controller",
+      "algorithm": "ECDH",
+      "function": "key-establishment",
+      "category": "code",
+      "source": "repository scan",
+      "finding_categories": [
+        "code"
+      ],
+      "fix_type": "code",
+      "finding_ids": [
+        "F-6cfbe7f60d"
+      ],
+      "locations": [
+        "firmware/legacy/key_exchange.c:13"
+      ],
+      "software": {
+        "upgradeability": "software",
+        "effective_lead_fix": "code",
+        "migration_years": 1.0,
+        "score": 71.1,
+        "tier": "P1",
+        "H": 0.649,
+        "U": 0.5,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "deployment": {
+        "upgradeability": "hardware-fixed",
+        "effective_lead_fix": "hardware",
+        "migration_years": 4.0,
+        "score": 81.9,
+        "tier": "P0",
+        "H": 1.0,
+        "U": 1.0,
+        "hndl": true,
+        "deadline": "2030-12-31",
+        "target_date": "2027-03-03",
+        "effort_weeks": 1.0
+      },
+      "score_delta": 10.8,
+      "tier_changed": true
+    }
+  ]
+}
