@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "engine_baseline": "23e9dc997da19bfa1e86fdd9626fcb318713e96b",
+  "engine_baseline": "1e254024e80b6df1655910c37d8bc2f13fd80739",
   "description": "Isolated scanner probes. These sources stay outside the audited firmware and do not affect fleet scores.",
   "cases": [
     {
