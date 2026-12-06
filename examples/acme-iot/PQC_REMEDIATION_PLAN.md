@@ -7,10 +7,10 @@
 
 ## Summary
 
-- **PQC readiness:** 0/100 under NIST PQC
-- **Open issues:** 10 (P0 5, P1 4, P2 1, P3 0). 4 issues have harvest-now-decrypt-later exposure.
-- **Findings:** 11 total, 10 need action, 0 already post-quantum, 0 informational
-- **Estimated effort:** 33.0 person-weeks (P0 11.0, P1 18.0, P2 4.0, P3 0.0)
+- **PQC readiness:** 6/100 under NIST PQC
+- **Open issues:** 14 (P0 5, P1 7, P2 2, P3 0). 4 issues have harvest-now-decrypt-later exposure.
+- **Findings:** 15 total, 14 need action, 0 already post-quantum, 0 informational
+- **Estimated effort:** 37.0 person-weeks (P0 11.0, P1 21.0, P2 5.0, P3 0.0)
 - **Deployment-context coverage:** 100% of risk findings have known exposure and criticality
 
 ### Key dates
@@ -27,8 +27,8 @@
 | Tier | Window | Open issues | Effort (pw) |
 |---|---|---|---|
 | P0 | Act now (0-90 days) | 5 | 11.0 |
-| P1 | Next 12 months | 4 | 18.0 |
-| P2 | Plan before the deadline | 1 | 4.0 |
+| P1 | Next 12 months | 7 | 21.0 |
+| P2 | Plan before the deadline | 2 | 5.0 |
 | P3 | Backlog, before the deadline | 0 | 0.0 |
 
 ## How to use this plan
@@ -48,7 +48,8 @@
 |---|---|---|---|---|---|
 | P0 | [Vendor-dependent assets: obtain PQ roadmap, CBOM and upgrade path](#ws-asset-vendor) | 5 | 4 | 16.0 | Device identity team, Firmware release team, Radio supplier management |
 | P0 | [Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)](#ws-kex-code) | 5 | 3 | 3.0 | Hardware lifecycle team, Radio supplier management, Sensor firmware team |
-| P1 | [Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)](#ws-sig-code) | 5 | 2 | 2.0 | Device identity team, Firmware release team |
+| P1 | [Re-sign software and firmware with LMS/XMSS or ML-DSA (ML-DSA-87 for CNSA 2.0)](#ws-firmware-signing) | 4 | 1 | 1.0 | Boot trust team |
+| P1 | [Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)](#ws-sig-code) | 5 | 5 | 5.0 | Boot trust team, Device identity team, Firmware release team |
 | P1 | [Isolate and monitor systems that cannot be upgraded (POA&M)](#ws-asset-isolate) | 6 | 1 | 12.0 | Boot trust team |
 
 ## Phase 0 - Program setup
@@ -66,6 +67,52 @@
 - [ ] Require dual control and out-of-band verification for each change to a CA, a signing key, a KMS or a secret. Treat an urgent 'rotate now' request as possible phishing. An attacker can use the post-quantum news as a pretext.
 - [ ] Map the recovery path and the break-glass path of each root. The roots are the CA keys, the signing keys, KMS and HSM administration, the IdP and the secrets manager. Post-quantum cryptography on the main path does not help if a classical key, a shared password or an SMS reset opens the recovery path. Keep backup keys and recovery codes outside the system that they unlock. Protect administrator access to each root with phishing-resistant hardware keys.
 - [ ] Use one key for each service and each environment. Then a leak or an emergency rotation affects one key, not each system that shares it.
+
+## NSA action 4 - Replace certificates; re-sign software and firmware
+
+<a id="ws-firmware-signing"></a>
+### Re-sign software and firmware with LMS/XMSS or ML-DSA (ML-DSA-87 for CNSA 2.0)
+
+`firmware-signing` | highest tier **P1** | 1 issue | about 1.0 person-weeks | Boot trust team
+
+Signed firmware and boot chains stay in use for many years. CNSA 2.0 requires LMS or XMSS (SP 800-208) for firmware signing. It requires ML-DSA-87 for general code signing.
+
+**Issues closed by this workstream**
+
+| ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
+|---|---|---|---|---|---|---|---|
+| PQC-C151E5 | P1 | 76.5 | secure-boot | RSA | `firmware/boot/mcuboot.conf:2` | 2027-12-03 | confirmed |
+
+**Prerequisites**
+
+- [ ] Confirm with the vendor that the device boot ROM or the bootloader can verify LMS or XMSS.
+- [ ] Use an HSM that supports stateful hash-based signatures and state management.
+
+**Steps**
+
+1. Select LMS (or XMSS) single-tree parameters with SHA-256/192 or SHAKE, as SP 800-208 and CNSA 2.0 specify.
+2. Generate the keys in the HSM. Enforce the state backup rules. Never use a one-time key more than one time.
+3. Run stateful signing on one signer for each key. Do not use load-balanced signers or replicated signers. Never restore the key state from a backup, a VM snapshot or an HSM clone. A reused state permits forgery. A key that must outlive its HSM needs a planned state handover. Short-lived keys do not need a handover. Each key signs a batch of images, and then you retire it (RFC 9958 section 8.2).
+4. Size the tree for the number of signatures in the lifetime of the key. A tree of height H signs 2^H times. Signatures grow with H. For LMS with 32-byte hashes and W=8, a signature is 1,452 bytes at H=10 and 1,772 bytes at H=20.
+5. During the transition, where bootloaders verify both signatures, sign with the classical key and with LMS.
+6. Update the secure-boot root key or the key manifest in the next firmware release.
+7. Write a runbook for release engineering. Include the signing ceremony, the state accounting and the monitoring of remaining signatures.
+
+**Verification**
+
+- Confirm that the bootloader verifies the LMS-signed image on test hardware.
+- Reconcile the signature counter and the state records after each signing operation.
+
+**Acceptance criteria**
+
+- [ ] All new firmware releases have an LMS or XMSS signature.
+- [ ] Fielded devices have the updated root of trust.
+
+**Rollback**
+
+- Keep the classical signature while you sign with both keys.
+
+References: NIST SP 800-208; CNSA 2.0; NSA PP-26-4956 action 4; RFC 8554 (LMS); RFC 9958 sections 8.2 and 10.3
 
 ## NSA action 5 - Update products: enable PQ, remove non-PQ defaults
 
@@ -203,7 +250,7 @@ References: FIPS 203; RFC 9180 HPKE + ML-KEM drafts; RFC 9958 sections 9 and 15.
 <a id="ws-sig-code"></a>
 ### Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)
 
-`sig-code` | highest tier **P1** | 2 issues | about 2.0 person-weeks | Device identity team, Firmware release team
+`sig-code` | highest tier **P1** | 5 issues | about 5.0 person-weeks | Boot trust team, Device identity team, Firmware release team
 
 After a cryptographically relevant quantum computer (CRQC) exists, an attacker can forge signatures (RSA, ECDSA, EdDSA). Long-lived signatures (documents, artifacts, licenses, firmware) and trust anchors have priority.
 
@@ -212,7 +259,10 @@ After a cryptographically relevant quantum computer (CRQC) exists, an attacker c
 | ID | Tier | Score | Component | Algorithm | Locations | Target | Triage |
 |---|---|---|---|---|---|---|---|
 | PQC-D78C9B | P1 | 67.1 | signed-ota | ECDSA | `firmware/ota/verify_update.c:11` | 2027-12-03 | confirmed |
+| PQC-EFB4B4 | P1 | 67.1 | signed-ota | ECDSA | `firmware/ota/wolfcrypt_verify.c:14` | 2027-12-03 | confirmed |
 | PQC-2AA80B | P1 | 63.5 | device-identity | ECDSA | `firmware/identity/sign_challenge.c:13` | 2027-12-03 | confirmed |
+| PQC-BF87DA | P1 | 63.5 | device-identity | ECDSA | `firmware/identity/psa_verify.c:11` | 2027-12-03 | confirmed |
+| PQC-AA9653 | P2 | 53.2 | secure-boot | RSA | `firmware/boot/verify_image.c:14` | 2030-12-31 | confirmed |
 
 **Prerequisites**
 
@@ -338,10 +388,14 @@ The plan records no accepted risk. For an item that cannot meet its deadline, us
 | PQC-8549B7 | P0 | 80.1 | Example Radio R2 radio transport (network-device) - ECDH | asset:r2-radio-session | ECDH | quantum-vulnerable | Radio supplier management | 4.0 (L) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-D39C98 | P0 | 80.1 | mbed TLS classical primitive | vendor-radio | ECDH | quantum-vulnerable | Radio supplier management | 1.0 (S) | 2027-03-03 | 2030-12-31 | confirmed |
 | PQC-923593 | P1 | 76.5 | Example Devices L0 immutable boot root (firmware) - RSA-2048 signature | asset:l0-rom-root | RSA | quantum-vulnerable | Boot trust team | 12.0 (XL) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-C151E5 | P1 | 76.5 | MCUboot image signature | secure-boot | RSA | quantum-vulnerable | Boot trust team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-D78C9B | P1 | 67.1 | mbed TLS classical primitive | signed-ota | ECDSA | quantum-vulnerable | Firmware release team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-EFB4B4 | P1 | 67.1 | wolfCrypt classical primitive | signed-ota | ECDSA | quantum-vulnerable | Firmware release team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-2AA80B | P1 | 63.5 | mbed TLS classical primitive | device-identity | ECDSA | quantum-vulnerable | Device identity team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
+| PQC-BF87DA | P1 | 63.5 | PSA asymmetric signature | device-identity | ECDSA | quantum-vulnerable | Device identity team | 1.0 (S) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-C32393 | P1 | 63.5 | Example Devices S1 device identity (identity) - ECDSA P-256 signature | asset:s1-device-identity | ECDSA | quantum-vulnerable | Device identity team | 4.0 (L) | 2027-12-03 | 2030-12-31 | confirmed |
 | PQC-8B99BC | P2 | 57.3 | Example Radio R2 module firmware trust (firmware) - crypto unknown | asset:r2-radio-firmware | unknown | unknown | Radio supplier management | 4.0 (L) | 2027-03-03 | 2027-03-03 | open |
+| PQC-AA9653 | P2 | 53.2 | mbed TLS public-key signature (RSA key) | secure-boot | RSA | quantum-vulnerable | Boot trust team | 1.0 (S) | 2030-12-31 | 2030-12-31 | confirmed |
 
 ## Appendix B - Scoring model and assumptions
 
@@ -363,7 +417,7 @@ Test code has a maximum tier of P3. The full definitions are in `references/risk
 
 ## Analyst notes
 
-**Fictional example.** The source contains Mbed TLS ECDH, OTA verification and device challenge signatures. Separate fixtures expose missed generic public-key, PSA, wolfCrypt and configuration APIs. The scanner identifies low-level signature calls as authentication. It does not infer their secure-boot or OTA role. Declared asset rows provide those roles and record unknown radio firmware trust.
+**Fictional example.** The source contains Mbed TLS ECDH, OTA verification and device challenge signatures. Alternative wolfCrypt and PSA ports repeat the OTA and identity checks. The boot code verifies RSA through the generic Mbed TLS public-key API, and the MCUboot setting selects RSA image signatures. The scanner identifies the source signature calls as authentication. Declared asset rows provide the OTA and identity roles and record unknown radio firmware trust.
 
 The software comparison keeps the source, assets, annotations, profile and date unchanged. Only component upgradeability changes. The rule fix type, deadline and effort stay unchanged. Priority target dates can change when a tier changes. Asset rows retain their own upgradeability in both runs.
 
@@ -371,4 +425,4 @@ The audit makes no cloud calls and contacts no endpoint. The source fixtures are
 
 Before a migration, measure peak RAM, stack, flash, message sizes, energy and OTA slot use on each cohort. Verify peer identity, complete-image signatures, rollback counters and recovery. Ask the radio vendor for its algorithm inventory, firmware date and certification schedule. Restore only an approved signed image during recovery. Test that an invalid signature and an old image version both fail.
 
-The asset parser misclassifies the declared AES-128-GCM row as an unknown signature. A false-positive annotation excludes that inventory request and preserves its evidence. Source and asset records can describe the same migration. Their effort estimates overlap. The report totals are issue estimates, not a fleet budget.
+The declared AES-128-GCM row is symmetric encryption. The nist profile accepts AES-128, so the row creates no issue. The row does not prove an implementation or key custody. Source and asset records can describe the same migration. Their effort estimates overlap. The report totals are issue estimates, not a fleet budget.

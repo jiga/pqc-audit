@@ -42,22 +42,34 @@ _CLASSICAL = [
     (re.compile(r"ecdsa|ecsecprimerandom|\bec\b|\becc\b|^ecc_|\becp\b|\bes(256|384|512|256k)\b|nistp|\bnist\b|secp|prime256|"
                 r"p256|p384|p521|k256|\bp-?(256|384|521)\b|_ec_|eckey|ec_key|ec::"),
      ("ECDSA", "signature", "authentication")),
-    (re.compile(r"oaep|publicencrypt|privatedecrypt|public_encrypt|private_decrypt|pkcs1_?v1_?5_?encrypt|rsaes|encryptpkcs1"),
+    (re.compile(r"oaep|publicencrypt|privatedecrypt|public_encrypt|private_decrypt|pkcs1_?v1_?5_?encrypt|rsaes|"
+                r"encryptpkcs1|pkcs1_(?:en|de)crypt"),
      ("RSA", "pke", "key-establishment")),
     (re.compile(r"rsa|\b(rs|ps)(256|384|512)\b|pkcs1"), ("RSA", "signature", "authentication")),
     (re.compile(r"\bdsa\b|\bdss\b|dsawith|withdsa|dsa_|_dsa|dsa::"), ("DSA", "signature", "authentication")),
-    (re.compile(r"\bdh\b|\bdhx\b|diffie|\bdhm\b|dh_|_dh\b|^dh|dh::"), ("DH", "key-agreement", "key-establishment")),
+    (re.compile(r"\bdh\b|\bdhx\b|diffie|\bdhm\b|dh_|_dh\b|^dh|dh::|ffdh"),
+     ("DH", "key-agreement", "key-establishment")),
 ]
 
 _HASH = [
     (re.compile(r"md5"), ("MD5", "hash", "integrity")),
     (re.compile(r"md4"), ("MD4", "hash", "integrity")),
-    (re.compile(r"sha-?1\b|\bsha1|sha$|\bsha\b"), ("SHA-1", "hash", "integrity")),
+    (re.compile(r"sha-?1\b|\bsha1|sha$|\bsha\b(?!-?\d)"), ("SHA-1", "hash", "integrity")),     # not SHA-256
     (re.compile(r"des[-_]?ede|3des|tripledes|\bdes3\b"), ("3DES", "symmetric", "data-at-rest")),
     (re.compile(r"\bdes\b|des_|_des\b"), ("DES", "symmetric", "data-at-rest")),
     (re.compile(r"rc4|arcfour"), ("RC4", "symmetric", "transport")),
     (re.compile(r"rc2"), ("RC2", "symmetric", "data-at-rest")),
     (re.compile(r"\bbf\b|blowfish"), ("Blowfish", "symmetric", "data-at-rest")),
+]
+
+# symmetric ciphers and hashes that are not broken (asset rows such as "AES-128-GCM"); classify() gives the status
+_SYMMETRIC = [
+    (re.compile(r"(?<![a-z0-9])aes[-_]?(128|192|256)(?!\d)"), "AES-{}"),
+    (re.compile(r"(?<![a-z0-9])aes(?![a-z0-9])"), "AES"),
+    (re.compile(r"(?<![a-z0-9])chacha20"), "ChaCha20-Poly1305"),
+    (re.compile(r"camellia"), "Camellia"),
+    (re.compile(r"(?<![a-z0-9])sha-?(224|256|384|512)(?!\d)"), "SHA-{}"),
+    (re.compile(r"(?<![a-z0-9])sha3-?(256|384|512)(?!\d)"), "SHA3-{}"),
 ]
 
 _PROTO = [
@@ -89,6 +101,11 @@ def infer(label: str) -> Optional[Triple]:
     for rx, val in _HASH:
         if rx.search(s):
             return val
+    for rx, name in _SYMMETRIC:
+        m = rx.search(s)
+        if m:
+            alg = name.format(*m.groups())
+            return (alg, "hash", "integrity") if alg.startswith("SHA") else (alg, "symmetric", "data-at-rest")
     return None
 
 

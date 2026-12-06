@@ -195,10 +195,13 @@ def asset_findings(assets: List[Dict[str, Any]]) -> List[Finding]:
             ks = re.search(r"\b(1024|2048|3072|4096)\b", tok)
             cv = re.search(r"(?i)\b(P-?(?:192|224|256|384|521)|secp\d{3}r1|prime256v1)\b", tok)
             curve = norm_curve(cv.group(1)) if cv else None
+            func = function
             if t:
                 alg, prim = t[0], t[1]
                 cls = classify(alg, int(ks.group(1)) if ks else None, curve)
                 override = None
+                if prim in ("symmetric", "hash"):
+                    func = t[2]         # the asset type names a public-key role; a cipher or hash keeps its own
             else:
                 alg, prim = (tok or "unknown"), "signature"
                 override = {"status": UNKNOWN, "nist_pq_safe": False, "cnsa2_compliant": False,
@@ -211,7 +214,7 @@ def asset_findings(assets: List[Dict[str, Any]]) -> List[Finding]:
             f = make_finding(
                 rule_id="ASSET-CRYPTO", category="asset",
                 title=f"{a.get('vendor', '')} {a.get('product', '')} ({atype}) - {tok or 'crypto unknown'}".strip(),
-                algorithm=alg, primitive=prim, function=function, path=f"asset:{name}", line=0,
+                algorithm=alg, primitive=prim, function=func, path=f"asset:{name}", line=0,
                 snippet=f"{name}: {crypto or 'n/a'}", evidence=f"vendor PQ roadmap: {roadmap}; upgradeability: {upg}",
                 key_size=int(ks.group(1)) if t and ks else None, curve=curve if t else None, fix_type=fix, remediation=remediation,
                 nsa_action=6 if hardware_stuck else action, status_override=override,

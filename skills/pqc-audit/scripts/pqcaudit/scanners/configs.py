@@ -8,7 +8,7 @@ CloudFormation.  Each check yields Findings with exact file:line evidence.
 from __future__ import annotations
 
 import re
-from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
+from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
 
 from ..links import endpoint, endpoint_finding, iac_hostnames
 from ..model import (CLASSICALLY_BROKEN, INFO, PQ_NONCOMPLIANT, PQ_PRESTANDARD, PQ_SAFE, QUANTUM_VULNERABLE,
@@ -73,6 +73,8 @@ def config_kinds(rel: str, text: str) -> Set[str]:
         k.add("terraform")
     if name.endswith((".yaml", ".yml", ".json", ".template")) and re.search(r"AWS::[A-Za-z0-9]+::", text):
         k.add("cfn")
+    if _MCUBOOT_SIGNATURE.search(text):
+        k.add("mcuboot")
     k.add("generic")
     return k
 
@@ -620,6 +622,33 @@ def _k8s_docs(text: str, rel: str) -> List[Finding]:
     return out
 
 
+# MCUboot signature type (mcuboot boot/zephyr/Kconfig and Zephyr sysbuild, read 2026-12-05): the bootloader verifies
+# each image with this algorithm. BOOT_SIGNATURE_TYPE_RSA_LEN is 2048 (the default) or 3072. NONE checks only a hash.
+_MCUBOOT_SIGNATURE = re.compile(r"(?m)^[ \t]*(?:SB_)?CONFIG_BOOT_SIGNATURE_TYPE_(RSA|ECDSA_P256|ED25519)"
+                                r"[ \t]*=[ \t]*y\b")
+_MCUBOOT_RSA_LEN = re.compile(r"(?m)^[ \t]*(?:SB_)?CONFIG_BOOT_SIGNATURE_TYPE_RSA_LEN[ \t]*=[ \t]*(\d{4})\b")
+
+
+def _mcuboot_findings(text: str, rel: str) -> List[Finding]:
+    out: List[Finding] = []
+    for m in _MCUBOOT_SIGNATURE.finditer(text):
+        kind = m.group(1)
+        d: Dict[str, Any] = dict(primitive="signature", function="firmware-signing", remediation="firmware-signing",
+                                 fix_type="code", title="MCUboot image signature")
+        if kind == "RSA":
+            size = _MCUBOOT_RSA_LEN.search(text)
+            d.update(algorithm="RSA", key_size=int(size.group(1)) if size else None,
+                     evidence=f"MCUboot verifies images with RSA-{size.group(1)}" if size else
+                     "MCUboot verifies images with RSA. This file does not set the RSA length. The MCUboot default "
+                     "is 2048")
+        elif kind == "ECDSA_P256":
+            d.update(algorithm="ECDSA", curve="P-256", evidence="MCUboot verifies images with ECDSA P-256")
+        else:
+            d.update(algorithm="EdDSA", evidence="MCUboot verifies images with Ed25519")
+        out.append(_mk("CFG-MCUBOOT-SIGNATURE", d, rel, text.count("\n", 0, m.start()) + 1, m.group(0).strip(), 4))
+    return out
+
+
 def _absence_checks(kinds: Set[str], text: str, rel: str) -> List[Finding]:
     out: List[Finding] = []
     if "nginx" in kinds and re.search(r"(?m)^[ \t]*(?:listen\s+[^;]*\bssl\b|ssl_certificate\s)", text) and \
@@ -682,6 +711,8 @@ def scan_config(text: str, rel: str) -> List[Finding]:
         out.extend(_terraform_blocks(text, rel, blocks))
     if "k8s" in kinds:
         out.extend(_k8s_docs(text, rel))
+    if "mcuboot" in kinds:
+        out.extend(_mcuboot_findings(text, rel))
     out.extend(_absence_checks(kinds, text, rel))
     # multi-line YAML group lists (envoy/traefik/istio):  ecdh_curves:\n - X25519 ...
     for m in re.finditer(r"(?m)^([ \t]*)(ecdh_curves|curvePreferences|ecdhCurves)[ \t]*:[ \t]*\n((?:\1[ \t]*-[ \t]*\S+[ \t]*\n?)+)", text):

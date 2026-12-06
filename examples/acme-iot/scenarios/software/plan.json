@@ -31,6 +31,48 @@
       "accepted": 0
     },
     {
+      "key": "firmware-signing",
+      "title": "Re-sign software and firmware with LMS/XMSS or ML-DSA (ML-DSA-87 for CNSA 2.0)",
+      "short": "LMS/XMSS firmware signing",
+      "action": 4,
+      "issues": [
+        "PQC-C151E5"
+      ],
+      "effort_weeks": 1.0,
+      "owners": [
+        "Boot trust team"
+      ],
+      "platforms": [
+        "mcuboot"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
+      "key": "sig-code",
+      "title": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)",
+      "short": "ML-DSA in application code",
+      "action": 5,
+      "issues": [
+        "PQC-D78C9B",
+        "PQC-EFB4B4",
+        "PQC-2AA80B",
+        "PQC-BF87DA",
+        "PQC-AA9653"
+      ],
+      "effort_weeks": 5.0,
+      "owners": [
+        "Boot trust team",
+        "Device identity team",
+        "Firmware release team"
+      ],
+      "platforms": [
+        "c"
+      ],
+      "tier": "P1",
+      "accepted": 0
+    },
+    {
       "key": "kex-code",
       "title": "Replace classical key establishment in code with ML-KEM (ML-KEM-1024 for CNSA 2.0)",
       "short": "ML-KEM in application code",
@@ -45,26 +87,6 @@
         "Hardware lifecycle team",
         "Radio supplier management",
         "Sensor firmware team"
-      ],
-      "platforms": [
-        "c"
-      ],
-      "tier": "P1",
-      "accepted": 0
-    },
-    {
-      "key": "sig-code",
-      "title": "Replace classical signatures in code with ML-DSA (ML-DSA-87 for CNSA 2.0)",
-      "short": "ML-DSA in application code",
-      "action": 5,
-      "issues": [
-        "PQC-D78C9B",
-        "PQC-2AA80B"
-      ],
-      "effort_weeks": 2.0,
-      "owners": [
-        "Device identity team",
-        "Firmware release team"
       ],
       "platforms": [
         "c"

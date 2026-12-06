@@ -307,9 +307,36 @@ CODE_RULES: List[CodeRule] = [
       algorithm="DH", **KEX),
     R("C-DSA", C, r"\b(?:DSA_generate_key|DSA_generate_parameters_ex|DSA_sign|DSA_new)\s*\(|\bEVP_PKEY_DSA\b", "OpenSSL DSA",
       algorithm="DSA", **SIG),
-    R("C-MBEDTLS", C, r"\bmbedtls_(?P<alg>rsa|ecdsa|ecdh|dhm)_\w+\s*\(", "mbed TLS classical primitive"),
-    R("C-WOLFSSL", C, r"\bwc_(?P<alg>MakeRsaKey|RsaPublicEncrypt|RsaSSL_Sign|ecc_make_key(?:_ex)?|ecc_sign_hash|ecc_shared_secret|ed25519_make_key|curve25519_make_key|DhGenerateKeyPair)\s*\(",
-      "wolfCrypt classical primitive"),
+    # mbed TLS operations: key generation, sign, verify, encrypt, decrypt and key exchange (rsa.h, ecdsa.h, ecdh.h and
+    # dhm.h, 3.6 and 2.x names). Set-up and clean-up calls (_init, _free, _setup, _import) use no key, so they are not
+    # uses. The capture is the whole name: rsa_rsaes_oaep_encrypt then infers encryption and not a signature
+    R("C-MBEDTLS", C, r"\bmbedtls_(?P<alg>rsa_(?:gen_key|pkcs1_(?:sign|verify|encrypt|decrypt)|"
+      r"rsassa_(?:pkcs1_v15|pss)_(?:sign|verify)(?:_ext)?|rsaes_(?:pkcs1_v15|oaep)_(?:encrypt|decrypt))|"
+      r"ecdsa_(?:(?:sign|verify|write_signature|read_signature)(?:_\w+)?|genkey)|"
+      r"(?:ecdh|dhm)_(?:make_params|read_params|make_public|read_public|calc_secret)|"
+      r"ecdh_(?:gen_public|compute_shared))\s*\(", "mbed TLS classical primitive"),
+    # an EC key pair serves ECDSA and ECDH alike. scanners/code.py makes it ECDH in a file that derives and never signs
+    R("C-MBEDTLS-ECP", C, r"\bmbedtls_ecp_gen_key(?:pair(?:_base)?)?\s*\(", "mbed TLS EC key generation",
+      algorithm="ECDSA", **SIG),
+    # the generic public-key API (pk.h): the key context holds the algorithm, RSA or EC in mbed TLS 3.6.
+    # scanners/code.py reads the key type that the same function names. Only RSA keys encrypt.
+    R("C-MBEDTLS-PK", C, r"\bmbedtls_pk_(?:sign|verify)(?:_ext|_restartable)?\s*\(",
+      "mbed TLS public-key signature (RSA or EC key)", algorithm="RSA/ECDSA", confidence="medium", **SIG),
+    R("C-MBEDTLS-PK-ENCRYPT", C, r"\bmbedtls_pk_(?:en|de)crypt\s*\(", "mbed TLS public-key encryption (RSA key)",
+      algorithm="RSA", **PKE),
+    # PSA Crypto API (psa/crypto.h): the algorithm is the second argument, the first for psa_raw_key_agreement. A call
+    # whose algorithm is a variable, or on the next line, gives no finding: the key could be a post-quantum one
+    R("C-PSA-SIGN", C, r"\bpsa_(?:sign|verify)_(?:hash|message)\s*\(\s*[^,;()]*,\s*PSA_ALG_(?P<alg>"
+      r"(?:DETERMINISTIC_)?ECDSA|RSA_PKCS1V15_SIGN|RSA_PSS|PURE_EDDSA|ED25519PH|ED448PH)", "PSA asymmetric signature",
+      **SIG),
+    R("C-PSA-ENCRYPT", C, r"\bpsa_asymmetric_(?:en|de)crypt\s*\(\s*[^,;()]*,\s*PSA_ALG_RSA_(?:OAEP|PKCS1V15_CRYPT)",
+      "PSA RSA encryption", algorithm="RSA", **PKE),
+    R("C-PSA-KEY-AGREEMENT", C, r"\bpsa_raw_key_agreement\s*\(\s*PSA_ALG_(?P<alg>ECDH|FFDH)\b", "PSA key agreement",
+      **KEX),
+    R("C-WOLFSSL", C, r"\bwc_(?P<alg>MakeRsaKey|RsaPublicEncrypt|RsaPrivateDecrypt(?:Inline)?|"
+      r"Rsa(?:SSL|PSS)_(?:Sign|Verify(?:Inline)?)|ecc_make_key(?:_ex)?|ecc_(?:sign|verify)_hash(?:_ex)?|"
+      r"ecc_shared_secret|ed25519_(?:make_key|sign_msg|verify_msg)|curve25519_(?:make_key|shared_secret)|"
+      r"DhGenerateKeyPair|DhAgree)\s*\(", "wolfCrypt classical primitive"),
     R("C-SODIUM-KX", C, r"\bcrypto_(?:box|kx|scalarmult)(?:_\w+)?\s*\(", "libsodium X25519 (box/kx)", algorithm="X25519",
       guard=_NACL, **KEX),
     # the Ed25519 API by name: crypto_sign_mldsa44() in the same headers is ML-DSA, not Ed25519

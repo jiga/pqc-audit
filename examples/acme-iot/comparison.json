@@ -10,44 +10,44 @@
       "context": "inputs/context-software.json",
       "reports": "scenarios/software/",
       "summary": {
-        "findings_total": 11,
-        "findings_risk": 10,
+        "findings_total": 15,
+        "findings_risk": 14,
         "findings_pq_safe": 0,
         "findings_info": 0,
         "findings_test": 0,
-        "issues_total": 10,
+        "issues_total": 14,
         "issues_accepted": 0,
         "issues_by_tier": {
           "P0": 2,
-          "P1": 7,
-          "P2": 1,
+          "P1": 10,
+          "P2": 2,
           "P3": 0
         },
         "hndl_issues": 1,
-        "readiness": 0.0,
-        "effort_weeks_total": 33.0
+        "readiness": 5.8,
+        "effort_weeks_total": 37.0
       }
     },
     "deployment": {
       "context": "inputs/context.json",
       "reports": "./",
       "summary": {
-        "findings_total": 11,
-        "findings_risk": 10,
+        "findings_total": 15,
+        "findings_risk": 14,
         "findings_pq_safe": 0,
         "findings_info": 0,
         "findings_test": 0,
-        "issues_total": 10,
+        "issues_total": 14,
         "issues_accepted": 0,
         "issues_by_tier": {
           "P0": 5,
-          "P1": 4,
-          "P2": 1,
+          "P1": 7,
+          "P2": 2,
           "P3": 0
         },
         "hndl_issues": 4,
-        "readiness": 0.0,
-        "effort_weeks_total": 33.0
+        "readiness": 5.8,
+        "effort_weeks_total": 37.0
       }
     }
   },
@@ -299,6 +299,147 @@
       "tier_changed": false
     },
     {
+      "id": "PQC-AA9653",
+      "rule_id": "C-MBEDTLS-PK",
+      "component": "secure-boot",
+      "algorithm": "RSA",
+      "function": "authentication",
+      "category": "code",
+      "source": "repository scan",
+      "finding_categories": [
+        "code"
+      ],
+      "fix_type": "code",
+      "finding_ids": [
+        "F-ad01fbd32c"
+      ],
+      "locations": [
+        "firmware/boot/verify_image.c:14"
+      ],
+      "software": {
+        "upgradeability": "software",
+        "effective_lead_fix": "code",
+        "migration_years": 1.0,
+        "score": 49.3,
+        "tier": "P2",
+        "H": 0.6,
+        "U": 0.5,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2030-12-31",
+        "effort_weeks": 1.0
+      },
+      "deployment": {
+        "upgradeability": "hardware-fixed",
+        "effective_lead_fix": "hardware",
+        "migration_years": 4.0,
+        "score": 53.2,
+        "tier": "P2",
+        "H": 0.6,
+        "U": 1.0,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2030-12-31",
+        "effort_weeks": 1.0
+      },
+      "score_delta": 3.9,
+      "tier_changed": false
+    },
+    {
+      "id": "PQC-BF87DA",
+      "rule_id": "C-PSA-SIGN",
+      "component": "device-identity",
+      "algorithm": "ECDSA",
+      "function": "authentication",
+      "category": "code",
+      "source": "repository scan",
+      "finding_categories": [
+        "code"
+      ],
+      "fix_type": "code",
+      "finding_ids": [
+        "F-91b436d924"
+      ],
+      "locations": [
+        "firmware/identity/psa_verify.c:11"
+      ],
+      "software": {
+        "upgradeability": "software",
+        "effective_lead_fix": "code",
+        "migration_years": 1.0,
+        "score": 60.8,
+        "tier": "P1",
+        "H": 0.6,
+        "U": 0.5,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "deployment": {
+        "upgradeability": "firmware-updatable",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 63.5,
+        "tier": "P1",
+        "H": 0.6,
+        "U": 0.8,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "score_delta": 2.7,
+      "tier_changed": false
+    },
+    {
+      "id": "PQC-C151E5",
+      "rule_id": "CFG-MCUBOOT-SIGNATURE",
+      "component": "secure-boot",
+      "algorithm": "RSA",
+      "function": "firmware-signing",
+      "category": "config",
+      "source": "repository scan",
+      "finding_categories": [
+        "config"
+      ],
+      "fix_type": "code",
+      "finding_ids": [
+        "F-f78b380bae"
+      ],
+      "locations": [
+        "firmware/boot/mcuboot.conf:2"
+      ],
+      "software": {
+        "upgradeability": "software",
+        "effective_lead_fix": "code",
+        "migration_years": 1.0,
+        "score": 72.0,
+        "tier": "P1",
+        "H": 1.0,
+        "U": 0.5,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "deployment": {
+        "upgradeability": "hardware-fixed",
+        "effective_lead_fix": "hardware",
+        "migration_years": 4.0,
+        "score": 76.5,
+        "tier": "P1",
+        "H": 1.0,
+        "U": 1.0,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "score_delta": 4.5,
+      "tier_changed": false
+    },
+    {
       "id": "PQC-C32393",
       "rule_id": "ASSET-CRYPTO",
       "component": "asset:s1-device-identity",
@@ -532,6 +673,53 @@
       },
       "score_delta": 10.8,
       "tier_changed": true
+    },
+    {
+      "id": "PQC-EFB4B4",
+      "rule_id": "C-WOLFSSL",
+      "component": "signed-ota",
+      "algorithm": "ECDSA",
+      "function": "authentication",
+      "category": "code",
+      "source": "repository scan",
+      "finding_categories": [
+        "code"
+      ],
+      "fix_type": "code",
+      "finding_ids": [
+        "F-96ed96b0de"
+      ],
+      "locations": [
+        "firmware/ota/wolfcrypt_verify.c:14"
+      ],
+      "software": {
+        "upgradeability": "software",
+        "effective_lead_fix": "code",
+        "migration_years": 1.0,
+        "score": 64.4,
+        "tier": "P1",
+        "H": 0.6,
+        "U": 0.5,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "deployment": {
+        "upgradeability": "firmware-updatable",
+        "effective_lead_fix": "vendor",
+        "migration_years": 2.0,
+        "score": 67.1,
+        "tier": "P1",
+        "H": 0.6,
+        "U": 0.8,
+        "hndl": false,
+        "deadline": "2030-12-31",
+        "target_date": "2027-12-03",
+        "effort_weeks": 1.0
+      },
+      "score_delta": 2.7,
+      "tier_changed": false
     }
   ]
 }

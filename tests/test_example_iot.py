@@ -1,4 +1,4 @@
-"""Reproduce the synthetic IoT reports and verify the migration comparison and observed scanner limits.
+"""Reproduce the synthetic IoT reports and verify the migration comparison and the measured scanner coverage.
 
 The fixture code is scanner input. These tests do not execute cryptographic operations or build firmware.
 """
@@ -143,13 +143,13 @@ class IoTFleetExample(unittest.TestCase):
 
     def test_summary_reports_actual_migration_changes(self):
         old, new = self.software["summary"], self.deployment["summary"]
-        self.assertEqual((old["findings_total"], new["findings_total"]), (11, 11))
-        self.assertEqual((old["issues_total"], new["issues_total"]), (10, 10))
-        self.assertEqual(old["issues_by_tier"], {"P0": 2, "P1": 7, "P2": 1, "P3": 0})
-        self.assertEqual(new["issues_by_tier"], {"P0": 5, "P1": 4, "P2": 1, "P3": 0})
+        self.assertEqual((old["findings_total"], new["findings_total"]), (15, 15))
+        self.assertEqual((old["issues_total"], new["issues_total"]), (14, 14))
+        self.assertEqual(old["issues_by_tier"], {"P0": 2, "P1": 10, "P2": 2, "P3": 0})
+        self.assertEqual(new["issues_by_tier"], {"P0": 5, "P1": 7, "P2": 2, "P3": 0})
         self.assertEqual((old["hndl_issues"], new["hndl_issues"]), (1, 4))
-        self.assertEqual((old["effort_weeks_total"], new["effort_weeks_total"]), (33.0, 33.0))
-        self.assertEqual(old["readiness"], new["readiness"])
+        self.assertEqual((old["effort_weeks_total"], new["effort_weeks_total"]), (37.0, 37.0))
+        self.assertEqual((old["readiness"], new["readiness"]), (5.8, 5.8))
         self.assertEqual(self.comparison["tier_changes"], 3)
         self.assertEqual(self.comparison["as_of"], "2026-12-03")
         self.assertEqual(self.comparison["profile"], "nist")
@@ -158,18 +158,24 @@ class IoTFleetExample(unittest.TestCase):
 
     def test_source_coverage_and_signature_roles_remain_explicit(self):
         found = self.inventory["findings"]
-        self.assertEqual(len(found), 5)
-        self.assertEqual({finding["rule_id"] for finding in found}, {"C-MBEDTLS"})
-        self.assertEqual(sum(finding["algorithm"] == "ECDH" for finding in found), 3)
-        self.assertEqual(sum(finding["algorithm"] == "ECDSA" for finding in found), 2)
+        self.assertEqual(len(found), 9)
         self.assertFalse(any(finding["in_test"] for finding in found))
-        self.assertTrue(all(finding["curve"] is None for finding in found))
-        expected_paths = {
-            "firmware/telemetry/key_exchange.c", "firmware/legacy/key_exchange.c",
-            "modules/radio/reference_key_exchange.c", "firmware/ota/verify_update.c",
-            "firmware/identity/sign_challenge.c",
-        }
-        self.assertEqual({finding["path"] for finding in found}, expected_paths)
+        self.assertTrue(all(finding["curve"] is None and finding["key_size"] is None for finding in found))
+        records = {(finding["path"], finding["rule_id"], finding["algorithm"], finding["function"]) for finding in found}
+        self.assertEqual(records, {
+            ("firmware/telemetry/key_exchange.c", "C-MBEDTLS", "ECDH", "key-establishment"),
+            ("firmware/legacy/key_exchange.c", "C-MBEDTLS", "ECDH", "key-establishment"),
+            ("modules/radio/reference_key_exchange.c", "C-MBEDTLS", "ECDH", "key-establishment"),
+            ("firmware/ota/verify_update.c", "C-MBEDTLS", "ECDSA", "authentication"),
+            ("firmware/ota/wolfcrypt_verify.c", "C-WOLFSSL", "ECDSA", "authentication"),
+            ("firmware/identity/sign_challenge.c", "C-MBEDTLS", "ECDSA", "authentication"),
+            ("firmware/identity/psa_verify.c", "C-PSA-SIGN", "ECDSA", "authentication"),
+            ("firmware/boot/verify_image.c", "C-MBEDTLS-PK", "RSA", "authentication"),
+            ("firmware/boot/mcuboot.conf", "CFG-MCUBOOT-SIGNATURE", "RSA", "firmware-signing"),
+        })
+        boot = next(finding for finding in found if finding["rule_id"] == "C-MBEDTLS-PK")
+        self.assertEqual(boot["confidence"], "medium")
+        self.assertIn("MBEDTLS_PK_RSA", boot["evidence"])
         for issue in self.deployment["issues"]:
             if issue["component"] in ("signed-ota", "device-identity"):
                 self.assertEqual(issue["function"], "authentication")
@@ -183,19 +189,18 @@ class IoTFleetExample(unittest.TestCase):
                              if issue["component"] == "asset:r2-radio-firmware")
         self.assertEqual((unknown_radio["status"], unknown_radio["algorithm"]), ("unknown", "unknown"))
 
-    def test_aes_asset_parser_gap_is_triaged_without_invented_safe_evidence(self):
+    def test_aes_asset_row_is_symmetric_without_triage(self):
         raw = next(finding for finding in asset_findings(self.deployment["assets"])
                    if finding.path == "asset:s1-local-storage")
         self.assertEqual((raw.algorithm, raw.status, raw.primitive, raw.function),
-                         ("AES-128-GCM", "unknown", "signature", "authentication"))
+                         ("AES-128", "below-cnsa-strength", "symmetric", "data-at-rest"))
+        self.assertEqual(read_json(INPUTS / "annotations.json")["findings"], {})
         finding = next(finding for finding in self.deployment["findings"] if finding["id"] == raw.id)
-        self.assertEqual(finding["status"], "unknown")
-        self.assertEqual(finding["extra"]["risk"]["triage"], "false_positive")
-        self.assertFalse(finding["extra"]["risk"]["active"])
-        self.assertFalse(any(issue["component"] == "asset:s1-local-storage"
-                             for issue in self.deployment["issues"] if issue["triage"] != "false_positive"))
+        self.assertEqual(finding["extra"]["risk"]["triage"], "open")
+        self.assertFalse(finding["extra"]["risk"]["active"], "the nist profile accepts AES-128")
+        self.assertFalse(any(issue["component"] == "asset:s1-local-storage" for issue in self.deployment["issues"]))
         self.assertEqual(self.deployment["summary"]["findings_pq_safe"], 0)
-        self.assertEqual(self.deployment["summary"]["findings_triaged_out"], 1)
+        self.assertEqual(self.deployment["summary"]["findings_triaged_out"], 0)
 
     def test_inputs_are_synthetic_and_reports_identify_the_fixture(self):
         for relative, raw in self.original_inputs.items():
@@ -212,11 +217,11 @@ class IoTFleetExample(unittest.TestCase):
 
 
 class IoTScannerCoverageCases(unittest.TestCase):
-    def test_isolated_sources_reproduce_the_documented_limits(self):
+    def test_isolated_sources_reproduce_the_documented_results(self):
         data = read_json(INPUTS / "coverage-cases.json")
         self.assertEqual(data["schema_version"], 1)
         self.assertEqual(len({case["id"] for case in data["cases"]}), len(data["cases"]))
-        fields = ("path", "rule_id", "algorithm", "primitive", "function", "remediation")
+        fields = ("path", "rule_id", "algorithm", "curve", "primitive", "function", "remediation")
         for case in data["cases"]:
             with self.subTest(case=case["id"]), tempfile.TemporaryDirectory(prefix="pqc-iot-coverage-") as tmp:
                 root = Path(tmp)
@@ -228,7 +233,7 @@ class IoTScannerCoverageCases(unittest.TestCase):
                 self.assertEqual(inventory["errors"], [])
                 actual = sorted(tuple(finding[key] for key in fields) for finding in inventory["findings"])
                 expected = sorted(tuple(finding[key] for key in fields) for finding in case["expected"])
-                self.assertEqual(actual, expected, case["limitation"])
+                self.assertEqual(actual, expected, case["expectation"])
 
 
 if __name__ == "__main__":

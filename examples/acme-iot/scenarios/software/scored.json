@@ -238,7 +238,7 @@
   ],
   "narrative": {
     "executive": "**Fictional example.** Acme IoT operates 10000 synthetic devices across three cohorts. The audit uses declared context and source fixtures. The comparison changes only component upgradeability. Two-year firmware and vendor assumptions raise migration pressure. Four-year board replacement also raises that pressure. The 2030 quantum-computer horizon is a scenario assumption.\n\n- Approve firmware qualification and staged rollout within 90 days.\n- Require a radio vendor roadmap with release and certification dates within 90 days.\n- Fund replacement of the ROM-bound cohort before the 2030 milestone.\n- Require measurements for RAM, flash, handshake size, energy and OTA slots before hardware decisions.\n- Record a certificate and key rotation rehearsal by 2027-03-03. This example contains no rehearsal evidence.\n\nReadiness reflects only observed and declared cryptography. The scanner does not validate boot behavior, key custody or vendor promises. Effort values are rule estimates in person-weeks. They do not estimate the cost of 10000 device replacements.",
-    "engineering": "**Fictional example.** The source contains Mbed TLS ECDH, OTA verification and device challenge signatures. Separate fixtures expose missed generic public-key, PSA, wolfCrypt and configuration APIs. The scanner identifies low-level signature calls as authentication. It does not infer their secure-boot or OTA role. Declared asset rows provide those roles and record unknown radio firmware trust.\n\nThe software comparison keeps the source, assets, annotations, profile and date unchanged. Only component upgradeability changes. The rule fix type, deadline and effort stay unchanged. Priority target dates can change when a tier changes. Asset rows retain their own upgradeability in both runs.\n\nThe audit makes no cloud calls and contacts no endpoint. The source fixtures are not a complete firmware product. No SDK, device, TLS handshake or signature operation was executed. Resource budgets and fleet counts are synthetic inputs. The scorer does not weight by device count.\n\nBefore a migration, measure peak RAM, stack, flash, message sizes, energy and OTA slot use on each cohort. Verify peer identity, complete-image signatures, rollback counters and recovery. Ask the radio vendor for its algorithm inventory, firmware date and certification schedule. Restore only an approved signed image during recovery. Test that an invalid signature and an old image version both fail.\n\nThe asset parser misclassifies the declared AES-128-GCM row as an unknown signature. A false-positive annotation excludes that inventory request and preserves its evidence. Source and asset records can describe the same migration. Their effort estimates overlap. The report totals are issue estimates, not a fleet budget."
+    "engineering": "**Fictional example.** The source contains Mbed TLS ECDH, OTA verification and device challenge signatures. Alternative wolfCrypt and PSA ports repeat the OTA and identity checks. The boot code verifies RSA through the generic Mbed TLS public-key API, and the MCUboot setting selects RSA image signatures. The scanner identifies the source signature calls as authentication. Declared asset rows provide the OTA and identity roles and record unknown radio firmware trust.\n\nThe software comparison keeps the source, assets, annotations, profile and date unchanged. Only component upgradeability changes. The rule fix type, deadline and effort stay unchanged. Priority target dates can change when a tier changes. Asset rows retain their own upgradeability in both runs.\n\nThe audit makes no cloud calls and contacts no endpoint. The source fixtures are not a complete firmware product. No SDK, device, TLS handshake or signature operation was executed. Resource budgets and fleet counts are synthetic inputs. The scorer does not weight by device count.\n\nBefore a migration, measure peak RAM, stack, flash, message sizes, energy and OTA slot use on each cohort. Verify peer identity, complete-image signatures, rollback counters and recovery. Ask the radio vendor for its algorithm inventory, firmware date and certification schedule. Restore only an approved signed image during recovery. Test that an invalid signature and an old image version both fail.\n\nThe declared AES-128-GCM row is symmetric encryption. The nist profile accepts AES-128, so the row creates no issue. The row does not prove an implementation or key custody. Source and asset records can describe the same migration. Their effort estimates overlap. The report totals are issue estimates, not a fleet budget."
   },
   "sources": [
     {
@@ -254,21 +254,21 @@
         "c": 11
       },
       "collector": null,
-      "findings": 5,
+      "findings": 9,
       "errors": [],
       "endpoints": 0,
       "notes": []
     }
   ],
   "summary": {
-    "readiness": 0.0,
+    "readiness": 5.8,
     "readiness_by_action": {
       "1": {
         "name": "Inventory cryptography and owners",
         "short": "Inventory",
         "usages": 0,
         "issues": 0,
-        "readiness": 95.0,
+        "readiness": 96.7,
         "context_coverage": 100.0
       },
       "2": {
@@ -288,16 +288,16 @@
       "4": {
         "name": "Replace certificates; re-sign software and firmware",
         "short": "Certificates & signing",
-        "usages": 2,
-        "issues": 2,
+        "usages": 3,
+        "issues": 3,
         "readiness": 0.0
       },
       "5": {
         "name": "Update products: enable PQ, remove non-PQ defaults",
         "short": "Update products & code",
-        "usages": 7,
-        "issues": 7,
-        "readiness": 0.0
+        "usages": 11,
+        "issues": 10,
+        "readiness": 9.9
       },
       "6": {
         "name": "Isolate and monitor what cannot be upgraded (POA&M)",
@@ -307,39 +307,40 @@
         "readiness": 0.0
       }
     },
-    "findings_total": 11,
-    "findings_risk": 10,
+    "findings_total": 15,
+    "findings_risk": 14,
     "findings_pq_safe": 0,
     "findings_info": 0,
-    "findings_triaged_out": 1,
+    "findings_triaged_out": 0,
     "findings_test": 0,
-    "issues_total": 10,
+    "issues_total": 14,
     "issues_by_tier": {
       "P0": 2,
-      "P1": 7,
-      "P2": 1,
+      "P1": 10,
+      "P2": 2,
       "P3": 0
     },
     "issues_accepted": 0,
     "hndl_issues": 1,
     "by_status": {
-      "quantum-vulnerable": 9,
+      "quantum-vulnerable": 13,
       "unknown": 1
     },
     "by_category": {
-      "code": 5,
-      "asset": 5
+      "code": 8,
+      "asset": 5,
+      "config": 1
     },
     "by_algorithm": {
-      "ECDSA": 4,
+      "ECDSA": 6,
       "ECDH": 4,
-      "RSA": 1,
+      "RSA": 3,
       "unknown": 1
     },
     "by_function": {
-      "key-establishment": 4,
-      "authentication": 3,
-      "firmware-signing": 3
+      "authentication": 6,
+      "firmware-signing": 4,
+      "key-establishment": 4
     },
     "by_component": {
       "asset:s1-ota-verifier": {
@@ -351,6 +352,24 @@
       "asset:r2-radio-session": {
         "P0": 1,
         "P1": 0,
+        "P2": 0,
+        "P3": 0
+      },
+      "secure-boot": {
+        "P0": 0,
+        "P1": 1,
+        "P2": 1,
+        "P3": 0
+      },
+      "signed-ota": {
+        "P0": 0,
+        "P1": 2,
+        "P2": 0,
+        "P3": 0
+      },
+      "device-identity": {
+        "P0": 0,
+        "P1": 2,
         "P2": 0,
         "P3": 0
       },
@@ -378,19 +397,7 @@
         "P2": 0,
         "P3": 0
       },
-      "signed-ota": {
-        "P0": 0,
-        "P1": 1,
-        "P2": 0,
-        "P3": 0
-      },
       "asset:s1-device-identity": {
-        "P0": 0,
-        "P1": 1,
-        "P2": 0,
-        "P3": 0
-      },
-      "device-identity": {
         "P0": 0,
         "P1": 1,
         "P2": 0,
@@ -425,7 +432,7 @@
             "max": 0.0
           },
           "high": {
-            "issues": 3,
+            "issues": 4,
             "max": 81.0
           },
           "moderate": {
@@ -447,7 +454,7 @@
             "max": 80.1
           },
           "high": {
-            "issues": 3,
+            "issues": 4,
             "max": 63.5
           },
           "moderate": {
@@ -465,7 +472,7 @@
         },
         "internal": {
           "mission-critical": {
-            "issues": 1,
+            "issues": 3,
             "max": 76.5
           },
           "high": {
@@ -531,18 +538,18 @@
         }
       }
     },
-    "effort_weeks_total": 33.0,
+    "effort_weeks_total": 37.0,
     "effort_by_tier": {
       "P0": 8.0,
-      "P1": 21.0,
-      "P2": 4.0,
+      "P1": 24.0,
+      "P2": 5.0,
       "P3": 0.0
     },
     "effort_by_owner": {
-      "Boot trust team": 12.0,
+      "Boot trust team": 14.0,
       "Radio supplier management": 9.0,
-      "Firmware release team": 5.0,
-      "Device identity team": 5.0,
+      "Firmware release team": 6.0,
+      "Device identity team": 6.0,
       "Sensor firmware team": 1.0,
       "Hardware lifecycle team": 1.0
     },
@@ -557,9 +564,16 @@
       },
       {
         "date": "2027-12-03",
-        "issues": 7,
+        "issues": 10,
         "by_tier": {
-          "P1": 7
+          "P1": 10
+        }
+      },
+      {
+        "date": "2030-12-31",
+        "issues": 1,
+        "by_tier": {
+          "P2": 1
         }
       }
     ],
@@ -588,11 +602,11 @@
       "PQC-D982B9",
       "PQC-D39C98",
       "PQC-923593",
+      "PQC-C151E5",
       "PQC-EEC0ED",
       "PQC-D78C9B",
-      "PQC-C32393",
-      "PQC-2AA80B",
-      "PQC-8B99BC"
+      "PQC-EFB4B4",
+      "PQC-C32393"
     ],
     "tier_labels": {
       "P0": "Act now (0-90 days)",
@@ -1279,12 +1293,134 @@
         "hndl": false
       },
       "triage": "confirmed",
-      "note": "This declared RSA-2048 boot root is immutable. The generic mbedtls_pk_verify call produces no source finding. Hardware replacement is an operator assumption with a four-year lead.",
+      "note": "This declared RSA-2048 boot root is immutable. PQC-AA9653 and PQC-C151E5 show the same RSA verification in the boot source and the MCUboot setting. Hardware replacement is an operator assumption with a four-year lead.",
       "extra_steps": [
         "Verify the ROM trust anchor, fuse configuration and recovery policy on a representative board.",
         "Require the replacement board to support the approved firmware signature profile.",
         "Test rejection of invalid images and rollback attempts before field replacement."
       ],
+      "nist_pq_safe": false,
+      "cnsa2_compliant": false,
+      "in_test": false,
+      "merged_ids": []
+    },
+    {
+      "id": "PQC-C151E5",
+      "rule_id": "CFG-MCUBOOT-SIGNATURE",
+      "title": "MCUboot image signature",
+      "category": "config",
+      "algorithm": "RSA",
+      "primitive": "signature",
+      "function": "firmware-signing",
+      "status": "quantum-vulnerable",
+      "component": "secure-boot",
+      "remediation": "firmware-signing",
+      "fix_type": "code",
+      "nsa_action": 4,
+      "findings": [
+        {
+          "rule_id": "CFG-MCUBOOT-SIGNATURE",
+          "category": "config",
+          "title": "MCUboot image signature",
+          "algorithm": "RSA",
+          "primitive": "signature",
+          "function": "firmware-signing",
+          "path": "firmware/boot/mcuboot.conf",
+          "line": 2,
+          "snippet": "CONFIG_BOOT_SIGNATURE_TYPE_RSA=y",
+          "evidence": "MCUboot verifies images with RSA. This file does not set the RSA length. The MCUboot default is 2048",
+          "key_size": null,
+          "curve": null,
+          "status": "quantum-vulnerable",
+          "nist_pq_safe": false,
+          "cnsa2_compliant": false,
+          "fix_type": "code",
+          "remediation": "firmware-signing",
+          "confidence": "high",
+          "language": "",
+          "component": "secure-boot",
+          "in_test": false,
+          "nsa_action": 4,
+          "extra": {
+            "classification_note": "A quantum computer can break this public-key algorithm",
+            "risk": {
+              "active": true,
+              "triage": "confirmed",
+              "deadline": "2030-12-31",
+              "deadline_label": "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035",
+              "score": 72.0,
+              "tier": "P1",
+              "factors": {
+                "Q": 1.0,
+                "F": 1.0,
+                "E": 0.5,
+                "C": 1.0,
+                "H": 1.0,
+                "U": 0.5,
+                "D": 0.5,
+                "conf": 1.0,
+                "reg": 0.9
+              },
+              "rationale": [
+                "A quantum computer can break RSA (signature, firmware-signing).",
+                "The signatures must stay trusted for the asset life of 10 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete.",
+                "Exposure: internal.",
+                "Criticality: mission-critical.",
+                "Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035."
+              ],
+              "hndl": false,
+              "context": {
+                "exposure": "internal",
+                "criticality": "mission-critical",
+                "data_secrecy_years": 0.0,
+                "asset_lifetime_years": 10.0,
+                "upgradeability": "software",
+                "owner": "Boot trust team"
+              }
+            }
+          },
+          "id": "F-f78b380bae"
+        }
+      ],
+      "score": 72.0,
+      "tier": "P1",
+      "deadline": "2030-12-31",
+      "deadline_label": "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035",
+      "target_date": "2027-12-03",
+      "owner_role": "Firmware / release engineering",
+      "owner": "Boot trust team",
+      "effort_weeks": 1.0,
+      "effort_size": "S",
+      "rationale": [
+        "A quantum computer can break RSA (signature, firmware-signing).",
+        "The signatures must stay trusted for the asset life of 10 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete.",
+        "Exposure: internal.",
+        "Criticality: mission-critical.",
+        "Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035."
+      ],
+      "factors": {
+        "Q": 1.0,
+        "F": 1.0,
+        "E": 0.5,
+        "C": 1.0,
+        "H": 1.0,
+        "U": 0.5,
+        "D": 0.5,
+        "conf": 1.0,
+        "reg": 0.9
+      },
+      "context": {
+        "exposure": "internal",
+        "criticality": "mission-critical",
+        "data_secrecy_years": 0.0,
+        "asset_lifetime_years": 10.0,
+        "upgradeability": "software",
+        "owner": "Boot trust team",
+        "hndl": false
+      },
+      "triage": "confirmed",
+      "note": "The MCUboot setting selects RSA image signatures. The file does not set the RSA length. PQC-923593 declares RSA-2048 for the same boot root. Count one boot migration.",
+      "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
       "in_test": false,
@@ -1531,12 +1667,134 @@
         "hndl": false
       },
       "triage": "confirmed",
-      "note": "The call verifies an OTA signature. The scanner labels it authentication. PQC-532FC8 supplies the firmware-signing role from the asset inventory. Both records track one migration.",
+      "note": "The call verifies an OTA signature. The scanner labels it authentication. PQC-532FC8 supplies the firmware-signing role from the asset inventory. PQC-EFB4B4 records the wolfCrypt port of the same check. These records track one migration.",
       "extra_steps": [
         "Verify that the signed digest covers the complete manifest, firmware image, device class and version.",
         "Measure replacement signature size against the 192 KiB OTA slot.",
         "Test an invalid signature, a modified manifest and an old version. Each case must fail."
       ],
+      "nist_pq_safe": false,
+      "cnsa2_compliant": false,
+      "in_test": false,
+      "merged_ids": []
+    },
+    {
+      "id": "PQC-EFB4B4",
+      "rule_id": "C-WOLFSSL",
+      "title": "wolfCrypt classical primitive",
+      "category": "code",
+      "algorithm": "ECDSA",
+      "primitive": "signature",
+      "function": "authentication",
+      "status": "quantum-vulnerable",
+      "component": "signed-ota",
+      "remediation": "sig-code",
+      "fix_type": "code",
+      "nsa_action": 5,
+      "findings": [
+        {
+          "rule_id": "C-WOLFSSL",
+          "category": "code",
+          "title": "wolfCrypt classical primitive",
+          "algorithm": "ECDSA",
+          "primitive": "signature",
+          "function": "authentication",
+          "path": "firmware/ota/wolfcrypt_verify.c",
+          "line": 14,
+          "snippet": "rc = wc_ecc_verify_hash(signature, signature_length, digest, 32, &verified, release_key);",
+          "evidence": "wc_ecc_verify_hash(",
+          "key_size": null,
+          "curve": null,
+          "status": "quantum-vulnerable",
+          "nist_pq_safe": false,
+          "cnsa2_compliant": false,
+          "fix_type": "code",
+          "remediation": "sig-code",
+          "confidence": "high",
+          "language": "c",
+          "component": "signed-ota",
+          "in_test": false,
+          "nsa_action": 5,
+          "extra": {
+            "classification_note": "A quantum computer can break this public-key algorithm",
+            "risk": {
+              "active": true,
+              "triage": "confirmed",
+              "deadline": "2030-12-31",
+              "deadline_label": "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035",
+              "score": 64.4,
+              "tier": "P1",
+              "factors": {
+                "Q": 1.0,
+                "F": 0.7,
+                "E": 1.0,
+                "C": 0.8,
+                "H": 0.6,
+                "U": 0.5,
+                "D": 0.5,
+                "conf": 1.0,
+                "reg": 0.9
+              },
+              "rationale": [
+                "A quantum computer can break ECDSA (signature, authentication).",
+                "The signatures must stay trusted for the asset life of 8 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete.",
+                "Exposure: internet.",
+                "Criticality: high.",
+                "Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035."
+              ],
+              "hndl": false,
+              "context": {
+                "exposure": "internet",
+                "criticality": "high",
+                "data_secrecy_years": 0.0,
+                "asset_lifetime_years": 8.0,
+                "upgradeability": "software",
+                "owner": "Firmware release team"
+              }
+            }
+          },
+          "id": "F-96ed96b0de"
+        }
+      ],
+      "score": 64.4,
+      "tier": "P1",
+      "deadline": "2030-12-31",
+      "deadline_label": "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035",
+      "target_date": "2027-12-03",
+      "owner_role": "Application engineering",
+      "owner": "Firmware release team",
+      "effort_weeks": 1.0,
+      "effort_size": "S",
+      "rationale": [
+        "A quantum computer can break ECDSA (signature, authentication).",
+        "The signatures must stay trusted for the asset life of 8 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete.",
+        "Exposure: internet.",
+        "Criticality: high.",
+        "Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035."
+      ],
+      "factors": {
+        "Q": 1.0,
+        "F": 0.7,
+        "E": 1.0,
+        "C": 0.8,
+        "H": 0.6,
+        "U": 0.5,
+        "D": 0.5,
+        "conf": 1.0,
+        "reg": 0.9
+      },
+      "context": {
+        "exposure": "internet",
+        "criticality": "high",
+        "data_secrecy_years": 0.0,
+        "asset_lifetime_years": 8.0,
+        "upgradeability": "software",
+        "owner": "Firmware release team",
+        "hndl": false
+      },
+      "triage": "confirmed",
+      "note": "This wolfCrypt port verifies the same OTA signature as PQC-D78C9B. Migrate both ports in one release. Count one migration.",
+      "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
       "in_test": false,
@@ -1803,12 +2061,134 @@
         "hndl": false
       },
       "triage": "confirmed",
-      "note": "The call signs a device challenge. The source does not establish key custody. PQC-C32393 records the same identity role as a declared asset.",
+      "note": "The call signs a device challenge. The source does not establish key custody. PQC-C32393 records the same identity role as a declared asset. PQC-BF87DA records the PSA port that verifies this signature.",
       "extra_steps": [
         "Verify that each signed challenge binds the device ID, a fresh nonce and the protocol domain.",
         "Rehearse enrollment, certificate renewal and revocation before the fleet cutover.",
         "Measure identity message sizes with the radio module and the identity service."
       ],
+      "nist_pq_safe": false,
+      "cnsa2_compliant": false,
+      "in_test": false,
+      "merged_ids": []
+    },
+    {
+      "id": "PQC-BF87DA",
+      "rule_id": "C-PSA-SIGN",
+      "title": "PSA asymmetric signature",
+      "category": "code",
+      "algorithm": "ECDSA",
+      "primitive": "signature",
+      "function": "authentication",
+      "status": "quantum-vulnerable",
+      "component": "device-identity",
+      "remediation": "sig-code",
+      "fix_type": "code",
+      "nsa_action": 5,
+      "findings": [
+        {
+          "rule_id": "C-PSA-SIGN",
+          "category": "code",
+          "title": "PSA asymmetric signature",
+          "algorithm": "ECDSA",
+          "primitive": "signature",
+          "function": "authentication",
+          "path": "firmware/identity/psa_verify.c",
+          "line": 11,
+          "snippet": "return psa_verify_hash(key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), digest, 32, signature, signature_length);",
+          "evidence": "psa_verify_hash(key, PSA_ALG_ECDSA",
+          "key_size": null,
+          "curve": null,
+          "status": "quantum-vulnerable",
+          "nist_pq_safe": false,
+          "cnsa2_compliant": false,
+          "fix_type": "code",
+          "remediation": "sig-code",
+          "confidence": "high",
+          "language": "c",
+          "component": "device-identity",
+          "in_test": false,
+          "nsa_action": 5,
+          "extra": {
+            "classification_note": "A quantum computer can break this public-key algorithm",
+            "risk": {
+              "active": true,
+              "triage": "confirmed",
+              "deadline": "2030-12-31",
+              "deadline_label": "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035",
+              "score": 60.8,
+              "tier": "P1",
+              "factors": {
+                "Q": 1.0,
+                "F": 0.7,
+                "E": 0.8,
+                "C": 0.8,
+                "H": 0.6,
+                "U": 0.5,
+                "D": 0.5,
+                "conf": 1.0,
+                "reg": 0.9
+              },
+              "rationale": [
+                "A quantum computer can break ECDSA (signature, authentication).",
+                "The signatures must stay trusted for the asset life of 8 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete.",
+                "Exposure: partner.",
+                "Criticality: high.",
+                "Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035."
+              ],
+              "hndl": false,
+              "context": {
+                "exposure": "partner",
+                "criticality": "high",
+                "data_secrecy_years": 0.0,
+                "asset_lifetime_years": 8.0,
+                "upgradeability": "software",
+                "owner": "Device identity team"
+              }
+            }
+          },
+          "id": "F-91b436d924"
+        }
+      ],
+      "score": 60.8,
+      "tier": "P1",
+      "deadline": "2030-12-31",
+      "deadline_label": "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035",
+      "target_date": "2027-12-03",
+      "owner_role": "Application engineering",
+      "owner": "Device identity team",
+      "effort_weeks": 1.0,
+      "effort_size": "S",
+      "rationale": [
+        "A quantum computer can break ECDSA (signature, authentication).",
+        "The signatures must stay trusted for the asset life of 8 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete.",
+        "Exposure: partner.",
+        "Criticality: high.",
+        "Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035."
+      ],
+      "factors": {
+        "Q": 1.0,
+        "F": 0.7,
+        "E": 0.8,
+        "C": 0.8,
+        "H": 0.6,
+        "U": 0.5,
+        "D": 0.5,
+        "conf": 1.0,
+        "reg": 0.9
+      },
+      "context": {
+        "exposure": "partner",
+        "criticality": "high",
+        "data_secrecy_years": 0.0,
+        "asset_lifetime_years": 8.0,
+        "upgradeability": "software",
+        "owner": "Device identity team",
+        "hndl": false
+      },
+      "triage": "confirmed",
+      "note": "This PSA port verifies the device challenge signature that PQC-2AA80B creates. Migrate the signer and the verifier together. Count one identity migration.",
+      "extra_steps": [],
       "nist_pq_safe": false,
       "cnsa2_compliant": false,
       "in_test": false,
@@ -1959,9 +2339,323 @@
       "cnsa2_compliant": false,
       "in_test": false,
       "merged_ids": []
+    },
+    {
+      "id": "PQC-AA9653",
+      "rule_id": "C-MBEDTLS-PK",
+      "title": "mbed TLS public-key signature (RSA key)",
+      "category": "code",
+      "algorithm": "RSA",
+      "primitive": "signature",
+      "function": "authentication",
+      "status": "quantum-vulnerable",
+      "component": "secure-boot",
+      "remediation": "sig-code",
+      "fix_type": "code",
+      "nsa_action": 5,
+      "findings": [
+        {
+          "rule_id": "C-MBEDTLS-PK",
+          "category": "code",
+          "title": "mbed TLS public-key signature (RSA key)",
+          "algorithm": "RSA",
+          "primitive": "signature",
+          "function": "authentication",
+          "path": "firmware/boot/verify_image.c",
+          "line": 14,
+          "snippet": "return mbedtls_pk_verify(trust_anchor, MBEDTLS_MD_SHA256, digest, 32, signature, signature_length);",
+          "evidence": "mbedtls_pk_verify( (the function names MBEDTLS_PK_RSA)",
+          "key_size": null,
+          "curve": null,
+          "status": "quantum-vulnerable",
+          "nist_pq_safe": false,
+          "cnsa2_compliant": false,
+          "fix_type": "code",
+          "remediation": "sig-code",
+          "confidence": "medium",
+          "language": "c",
+          "component": "secure-boot",
+          "in_test": false,
+          "nsa_action": 5,
+          "extra": {
+            "classification_note": "A quantum computer can break this public-key algorithm",
+            "risk": {
+              "active": true,
+              "triage": "confirmed",
+              "deadline": "2030-12-31",
+              "deadline_label": "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035",
+              "score": 49.3,
+              "tier": "P2",
+              "factors": {
+                "Q": 1.0,
+                "F": 0.7,
+                "E": 0.5,
+                "C": 1.0,
+                "H": 0.6,
+                "U": 0.5,
+                "D": 0.5,
+                "conf": 0.85,
+                "reg": 0.9
+              },
+              "rationale": [
+                "A quantum computer can break RSA (signature, authentication).",
+                "The signatures must stay trusted for the asset life of 10 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete.",
+                "Exposure: internal.",
+                "Criticality: mission-critical.",
+                "Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.",
+                "The detection confidence is medium. Verify the finding."
+              ],
+              "hndl": false,
+              "context": {
+                "exposure": "internal",
+                "criticality": "mission-critical",
+                "data_secrecy_years": 0.0,
+                "asset_lifetime_years": 10.0,
+                "upgradeability": "software",
+                "owner": "Boot trust team"
+              }
+            }
+          },
+          "id": "F-ad01fbd32c"
+        }
+      ],
+      "score": 49.3,
+      "tier": "P2",
+      "deadline": "2030-12-31",
+      "deadline_label": "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035",
+      "target_date": "2030-12-31",
+      "owner_role": "Application engineering",
+      "owner": "Boot trust team",
+      "effort_weeks": 1.0,
+      "effort_size": "S",
+      "rationale": [
+        "A quantum computer can break RSA (signature, authentication).",
+        "The signatures must stay trusted for the asset life of 10 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete.",
+        "Exposure: internal.",
+        "Criticality: mission-critical.",
+        "Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.",
+        "The detection confidence is medium. Verify the finding."
+      ],
+      "factors": {
+        "Q": 1.0,
+        "F": 0.7,
+        "E": 0.5,
+        "C": 1.0,
+        "H": 0.6,
+        "U": 0.5,
+        "D": 0.5,
+        "conf": 0.85,
+        "reg": 0.9
+      },
+      "context": {
+        "exposure": "internal",
+        "criticality": "mission-critical",
+        "data_secrecy_years": 0.0,
+        "asset_lifetime_years": 10.0,
+        "upgradeability": "software",
+        "owner": "Boot trust team",
+        "hndl": false
+      },
+      "triage": "confirmed",
+      "note": "The generic public-key API does not name the algorithm. The function checks MBEDTLS_PK_RSA, so the scanner reports RSA. The scanner labels the call authentication. PQC-923593 supplies the firmware-signing role.",
+      "extra_steps": [],
+      "nist_pq_safe": false,
+      "cnsa2_compliant": false,
+      "in_test": false,
+      "merged_ids": []
     }
   ],
   "findings": [
+    {
+      "rule_id": "CFG-MCUBOOT-SIGNATURE",
+      "category": "config",
+      "title": "MCUboot image signature",
+      "algorithm": "RSA",
+      "primitive": "signature",
+      "function": "firmware-signing",
+      "path": "firmware/boot/mcuboot.conf",
+      "line": 2,
+      "snippet": "CONFIG_BOOT_SIGNATURE_TYPE_RSA=y",
+      "evidence": "MCUboot verifies images with RSA. This file does not set the RSA length. The MCUboot default is 2048",
+      "key_size": null,
+      "curve": null,
+      "status": "quantum-vulnerable",
+      "nist_pq_safe": false,
+      "cnsa2_compliant": false,
+      "fix_type": "code",
+      "remediation": "firmware-signing",
+      "confidence": "high",
+      "language": "",
+      "component": "secure-boot",
+      "in_test": false,
+      "nsa_action": 4,
+      "extra": {
+        "classification_note": "A quantum computer can break this public-key algorithm",
+        "risk": {
+          "active": true,
+          "triage": "confirmed",
+          "deadline": "2030-12-31",
+          "deadline_label": "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035",
+          "score": 72.0,
+          "tier": "P1",
+          "factors": {
+            "Q": 1.0,
+            "F": 1.0,
+            "E": 0.5,
+            "C": 1.0,
+            "H": 1.0,
+            "U": 0.5,
+            "D": 0.5,
+            "conf": 1.0,
+            "reg": 0.9
+          },
+          "rationale": [
+            "A quantum computer can break RSA (signature, firmware-signing).",
+            "The signatures must stay trusted for the asset life of 10 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete.",
+            "Exposure: internal.",
+            "Criticality: mission-critical.",
+            "Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035."
+          ],
+          "hndl": false,
+          "context": {
+            "exposure": "internal",
+            "criticality": "mission-critical",
+            "data_secrecy_years": 0.0,
+            "asset_lifetime_years": 10.0,
+            "upgradeability": "software",
+            "owner": "Boot trust team"
+          }
+        }
+      },
+      "id": "F-f78b380bae"
+    },
+    {
+      "rule_id": "C-MBEDTLS-PK",
+      "category": "code",
+      "title": "mbed TLS public-key signature (RSA key)",
+      "algorithm": "RSA",
+      "primitive": "signature",
+      "function": "authentication",
+      "path": "firmware/boot/verify_image.c",
+      "line": 14,
+      "snippet": "return mbedtls_pk_verify(trust_anchor, MBEDTLS_MD_SHA256, digest, 32, signature, signature_length);",
+      "evidence": "mbedtls_pk_verify( (the function names MBEDTLS_PK_RSA)",
+      "key_size": null,
+      "curve": null,
+      "status": "quantum-vulnerable",
+      "nist_pq_safe": false,
+      "cnsa2_compliant": false,
+      "fix_type": "code",
+      "remediation": "sig-code",
+      "confidence": "medium",
+      "language": "c",
+      "component": "secure-boot",
+      "in_test": false,
+      "nsa_action": 5,
+      "extra": {
+        "classification_note": "A quantum computer can break this public-key algorithm",
+        "risk": {
+          "active": true,
+          "triage": "confirmed",
+          "deadline": "2030-12-31",
+          "deadline_label": "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035",
+          "score": 49.3,
+          "tier": "P2",
+          "factors": {
+            "Q": 1.0,
+            "F": 0.7,
+            "E": 0.5,
+            "C": 1.0,
+            "H": 0.6,
+            "U": 0.5,
+            "D": 0.5,
+            "conf": 0.85,
+            "reg": 0.9
+          },
+          "rationale": [
+            "A quantum computer can break RSA (signature, authentication).",
+            "The signatures must stay trusted for the asset life of 10 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete.",
+            "Exposure: internal.",
+            "Criticality: mission-critical.",
+            "Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035.",
+            "The detection confidence is medium. Verify the finding."
+          ],
+          "hndl": false,
+          "context": {
+            "exposure": "internal",
+            "criticality": "mission-critical",
+            "data_secrecy_years": 0.0,
+            "asset_lifetime_years": 10.0,
+            "upgradeability": "software",
+            "owner": "Boot trust team"
+          }
+        }
+      },
+      "id": "F-ad01fbd32c"
+    },
+    {
+      "rule_id": "C-PSA-SIGN",
+      "category": "code",
+      "title": "PSA asymmetric signature",
+      "algorithm": "ECDSA",
+      "primitive": "signature",
+      "function": "authentication",
+      "path": "firmware/identity/psa_verify.c",
+      "line": 11,
+      "snippet": "return psa_verify_hash(key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), digest, 32, signature, signature_length);",
+      "evidence": "psa_verify_hash(key, PSA_ALG_ECDSA",
+      "key_size": null,
+      "curve": null,
+      "status": "quantum-vulnerable",
+      "nist_pq_safe": false,
+      "cnsa2_compliant": false,
+      "fix_type": "code",
+      "remediation": "sig-code",
+      "confidence": "high",
+      "language": "c",
+      "component": "device-identity",
+      "in_test": false,
+      "nsa_action": 5,
+      "extra": {
+        "classification_note": "A quantum computer can break this public-key algorithm",
+        "risk": {
+          "active": true,
+          "triage": "confirmed",
+          "deadline": "2030-12-31",
+          "deadline_label": "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035",
+          "score": 60.8,
+          "tier": "P1",
+          "factors": {
+            "Q": 1.0,
+            "F": 0.7,
+            "E": 0.8,
+            "C": 0.8,
+            "H": 0.6,
+            "U": 0.5,
+            "D": 0.5,
+            "conf": 1.0,
+            "reg": 0.9
+          },
+          "rationale": [
+            "A quantum computer can break ECDSA (signature, authentication).",
+            "The signatures must stay trusted for the asset life of 8 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete.",
+            "Exposure: partner.",
+            "Criticality: high.",
+            "Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035."
+          ],
+          "hndl": false,
+          "context": {
+            "exposure": "partner",
+            "criticality": "high",
+            "data_secrecy_years": 0.0,
+            "asset_lifetime_years": 8.0,
+            "upgradeability": "software",
+            "owner": "Device identity team"
+          }
+        }
+      },
+      "id": "F-91b436d924"
+    },
     {
       "rule_id": "C-MBEDTLS",
       "category": "code",
@@ -2150,6 +2844,69 @@
         }
       },
       "id": "F-edf46a2c67"
+    },
+    {
+      "rule_id": "C-WOLFSSL",
+      "category": "code",
+      "title": "wolfCrypt classical primitive",
+      "algorithm": "ECDSA",
+      "primitive": "signature",
+      "function": "authentication",
+      "path": "firmware/ota/wolfcrypt_verify.c",
+      "line": 14,
+      "snippet": "rc = wc_ecc_verify_hash(signature, signature_length, digest, 32, &verified, release_key);",
+      "evidence": "wc_ecc_verify_hash(",
+      "key_size": null,
+      "curve": null,
+      "status": "quantum-vulnerable",
+      "nist_pq_safe": false,
+      "cnsa2_compliant": false,
+      "fix_type": "code",
+      "remediation": "sig-code",
+      "confidence": "high",
+      "language": "c",
+      "component": "signed-ota",
+      "in_test": false,
+      "nsa_action": 5,
+      "extra": {
+        "classification_note": "A quantum computer can break this public-key algorithm",
+        "risk": {
+          "active": true,
+          "triage": "confirmed",
+          "deadline": "2030-12-31",
+          "deadline_label": "NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035",
+          "score": 64.4,
+          "tier": "P1",
+          "factors": {
+            "Q": 1.0,
+            "F": 0.7,
+            "E": 1.0,
+            "C": 0.8,
+            "H": 0.6,
+            "U": 0.5,
+            "D": 0.5,
+            "conf": 1.0,
+            "reg": 0.9
+          },
+          "rationale": [
+            "A quantum computer can break ECDSA (signature, authentication).",
+            "The signatures must stay trusted for the asset life of 8 years plus migration 1 year. That is more than the 3.1 years to 2030. An attacker can forge signatures before the replacement is complete.",
+            "Exposure: internet.",
+            "Criticality: high.",
+            "Deadline 2030-12-31: NIST IR 8547: classical public key deprecated after 2030, disallowed after 2035."
+          ],
+          "hndl": false,
+          "context": {
+            "exposure": "internet",
+            "criticality": "high",
+            "data_secrecy_years": 0.0,
+            "asset_lifetime_years": 8.0,
+            "upgradeability": "software",
+            "owner": "Firmware release team"
+          }
+        }
+      },
+      "id": "F-96ed96b0de"
     },
     {
       "rule_id": "C-MBEDTLS",
@@ -2705,17 +3462,17 @@
       "rule_id": "ASSET-CRYPTO",
       "category": "asset",
       "title": "Example Devices S1 local data encryption (application) - AES-128-GCM",
-      "algorithm": "AES-128-GCM",
-      "primitive": "signature",
-      "function": "authentication",
+      "algorithm": "AES-128",
+      "primitive": "symmetric",
+      "function": "data-at-rest",
       "path": "asset:s1-local-storage",
       "line": 0,
       "snippet": "s1-local-storage: AES-128-GCM",
       "evidence": "vendor PQ roadmap: not required; upgradeability: firmware-updatable",
       "key_size": null,
       "curve": null,
-      "status": "unknown",
-      "nist_pq_safe": false,
+      "status": "below-cnsa-strength",
+      "nist_pq_safe": true,
       "cnsa2_compliant": false,
       "fix_type": "vendor",
       "remediation": "asset-vendor",
@@ -2746,12 +3503,12 @@
         },
         "pq_roadmap": "not required",
         "end_of_life": "2034-12-31",
-        "classification_note": "Cryptography not documented - request vendor CBOM / PQ roadmap",
+        "classification_note": "CNSA 2.0 requires AES-256. This is a compliance requirement. Grover's search runs serially and is not a practical threat to AES-128",
         "risk": {
           "active": false,
-          "triage": "false_positive",
-          "deadline": "2027-03-03",
-          "deadline_label": "Inventory now (NSA action 1)",
+          "triage": "open",
+          "deadline": "2035-12-31",
+          "deadline_label": "NIST IR 8547 transition horizon",
           "score": 0.0,
           "tier": null,
           "factors": {},
@@ -2764,8 +3521,7 @@
             "asset_lifetime_years": 8.0,
             "upgradeability": "firmware-updatable",
             "owner": "Sensor firmware team"
-          },
-          "note": "The declared algorithm is AES-128-GCM. The asset parser omits AES inference and creates an unknown signature finding. This inventory request is a parser false positive. Preserve the evidence and the coverage gap. This triage does not validate the implementation or key custody."
+          }
         }
       },
       "id": "F-bd24e2d545"
