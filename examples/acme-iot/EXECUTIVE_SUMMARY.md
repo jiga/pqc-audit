@@ -4,7 +4,7 @@
 
 | Readiness | P0 (90 days) | P1 (12 months) | P2 | P3 | HNDL-exposed | Effort |
 |---|---|---|---|---|---|---|
-| **0/100** | 5 | 4 | 1 | 0 | 4 | 33.0 person-weeks |
+| **6/100** | 5 | 7 | 2 | 0 | 4 | 37.0 person-weeks |
 
 ## Summary
 
@@ -28,15 +28,15 @@ Readiness reflects only observed and declared cryptography. The scanner does not
 - **P0** Example Radio R2 radio transport (network-device) - ECDH (`asset:r2-radio-session`), Radio supplier management, target 2027-03-03
 - **P0** mbed TLS classical primitive (`vendor-radio`), Radio supplier management, target 2027-03-03
 - **P1** Example Devices L0 immutable boot root (firmware) - RSA-2048 signature (`asset:l0-rom-root`), Boot trust team, target 2027-12-03
+- **P1** MCUboot image signature (`secure-boot`), Boot trust team, target 2027-12-03
 - **P1** mbed TLS classical primitive (`signed-ota`), Firmware release team, target 2027-12-03
+- **P1** wolfCrypt classical primitive (`signed-ota`), Firmware release team, target 2027-12-03
 - **P1** mbed TLS classical primitive (`device-identity`), Device identity team, target 2027-12-03
-- **P1** Example Devices S1 device identity (identity) - ECDSA P-256 signature (`asset:s1-device-identity`), Device identity team, target 2027-12-03
-- **P2** Example Radio R2 module firmware trust (firmware) - crypto unknown (`asset:r2-radio-firmware`), Radio supplier management, target 2027-03-03
 
 ## Decisions needed
 
 1. Approve change windows for the 5 P0 issues in the next 90 days.
-2. Approve the program of about 33.0 person-weeks. Name an owner for each workstream.
+2. Approve the program of about 37.0 person-weeks. Name an owner for each workstream.
 3. Add support for FIPS 203 and FIPS 204 to procurement and renewals now. That is ML-KEM, ML-DSA and hybrid TLS key exchange.
 
 ## Key dates

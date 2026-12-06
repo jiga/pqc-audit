@@ -9,14 +9,14 @@ CRQC means a cryptographically relevant quantum computer. The year is a scenario
 
 | Result | Software assumption | Deployment assumption |
 |---|---:|---:|
-| Findings | 11 | 11 |
-| Open issues | 10 | 10 |
+| Findings | 15 | 15 |
+| Open issues | 14 | 14 |
 | Harvest-now-exposed issues | 1 | 4 |
-| Readiness / 100 | 0.0 | 0.0 |
-| Effort, person-weeks | 33.0 | 33.0 |
+| Readiness / 100 | 5.8 | 5.8 |
+| Effort, person-weeks | 37.0 | 37.0 |
 | P0 | 2 | 5 |
-| P1 | 7 | 4 |
-| P2 | 1 | 1 |
+| P1 | 10 | 7 |
+| P2 | 2 | 2 |
 | P3 | 0 | 0 |
 
 3 issues change tier. The findings, issue IDs, readiness, deadlines and effort stay unchanged.
@@ -35,11 +35,15 @@ An attacker can record exposed traffic today and decrypt it later. Signature pre
 | PQC-8549B7 | asset:r2-radio-session | manual asset inventory | vendor | 2 | 1 | 0.8 | 80.1 | P0 | yes |
 | PQC-8B99BC | asset:r2-radio-firmware | manual asset inventory | vendor | 2 | 1 | 0.8 | 57.3 | P2 | no |
 | PQC-923593 | asset:l0-rom-root | manual asset inventory | hardware | 4 | 1 | 1 | 76.5 | P1 | no |
+| PQC-AA9653 | secure-boot | repository scan | code | 1 → 4 | 0.6 | 0.5 → 1 | 49.3 → 53.2 | P2 | no |
+| PQC-BF87DA | device-identity | repository scan | code | 1 → 2 | 0.6 | 0.5 → 0.8 | 60.8 → 63.5 | P1 | no |
+| PQC-C151E5 | secure-boot | repository scan | code | 1 → 4 | 1 | 0.5 → 1 | 72 → 76.5 | P1 | no |
 | PQC-C32393 | asset:s1-device-identity | manual asset inventory | vendor | 2 | 0.6 | 0.8 | 63.5 | P1 | no |
 | PQC-D39C98 | vendor-radio | repository scan | code | 1 → 2 | 0.974 → 1 | 0.5 → 0.8 | 76.9 → 80.1 | P1 → P0 | no → yes |
 | PQC-D78C9B | signed-ota | repository scan | code | 1 → 2 | 0.6 | 0.5 → 0.8 | 64.4 → 67.1 | P1 | no |
 | PQC-D982B9 | sensor-telemetry | repository scan | code | 1 → 2 | 0.974 → 1 | 0.5 → 0.8 | 77.8 → 81 | P1 → P0 | no → yes |
 | PQC-EEC0ED | legacy-controller | repository scan | code | 1 → 4 | 0.649 → 1 | 0.5 → 1 | 71.1 → 81.9 | P1 → P0 | no → yes |
+| PQC-EFB4B4 | signed-ota | repository scan | code | 1 → 2 | 0.6 | 0.5 → 0.8 | 64.4 → 67.1 | P1 | no |
 
 ## How to interpret the comparison
 

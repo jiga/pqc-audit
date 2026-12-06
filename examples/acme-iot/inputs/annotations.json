@@ -1,10 +1,5 @@
 {
-  "findings": {
-    "F-bd24e2d545": {
-      "triage": "false_positive",
-      "note": "The declared algorithm is AES-128-GCM. The asset parser omits AES inference and creates an unknown signature finding. This inventory request is a parser false positive. Preserve the evidence and the coverage gap. This triage does not validate the implementation or key custody."
-    }
-  },
+  "findings": {},
   "issues": {
     "PQC-D982B9": {
       "triage": "confirmed",
@@ -39,32 +34,52 @@
     "PQC-D78C9B": {
       "triage": "confirmed",
       "owner": "Firmware release team",
-      "note": "The call verifies an OTA signature. The scanner labels it authentication. PQC-532FC8 supplies the firmware-signing role from the asset inventory. Both records track one migration.",
+      "note": "The call verifies an OTA signature. The scanner labels it authentication. PQC-532FC8 supplies the firmware-signing role from the asset inventory. PQC-EFB4B4 records the wolfCrypt port of the same check. These records track one migration.",
       "extra_steps": [
         "Verify that the signed digest covers the complete manifest, firmware image, device class and version.",
         "Measure replacement signature size against the 192 KiB OTA slot.",
         "Test an invalid signature, a modified manifest and an old version. Each case must fail."
       ]
     },
+    "PQC-EFB4B4": {
+      "triage": "confirmed",
+      "owner": "Firmware release team",
+      "note": "This wolfCrypt port verifies the same OTA signature as PQC-D78C9B. Migrate both ports in one release. Count one migration."
+    },
     "PQC-2AA80B": {
       "triage": "confirmed",
       "owner": "Device identity team",
-      "note": "The call signs a device challenge. The source does not establish key custody. PQC-C32393 records the same identity role as a declared asset.",
+      "note": "The call signs a device challenge. The source does not establish key custody. PQC-C32393 records the same identity role as a declared asset. PQC-BF87DA records the PSA port that verifies this signature.",
       "extra_steps": [
         "Verify that each signed challenge binds the device ID, a fresh nonce and the protocol domain.",
         "Rehearse enrollment, certificate renewal and revocation before the fleet cutover.",
         "Measure identity message sizes with the radio module and the identity service."
       ]
     },
+    "PQC-BF87DA": {
+      "triage": "confirmed",
+      "owner": "Device identity team",
+      "note": "This PSA port verifies the device challenge signature that PQC-2AA80B creates. Migrate the signer and the verifier together. Count one identity migration."
+    },
     "PQC-923593": {
       "triage": "confirmed",
       "owner": "Boot trust team",
-      "note": "This declared RSA-2048 boot root is immutable. The generic mbedtls_pk_verify call produces no source finding. Hardware replacement is an operator assumption with a four-year lead.",
+      "note": "This declared RSA-2048 boot root is immutable. PQC-AA9653 and PQC-C151E5 show the same RSA verification in the boot source and the MCUboot setting. Hardware replacement is an operator assumption with a four-year lead.",
       "extra_steps": [
         "Verify the ROM trust anchor, fuse configuration and recovery policy on a representative board.",
         "Require the replacement board to support the approved firmware signature profile.",
         "Test rejection of invalid images and rollback attempts before field replacement."
       ]
+    },
+    "PQC-C151E5": {
+      "triage": "confirmed",
+      "owner": "Boot trust team",
+      "note": "The MCUboot setting selects RSA image signatures. The file does not set the RSA length. PQC-923593 declares RSA-2048 for the same boot root. Count one boot migration."
+    },
+    "PQC-AA9653": {
+      "triage": "confirmed",
+      "owner": "Boot trust team",
+      "note": "The generic public-key API does not name the algorithm. The function checks MBEDTLS_PK_RSA, so the scanner reports RSA. The scanner labels the call authentication. PQC-923593 supplies the firmware-signing role."
     },
     "PQC-532FC8": {
       "triage": "confirmed",
@@ -92,6 +107,6 @@
   },
   "narrative": {
     "executive": "**Fictional example.** Acme IoT operates 10000 synthetic devices across three cohorts. The audit uses declared context and source fixtures. The comparison changes only component upgradeability. Two-year firmware and vendor assumptions raise migration pressure. Four-year board replacement also raises that pressure. The 2030 quantum-computer horizon is a scenario assumption.\n\n- Approve firmware qualification and staged rollout within 90 days.\n- Require a radio vendor roadmap with release and certification dates within 90 days.\n- Fund replacement of the ROM-bound cohort before the 2030 milestone.\n- Require measurements for RAM, flash, handshake size, energy and OTA slots before hardware decisions.\n- Record a certificate and key rotation rehearsal by 2027-03-03. This example contains no rehearsal evidence.\n\nReadiness reflects only observed and declared cryptography. The scanner does not validate boot behavior, key custody or vendor promises. Effort values are rule estimates in person-weeks. They do not estimate the cost of 10000 device replacements.",
-    "engineering": "**Fictional example.** The source contains Mbed TLS ECDH, OTA verification and device challenge signatures. Separate fixtures expose missed generic public-key, PSA, wolfCrypt and configuration APIs. The scanner identifies low-level signature calls as authentication. It does not infer their secure-boot or OTA role. Declared asset rows provide those roles and record unknown radio firmware trust.\n\nThe software comparison keeps the source, assets, annotations, profile and date unchanged. Only component upgradeability changes. The rule fix type, deadline and effort stay unchanged. Priority target dates can change when a tier changes. Asset rows retain their own upgradeability in both runs.\n\nThe audit makes no cloud calls and contacts no endpoint. The source fixtures are not a complete firmware product. No SDK, device, TLS handshake or signature operation was executed. Resource budgets and fleet counts are synthetic inputs. The scorer does not weight by device count.\n\nBefore a migration, measure peak RAM, stack, flash, message sizes, energy and OTA slot use on each cohort. Verify peer identity, complete-image signatures, rollback counters and recovery. Ask the radio vendor for its algorithm inventory, firmware date and certification schedule. Restore only an approved signed image during recovery. Test that an invalid signature and an old image version both fail.\n\nThe asset parser misclassifies the declared AES-128-GCM row as an unknown signature. A false-positive annotation excludes that inventory request and preserves its evidence. Source and asset records can describe the same migration. Their effort estimates overlap. The report totals are issue estimates, not a fleet budget."
+    "engineering": "**Fictional example.** The source contains Mbed TLS ECDH, OTA verification and device challenge signatures. Alternative wolfCrypt and PSA ports repeat the OTA and identity checks. The boot code verifies RSA through the generic Mbed TLS public-key API, and the MCUboot setting selects RSA image signatures. The scanner identifies the source signature calls as authentication. Declared asset rows provide the OTA and identity roles and record unknown radio firmware trust.\n\nThe software comparison keeps the source, assets, annotations, profile and date unchanged. Only component upgradeability changes. The rule fix type, deadline and effort stay unchanged. Priority target dates can change when a tier changes. Asset rows retain their own upgradeability in both runs.\n\nThe audit makes no cloud calls and contacts no endpoint. The source fixtures are not a complete firmware product. No SDK, device, TLS handshake or signature operation was executed. Resource budgets and fleet counts are synthetic inputs. The scorer does not weight by device count.\n\nBefore a migration, measure peak RAM, stack, flash, message sizes, energy and OTA slot use on each cohort. Verify peer identity, complete-image signatures, rollback counters and recovery. Ask the radio vendor for its algorithm inventory, firmware date and certification schedule. Restore only an approved signed image during recovery. Test that an invalid signature and an old image version both fail.\n\nThe declared AES-128-GCM row is symmetric encryption. The nist profile accepts AES-128, so the row creates no issue. The row does not prove an implementation or key custody. Source and asset records can describe the same migration. Their effort estimates overlap. The report totals are issue estimates, not a fleet budget."
   }
 }

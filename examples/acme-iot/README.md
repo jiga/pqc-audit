@@ -2,7 +2,7 @@
 
 This example audits a synthetic fleet of 10,000 embedded devices. It follows the complete-report layout of the other
 Acme examples. The inputs cover secure boot, signed over-the-air updates, Mbed TLS, wolfCrypt, device identity,
-constrained boards and vendor radio modules. The unchanged engine scans source fixtures and imports declared asset rows.
+constrained boards and vendor radio modules. The engine scans source fixtures and imports declared asset rows.
 It contacts no device, cloud service or network endpoint.
 
 **Acme IoT does not exist. Every device, vendor, host, resource budget and migration schedule here is synthetic.** The
@@ -19,7 +19,7 @@ quantum-computer planning horizon is **2030-01-01**. That horizon is a scenario 
 | [`executive.pdf`](executive.pdf), [`executive.html`](executive.html) | Deployment priorities, decisions and charts |
 | [`engineering.pdf`](engineering.pdf), [`engineering.html`](engineering.html) | Evidence, owners, score reasons, specific steps and limits |
 | [`PQC_REMEDIATION_PLAN.md`](PQC_REMEDIATION_PLAN.md), [`checklist.md`](checklist.md) | Workstreams, acceptance checks and recovery steps |
-| [`SCANNER_GAPS.md`](SCANNER_GAPS.md) | Measured coverage gaps and primary API references |
+| [`SCANNER_GAPS.md`](SCANNER_GAPS.md) | Measured scanner coverage, open gaps and primary API references |
 | [`cbom.cdx.json`](cbom.cdx.json), [`findings.sarif`](findings.sarif), [`issues.csv`](issues.csv), [`findings.csv`](findings.csv) | CycloneDX 1.6, SARIF and tracker exports |
 | [`scenarios/software/`](scenarios/software/) | The complete comparison audit under software-only component assumptions |
 | [`inputs/`](inputs/) | Source fixtures, fleet manifest, contexts, assets, annotations and isolated coverage cases |
@@ -35,9 +35,9 @@ quantum-computer planning horizon is **2030-01-01**. That horizon is a scenario 
 | R2 radio gateway | 1500 | 256 KiB / 1024 KiB | 384 KiB | Two years for vendor firmware, integration and radio certification |
 
 The sensor firmware contains a classical ECDH operation, an ECDSA OTA verifier and an ECDSA device challenge signer. The
-boot wrapper uses `mbedtls_pk_verify` with a caller-supplied RSA trust anchor. Alternative wolfCrypt and PSA
-verification fixtures expose API coverage gaps. The radio fixture includes a fictional vendor source excerpt and host AT
-commands. The legacy excerpt represents code in installed ROM.
+boot wrapper uses `mbedtls_pk_verify` with a caller-supplied RSA trust anchor. The MCUboot setting selects RSA image
+signatures. Alternative wolfCrypt and PSA ports repeat the OTA and identity checks. The radio fixture includes a
+fictional vendor source excerpt and host AT commands. The legacy excerpt represents code in installed ROM.
 
 The source files are audit fixtures, not a complete firmware product. The optional CMake target needs a compatible local
 Mbed TLS 3.6 SDK. The audit itself needs only Python 3.9 or later. No SDK build, signature operation, TLS handshake or
@@ -75,49 +75,54 @@ Harvest-now exposure alone does not force P0 for every finding. A regression che
 vendor lead. Its score becomes 79.6, which remains P1. The four-year hardware assumption moves that component to P0.
 
 Signatures use asset trust lifetime rather than data secrecy. Their rationale concerns future forgery, not decryption of
-recorded traffic. The detected OTA call retains the generic `authentication` function. Its declared asset row supplies
-the `firmware-signing` role.
+recorded traffic. The detected OTA calls keep the generic `authentication` function. Their declared asset row supplies
+the `firmware-signing` role. The source signature issues also take the longer lead, so their scores increase. None of
+them changes tier.
 
 | Report measure | Software assumption | Deployment assumption |
 |---|---:|---:|
-| Automatic source findings | 5 | 5 |
+| Automatic source findings | 9 | 9 |
 | Declared asset findings | 6 | 6 |
-| Active issues | 10 | 10 |
+| Active issues | 14 | 14 |
 | P0 | 2 | 5 |
-| P1 | 7 | 4 |
-| P2 | 1 | 1 |
+| P1 | 10 | 7 |
+| P2 | 2 | 2 |
 | P3 | 0 | 0 |
 | Harvest-now-exposed issues | 1 | 4 |
-| Readiness | 0 / 100 | 0 / 100 |
-| Rule effort estimate | 33 person-weeks | 33 person-weeks |
+| Readiness | 5.8 / 100 | 5.8 / 100 |
+| Rule effort estimate | 37 person-weeks | 37 person-weeks |
 
-One declared AES-128-GCM row becomes an unknown signature because the asset parser lacks AES inference. An explicit
-false-positive annotation excludes that inventory request while the evidence stays in the output. The readiness value
-covers the remaining observed and declared items. It does not measure the safety of AES or the whole fleet.
+The declared AES-128-GCM row is symmetric encryption. The nist profile accepts AES-128, so the row creates no issue and
+counts as ready. The readiness value comes from that row alone. It does not measure the safety of AES or the whole
+fleet.
 
 The asset rows already carry their own upgradeability. Their scores therefore stay unchanged between the two runs. The
 two initial P0 issues come from those fixed asset assumptions. Source and asset records can describe the same migration.
 Notes identify those overlaps, and their effort estimates must not become separate fleet budgets.
 
-Finding IDs, issue IDs, evidence, profile deadlines and rule effort stay unchanged. The three source issues retain the
-`2030-12-31` deadline and one person-week each. Their priority target dates move from `2027-12-03` to `2027-03-03` when
-their tiers change.
+Finding IDs, issue IDs, evidence, profile deadlines and rule effort stay unchanged. The three key exchange issues keep
+the `2030-12-31` deadline and one person-week each. Their priority target dates move from `2027-12-03` to `2027-03-03`
+when their tiers change.
 
 ## Scanner coverage
 
-The source scan reads **16 files** and returns **five findings**, with **zero scan errors**. Three findings identify
-ECDH calls. Two identify ECDSA calls. The calls do not name a curve on the matched lines, so all five findings have
-`curve=null`.
+The source scan reads **16 files** and returns **nine findings**, with **zero scan errors**. The findings are these:
 
-The scan misses the generic boot verifier, wolfCrypt verification, PSA verification, mbed TLS protocol settings and
-MCUboot configuration. It also misses dependency declarations, radio AT settings and hardware budgets. The declared
-asset inventory supplies boot, OTA, identity and radio roles. It records the radio firmware signature algorithm as
-unknown.
+- Three ECDH key exchange calls.
+- Four ECDSA signature calls through Mbed TLS, wolfCrypt and PSA.
+- One RSA signature check through the generic Mbed TLS public-key API.
+- One MCUboot setting that selects RSA image signatures.
 
-Six isolated probes reproduce additional limitations without changing fleet scores. They cover RSA OAEP purpose,
-lifecycle overcount, generic signatures, RSA verification, EC generation and west manifests.
-[`SCANNER_GAPS.md`](SCANNER_GAPS.md) lists exact calls, rules, observations and source references. This change adds no
-scanner rules and does not correct those gaps silently.
+No matched line names a curve, so all nine findings have `curve=null`. The MCUboot file does not set the RSA length, so
+that finding has no key size.
+
+The scan misses Mbed TLS protocol settings, dependency declarations, radio AT settings and hardware budgets. The
+declared asset inventory supplies boot, OTA, identity and radio roles. It records the radio firmware signature algorithm
+as unknown.
+
+Six isolated probes check RSA OAEP purpose, lifecycle calls, generic signatures, RSA verification, EC key generation and
+west manifests. They do not change fleet scores. [`SCANNER_GAPS.md`](SCANNER_GAPS.md) lists the exact calls, rules,
+results, open gaps and source references.
 
 ## Reproduce
 
@@ -176,8 +181,8 @@ python3 -m unittest discover -s tests
 
 The focused tests run both scenarios through the CLI. They compare every non-PDF output byte for byte. They also check
 the controlled context change, all three tier moves, the target dates and the unchanged effort. Other checks cover the
-manual asset provenance, the signature roles and the measured coverage gaps. The tests run no device code and contact no
-endpoint.
+manual asset provenance, the signature roles and the measured scanner coverage. The tests run no device code and contact
+no endpoint.
 
 PDF bytes can differ between renderer versions, so the byte comparison skips the PDFs. When a scanner improvement
 changes these fixtures' results, review the gaps and regenerate both scenarios together.

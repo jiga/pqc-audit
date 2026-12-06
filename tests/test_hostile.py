@@ -326,7 +326,8 @@ class RegexBudget(unittest.TestCase):
         bodies = {"newlines": "\n" * n, "spaces": " " * n, "tabs": "\t" * n, "space-nl": " \n" * (n // 2),
                   "dq-word": '"' + "a" * n, "sq-word": "'" + "a" * n, "digits": "1" * n,
                   "indent": "    x\n" * (n // 6), "dash-space": "- " * (n // 2), "yaml-list": "ecdh_curves:\n" + " - a\n" * (n // 5),
-                  "begin": "-----BEGIN CERTIFICATE-----\n" + " " * n, "begins": "-----BEGIN CERTIFICATE-----\nMIIB\n" * (n // 33)}
+                  "begin": "-----BEGIN CERTIFICATE-----\n" + " " * n, "begins": "-----BEGIN CERTIFICATE-----\nMIIB\n" * (n // 33),
+                  "pk-bodies": "f() {\nmbedtls_pk_sign(k);\n}\n" * (n // 28), "open-bodies": ") {\nmbedtls_pk_verify(k);\n" * (n // 25)}
         prefix = ("ssl_protocols TLSv1.2;\nSSLProtocol all\nKexAlgorithms x\napiVersion: v1\nType: AWS::S3::Bucket\n"
                   "-----BEGIN PUBLIC KEY-----\nssh-rsa AAAA\n\"kty\": \"RSA\"\ntls.crt: x\n" + " ".join(SEALED_HINTS) + "\n"
                   "from Crypto.PublicKey import RSA\n#include <openssl/evp.h>\n")

@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:19e84e69-fe2a-5a7b-9393-9495819d4ebf",
+  "serialNumber": "urn:uuid:5d3d8cec-9d27-596e-b29f-562bfc32ae0b",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-03T00:00:00Z",
@@ -26,7 +26,7 @@
       },
       {
         "name": "pqc-audit:readiness",
-        "value": "0.0"
+        "value": "5.8"
       },
       {
         "name": "pqc-audit:baseline",
@@ -35,6 +35,64 @@
     ]
   },
   "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "firmware/boot/mcuboot.conf",
+            "line": 2,
+            "additionalContext": "CFG-MCUBOOT-SIGNATURE: MCUboot verifies images with RSA. This file does not set the RSA length. The MCUboot default is 2048"
+          },
+          {
+            "location": "firmware/boot/verify_image.c",
+            "line": 14,
+            "additionalContext": "C-MBEDTLS-PK: mbedtls_pk_verify( (the function names MBEDTLS_PK_RSA)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
+        },
+        {
+          "name": "pqc-audit:math-family",
+          "value": "integer-factorization"
+        },
+        {
+          "name": "pqc-audit:issues",
+          "value": "PQC-AA9653,PQC-C151E5"
+        }
+      ]
+    },
     {
       "type": "cryptographic-asset",
       "bom-ref": "crypto/algorithm/ecdsa",
@@ -58,6 +116,11 @@
       "evidence": {
         "occurrences": [
           {
+            "location": "firmware/identity/psa_verify.c",
+            "line": 11,
+            "additionalContext": "C-PSA-SIGN: psa_verify_hash(key, PSA_ALG_ECDSA"
+          },
+          {
             "location": "firmware/identity/sign_challenge.c",
             "line": 13,
             "additionalContext": "C-MBEDTLS: mbedtls_ecdsa_write_signature("
@@ -66,6 +129,11 @@
             "location": "firmware/ota/verify_update.c",
             "line": 11,
             "additionalContext": "C-MBEDTLS: mbedtls_ecdsa_read_signature("
+          },
+          {
+            "location": "firmware/ota/wolfcrypt_verify.c",
+            "line": 14,
+            "additionalContext": "C-WOLFSSL: wc_ecc_verify_hash("
           }
         ]
       },
@@ -88,7 +156,7 @@
         },
         {
           "name": "pqc-audit:issues",
-          "value": "PQC-2AA80B,PQC-D78C9B"
+          "value": "PQC-2AA80B,PQC-BF87DA,PQC-D78C9B,PQC-EFB4B4"
         }
       ]
     },
@@ -312,6 +380,50 @@
         {
           "name": "pqc-audit:issues",
           "value": "PQC-8B99BC"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/aes-128",
+      "name": "AES-128",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown",
+          "certificationLevel": [
+            "unknown"
+          ],
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "asset:s1-local-storage",
+            "additionalContext": "ASSET-CRYPTO: vendor PQ roadmap: not required; upgradeability: firmware-updatable"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqc-audit:status",
+          "value": "below-cnsa-strength"
+        },
+        {
+          "name": "pqc-audit:nist-pq-safe",
+          "value": "true"
+        },
+        {
+          "name": "pqc-audit:cnsa2-compliant",
+          "value": "false"
         }
       ]
     }

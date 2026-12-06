@@ -1074,3 +1074,41 @@ The branches came as two git bundles. Both start at `23e9dc9`, and each has one 
 - Not done in this change: `SCANNER_GAPS.md` lists real embedded scanner gaps. Examples are RSA-OAEP reported as a
   signature, `mbedtls_ecdsa_init` and `_free` counted as uses, missed `mbedtls_pk_*`, PSA and wolfCrypt calls, and
   AES asset rows parsed as an unknown signature.
+
+## Iteration 22: embedded C scanner gaps (task from the session that merged iteration 21, 2026-12-05)
+
+The task: fix the gaps that `examples/acme-iot/SCANNER_GAPS.md` measured, with positive and negative tests, and update
+the IoT example.
+
+- [x] `C-MBEDTLS`: RSA OAEP and PKCS #1 v1.5 encryption are RSA key transport. Count operations only, not `init`,
+  `free` or other context calls.
+- [x] `C-MBEDTLS-PK`: `mbedtls_pk_sign` and `mbedtls_pk_verify` give RSA/ECDSA, or the one key type that the same
+  function names. `C-MBEDTLS-PK-ENCRYPT`: `mbedtls_pk_encrypt` and `_decrypt` are RSA key transport.
+- [x] `C-MBEDTLS-ECP`: `mbedtls_ecp_gen_key` and `_gen_keypair`, relabeled to ECDH in a file that derives and never
+  signs.
+- [x] `C-PSA-SIGN`, `C-PSA-ENCRYPT` and `C-PSA-KEY-AGREEMENT`: PSA calls with a classical algorithm macro.
+- [x] `C-WOLFSSL`: `wc_ecc_verify_hash`, `wc_RsaSSL_Verify`, RSA-PSS and the related verify, decrypt and key exchange
+  calls.
+- [x] Asset parser: AES, ChaCha20-Poly1305, Camellia, SHA-2 and SHA-3 get the same status as a code finding. A
+  cipher or hash keeps its own function.
+- [x] Optional item: `CFG-MCUBOOT-SIGNATURE` reads the MCUboot signature choice. CMake and west stay out of scope.
+- [x] Tests: `tests/test_embedded_c.py` (20 tests) and two new hostile inputs for the function body scan.
+- [x] IoT example: inputs, annotations, coverage cases, `SCANNER_GAPS.md`, README, outputs and PDFs.
+- [x] Cloud examples: rebuilt. Only renderer bytes in the six PDFs changed, so those PDFs stay as they are.
+- [x] Real-project examples: old and new engine scans at each pinned commit.
+
+## Review (iteration 22)
+
+- IoT example: source findings go from 5 to 9, and issues from 10 to 14. The new issues are the MCUboot setting
+  (P1), the generic boot verifier with `MBEDTLS_PK_RSA` (P2), the wolfCrypt OTA port (P1) and the PSA identity port
+  (P1). Annotations link each new issue to the issue for the same migration.
+- The AES-128-GCM row is now AES-128, `below-cnsa-strength`, symmetric and `data-at-rest`. The nist profile accepts
+  it, so it creates no issue, and its false-positive annotation is gone. Readiness goes from 0 to 5.8 in both runs.
+- The three tier moves (P1 to P0) and their scores stay the same. Tiers: software P0 2, P1 10, P2 2; deployment P0
+  5, P1 7, P2 2. Effort is 37 person-weeks in both runs.
+- CMake and west stay out of scope. A dependency finding gives only an inventory entry and needs a reviewed
+  post-quantum note for each library version. CMake is free-form code. `SCANNER_GAPS.md` lists these open gaps.
+- Real-project examples: old (`310d332`) and new engine scans at the pinned commits give the same findings for Bitcoin
+  Core, libsignal, Mastodon, OpenSSH and Tailscale. The scans also match the committed inventories.
+- Results: 541 tests pass on Python 3.14.7 and 3.9.6. Pyright 1.1.389 reports 0 errors. `build_iot.py --check`
+  matches 54 non-PDF files. Byte-compile and the playbook check pass.

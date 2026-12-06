@@ -173,11 +173,21 @@ def _build(rule: CodeRule, m, rel: str, lineno: int, line: str, lang: str) -> Op
     return f
 
 
-# OpenSSL EC key set-up (EC_KEY_*, NID_*) serves ECDH and ECDSA alike. In a file that derives ECDH secrets and never
-# signs, it is key agreement: harvest-now-decrypt-later exposed, unlike a signature.
-_ECDH_OP = re.compile(r"\bECDH_compute_key\s*\(|\bEVP_PKEY_derive\s*\(")
-_ECDSA_OP = re.compile(r"\bECDSA_(?:do_)?(?:sign|verify)\w*\s*\(|\bEVP_(?:DigestSign|DigestVerify|PKEY_sign|PKEY_verify)\w*\s*\(")
-_EC_AS_ECDH = {"C-EC": "OpenSSL EC key for ECDH", "C-EC-NID": "OpenSSL named curve for ECDH"}
+# EC key set-up (OpenSSL EC_KEY_* and NID_*, mbed TLS ecp_gen_key) serves ECDH and ECDSA alike. In a file that derives
+# ECDH secrets and never signs, it is key agreement: harvest-now-decrypt-later exposed, unlike a signature.
+_ECDH_OP = re.compile(r"\bECDH_compute_key\s*\(|\bEVP_PKEY_derive\s*\(|"
+                      r"\bmbedtls_ecdh_(?:calc_secret|compute_shared)\s*\(")
+_ECDSA_OP = re.compile(r"\bECDSA_(?:do_)?(?:sign|verify)\w*\s*\(|"
+                       r"\bEVP_(?:DigestSign|DigestVerify|PKEY_sign|PKEY_verify)\w*\s*\(|"
+                       r"\bmbedtls_(?:ecdsa_(?:sign|verify|write_signature|read_signature)|pk_(?:sign|verify))\w*\s*\(")
+_EC_AS_ECDH = {"C-EC": "OpenSSL EC key for ECDH", "C-EC-NID": "OpenSSL named curve for ECDH",
+               "C-MBEDTLS-ECP": "mbed TLS EC key for ECDH"}
+# mbed TLS pk_sign / pk_verify: the key context holds the algorithm. A function body that names one key family (the
+# type, or the mbedtls_pk_rsa / mbedtls_pk_ec accessor) shows the key; MBEDTLS_PK_ECKEY_DH cannot sign.
+_PK_RULE = "C-MBEDTLS-PK"
+_PK_KEY_FAMILY = (("RSA", re.compile(r"\bMBEDTLS_PK_(?:RSA|RSA_ALT|RSASSA_PSS)\b|\bmbedtls_pk_rsa\s*\(")),
+                  ("ECDSA", re.compile(r"\bMBEDTLS_PK_(?:ECKEY|ECDSA)\b|\bmbedtls_pk_ec\s*\(")))
+_PK_TITLE = {"RSA": "mbed TLS public-key signature (RSA key)", "ECDSA": "mbed TLS public-key signature (EC key)"}
 _HEADER = (".h", ".hh", ".hpp", ".hxx")
 # Comments have already been blanked. Strings and preprocessor directives are single tokens, so braces and
 # parentheses in them cannot change a declaration's extent. A continued #define stays a directive.
@@ -193,6 +203,9 @@ _C_TYPE_WORDS = {"void", "char", "short", "int", "long", "float", "double", "sig
                  "struct", "union", "enum", "const", "volatile", "restrict", "_Atomic", "_Complex", "_Imaginary",
                  "extern", "static", "inline", "typedef", "auto", "constexpr", "consteval", "constinit", "virtual"}
 _C_DECL_SUFFIX = {"const", "volatile", "noexcept", "override", "final"}
+_C_BRACES = re.compile(r"(?P<directive>(?:^|(?<=\r))[ \t]*#(?:\\(?:\r\n|[\r\n])|[^\r\n])*)|"
+                       + _DQ + "|" + _SQ + r"|(?P<b>[{}])", re.M)
+_C_BODY_HEAD = re.compile(r"\)(?:\s*(?:const|noexcept|override|final))*\s*\Z")
 
 
 def _c_declaration_names(text: str, header: bool = False) -> Set[int]:
@@ -281,6 +294,53 @@ def _c_declaration_names(text: str, header: bool = False) -> Set[int]:
             prefix_ok = False
         i += 1
     return names
+
+
+def _c_function_bodies(code: str) -> List[Tuple[int, int]]:
+    """Sorted (open, close) offsets of function bodies: the outermost blocks that follow a parameter list. The blocks of
+    extern "C", namespaces, structs and initializers are not bodies. Comments are already blanked."""
+    bodies: List[Tuple[int, int]] = []
+    stack: List[Tuple[int, bool]] = []
+    inside = 0                                   # open bodies on the stack (0 or 1)
+    for t in _C_BRACES.finditer(code):
+        if t.group("b") == "{":
+            body = not inside and bool(_C_BODY_HEAD.search(code, max(0, t.start() - 64), t.start()))
+            stack.append((t.start(), body))
+            inside += body
+        elif t.group("b") == "}" and stack:
+            start, body = stack.pop()
+            if body:
+                bodies.append((start, t.start()))
+                inside -= 1
+    bodies += [(start, len(code)) for start, body in stack if body]
+    return sorted(bodies)
+
+
+class _PkKeys:
+    """The pk key family of the function around each pk call: read once per function body."""
+
+    def __init__(self, code: str):
+        self.code, self.bodies = code, _c_function_bodies(code)
+        self.found: Dict[int, Optional[Tuple[str, str]]] = {}
+
+    def at(self, pos: int) -> Optional[Tuple[str, str]]:
+        """(algorithm, evidence) when the body around offset `pos` names exactly one key family."""
+        i = bisect.bisect_right(self.bodies, (pos, len(self.code))) - 1
+        if i < 0 or pos > self.bodies[i][1]:
+            return None
+        if i not in self.found:
+            start, end = self.bodies[i]
+            hits = [(alg, m.group(0)) for alg, rx in _PK_KEY_FAMILY for m in [rx.search(self.code, start, end)] if m]
+            self.found[i] = hits[0] if len(hits) == 1 else None
+        return self.found[i]
+
+
+def _with_pk_key(f: Finding, alg: str, token: str) -> Finding:
+    return make_finding(rule_id=f.rule_id, category=f.category, title=_PK_TITLE[alg], algorithm=alg,
+                        primitive=f.primitive, function=f.function, path=f.path, line=f.line, snippet=f.snippet,
+                        evidence=f"{f.evidence} (the function names {token.rstrip(' (')})", fix_type=f.fix_type,
+                        remediation=f.remediation, confidence=f.confidence, language=f.language,
+                        nsa_action=f.nsa_action)
 
 
 # Rust unit tests: a `#[cfg(test)] mod tests { ... }` block, usually at the end of the file but not always
@@ -378,6 +438,7 @@ def scan_code(text: str, rel: str, langs: Sequence[str]) -> List[Finding]:
     seen: Set[Tuple[str, int, int]] = set()
     header = rel.lower().endswith(_HEADER)
     c_derives, c_signs = False, False
+    pk_keys: Optional[_PkKeys] = None
     offsets: List[int] = []
     offset = 0
     if "c" in langs:
@@ -412,6 +473,11 @@ def scan_code(text: str, rel: str, langs: Sequence[str]) -> List[Finding]:
                         continue
                     seen.add(key)
                     f = _build(r, m, rel, idx, line, lang)
+                    if f and r.id == _PK_RULE:
+                        pk_keys = pk_keys or _PkKeys(blanked)
+                        key_family = pk_keys.at(offsets[idx - 1] + m.start())
+                        if key_family:
+                            f = _with_pk_key(f, *key_family)
                     if f:
                         out.append(f)
         for r in file_rules:
